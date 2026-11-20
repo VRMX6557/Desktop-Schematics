@@ -1,0 +1,9 @@
+bin/
+obj/
+*.wpftmp.csproj
+
+# Воспроизводимый кэш графа — не сохраняем; сами выходные файлы Графа храним в git.
+graphify-out/cache/
+
+# Временные файлы навыков superpowers.
+.superpowers/

@@ -1,0 +1,96 @@
+using System;
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Media;
+using System.Windows.Media.Imaging;
+
+namespace MonitorPresets
+{
+    // Небольшой диалог переименования пресета (без XAML, оформление из тёмной темы).
+    public class RenameDialog : Window
+    {
+        readonly TextBox box;
+        readonly IEnumerable<string> taken;
+        readonly bool allowExisting;
+        readonly string emptyMessage;
+        readonly string duplicateMessage;
+        readonly string messageTitle;
+        readonly string prefix;
+        public string Result { get; private set; }
+
+        public RenameDialog(string current, IEnumerable<string> existingNames,
+            string title = "Переименовать пресет",
+            string nameLabel = "Новое имя пресета:",
+            string emptyMessage = "Введите имя пресета.",
+            string duplicateMessage = "Пресет с таким именем уже существует.",
+            string messageTitle = "Переименовать",
+            bool allowExisting = false,
+            string prefix = null)
+        {
+            this.prefix = prefix;
+            taken = existingNames ?? new List<string>();
+            this.allowExisting = allowExisting;
+            this.emptyMessage = emptyMessage;
+            this.duplicateMessage = duplicateMessage;
+            this.messageTitle = messageTitle;
+            Title = title;
+            Width = 380;
+            SizeToContent = SizeToContent.Height;
+            ResizeMode = ResizeMode.NoResize;
+            WindowStartupLocation = WindowStartupLocation.CenterOwner;
+            Background = (Brush)FindResource("WindowBg");
+            Icon = new BitmapImage(new Uri("pack://application:,,,/appicon.ico"));
+
+            var sp = new StackPanel { Margin = new Thickness(16) };
+            sp.Children.Add(new TextBlock
+            {
+                Text = nameLabel,
+                Foreground = (Brush)FindResource("Fg"),
+                Margin = new Thickness(0, 0, 0, 8)
+            });
+            box = new TextBox
+            {
+                Text = prefix == null ? current : NameMarks.With(prefix, current),
+                Padding = new Thickness(6, 4, 6, 4), Margin = new Thickness(0, 0, 0, 14)
+            };
+            sp.Children.Add(box);
+
+            var row = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Right };
+            var ok = new Button { Content = "ОК", Width = 84, Margin = new Thickness(0, 0, 8, 0), IsDefault = true };
+            var cancel = new Button { Content = "Отмена", Width = 84, IsCancel = true };
+            ok.Click += Ok_Click;
+            row.Children.Add(ok);
+            row.Children.Add(cancel);
+            sp.Children.Add(row);
+            Content = sp;
+            Localizer.Apply(this);
+
+            Loaded += delegate { box.Focus(); box.SelectAll(); };
+        }
+
+        void Ok_Click(object sender, RoutedEventArgs e)
+        {
+            string name = NameMarks.Strip(prefix, (box.Text ?? "").Trim());
+            if (name.Length == 0)
+            {
+                MessageBox.Show(this, emptyMessage, messageTitle, MessageBoxButton.OK, MessageBoxImage.Warning);
+                return;
+            }
+            if (name.IndexOfAny(Path.GetInvalidFileNameChars()) >= 0)
+            {
+                MessageBox.Show(this, "Имя содержит недопустимые для файла символы.", messageTitle, MessageBoxButton.OK, MessageBoxImage.Warning);
+                return;
+            }
+            if (!allowExisting && taken.Any(x => string.Equals(x, name, StringComparison.OrdinalIgnoreCase)))
+            {
+                MessageBox.Show(this, duplicateMessage, messageTitle, MessageBoxButton.OK, MessageBoxImage.Warning);
+                return;
+            }
+            Result = name;
+            DialogResult = true;
+        }
+    }
+}

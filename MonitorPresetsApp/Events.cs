@@ -1,0 +1,455 @@
+using System;
+using System.Collections.Generic;
+using System.IO;
+using System.Text;
+using System.Text.RegularExpressions;
+using System.Web.Script.Serialization;
+using System.Windows.Threading;
+using System.Windows.Interop;
+
+namespace MonitorPresets
+{
+    // ============================ EventBinding ============================
+    // Одна привязка: системное событие и пресет (с опциональными значками),
+    // который применяется при срабатывании этого события.
+    public class EventBinding
+    {
+        public string type { get; set; }
+        public string preset { get; set; }
+        public string icons { get; set; }
+        // Параметр триггера: время, минуты, режим питания, имя процесса и т.п.
+        public string param { get; set; }
+        // Задержка в секундах; для расписания не используется, но сохраняется в модели.
+        public int delay { get; set; }
+        // Отключённое правило остаётся в списке, но не регистрируется и не срабатывает.
+        public bool enabled { get; set; }
+
+        public EventBinding()
+        {
+            // Старые записи сохранялись без поля enabled — они должны быть активными.
+            enabled = true;
+            param = "";
+            delay = 0;
+        }
+
+        // Только для отображения в карточке: локальное имя типа события,
+        // затем пресет и значки с теми же метками, что и у горячих клавиш.
+        [ScriptIgnore]
+        public string Description
+        {
+            get
+            {
+                string result = EventStore.TypeName(type);
+                var parts = new List<string>();
+                if (!string.IsNullOrEmpty(param)) parts.Add(ConditionText(type, param));
+                if (type != "schedule" && delay > 0) parts.Add(delay + Loc.T(" сек"));
+                string preset = EventStore.PresetOf(this);
+                string icons = EventStore.IconOf(this);
+                if (preset != EventStore.None) parts.Add(NameMarks.PresetName(preset));
+                if (icons != EventStore.None)
+                    parts.Add(NameMarks.IconName(icons == EventStore.FromPreset ? Loc.T("Из пресета") : icons));
+                if (parts.Count > 0) result += " · " + string.Join(" · ", parts.ToArray());
+                return result;
+            }
+        }
+
+        // Только для отображения: расшифровываем сырой param в читаемое условие.
+        // Формат данных и триггеры остаются прежними (ac / below:N / above:N).
+        static string ConditionText(string type, string raw)
+        {
+            if (string.IsNullOrEmpty(raw)) return raw;
+            if (type == "power")
+            {
+                if (raw == "ac") return Loc.T("От сети");
+                if (raw.StartsWith("below:", StringComparison.Ordinal) && raw.Length > 6)
+                    return Loc.T("От батареи") + " - " + Loc.T("Меньше") + " " + raw.Substring(6) + "%";
+                if (raw.StartsWith("above:", StringComparison.Ordinal) && raw.Length > 6)
+                    return Loc.T("От батареи") + " - " + Loc.T("Больше") + " " + raw.Substring(6) + "%";
+                return raw;
+            }
+            if (type == "idle")
+            {
+                int minutes;
+                if (int.TryParse(raw, out minutes))
+                    return minutes + Loc.T(" мин");
+            }
+            return raw;
+        }
+    }
+
+    // ============================ EventRecord ============================
+    // Одна строка истории срабатывания правила.
+    public class EventRecord
+    {
+        public string Time { get; set; }
+        public string Type { get; set; }
+        public string Preset { get; set; }
+        public string Param { get; set; }
+        public string Result { get; set; }
+    }
+
+    // ============================= EventStore =============================
+    // Хранилище правил и истории событий. Файл отдельный от пользовательских
+    // настроек и пресетов, поэтому чтение и тесты не затрагивают их.
+    public static class EventStore
+    {
+        public const string None = "-";
+        public const string FromPreset = "fromPreset";
+
+        // Шесть новых типов правил. Старые записи из app.events.json остаются
+        // доступны для удаления, но новых типов в списке нет.
+        public static readonly string[] Types = new string[] { "schedule", "idle", "power", "monitor", "foreground" };
+
+        static readonly string Path = Tools.Root + "\\app.events.json";
+        const int MaxHistory = 20;
+
+        // Внутренний DTO для JavaScriptSerializer: имена совпадают с ключами JSON.
+        class EventFile
+        {
+            public List<EventBinding> rules { get; set; }
+            public List<EventRecord> history { get; set; }
+            public EventFile()
+            {
+                rules = new List<EventBinding>();
+                history = new List<EventRecord>();
+            }
+        }
+
+        // Пустые списки при отсутствии файла, повреждённом JSON или любой ошибке чтения.
+        // Файл создаётся только при первом сохранении.
+        public static EventStoreData Load()
+        {
+            var result = new EventStoreData();
+            if (!File.Exists(Path)) return result;
+            EventFile file = ReadFile();
+            if (file == null) return result;
+            if (file.rules != null) result.rules = file.rules;
+            if (file.history != null) result.history = file.history;
+            return result;
+        }
+
+        // Удобная форма для вызывающих, которым нужны оба списка сразу.
+        public static void Load(out List<EventBinding> rules, out List<EventRecord> history)
+        {
+            EventStoreData data = Load();
+            rules = data.rules;
+            history = data.history;
+        }
+
+        static EventFile ReadFile()
+        {
+            try
+            {
+                string json = File.ReadAllText(Path).TrimStart('\uFEFF');
+                var result = new JavaScriptSerializer().Deserialize<EventFile>(json);
+                return result;
+            }
+            catch (Exception ex) { Log.Write("events load: " + ex.Message); return null; }
+        }
+
+        public static void Save(List<EventBinding> rules, List<EventRecord> history)
+        {
+            try
+            {
+                var data = new Dictionary<string, object>();
+                data["rules"] = rules ?? new List<EventBinding>();
+                List<EventRecord> h = history ?? new List<EventRecord>();
+                if (h.Count > MaxHistory) h = h.GetRange(h.Count - MaxHistory, MaxHistory);
+                data["history"] = h;
+                Tools.WriteTextAtomic(Path, new JavaScriptSerializer().Serialize(data), new UTF8Encoding(false));
+                Log.Write("events saved: " + Path);
+            }
+            catch (Exception ex) { Log.Write("events save: " + ex.Message); }
+        }
+
+        // Старые записи без preset/icons — «ничего не выбирать»; "" тоже считается пустым.
+        public static string PresetOf(EventBinding b)
+        {
+            if (b == null || string.IsNullOrEmpty(b.preset)) return None;
+            return b.preset;
+        }
+
+        public static string IconOf(EventBinding b)
+        {
+            if (b == null || string.IsNullOrEmpty(b.icons)) return None;
+            return b.icons;
+        }
+
+        // Для событий действует fail-closed: правила нет или оно выключено — не стреляем.
+        public static bool IsEnabled(EventBinding b)
+        {
+            return b != null && b.enabled;
+        }
+
+        // Локализованное имя типа для карточки и диалога. Старые правила из файла
+        // отображаются своим сырым типом.
+        public static string TypeName(string type)
+        {
+            switch (type)
+            {
+                case "schedule": return Loc.T("По расписанию");
+                case "idle": return Loc.T("Бездействие");
+                case "power": return Loc.T("Питание");
+                case "monitor": return Loc.T("Подключение монитора");
+                case "foreground": return Loc.T("Запуск приложения");
+                default: return type ?? "";
+            }
+        }
+
+        // null = ошибок нет; иначе готовый текст для пользователя.
+        public static string Validate(EventBinding b, ICollection<string> presetNames)
+        {
+            return Validate(b, presetNames, null);
+        }
+
+        public static string Validate(EventBinding b, ICollection<string> presetNames,
+                                      ICollection<string> iconNames)
+        {
+            if (b == null) return Loc.T("Неизвестное событие");
+            if (Array.IndexOf(Types, b.type) < 0) return Loc.T("Неизвестное событие");
+
+            string preset = PresetOf(b);
+            string icons = IconOf(b);
+            if (preset == None && icons == None) return Loc.T("Выберите пресет или значки");
+            if (preset != None && presetNames != null && !presetNames.Contains(preset))
+                return Loc.T("Пресет не найден");
+            if (icons == FromPreset && preset == None) return Loc.T("Сначала выберите пресет");
+            if (icons != None && icons != FromPreset && iconNames != null && !iconNames.Contains(icons))
+                return Loc.T("Раскладка значков не найдена");
+            if (b.delay < 0) return Loc.T("Задержка не может быть отрицательной");
+            switch (b.type)
+            {
+                case "schedule":
+                    // Один или несколько ЧЧ:ММ через запятую; достаточно одного корректного.
+                    if (string.IsNullOrEmpty(b.param)) return Loc.T("Укажите время в формате ЧЧ:ММ");
+                    bool anyTime = false;
+                    foreach (string part in b.param.Split(','))
+                    {
+                        string s = part.Trim();
+                        Match m = Regex.Match(s, @"^(\d{1,2}):(\d{2})$");
+                        if (!m.Success) continue;
+                        int hour = int.Parse(m.Groups[1].Value);
+                        int minute = int.Parse(m.Groups[2].Value);
+                        if (hour > 23 || minute > 59) continue;
+                        anyTime = true;
+                    }
+                    if (!anyTime) return Loc.T("Укажите время в формате ЧЧ:ММ");
+                    break;
+                case "idle":
+                    int idle;
+                    if (!int.TryParse(b.param, out idle) || idle < 1 || idle > 1440)
+                        return Loc.T("Укажите простой от 1 до 1440 минут");
+                    break;
+                case "power":
+                    string p = b.param ?? "";
+                    if (p == "ac") break;
+                    string num = null;
+                    if (p.StartsWith("below:", StringComparison.Ordinal) && p.Length > 6)
+                        num = p.Substring(6);
+                    else if (p.StartsWith("above:", StringComparison.Ordinal) && p.Length > 6)
+                        num = p.Substring(6);
+                    int percent;
+                    if (num == null || !Regex.IsMatch(num, @"^\d{1,3}$") ||
+                        !int.TryParse(num, out percent) || percent < 0 || percent > 100)
+                        return Loc.T("Некорректные настройки питания");
+                    break;
+                case "monitor":
+                    if (string.IsNullOrEmpty(b.param)) return Loc.T("Выберите монитор");
+                    break;
+                case "foreground":
+                    {
+                        string proc;
+                        string mode;
+                        ForegroundTrigger.ParseParam(b.param ?? "", out proc, out mode);
+                        if (string.IsNullOrEmpty(proc)) return Loc.T("Укажите имя процесса");
+                        break;
+                    }
+            }
+            return null;
+        }
+    }
+
+    // Результат чтения хранилища: правила и история всегда не null.
+    public class EventStoreData
+    {
+        public List<EventBinding> rules { get; set; }
+        public List<EventRecord> history { get; set; }
+        public EventStoreData()
+        {
+            rules = new List<EventBinding>();
+            history = new List<EventRecord>();
+        }
+    }
+
+    // ============================= EventManager =============================
+    // Раз в секунду опрашивает включённые правила, отслеживает переходы
+    // false -> true, выдерживает задержку и дёргает колбэк. Тяжёлые детекторы
+    // (мониторы, устройства) опрашиваются только после системного уведомления.
+    public static class EventManager
+    {
+        static Action<EventBinding> onFired;
+        static DispatcherTimer timer;
+        static Dictionary<string, bool> lastState;
+        static Dictionary<string, DateTime> pending;
+        static HwndSource notifyWindow;
+        // Сброс флага происходит в фоновой задаче, чтение — на UI-потоке таймера.
+        // volatile гарантирует, что false будет сразу виден всем потокам.
+        static volatile bool applying;
+        static int heavyDirty = 1;
+        // Страховка от потерянного WM-уведомления: раз в N тиков принудительно
+        // опрашиваем тяжёлые правила. N = 30 тиков по 1 с = 30 с.
+        const int PeriodicHeavyTicks = 30;
+        static int tickCount;
+
+        // Гашение во время применения пресета: поглощаем и переход, и истёкшую задержку.
+        public static void SetApplying(bool value) { applying = value; }
+
+        // Ключ правила: тип + параметр + пресет + значки. Сдвиг настроек правилом
+        // меняет ключ, поэтому состояние переснимается без ложного выстрела.
+        static string KeyOf(EventBinding b)
+        {
+            return (b.type ?? "") + "|" + (b.param ?? "") + "|" + (b.preset ?? "") + "|" + (b.icons ?? "");
+        }
+
+        // Опрос мониторов и устройств дорог, поэтому он привязан к WM-уведомлениям.
+        static bool Heavy(EventBinding b)
+        {
+            return b.type == "monitor";
+        }
+
+        public static void Init(Action<EventBinding> callback)
+        {
+            onFired = callback;
+            lastState = new Dictionary<string, bool>();
+            pending = new Dictionary<string, DateTime>();
+            applying = false;
+            heavyDirty = 1;
+            tickCount = 0;
+
+            timer = new DispatcherTimer();
+            timer.Interval = TimeSpan.FromSeconds(1);
+            timer.Tick += Tick;
+            timer.Start();
+
+            // Скрытое top-level окно для WM_DISPLAYCHANGE / WM_DEVICECHANGE.
+            // Message-only окна не получают broadcast-сообщения, поэтому
+            // ParentWindow не задаётся. Стиль 0 (WS_OVERLAPPED) сохраняет нулевой
+            // размер и отсутствие заголовка, WS_EX_TOOLWINDOW убирает окно из панели задач.
+            var parameters = new HwndSourceParameters("DesktopSchematicsEvents", 0, 0);
+            parameters.WindowStyle = 0;
+            parameters.ExtendedWindowStyle = 0x80;
+            notifyWindow = new HwndSource(parameters);
+            notifyWindow.AddHook(WndProc);
+
+            Log.Write("events manager init (callback=" + (onFired != null) + ")");
+        }
+
+        static IntPtr WndProc(IntPtr hwnd, int msg, IntPtr wParam, IntPtr lParam, ref bool handled)
+        {
+            if (msg == 0x007E || msg == 0x0219) heavyDirty = 1;
+            return IntPtr.Zero;
+        }
+
+        static void Tick(object sender, EventArgs e)
+        {
+            if (lastState == null || pending == null) return;
+            tickCount++;
+            if (tickCount >= PeriodicHeavyTicks)
+            {
+                tickCount = 0;
+                heavyDirty = 1;
+            }
+            List<EventBinding> rules = EventStore.Load().rules;
+            var seen = new Dictionary<string, bool>();
+
+            foreach (EventBinding b in rules)
+            {
+                if (!EventStore.IsEnabled(b)) continue;
+                string key = KeyOf(b);
+                seen[key] = true;
+                if (Heavy(b) && heavyDirty != 1) continue;
+
+                bool now = EventTriggers.IsTrue(b);
+                bool previous;
+                if (!lastState.TryGetValue(key, out previous))
+                {
+                    // Первое наблюдение: только запоминаем состояние.
+                    lastState[key] = now;
+                    continue;
+                }
+                if (!previous && now)
+                {
+                    if (applying)
+                    {
+                        // Применение пресета само вызвало событие — полное поглощение.
+                        lastState[key] = now;
+                        continue;
+                    }
+                    if (b.type == "schedule" || b.delay <= 0) Fire(b);
+                    else pending[key] = DateTime.Now.AddSeconds(b.delay);
+                    lastState[key] = now;
+                }
+                else if (previous && !now)
+                {
+                    // Условие отпало — отложенный выстрел отменяется.
+                    pending.Remove(key);
+                    lastState[key] = now;
+                }
+            }
+            heavyDirty = 0;
+
+            // Удалить ключи правил, которых больше нет (или которые отключили).
+            var stale = new List<string>();
+            foreach (string key in lastState.Keys) if (!seen.ContainsKey(key)) stale.Add(key);
+            foreach (string key in stale) { lastState.Remove(key); pending.Remove(key); }
+            var stalePending = new List<string>();
+            foreach (string key in pending.Keys) if (!seen.ContainsKey(key)) stalePending.Add(key);
+            foreach (string key in stalePending) pending.Remove(key);
+
+            // Снимок: по истёкшим задержкам перепроверяем условие свежим опросом,
+            // минуя гейт тяжёлых детекторов (событие уже произошло).
+            var due = new List<KeyValuePair<string, DateTime>>(pending);
+            foreach (var item in due)
+            {
+                if (item.Value > DateTime.Now) continue;
+                pending.Remove(item.Key);
+                EventBinding b = null;
+                foreach (EventBinding candidate in rules)
+                {
+                    if (!EventStore.IsEnabled(candidate)) continue;
+                    if (KeyOf(candidate) == item.Key) { b = candidate; break; }
+                }
+                if (b == null) continue;
+                if (EventTriggers.IsTrue(b)) Fire(b);
+            }
+        }
+
+        static void Fire(EventBinding b)
+        {
+            if (applying) return;
+            if (onFired != null) onFired(b);
+        }
+
+        // После правки правила состояние переснимается без выстрела.
+        public static void Reload()
+        {
+            if (lastState != null) lastState.Clear();
+            if (pending != null) pending.Clear();
+            heavyDirty = 1;
+        }
+
+        public static void Dispose()
+        {
+            if (timer != null) { timer.Stop(); timer.Tick -= Tick; timer = null; }
+            if (notifyWindow != null)
+            {
+                notifyWindow.RemoveHook(WndProc);
+                notifyWindow.Dispose();
+                notifyWindow = null;
+            }
+            if (lastState != null) lastState.Clear();
+            if (pending != null) pending.Clear();
+            onFired = null;
+        }
+    }
+}

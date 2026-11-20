@@ -1,0 +1,783 @@
+<Window x:Class="MonitorPresets.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:local="clr-namespace:MonitorPresets"
+        Title="Desktop Schematics"
+        Icon="appicon.ico"
+        Height="700" Width="1010"
+        MinHeight="560" MinWidth="860"
+        WindowStartupLocation="CenterScreen"
+        Background="{StaticResource WindowBg}"
+        FontFamily="Segoe UI" FontSize="12">
+    <Window.Resources>
+        <local:HotkeyTooltipConverter x:Key="HotkeyTooltip"/>
+        <local:EventTypeNameConverter x:Key="EventTypeName"/>
+        <!-- Пункт «Создать» выделяется только полужирным шрифтом -->
+        <Style x:Key="PresetPickerItemStyle" TargetType="ComboBoxItem">
+            <Setter Property="Foreground" Value="{StaticResource Fg}"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="ComboBoxItem">
+                        <Border x:Name="bd" Background="Transparent" Padding="8,4">
+                            <ContentPresenter TextElement.Foreground="{TemplateBinding Foreground}"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsHighlighted" Value="True">
+                                <Setter TargetName="bd" Property="Background" Value="{StaticResource BtnHover}"/>
+                            </Trigger>
+                            <Trigger Property="IsSelected" Value="True">
+                                <Setter TargetName="bd" Property="Background" Value="{StaticResource ListSel}"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+            <Style.Triggers>
+                <DataTrigger Binding="{Binding}" Value="Создать">
+                    <Setter Property="FontWeight" Value="Bold"/>
+                </DataTrigger>
+            </Style.Triggers>
+        </Style>
+        <!-- Общий стиль карточки привязки: горячие клавиши и события -->
+        <Style x:Key="BindingCardStyle" TargetType="Border">
+            <Setter Property="Background" Value="{StaticResource PanelBg}"/>
+            <Setter Property="BorderBrush" Value="{StaticResource BorderCol}"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="CornerRadius" Value="3"/>
+            <Setter Property="Padding" Value="8,5"/>
+            <Setter Property="Margin" Value="0,0,0,5"/>
+            <Style.Triggers>
+                <!-- Подсветка при наведении — внутри карточки, как в остальных вкладках -->
+                <DataTrigger Binding="{Binding RelativeSource={RelativeSource AncestorType={x:Type ListBoxItem}}, Path=IsMouseOver}" Value="True">
+                    <Setter Property="Background" Value="{StaticResource BtnHover}"/>
+                </DataTrigger>
+            </Style.Triggers>
+        </Style>
+        <!-- Каждая привязка горячей клавиши — отдельная «карточка» с обводкой -->
+        <DataTemplate x:Key="HotkeyEntryTemplate">
+            <Border x:Name="CardBorder" Style="{StaticResource BindingCardStyle}">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="*"/>
+                    </Grid.ColumnDefinitions>
+                    <CheckBox Grid.Column="0" VerticalAlignment="Center" Margin="0,0,4,0"
+                              FocusVisualStyle="{x:Null}" FlowDirection="LeftToRight"
+                              IsChecked="{Binding enabled, Mode=TwoWay}"
+                              Click="HotkeyEnabled_Click"
+                              ToolTipService.Placement="MousePoint">
+                        <CheckBox.ToolTip>
+                            <ToolTip Opened="ToolTip_Opened" FlowDirection="LeftToRight">
+                                <TextBlock Text="{Binding enabled, Converter={StaticResource HotkeyTooltip}}"/>
+                            </ToolTip>
+                        </CheckBox.ToolTip>
+                    </CheckBox>
+                    <TextBlock x:Name="HotkeyText" Grid.Column="1"
+                               Text="{Binding Description}" FontWeight="SemiBold"
+                               TextWrapping="Wrap" VerticalAlignment="Center"/>
+                </Grid>
+            </Border>
+            <DataTemplate.Triggers>
+                <DataTrigger Binding="{Binding enabled}" Value="False">
+                    <Setter TargetName="HotkeyText" Property="Foreground" Value="{StaticResource FgDim}"/>
+                </DataTrigger>
+            </DataTemplate.Triggers>
+        </DataTemplate>
+        <!-- Кнопка «Создать» идёт сразу за последней привязкой -->
+        <DataTemplate x:Key="HotkeyCreateTemplate">
+            <Button Content="Создать" Click="HotkeyMenuCreate_Click"
+                    HorizontalAlignment="Left" Padding="14,4" Margin="0,0,0,6"/>
+        </DataTemplate>
+        <local:HotkeyItemTemplateSelector x:Key="HotkeyItemSelector"
+                                          EntryTemplate="{StaticResource HotkeyEntryTemplate}"
+                                          CreateTemplate="{StaticResource HotkeyCreateTemplate}"/>
+
+        <!-- Карточка правила события: тот же общий стиль, что и у горячих клавиш -->
+        <DataTemplate x:Key="EventEntryTemplate">
+            <Border Style="{StaticResource BindingCardStyle}">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="*"/>
+                    </Grid.ColumnDefinitions>
+                    <CheckBox Grid.Column="0" VerticalAlignment="Center" Margin="0,0,4,0"
+                              FocusVisualStyle="{x:Null}" FlowDirection="LeftToRight"
+                              IsChecked="{Binding enabled, Mode=TwoWay}"
+                              Click="EventEnabled_Click"/>
+                    <TextBlock x:Name="EventText" Grid.Column="1" Text="{Binding Description}"
+                               FontWeight="SemiBold" TextWrapping="Wrap" VerticalAlignment="Center"/>
+                </Grid>
+            </Border>
+            <DataTemplate.Triggers>
+                <DataTrigger Binding="{Binding enabled}" Value="False">
+                    <Setter TargetName="EventText" Property="Foreground" Value="{StaticResource FgDim}"/>
+                </DataTrigger>
+            </DataTemplate.Triggers>
+        </DataTemplate>
+        <!-- Строка истории срабатывания -->
+        <DataTemplate x:Key="EventHistoryTemplate">
+            <TextBlock Margin="2,0,0,4" FontSize="11" Foreground="{StaticResource FgDim}"
+                       TextWrapping="Wrap">
+                <Run Text="{Binding Time}"/>
+                <Run Text=" · "/>
+                <Run Text="{Binding Type, Converter={StaticResource EventTypeName}}"/>
+                <Run Text=" · "/>
+                <Run Text="{Binding Preset}"/>
+                <Run Text=" · "/>
+                <Run Text="{Binding Result}"/>
+            </TextBlock>
+        </DataTemplate>
+        <!-- Кнопка «Создать» идёт сразу за историей -->
+        <DataTemplate x:Key="EventCreateTemplate">
+            <Button Content="Создать" Click="EventMenuCreate_Click"
+                    HorizontalAlignment="Left" Padding="14,4" Margin="0,0,0,6"/>
+        </DataTemplate>
+        <local:EventItemTemplateSelector x:Key="EventItemSelector"
+                                         EntryTemplate="{StaticResource EventEntryTemplate}"
+                                         HistoryTemplate="{StaticResource EventHistoryTemplate}"
+                                         CreateTemplate="{StaticResource EventCreateTemplate}"/>
+
+        <ContextMenu x:Key="PresetListEmptyMenu" FlowDirection="LeftToRight"
+                     Placement="MousePoint" Opened="ContextMenu_Opened">
+            <MenuItem Header="Импорт…" Click="EmptyImport_Click"/>
+            <MenuItem Header="Экспорт…" Click="EmptyExport_Click"/>
+            <MenuItem Header="Посмотреть..." Click="EmptyViewRoot_Click"/>
+        </ContextMenu>
+        <!-- Меню колонки «Горячие клавиши»: по пустому месту и по строке -->
+        <ContextMenu x:Key="HotkeyEmptyMenu" FlowDirection="LeftToRight"
+                     Placement="MousePoint" Opened="ContextMenu_Opened">
+            <MenuItem Header="Создать" Click="HotkeyMenuCreate_Click"/>
+            <MenuItem Header="Импорт" Click="HotkeyMenuImport_Click"/>
+        </ContextMenu>
+        <ContextMenu x:Key="HotkeyItemMenu" FlowDirection="LeftToRight"
+                     Placement="MousePoint" Opened="ContextMenu_Opened">
+            <MenuItem Header="Дублировать" Click="HotkeyItemDuplicate_Click"/>
+            <MenuItem Header="Изменить" Click="HotkeyItemEdit_Click"/>
+            <MenuItem Header="Удалить" Click="HotkeyItemDelete_Click"/>
+        </ContextMenu>
+        <!-- Меню колонки «События»: по пустому месту и по правилу -->
+        <ContextMenu x:Key="EventEmptyMenu" FlowDirection="LeftToRight"
+                     Placement="MousePoint" Opened="ContextMenu_Opened">
+            <MenuItem Header="Создать" Click="EventMenuCreate_Click"/>
+            <MenuItem Header="Очистить историю" Click="EventClearHistory_Click"/>
+        </ContextMenu>
+        <ContextMenu x:Key="EventItemMenu" FlowDirection="LeftToRight"
+                     Placement="MousePoint" Opened="ContextMenu_Opened">
+            <MenuItem Header="Дублировать" Click="EventMenuDuplicate_Click"/>
+            <MenuItem Header="Изменить" Click="EventMenuEdit_Click"/>
+            <MenuItem Header="Удалить" Click="EventMenuDelete_Click"/>
+        </ContextMenu>
+    </Window.Resources>
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <TabControl x:Name="MainTabs" Grid.Row="0" Margin="12,10,12,0"
+                    SelectionChanged="MainTabs_SelectionChanged">
+
+            <!-- ================= Пресеты ================= -->
+            <TabItem Header="Пресеты">
+                <Grid Margin="10">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="330"/>
+                        <ColumnDefinition Width="*"/>
+                    </Grid.ColumnDefinitions>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="*"/>
+                        <RowDefinition Height="Auto"/>
+                    </Grid.RowDefinitions>
+
+                    <Grid Grid.Column="0" Grid.RowSpan="2" Margin="0,0,10,8">
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="*"/>
+                            <RowDefinition Height="Auto"/>
+                        </Grid.RowDefinitions>
+                        <ListBox x:Name="PresetList" Grid.Row="0" AllowDrop="True"
+                                 SelectionChanged="PresetList_SelectionChanged"
+                                 PreviewMouseLeftButtonDown="PresetList_PreviewMouseLeftButtonDown"
+                                 MouseMove="PresetList_MouseMove"
+                                 DragOver="PresetList_DragOver"
+                                 Drop="PresetList_Drop"
+                                 PreviewMouseRightButtonUp="PresetList_PreviewMouseRightButtonUp">
+                            <ListBox.ItemContainerStyle>
+                                <Style TargetType="ListBoxItem">
+                                    <Setter Property="ToolTip" Value="Перетащите пресет, чтобы изменить порядок"/>
+                                </Style>
+                            </ListBox.ItemContainerStyle>
+                            <ListBox.ContextMenu>
+                                <ContextMenu FlowDirection="LeftToRight"
+                                             Placement="MousePoint" Opened="ContextMenu_Opened">
+                                    <MenuItem Header="Переименовать" Click="BtnRename_Click"/>
+                                    <MenuItem Header="Дублировать" Click="BtnDuplicate_Click"/>
+                                    <MenuItem Header="Удалить" Click="BtnDelete_Click"/>
+                                </ContextMenu>
+                            </ListBox.ContextMenu>
+                            <ListBox.ItemTemplate>
+                                <DataTemplate>
+                                    <StackPanel>
+                                        <TextBlock Text="{Binding DisplayName}" FontWeight="SemiBold"/>
+                                        <TextBlock Text="{Binding Info}" Foreground="{StaticResource FgDim}" FontSize="11"/>
+                                    </StackPanel>
+                                </DataTemplate>
+                            </ListBox.ItemTemplate>
+                        </ListBox>
+                        <StackPanel Grid.Row="1" Margin="0,8,0,0">
+                            <!-- Управление пресетами -->
+                            <Border BorderBrush="{StaticResource BorderCol}" BorderThickness="1" CornerRadius="3" Padding="4" Margin="0,0,0,6">
+                                <UniformGrid Columns="4" Rows="1">
+                                    <Button x:Name="BtnNew" Content="Создать" Click="BtnNew_Click" Margin="2,0" Padding="1,4" FontSize="10"/>
+                                    <Button x:Name="BtnEdit" Content="Изменить" Click="BtnEdit_Click" Margin="2,0" Padding="1,4" FontSize="10"/>
+                                    <Button x:Name="BtnDuplicate" Content="Дублировать" Click="BtnDuplicate_Click" Margin="2,0" Padding="1,4" FontSize="10"
+                                            ToolTip="Создать копию пресета вместе со снимком и значками"/>
+                                    <Button x:Name="BtnDelete" Content="Удалить" Click="BtnDelete_Click" Margin="2,0" Padding="1,4" FontSize="10"/>
+                                </UniformGrid>
+                            </Border>
+                            <!-- Значки рабочего стола -->
+                            <Border BorderBrush="{StaticResource BorderCol}" BorderThickness="1" CornerRadius="3" Padding="4" Margin="0,0,0,6">
+                                <UniformGrid Columns="3" Rows="1">
+                                    <Button x:Name="BtnIconsApply" Content="Применить значки" Click="BtnIconsApply_Click" Margin="2,0" Padding="2,4" FontSize="10"
+                                            HorizontalContentAlignment="Center" VerticalContentAlignment="Center"/>
+                                    <Button x:Name="BtnIconsSave" Content="Сохранить значки" Click="BtnIconsSave_Click" Margin="2,0" Padding="2,4" FontSize="10"
+                                            HorizontalContentAlignment="Center" VerticalContentAlignment="Center"/>
+                                    <Button x:Name="BtnIconsLoad" Content="Загрузить значки" Click="BtnIconsLoad_Click" Margin="2,0" Padding="2,4" FontSize="10"
+                                            HorizontalContentAlignment="Center" VerticalContentAlignment="Center"/>
+                                </UniformGrid>
+                            </Border>
+                            <!-- Применение -->
+                            <Border BorderBrush="{StaticResource Accent}" BorderThickness="1" CornerRadius="3" Padding="4">
+                                <DockPanel>
+                                    <CheckBox x:Name="ApplyWithIconsCheck" Content="Значки"
+                                              DockPanel.Dock="Right" IsChecked="True" VerticalAlignment="Center"
+                                              Margin="8,0,8,0" FontSize="11"
+                                              ToolTip="Загружать значки рабочего стола из .dok при применении пресета"/>
+                                    <Button x:Name="BtnApply" Content="Применить" Click="BtnApply_Click" FontWeight="SemiBold"
+                                            Margin="0,0,4,0" HorizontalAlignment="Stretch" ToolTip="Применить выбранный пресет к мониторам"/>
+                                </DockPanel>
+                            </Border>
+                        </StackPanel>
+                    </Grid>
+
+                    <Grid Grid.Column="1" Grid.Row="0" Grid.RowSpan="2" Margin="0,0,0,8">
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition x:Name="PreviewRow" Height="240"/>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition x:Name="LogRow" Height="*"/>
+                        </Grid.RowDefinitions>
+
+                        <DockPanel Grid.Row="0" Margin="0,0,0,4" VerticalAlignment="Center">
+                            <TextBlock Text="Схема пресета:" Foreground="{StaticResource FgDim}" FontSize="11"
+                                       VerticalAlignment="Center"/>
+                            <Button x:Name="BtnViewScheme" Content="Открыть в редакторе" Click="BtnViewScheme_Click"
+                                    DockPanel.Dock="Right" Padding="8,2" Margin="0" VerticalAlignment="Center"
+                                    ToolTip="Загрузить схему пресета в редактор, не применяя её к мониторам"/>
+                            <CheckBox x:Name="ShowLabelsCheck" Content="Подписи" IsChecked="True"
+                                      DockPanel.Dock="Right" Margin="0,0,10,0" VerticalAlignment="Center"
+                                      FontSize="11"
+                                      ToolTip="Отключите, чтобы снимок стола был виден без подписей"
+                                      Checked="PreviewLabels_Changed" Unchecked="PreviewLabels_Changed"/>
+                            <TextBlock x:Name="PreviewHint" Foreground="{StaticResource FgDim}" FontSize="11"
+                                       Margin="8,0,8,0" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
+                        </DockPanel>
+                        <Border Grid.Row="1" Background="{StaticResource PanelBg}"
+                                BorderBrush="{StaticResource BorderCol}" BorderThickness="1"
+                                CornerRadius="3" Margin="0,0,0,8" ClipToBounds="True">
+                            <Canvas x:Name="PreviewCanvas" Background="Transparent" Cursor="Hand"
+                                    MouseLeftButtonUp="PreviewShot_Click"
+                                    ToolTip="Нажмите, чтобы открыть снимок рабочего стола полностью"/>
+                        </Border>
+
+                        <Border x:Name="DetailsBorder" Grid.Row="2" Background="{StaticResource PanelBg}"
+                                BorderBrush="{StaticResource BorderCol}" BorderThickness="1"
+                                CornerRadius="3" Padding="0" Margin="0,0,0,8">
+                            <ScrollViewer VerticalScrollBarVisibility="Auto">
+                                <StackPanel x:Name="DetailsPanel" Margin="12"/>
+                            </ScrollViewer>
+                        </Border>
+
+                        <TextBlock x:Name="LogLabel" Grid.Row="3" Text="Журнал:" Foreground="{StaticResource FgDim}" Margin="0,0,0,4"/>
+                        <TextBox x:Name="LogBox" Grid.Row="4" IsReadOnly="True"
+                                 FontFamily="Consolas" FontSize="11"
+                                 VerticalScrollBarVisibility="Auto" TextWrapping="Wrap"/>
+                    </Grid>
+                </Grid>
+            </TabItem>
+
+            <!-- ================= Схема (редактор расположения) ================= -->
+            <TabItem Header="Схема">
+                <Grid Margin="10">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="340"/>
+                    </Grid.ColumnDefinitions>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="*"/>
+                        <RowDefinition Height="Auto"/>
+                    </Grid.RowDefinitions>
+
+                    <DockPanel Grid.Row="0" Grid.ColumnSpan="2" Margin="0,0,0,8">
+                        <Button x:Name="BtnSchemeHelp" Content="?" DockPanel.Dock="Right" Padding="8,4"
+                                Margin="0,0,8,0" ToolTipService.ShowDuration="12000">
+                            <Button.ToolTip>
+                                <ToolTip>
+                                    <TextBlock TextWrapping="Wrap">
+                                        <Run Text="перетащите — переместить монитор"/>
+                                        <LineBreak/>
+                                        <Run Text="перетащите поле — сдвинуть схему"/>
+                                        <LineBreak/>
+                                        <Run Text="колёсико — масштаб"/>
+                                        <LineBreak/>
+                                        <Run Text="Shift — без точного выравнивания"/>
+                                        <LineBreak/>
+                                        <Run Text="Ctrl+стрелки — 1px"/>
+                                        <LineBreak/>
+                                        <Run Text="стрелки — 10px"/>
+                                    </TextBlock>
+                                </ToolTip>
+                            </Button.ToolTip>
+                        </Button>
+                        <Button x:Name="BtnRefreshScheme" Content="Обновить" Click="BtnRefreshScheme_Click" DockPanel.Dock="Right" Padding="8,4"
+                                Margin="0,0,8,0"/>
+                        <Button x:Name="BtnZoomReset" Content="Сбросить" Click="BtnZoomReset_Click" DockPanel.Dock="Right" Padding="8,4"
+                                Margin="0,0,8,0"
+                                ToolTip="Сбросить масштаб схемы на автоматический (вмещение всех мониторов)"/>
+                        <TextBlock x:Name="SchemeZoomLabel" Text="Масштаб: 100%" Foreground="{StaticResource FgDim}"
+                                   DockPanel.Dock="Right" VerticalAlignment="Center" Margin="0,0,8,0"/>
+                        <TextBlock Text="Схема расположения:" Foreground="{StaticResource FgDim}" VerticalAlignment="Center"/>
+                        <StackPanel DockPanel.Dock="Left" Orientation="Horizontal" VerticalAlignment="Center">
+                            <ComboBox x:Name="PresetPicker" Width="130" Margin="8,0,8,0"
+                                      MaxDropDownHeight="320" ItemContainerStyle="{StaticResource PresetPickerItemStyle}"
+                                      SelectionChanged="PresetPicker_SelectionChanged"
+                                      ToolTip="Загрузить схему выбранного пресета в редактор (не применяя к мониторам)"/>
+                            <Button x:Name="BtnRename" Content="Переименовать" Click="BtnRename_Click"
+                                    Padding="8,4" Margin="0,0,8,0"
+                                    ToolTip="Переименовать выбранный пресет (вместе с его файлами .cfg и .dok)"/>
+                        </StackPanel>
+                    </DockPanel>
+
+                    <Border Grid.Row="1" Grid.Column="0" Background="{StaticResource PanelBg}"
+                            BorderBrush="{StaticResource BorderCol}" BorderThickness="1" CornerRadius="3"
+                            Margin="0,0,10,8" ClipToBounds="True">
+                        <Canvas x:Name="SchemeCanvas" Background="Transparent" Cursor="Hand"
+                                MouseWheel="SchemeCanvas_MouseWheel"
+                                MouseLeftButtonDown="SchemeCanvas_MouseLeftButtonDown"
+                                MouseMove="SchemeCanvas_MouseMove"
+                                MouseLeftButtonUp="SchemeCanvas_MouseLeftButtonUp"
+                                LostMouseCapture="SchemeCanvas_LostMouseCapture"/>
+                    </Border>
+
+                    <StackPanel Grid.Row="2" Grid.Column="0" Orientation="Horizontal" Margin="0,4,10,4">
+                        <Button x:Name="BtnApplyScheme" Content="Применить" Click="BtnApplyScheme_Click"
+                                FontWeight="SemiBold" Margin="0,0,6,0"
+                                ToolTip="Применить схему из редактора к мониторам, не сохраняя её в пресет"/>
+                        <Button x:Name="BtnSaveScheme" Content="Сохранить" Click="BtnSaveScheme_Click"
+                                Margin="0,0,10,0"
+                                ToolTip="Сохранить схему в текущий пресет, не меняя расположение мониторов"/>
+                        <CheckBox x:Name="SnapToggle" Content="Прилипание" IsChecked="True"
+                                  VerticalAlignment="Center" Margin="0,0,10,0"
+                                  ToolTip="При отпускании монитор точно выравнивает края и центры по соседям; зазоры и наложения недопустимы всегда"/>
+                        <TextBlock x:Name="SchemeHint" Text="Обновите схему, чтобы загрузить мониторы" Foreground="{StaticResource FgDim}" VerticalAlignment="Center"/>
+                    </StackPanel>
+
+                    <ScrollViewer Grid.Row="1" Grid.RowSpan="2" Grid.Column="1" VerticalScrollBarVisibility="Auto">
+                        <StackPanel x:Name="EditorList"/>
+                    </ScrollViewer>
+                </Grid>
+            </TabItem>
+            <!-- ================= Значки (библиотека раскладок) ================= -->
+            <TabItem Header="Значки">
+                <Grid Margin="10">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="330"/>
+                        <ColumnDefinition Width="*"/>
+                    </Grid.ColumnDefinitions>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="*"/>
+                        <RowDefinition Height="Auto"/>
+                    </Grid.RowDefinitions>
+
+                    <!-- Левая колонка: список + кнопки (как во вкладке «Пресеты») -->
+                    <Grid Grid.Column="0" Grid.RowSpan="2" Margin="0,0,10,8">
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="*"/>
+                            <RowDefinition Height="Auto"/>
+                        </Grid.RowDefinitions>
+                        <ListBox x:Name="IconList" Grid.Row="0"
+                                 SelectionChanged="IconList_SelectionChanged">
+                            <ListBox.ItemContainerStyle>
+                                <Style TargetType="ListBoxItem">
+                                    <Setter Property="ToolTip" Value="Выберите раскладку значков для просмотра и загрузки"/>
+                                </Style>
+                            </ListBox.ItemContainerStyle>
+                            <ListBox.ItemTemplate>
+                                <DataTemplate>
+                                    <StackPanel>
+                                        <TextBlock Text="{Binding DisplayName}" FontWeight="SemiBold"/>
+                                        <TextBlock Text="{Binding Saved}" Foreground="{StaticResource FgDim}" FontSize="11"/>
+                                    </StackPanel>
+                                </DataTemplate>
+                            </ListBox.ItemTemplate>
+                        </ListBox>
+
+                        <StackPanel Grid.Row="1" Margin="0,8,0,0">
+                            <Border BorderBrush="{StaticResource BorderCol}" BorderThickness="1" CornerRadius="3"
+                                    Padding="4" Margin="0,0,0,6">
+                                <UniformGrid Columns="4" Rows="1">
+                                    <Button x:Name="BtnIconSaveCurrent" Content="Сохранить текущие" Click="BtnIconSaveCurrent_Click" Margin="2,0" Padding="1,4" FontSize="10"/>
+                                    <Button x:Name="BtnIconFromPreset" Content="Из пресета" Click="BtnIconFromPreset_Click" Margin="2,0" Padding="1,4" FontSize="10"/>
+                                    <Button x:Name="BtnIconRename" Content="Переименовать" Click="BtnIconRename_Click" Margin="2,0" Padding="1,4" FontSize="10"/>
+                                    <Button x:Name="BtnIconDelete" Content="Удалить" Click="BtnIconDelete_Click" Margin="2,0" Padding="1,4" FontSize="10"/>
+                                </UniformGrid>
+                            </Border>
+                            <Border BorderBrush="{StaticResource BorderCol}" BorderThickness="1" CornerRadius="3"
+                                    Padding="4">
+                                <UniformGrid Columns="2" Rows="1">
+                                    <Button x:Name="BtnIconLoad" Content="Загрузить" Click="BtnIconLoad_Click" Margin="2,0" Padding="2,4" FontSize="11"/>
+                                    <Button x:Name="BtnIconBind" Content="Привязать к пресету" Click="BtnIconBind_Click" Margin="2,0" Padding="2,4" FontSize="11"/>
+                                </UniformGrid>
+                            </Border>
+                        </StackPanel>
+                    </Grid>
+
+                    <Grid Grid.Column="1" Grid.RowSpan="2" Margin="0,0,0,8">
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="*"/>
+                        </Grid.RowDefinitions>
+                        <StackPanel Grid.Row="0" Margin="0,0,0,8">
+                            <TextBlock Text="Библиотека значков" FontSize="17" FontWeight="SemiBold" Margin="0,0,0,4"/>
+                            <TextBlock x:Name="IconDetails" Foreground="{StaticResource FgDim}" TextWrapping="Wrap"
+                                       Margin="0,0,0,10" Text="Выберите раскладку слева."/>
+                            <DockPanel Margin="0,0,0,8">
+                                <TextBlock Text="Пресет:" VerticalAlignment="Center" Margin="0,0,8,0"/>
+                                <ComboBox x:Name="IconPresetPicker" MinWidth="180" HorizontalAlignment="Left"
+                                          SelectionChanged="IconPresetPicker_SelectionChanged"/>
+                            </DockPanel>
+                            <TextBlock Foreground="{StaticResource FgDim}" TextWrapping="Wrap"
+                                       Text="Раскладку можно привязать к пресету: при применении пресета будут восстановлены значки из библиотеки, а не из файла пресета."/>
+                        </StackPanel>
+
+                        <Border Grid.Row="1" Background="{StaticResource PanelBg}"
+                                BorderBrush="{StaticResource BorderCol}" BorderThickness="1" CornerRadius="3"
+                                Margin="0,6,0,0" ClipToBounds="True">
+                            <Grid>
+                                <Image x:Name="IconPreviewImage" Stretch="Uniform" Cursor="Hand"
+                                       MouseLeftButtonUp="IconPreview_Click"/>
+                                <TextBlock x:Name="IconPreviewHint" Text="Снимок пресета не найден"
+                                           Foreground="{StaticResource FgDim}" VerticalAlignment="Center"
+                                           HorizontalAlignment="Center" Visibility="Collapsed"/>
+                            </Grid>
+                        </Border>
+                    </Grid>
+
+                </Grid>
+            </TabItem>
+
+            <!-- ================= Окна (библиотека расположений) ================= -->
+            <TabItem Header="Окна">
+                <Grid Margin="10">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="330"/>
+                        <ColumnDefinition Width="*"/>
+                    </Grid.ColumnDefinitions>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="*"/>
+                        <RowDefinition Height="Auto"/>
+                    </Grid.RowDefinitions>
+
+                    <Grid Grid.Column="0" Grid.RowSpan="2" Margin="0,0,10,8">
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="*"/>
+                            <RowDefinition Height="Auto"/>
+                        </Grid.RowDefinitions>
+                        <ListBox x:Name="WindowList" Grid.Row="0"
+                                 SelectionChanged="WindowList_SelectionChanged">
+                            <ListBox.ItemContainerStyle>
+                                <Style TargetType="ListBoxItem">
+                                    <Setter Property="ToolTip" Value="Выберите раскладку окон для просмотра и загрузки"/>
+                                </Style>
+                            </ListBox.ItemContainerStyle>
+                            <ListBox.ItemTemplate>
+                                <DataTemplate>
+                                    <StackPanel>
+                                        <TextBlock Text="{Binding DisplayName}" FontWeight="SemiBold"/>
+                                        <TextBlock Text="{Binding Saved}" Foreground="{StaticResource FgDim}" FontSize="11"/>
+                                    </StackPanel>
+                                </DataTemplate>
+                            </ListBox.ItemTemplate>
+                        </ListBox>
+
+                        <StackPanel Grid.Row="1" Margin="0,8,0,0">
+                            <Border BorderBrush="{StaticResource BorderCol}" BorderThickness="1" CornerRadius="3"
+                                    Padding="4" Margin="0,0,0,6">
+                                <UniformGrid Columns="3" Rows="1">
+                                    <Button x:Name="BtnWindowSaveCurrent" Content="Выбрать окна"
+                                            Click="BtnWindowSaveCurrent_Click" Margin="2,0" Padding="1,4" FontSize="10"/>
+                                    <Button x:Name="BtnWindowRename" Content="Переименовать"
+                                            Click="BtnWindowRename_Click" Margin="2,0" Padding="1,4" FontSize="10"/>
+                                    <Button x:Name="BtnWindowDelete" Content="Удалить"
+                                            Click="BtnWindowDelete_Click" Margin="2,0" Padding="1,4" FontSize="10"/>
+                                </UniformGrid>
+                            </Border>
+                            <Border BorderBrush="{StaticResource BorderCol}" BorderThickness="1" CornerRadius="3"
+                                    Padding="4">
+                                <Button x:Name="BtnWindowLoad" Content="Загрузить"
+                                        Click="BtnWindowLoad_Click" Margin="2,0" Padding="2,4" FontSize="11"/>
+                            </Border>
+                        </StackPanel>
+                    </Grid>
+
+                    <Grid Grid.Column="1" Grid.RowSpan="2" Margin="0,0,0,8">
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="*"/>
+                        </Grid.RowDefinitions>
+                        <StackPanel Grid.Row="0" Margin="0,0,0,8">
+                            <TextBlock Text="Библиотека окон" FontSize="17" FontWeight="SemiBold" Margin="0,0,0,4"/>
+                            <TextBlock x:Name="WindowDetails" Foreground="{StaticResource FgDim}" TextWrapping="Wrap"
+                                       Margin="0,0,0,10" Text="Выберите раскладку слева."/>
+                            <TextBlock Foreground="{StaticResource FgDim}" TextWrapping="Wrap"
+                                       Text="Снимок делается с отмеченными окнами; остальные окна на время съёмки сворачиваются."/>
+                        </StackPanel>
+
+                        <Border Grid.Row="1" Background="{StaticResource PanelBg}"
+                                BorderBrush="{StaticResource BorderCol}" BorderThickness="1" CornerRadius="3"
+                                Margin="0,6,0,0" ClipToBounds="True">
+                            <Grid>
+                                <Image x:Name="WindowPreviewImage" Stretch="Uniform" Cursor="Hand"
+                                       MouseLeftButtonUp="WindowPreview_Click"/>
+                                <TextBlock x:Name="WindowPreviewHint" Text="Снимок раскладки не найден"
+                                           Foreground="{StaticResource FgDim}" VerticalAlignment="Center"
+                                           HorizontalAlignment="Center" Visibility="Collapsed" TextWrapping="Wrap"/>
+                            </Grid>
+                        </Border>
+                    </Grid>
+
+                </Grid>
+            </TabItem>
+
+            <!-- ================= Сценарии (каркас: две колонки) ================= -->
+            <TabItem Header="Сценарии">
+                <Grid Margin="10">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="*"/>
+                    </Grid.ColumnDefinitions>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="*"/>
+                    </Grid.RowDefinitions>
+
+                    <!-- Левая колонка: горячие клавиши -->
+                    <TextBlock Grid.Row="0" Grid.Column="0" Text="Горячие клавиши"
+                               FontSize="17" FontWeight="SemiBold" Margin="0,0,6,8"/>
+                    <Grid Grid.Row="1" Grid.Column="0" Margin="0,0,6,0">
+                        <Border Background="{StaticResource PanelBg}"
+                                BorderBrush="{StaticResource BorderCol}" BorderThickness="1"
+                                CornerRadius="3" ClipToBounds="True">
+                            <ListBox x:Name="HotkeyList" Background="Transparent" BorderThickness="0"
+                                     Margin="2" ScrollViewer.VerticalScrollBarVisibility="Auto"
+                                     ContextMenu="{StaticResource HotkeyEmptyMenu}"
+                                     ItemTemplateSelector="{StaticResource HotkeyItemSelector}"
+                                     PreviewMouseRightButtonUp="HotkeyList_PreviewMouseRightButtonUp">
+                                <ListBox.ItemContainerStyle>
+                                    <Style TargetType="ListBoxItem">
+                                        <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
+                                        <Setter Property="Padding" Value="0"/>
+                                        <Setter Property="Margin" Value="0"/>
+                                        <Setter Property="Background" Value="Transparent"/>
+                                        <Setter Property="BorderThickness" Value="0"/>
+                                        <!-- Без пунктирного контура фокуса вокруг карточки -->
+                                        <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+                                        <!-- Без стандартной синей подсветки при наведении: она рисуется
+                                             под карточкой и выходит за её границы. -->
+                                        <Setter Property="Template">
+                                            <Setter.Value>
+                                                <ControlTemplate TargetType="ListBoxItem">
+                                                    <Border Background="Transparent" BorderThickness="0"
+                                                            SnapsToDevicePixels="True">
+                                                        <ContentPresenter
+                                                            HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
+                                                            VerticalAlignment="{TemplateBinding VerticalContentAlignment}"/>
+                                                    </Border>
+                                                </ControlTemplate>
+                                            </Setter.Value>
+                                        </Setter>
+                                    </Style>
+                                </ListBox.ItemContainerStyle>
+                            </ListBox>
+                        </Border>
+                    </Grid>
+
+                    <!-- Правая колонка: события -->
+                    <DockPanel Grid.Row="0" Grid.Column="1" Margin="6,0,0,8" VerticalAlignment="Center">
+                        <TextBlock Text="События" FontSize="17" FontWeight="SemiBold"
+                                   VerticalAlignment="Center"/>
+                        <Button x:Name="BtnEventHistory" Content="История" Click="BtnEventHistory_Click"
+                                HorizontalAlignment="Right" Padding="8,2" FontSize="11"
+                                ToolTip="Показать историю событий"/>
+                    </DockPanel>
+                    <Grid Grid.Row="1" Grid.Column="1" Margin="6,0,0,0">
+                        <Border Background="{StaticResource PanelBg}"
+                                BorderBrush="{StaticResource BorderCol}" BorderThickness="1"
+                                CornerRadius="3" ClipToBounds="True">
+                            <Grid>
+                                <Grid.RowDefinitions>
+                                    <RowDefinition Height="*"/>
+                                    <RowDefinition Height="Auto"/>
+                                </Grid.RowDefinitions>
+                                <ListBox x:Name="EventList" Grid.Row="0" Background="Transparent" BorderThickness="0"
+                                     Margin="2" ScrollViewer.VerticalScrollBarVisibility="Auto"
+                                     ContextMenu="{StaticResource EventEmptyMenu}"
+                                     ItemTemplateSelector="{StaticResource EventItemSelector}"
+                                     PreviewMouseRightButtonUp="EventList_PreviewMouseRightButtonUp">
+                                <ListBox.ItemContainerStyle>
+                                    <Style TargetType="ListBoxItem">
+                                        <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
+                                        <Setter Property="Padding" Value="0"/>
+                                        <Setter Property="Margin" Value="0"/>
+                                        <Setter Property="Background" Value="Transparent"/>
+                                        <Setter Property="BorderThickness" Value="0"/>
+                                        <!-- Без пунктирного контура фокуса вокруг карточки -->
+                                        <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+                                        <!-- Без стандартной синей подсветки при наведении: она рисуется
+                                             под карточкой и выходит за её границы. -->
+                                        <Setter Property="Template">
+                                            <Setter.Value>
+                                                <ControlTemplate TargetType="ListBoxItem">
+                                                    <Border Background="Transparent" BorderThickness="0"
+                                                            SnapsToDevicePixels="True">
+                                                        <ContentPresenter
+                                                            HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
+                                                            VerticalAlignment="{TemplateBinding VerticalContentAlignment}"/>
+                                                    </Border>
+                                                </ControlTemplate>
+                                            </Setter.Value>
+                                        </Setter>
+                                    </Style>
+                                </ListBox.ItemContainerStyle>
+                            </ListBox>
+                                <Button x:Name="BtnEventClearHistory" Content="Очистить" Click="EventClearHistory_Click"
+                                        Visibility="Collapsed" Grid.Row="1" HorizontalAlignment="Right"
+                                        Padding="8,2" FontSize="11" Margin="0,2,6,6"
+                                        ToolTip="Очистить историю событий"/>
+                            </Grid>
+                        </Border>
+                    </Grid>
+                </Grid>
+            </TabItem>
+
+            <!-- ================= Настройки ================= -->
+            <TabItem Header="Настройки">
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="*"/>
+                        <RowDefinition Height="Auto"/>
+                    </Grid.RowDefinitions>
+                    <ScrollViewer Grid.Row="0" VerticalScrollBarVisibility="Auto" Padding="10">
+                        <StackPanel Margin="6,2">
+
+                        <!-- Внешний вид -->
+                        <TextBlock Text="Внешний вид" FontSize="17" FontWeight="SemiBold" Margin="6,0,0,8"/>
+                        <Border Background="{StaticResource PanelBg}"
+                                BorderBrush="{StaticResource BorderCol}" BorderThickness="1"
+                                CornerRadius="3" Padding="12" Margin="0,0,0,12">
+                            <StackPanel>
+                                <StackPanel Orientation="Horizontal" Margin="0,0,0,8">
+                                    <Ellipse x:Name="ThemeApplied" Width="8" Height="8" Fill="#FF43A047" Visibility="Collapsed" Margin="0,0,6,0" VerticalAlignment="Center"/>
+                                    <Ellipse x:Name="ThemeDirty" Width="8" Height="8" Fill="{StaticResource Accent}" Visibility="Collapsed" Margin="0,0,6,0" VerticalAlignment="Center"/>
+                                    <TextBlock Text="Тема:" VerticalAlignment="Center" Margin="0,0,8,0"/>
+                                    <ComboBox x:Name="SettingsThemeCombo" Width="140"
+                                              SelectionChanged="SettingsThemeCombo_SelectionChanged">
+                                        <ComboBoxItem Content="Системная"/>
+                                        <ComboBoxItem Content="Тёмная"/>
+                                        <ComboBoxItem Content="Светлая"/>
+                                    </ComboBox>
+                                </StackPanel>
+                                <StackPanel Orientation="Horizontal" Margin="0,0,0,8">
+                                    <Ellipse x:Name="LangApplied" Width="8" Height="8" Fill="#FF43A047" Visibility="Collapsed" Margin="0,0,6,0" VerticalAlignment="Center"/>
+                                    <Ellipse x:Name="LangDirty" Width="8" Height="8" Fill="{StaticResource Accent}" Visibility="Collapsed" Margin="0,0,6,0" VerticalAlignment="Center"/>
+                                    <TextBlock Text="Язык:" VerticalAlignment="Center" Margin="0,0,8,0"/>
+                                    <ComboBox x:Name="SettingsLangCombo" Width="140"
+                                              SelectionChanged="SettingsLangCombo_SelectionChanged">
+                                        <ComboBoxItem Content="Системный"/>
+                                        <ComboBoxItem Content="Русский"/>
+                                        <ComboBoxItem Content="English"/>
+                                    </ComboBox>
+                                </StackPanel>
+                                <StackPanel Orientation="Horizontal" Margin="0,2">
+                                    <Ellipse x:Name="MarksApplied" Width="8" Height="8" Fill="#FF43A047" Visibility="Collapsed" Margin="0,0,6,0" VerticalAlignment="Center"/>
+                                    <Ellipse x:Name="MarksDirty" Width="8" Height="8" Fill="{StaticResource Accent}" Visibility="Collapsed" Margin="0,0,6,0" VerticalAlignment="Center"/>
+                                    <CheckBox x:Name="SettingsMarks" Content="Метки ▣/◆"
+                                              Checked="SettingsMarks_Changed" Unchecked="SettingsMarks_Changed"/>
+                                </StackPanel>
+                            </StackPanel>
+                        </Border>
+
+                        <!-- Система -->
+                        <TextBlock Text="Система" FontSize="17" FontWeight="SemiBold" Margin="6,0,0,8"/>
+                        <Border Background="{StaticResource PanelBg}"
+                                BorderBrush="{StaticResource BorderCol}" BorderThickness="1"
+                                CornerRadius="3" Padding="12" Margin="0,0,0,12">
+                            <StackPanel>
+                                <StackPanel Orientation="Horizontal" Margin="0,2,0,10">
+                                    <Ellipse x:Name="AutostartApplied" Width="8" Height="8" Fill="#FF43A047" Visibility="Collapsed" Margin="0,0,6,0" VerticalAlignment="Center"/>
+                                    <Ellipse x:Name="AutostartDirty" Width="8" Height="8" Fill="{StaticResource Accent}" Visibility="Collapsed" Margin="0,0,6,0" VerticalAlignment="Center"/>
+                                    <CheckBox x:Name="SettingsAutostart" Content="Автозапуск с Windows"
+                                              Checked="SettingsAutostart_Changed" Unchecked="SettingsAutostart_Changed"/>
+                                </StackPanel>
+                                <Button x:Name="BtnSettingsOpenFolder" Content="Открыть папку"
+                                        HorizontalAlignment="Left" Padding="14,5"
+                                        Click="BtnSettingsOpenFolder_Click"/>
+                            </StackPanel>
+                        </Border>
+
+                        <!-- Журнал -->
+                        <TextBlock Text="Журнал" FontSize="17" FontWeight="SemiBold" Margin="6,0,0,8"/>
+                        <Border Background="{StaticResource PanelBg}"
+                                BorderBrush="{StaticResource BorderCol}" BorderThickness="1"
+                                CornerRadius="3" Padding="12" Margin="0,0,0,12">
+                            <StackPanel>
+                                <StackPanel Orientation="Horizontal" Margin="0,2,0,10">
+                                    <Ellipse x:Name="ShowLogApplied" Width="8" Height="8" Fill="#FF43A047" Visibility="Collapsed" Margin="0,0,6,0" VerticalAlignment="Center"/>
+                                    <Ellipse x:Name="ShowLogDirty" Width="8" Height="8" Fill="{StaticResource Accent}" Visibility="Collapsed" Margin="0,0,6,0" VerticalAlignment="Center"/>
+                                    <CheckBox x:Name="SettingsShowLog" Content="Отображать журнал"
+                                              Checked="SettingsShowLog_Changed" Unchecked="SettingsShowLog_Changed"/>
+                                </StackPanel>
+                                <Button x:Name="BtnSettingsOpenLog" Content="Открыть журнал"
+                                        HorizontalAlignment="Left" Padding="14,5" Margin="0,0,0,10"
+                                        Width="150" Click="BtnSettingsOpenLog_Click"/>
+                                <Button x:Name="BtnSettingsClearLog" Content="Очистить журнал"
+                                        HorizontalAlignment="Left" Padding="14,5" Width="150"
+                                        Click="BtnSettingsClearLog_Click"/>
+                            </StackPanel>
+                        </Border>
+
+                        </StackPanel>
+                    </ScrollViewer>
+
+                    <!-- Применить и О программе: закреплены у нижнего края вкладки -->
+                    <DockPanel Grid.Row="1" LastChildFill="False" VerticalAlignment="Bottom" Margin="10,6,10,10">
+                        <Button x:Name="BtnSettingsApply" Content="Применить" IsEnabled="False"
+                                DockPanel.Dock="Left" Padding="14,5" Click="SettingsApply_Click"/>
+                        <Button x:Name="BtnAbout" Content="О программе"
+                                DockPanel.Dock="Right" HorizontalAlignment="Right" Padding="14,5"
+                                Click="BtnAbout_Click"/>
+                    </DockPanel>
+                </Grid>
+            </TabItem>
+        </TabControl>
+
+        <!-- ============ Status bar ============ -->
+        <Border Grid.Row="1" Background="{StaticResource PanelBg}"
+                BorderBrush="{StaticResource BorderCol}" BorderThickness="0,1,0,0" Padding="14,7">
+            <DockPanel LastChildFill="False">
+                <TextBlock x:Name="StatusText" DockPanel.Dock="Left" Foreground="{StaticResource FgDim}"/>
+            </DockPanel>
+        </Border>
+    </Grid>
+</Window>

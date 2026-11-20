@@ -1,0 +1,539 @@
+using System;
+using System.Collections.Generic;
+using System.IO;
+using System.Threading;
+using System.Threading.Tasks;
+using System.Windows;
+using System.Windows.Forms;
+using Application = System.Windows.Application;
+
+namespace MonitorPresets
+{
+    public partial class App : Application
+    {
+        // Пункты, которые реально применены («Применить»). Общие для пересоздаваемого окна.
+        public static HashSet<string> AppliedSettings = new HashSet<string>();
+
+        const string MutexName = "DesktopSchematics_Mutex";
+        const string WakeName = "DesktopSchematics_Wake";
+
+        private NotifyIcon tray;
+        private ContextMenuStrip trayMenu;
+        private Mutex mutex;
+        private EventWaitHandle wake;
+        private Task wakeTask;
+        private volatile bool running = true;
+        private bool trayApplying;
+        private ToolStripMenuItem exitItem;
+        private ToolStripMenuItem themeItem;
+        private ToolStripMenuItem langItem;
+
+        void App_Startup(object sender, StartupEventArgs e)
+        {
+            ApplyResources();
+            bool createdNew;
+            mutex = new Mutex(true, MutexName, out createdNew);
+            if (!createdNew)
+            {
+                // Второй запуск: просим первый экземпляр показать своё окно.
+                try
+                {
+                    using (EventWaitHandle ev = EventWaitHandle.OpenExisting(WakeName))
+                        ev.Set();
+                }
+                catch (Exception ex) { Log.Write("wake signal error: " + ex.Message); }
+                mutex.Dispose();
+                mutex = null;
+                Shutdown();
+                return;
+            }
+
+            wake = new EventWaitHandle(false, EventResetMode.AutoReset, WakeName);
+            this.DispatcherUnhandledException += OnUnhandled;
+            Log.Write("=== app started ===");
+            List<string> hotkeyFailures = HotkeyManager.Init(delegate(HotkeyBinding b)
+            {
+                ApplyBinding(HotkeyStore.PresetOf(b), HotkeyStore.IconOf(b),
+                             Loc.T("Горячая клавиша") + ": " + b.combo, HotkeyStatus);
+            });
+            CreateTray();
+            ShowMain();
+            // Системные события идут через тот же путь применения, что и клавиши.
+            try
+            {
+                EventManager.Init(delegate(EventBinding b)
+                {
+                    string type = b.type;
+                    string presetName = EventStore.PresetOf(b);
+                    string icons = EventStore.IconOf(b);
+                    string param = b.param ?? "";
+                    string label = Loc.T("Событие") + ": " + EventStore.TypeName(type);
+                    bool ok = ApplyBinding(presetName, icons, label, null);
+                    EventStoreData data = EventStore.Load();
+                    string result = ok ? Loc.T("Применено") : Loc.T("Не удалось");
+                    bool duplicate = false;
+                    if (data.history.Count > 0)
+                    {
+                        EventRecord last = data.history[data.history.Count - 1];
+                        duplicate = last.Type == type && last.Preset == presetName && last.Param == param && last.Result == result;
+                    }
+                    if (!duplicate)
+                    {
+                        data.history.Add(new EventRecord
+                        {
+                            Time = DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss"),
+                            Type = type,
+                            Preset = presetName,
+                            Param = param,
+                            Result = result
+                        });
+                    }
+                    EventStore.Save(data.rules, data.history);
+                    Log.Write("event fired: " + type + " -> " + presetName);
+                    try
+                    {
+                        MainWindow w = Application.Current.MainWindow as MainWindow;
+                        if (w != null) w.RefreshEventsPublic();
+                    }
+                    catch (Exception ex) { Log.Write("events refresh error: " + ex.Message); }
+                });
+            }
+            catch (Exception ex) { Log.Write("events init error: " + ex); }
+            // Окно создано — показываем комбинации, занятые при запуске.
+            if (hotkeyFailures.Count > 0)
+            {
+                string msg = Loc.T("Не удалось зарегистрировать: ") + string.Join(", ", hotkeyFailures.ToArray());
+                HotkeyStatus(msg);
+                try
+                {
+                    MainWindow w = Application.Current.MainWindow as MainWindow;
+                    if (w != null) w.LogUiExternal(msg);
+                }
+                catch (Exception ex) { Log.Write("hotkey startup status error: " + ex.Message); }
+            }
+            wakeTask = Task.Run(delegate
+            {
+                while (running)
+                {
+                    if (!wake.WaitOne(1000)) continue;
+                    if (!running) return;
+                    try { Dispatcher.Invoke(delegate { ShowMain(); }); }
+                    catch (Exception ex) { Log.Write("wake dispatch error: " + ex.Message); }
+                }
+            });
+        }
+
+        // Общий путь применения привязки: горячие клавиши и системные события
+        // вызывают один и тот же метод. preset/icons — уже извлечённые из
+        // привязки имена ("-" = не выбрано, "fromPreset" = значки из пресета).
+        public static bool ApplyBinding(string preset, string icons, string sourceLabel, Action<string> status)
+        {
+            string presetName = string.IsNullOrEmpty(preset) ? "-" : preset;
+            string iconName = string.IsNullOrEmpty(icons) ? "-" : icons;
+            Preset found = null;
+            if (presetName != "-")
+            {
+                foreach (Preset pr in PresetStore.LoadAll())
+                    if (string.Equals(pr.name, presetName, StringComparison.Ordinal)) { found = pr; break; }
+                if (found == null)
+                {
+                    Log.Write("Preset not found: " + presetName);
+                    if (status != null) status(Loc.T("Пресет не найден") + ": " + presetName);
+                    return false;
+                }
+            }
+            if (iconName == "fromPreset" && found == null)
+            {
+                if (status != null) status(Loc.T("Сначала выберите пресет"));
+                return false;
+            }
+            if (found == null && iconName == "-")
+            {
+                if (status != null) status(Loc.T("Выберите пресет или значки"));
+                return false;
+            }
+            string layout = null;
+            if (iconName != "-" && iconName != "fromPreset")
+            {
+                if (!IconLayoutStore.List().Contains(iconName))
+                {
+                    if (status != null) status(Loc.T("Раскладка значков не найдена") + ": " + iconName);
+                    return false;
+                }
+                layout = iconName;
+            }
+            if (!ApplyPresetInBackground(found, sourceLabel, iconName == "fromPreset", layout, null))
+            {
+                Log.Write("apply binding skipped (busy): " + sourceLabel);
+                if (status != null) status(Loc.T("Применение уже выполняется, подождите."));
+                return false;
+            }
+            string msg = sourceLabel;
+            if (presetName != "-") msg += " -> " + presetName;
+            if (iconName != "-") msg += " + " + (iconName == "fromPreset" ? Loc.T("Из пресета") : iconName);
+            if (status != null) status(msg);
+            return true;
+        }
+
+        // Один фоновый путь применения пресета для окна, трея и горячих клавиш.
+        // Один Interlocked-флаг не даёт двум входам запустить ApplyPreset одновременно.
+        static int applyingFlag;
+
+        public static bool ApplyPresetInBackground(Preset p, string source, bool withIcons, Action<string> onFinished)
+        {
+            return ApplyPresetInBackground(p, source, withIcons, null, onFinished);
+        }
+
+        // iconLayout — явная раскладка из библиотеки; загружается после пресета.
+        // Если пресета нет (p == null), применяются только значки.
+        public static bool ApplyPresetInBackground(Preset p, string source, bool withIcons,
+                                                   string iconLayout, Action<string> onFinished)
+        {
+            if (p == null && string.IsNullOrEmpty(iconLayout)) return false;
+            if (Interlocked.CompareExchange(ref applyingFlag, 1, 0) != 0)
+            {
+                Log.Write("apply already running, skipped source=" + source);
+                return false;
+            }
+            // Гасим события до запуска ApplyPreset: иначе смена мониторов
+            // вызовет новое событие и зациклит применение.
+            EventManager.SetApplying(true);
+            Log.Write("apply from " + source + ": " + (p == null ? iconLayout : p.name));
+            Task.Run(delegate
+            {
+                string result = "";
+                try
+                {
+                    if (p != null)
+                    {
+                        // Снимок на UI-потоке: фон не должен зависеть от изменений интерфейса.
+                        var ap = new Preset
+                        {
+                            name = p.name, created = p.created, extendFirst = p.extendFirst,
+                            desktopok = withIcons, iconLayout = p.iconLayout,
+                            monitors = new List<MonitorRef>()
+                        };
+                        foreach (MonitorRef m in p.monitors)
+                            ap.monitors.Add(new MonitorRef
+                            {
+                                name = m.name, shortId = m.shortId, monitorId = m.monitorId,
+                                summary = m.summary, enabled = m.enabled, primary = m.primary
+                            });
+                        result = MonitorService.ApplyPreset(ap);
+                    }
+                    if (!string.IsNullOrEmpty(iconLayout))
+                    {
+                        IconLayoutStore.Load(iconLayout);
+                        if (result.Length > 0) result += " → ";
+                        result += "DesktopOK icons: " + iconLayout;
+                    }
+                }
+                catch (Exception ex)
+                {
+                    Log.Write("ApplyPreset error: " + ex);
+                    result = "ОШИБКА: " + ex.Message;
+                }
+                finally
+                {
+                    Interlocked.Exchange(ref applyingFlag, 0);
+                    EventManager.SetApplying(false);
+                    if (onFinished != null)
+                    {
+                        try { Application.Current.Dispatcher.Invoke(delegate { onFinished(result); }); }
+                        catch (Exception ex) { Log.Write("apply callback error: " + ex); }
+                    }
+                }
+            });
+            return true;
+        }
+
+        // Статус от горячей клавиши: окно может быть в трее, тогда просто пишем в лог.
+        public static void HotkeyStatus(string message)
+        {
+            try
+            {
+                Application app = Application.Current;
+                if (app == null) return;
+                MainWindow w = app.MainWindow as MainWindow;
+                if (w != null) w.SetStatusExternal(message);
+            }
+            catch (Exception ex) { Log.Write("hotkey status error: " + ex.Message); }
+        }
+
+        // Тема и язык задаются настройками. При смене пересоздаём окно: все кисти
+        // в XAML — StaticResource, поэтому старое окно не перекрасилось бы.
+        public static void ApplyResources()
+        {
+            Application app = Application.Current;
+            if (app == null) return;
+            app.Resources.MergedDictionaries.Clear();
+            string src = AppSettings.EffectiveTheme == "light" ? "Themes/Light.xaml" : "Themes/Dark.xaml";
+            app.Resources.MergedDictionaries.Add(new ResourceDictionary { Source = new Uri(src, UriKind.Relative) });
+        }
+
+        public void SwitchTheme()
+        {
+            AppSettings.Theme = AppSettings.Theme == "light" ? "dark" : "light";
+            ApplyResources();
+            RebuildUi();
+        }
+
+        public void SwitchLang()
+        {
+            AppSettings.Lang = AppSettings.English ? "ru" : "en";
+            RebuildUi();
+        }
+
+        // Публичная обёртка для отложенного применения настроек из MainWindow.
+        // Логика RebuildUi() (включая восстановление MainTabs.SelectedIndex) не меняется.
+        public void RebuildUiPublic() { RebuildUi(); }
+
+        void RebuildUi()
+        {
+            App w = this;
+            MainWindow old = w.MainWindow as MainWindow;
+            // Сохраняем открытую вкладку: окно пересоздаётся полностью.
+            int idx = (old != null) ? old.MainTabs.SelectedIndex : -1;
+            if (old != null) old.Close();
+            w.ShowMain();
+            MainWindow current = w.MainWindow as MainWindow;
+            if (current != null && idx >= 0 && current.MainTabs.Items.Count > 0)
+                current.MainTabs.SelectedIndex = Math.Min(idx, current.MainTabs.Items.Count - 1);
+            if (trayMenu != null) UpdateTrayText();
+        }
+
+        void UpdateTrayText()
+        {
+            if (themeItem != null)
+                themeItem.Text = AppSettings.Theme == "light" ? Loc.T("Тема: светлая") : Loc.T("Тема: тёмная");
+            if (langItem != null)
+                langItem.Text = AppSettings.English ? Loc.T("Язык: English") : Loc.T("Язык: русский");
+            if (exitItem != null) exitItem.Text = Loc.T("Выход");
+            // Пункт «Открыть» — первый в меню.
+            if (trayMenu != null && trayMenu.Items.Count > 0) trayMenu.Items[0].Text = Loc.T("Открыть");
+        }
+
+        void OnUnhandled(object sender, System.Windows.Threading.DispatcherUnhandledExceptionEventArgs e)
+        {
+            Log.Write("FATAL: " + e.Exception);
+            string logPath = Path.Combine(Path.GetTempPath(), "DesktopSchematics.log");
+            System.Windows.MessageBox.Show(
+                "Произошла непредвиденная ошибка. Подробности записаны в лог:\n" + logPath,
+                "Ошибка Desktop Schematics", MessageBoxButton.OK, MessageBoxImage.Error);
+            e.Handled = true;
+        }
+
+        public void ShowMain()
+        {
+            MainWindow w = MainWindow as MainWindow;
+            if (w == null || !w.IsLoaded)
+            {
+                w = new MainWindow();
+                MainWindow = w;
+                w.Show();
+            }
+            else
+            {
+                w.Show();
+                if (w.WindowState == WindowState.Minimized) w.WindowState = WindowState.Normal;
+                w.Activate();
+            }
+        }
+
+        void CreateTray()
+        {
+            tray = new NotifyIcon();
+            try
+            {
+                var stream = Application.GetResourceStream(new Uri("pack://application:,,,/appicon.ico"));
+                if (stream != null) tray.Icon = new System.Drawing.Icon(stream.Stream);
+                else tray.Icon = System.Drawing.SystemIcons.Application;
+            }
+            catch (Exception ex)
+            {
+                Log.Write("tray icon error: " + ex.Message);
+                tray.Icon = System.Drawing.SystemIcons.Application;
+            }
+            tray.Text = "Desktop Schematics";
+            tray.Visible = true;
+            tray.DoubleClick += delegate { ShowMain(); };
+
+            trayMenu = new ContextMenuStrip();
+            ApplyTrayColors();
+            trayMenu.Items.Add(MakeItem(Loc.T("Открыть"), delegate { ShowMain(); }));
+            trayMenu.Items.Add(new ToolStripSeparator());
+            themeItem = MakeItem("Тема", delegate { SwitchTheme(); });
+            langItem = MakeItem("Язык", delegate { SwitchLang(); });
+            trayMenu.Items.Add(themeItem);
+            trayMenu.Items.Add(langItem);
+            trayMenu.Items.Add(new ToolStripSeparator());
+            exitItem = MakeItem(Loc.T("Выход"), delegate
+            {
+                tray.Visible = false;
+                Log.Write("=== exit (tray) ===");
+                Shutdown();
+            });
+            trayMenu.Items.Add(exitItem);
+            UpdateTrayText();
+
+            trayMenu.Opening += delegate
+            {
+                ApplyTrayColors();
+                UpdateTrayText();
+                // Удаляем только динамические пункты с пресетами: всё между
+                // разделителем после «Открыть» и пунктом «Тема».
+                int themeIdx = trayMenu.Items.IndexOf(themeItem);
+                for (int i = themeIdx - 1; i >= 2; i--)
+                {
+                    ToolStripItem old = trayMenu.Items[i];
+                    trayMenu.Items.RemoveAt(i);
+                    old.Dispose();
+                }
+
+                var presets = PresetStore.LoadAll();
+                int idx = 2;
+                if (presets.Count == 0)
+                {
+                    trayMenu.Items.Insert(idx++, MakeItem(AppSettings.English ? "(no presets)" : "(нет пресетов)", null, false));
+                }
+                else
+                {
+                    foreach (Preset pr in presets)
+                    {
+                        string prName = pr.name;
+                        trayMenu.Items.Insert(idx++, MakeItem(prName, delegate
+                        {
+                            if (trayApplying) { Log.Write("tray apply уже выполняется"); return; }
+                            Preset p = PresetStore.LoadAll().Find(x => x.name == prName);
+                            if (p == null) return;
+                            trayApplying = true;
+                            if (!ApplyPresetInBackground(p, "tray", false, delegate(string result) { trayApplying = false; }))
+                            {
+                                trayApplying = false;
+                                Log.Write("tray apply skipped: " + p.name);
+                            }
+                        }));
+                    }
+                }
+                trayMenu.Items.Insert(idx++, new ToolStripSeparator());
+            };
+            tray.ContextMenuStrip = trayMenu;
+        }
+
+        void ApplyTrayColors()
+        {
+            bool light = AppSettings.Theme == "light";
+            trayMenu.BackColor = light ? System.Drawing.Color.FromArgb(0xF3, 0xF3, 0xF5)
+                                        : System.Drawing.Color.FromArgb(0x1E, 0x1E, 0x20);
+            trayMenu.ForeColor = light ? System.Drawing.Color.FromArgb(0x1E, 0x1E, 0x22)
+                                        : System.Drawing.Color.FromArgb(0xE1, 0xE1, 0xE1);
+            trayMenu.Renderer = light
+                ? (ToolStripProfessionalRenderer)new ToolStripProfessionalRenderer(new LightColors())
+                : new DarkMenuRenderer();
+        }
+
+        static ToolStripMenuItem MakeItem(string text, EventHandler click, bool enabled = true)
+        {
+            var item = new ToolStripMenuItem(text);
+            item.Enabled = enabled;
+            if (click != null) item.Click += click;
+            return item;
+        }
+
+        // Тёмные цвета для системного (WinForms) меню трея.
+        class DarkColors : ProfessionalColorTable
+        {
+            static readonly System.Drawing.Color Bg = System.Drawing.Color.FromArgb(0x1E, 0x1E, 0x20);
+            static readonly System.Drawing.Color Hover = System.Drawing.Color.FromArgb(0x3E, 0x3E, 0x42);
+            static readonly System.Drawing.Color Down = System.Drawing.Color.FromArgb(0x5A, 0x5A, 0x62);
+            static readonly System.Drawing.Color Edge = System.Drawing.Color.FromArgb(0x5F, 0x5F, 0x64);
+
+            public override System.Drawing.Color MenuStripGradientBegin { get { return Bg; } }
+            public override System.Drawing.Color MenuStripGradientEnd { get { return Bg; } }
+            public override System.Drawing.Color ToolStripDropDownBackground { get { return Bg; } }
+            public override System.Drawing.Color MenuItemSelected { get { return Hover; } }
+            public override System.Drawing.Color MenuItemSelectedGradientBegin { get { return Hover; } }
+            public override System.Drawing.Color MenuItemSelectedGradientEnd { get { return Hover; } }
+            public override System.Drawing.Color MenuItemPressedGradientBegin { get { return Down; } }
+            public override System.Drawing.Color MenuItemPressedGradientEnd { get { return Down; } }
+            public override System.Drawing.Color MenuBorder { get { return Edge; } }
+            public override System.Drawing.Color SeparatorLight { get { return Edge; } }
+            public override System.Drawing.Color SeparatorDark { get { return Edge; } }
+            public override System.Drawing.Color ImageMarginGradientBegin { get { return Bg; } }
+            public override System.Drawing.Color ImageMarginGradientMiddle { get { return Bg; } }
+            public override System.Drawing.Color ImageMarginGradientEnd { get { return Bg; } }
+        }
+
+        // Собственный рендерер: стандартный ProfessionalRenderer красит
+        // выделенный разделитель/пункт в системный (оранжевый) цвет, который
+        // не подходит тёмной теме. Рисуем фон сами.
+        class DarkMenuRenderer : ToolStripProfessionalRenderer
+        {
+            public DarkMenuRenderer() : base(new DarkColors())
+            {
+                RoundedEdges = false;
+            }
+
+            protected override void OnRenderMenuItemBackground(ToolStripItemRenderEventArgs e)
+            {
+                if (e.Item.Selected || e.Item.Pressed)
+                {
+                    System.Drawing.Color col = e.Item.Pressed
+                        ? System.Drawing.Color.FromArgb(0x5A, 0x5A, 0x62)
+                        : System.Drawing.Color.FromArgb(0x3E, 0x3E, 0x42);
+                    using (System.Drawing.SolidBrush brush = new System.Drawing.SolidBrush(col))
+                        e.Graphics.FillRectangle(brush, new System.Drawing.Rectangle(System.Drawing.Point.Empty, e.Item.Size));
+                    return;
+                }
+                base.OnRenderMenuItemBackground(e);
+            }
+        }
+
+        // Светлые цвета для системного (WinForms) меню трея.
+        class LightColors : ProfessionalColorTable
+        {
+            static readonly System.Drawing.Color Bg = System.Drawing.Color.FromArgb(0xF3, 0xF3, 0xF5);
+            static readonly System.Drawing.Color Hover = System.Drawing.Color.FromArgb(0xD2, 0xD2, 0xD8);
+            static readonly System.Drawing.Color Down = System.Drawing.Color.FromArgb(0xC4, 0xC4, 0xCC);
+            static readonly System.Drawing.Color Edge = System.Drawing.Color.FromArgb(0xB0, 0xB0, 0xB8);
+
+            public override System.Drawing.Color MenuStripGradientBegin { get { return Bg; } }
+            public override System.Drawing.Color MenuStripGradientEnd { get { return Bg; } }
+            public override System.Drawing.Color ToolStripDropDownBackground { get { return Bg; } }
+            public override System.Drawing.Color MenuItemSelected { get { return Hover; } }
+            public override System.Drawing.Color MenuItemSelectedGradientBegin { get { return Hover; } }
+            public override System.Drawing.Color MenuItemSelectedGradientEnd { get { return Hover; } }
+            public override System.Drawing.Color MenuItemPressedGradientBegin { get { return Down; } }
+            public override System.Drawing.Color MenuItemPressedGradientEnd { get { return Down; } }
+            public override System.Drawing.Color MenuBorder { get { return Edge; } }
+            public override System.Drawing.Color SeparatorLight { get { return Edge; } }
+            public override System.Drawing.Color SeparatorDark { get { return Edge; } }
+            public override System.Drawing.Color ImageMarginGradientBegin { get { return Bg; } }
+            public override System.Drawing.Color ImageMarginGradientMiddle { get { return Bg; } }
+            public override System.Drawing.Color ImageMarginGradientEnd { get { return Bg; } }
+        }
+
+        protected override void OnExit(ExitEventArgs e)
+        {
+            running = false;
+            try { if (wake != null) wake.Set(); } catch { }
+            try { if (wakeTask != null) wakeTask.Wait(1000); } catch { }
+            if (tray != null)
+            {
+                try { tray.Visible = false; } catch { }
+                tray.Dispose();
+            }
+            if (trayMenu != null) trayMenu.Dispose();
+            EventManager.Dispose();
+            HotkeyManager.Dispose();
+            if (wake != null) wake.Dispose();
+            if (mutex != null)
+            {
+                try { mutex.ReleaseMutex(); } catch { }
+                mutex.Dispose();
+            }
+            Log.Write("=== exit ===");
+            base.OnExit(e);
+        }
+    }
+}
