@@ -29,15 +29,21 @@ namespace MonitorPresets
         bool dragging;
         double compareMenuWidth;
         TextBlock captionText, dateText;
-        string originalName, originalCategory;
+        string originalName, originalCategory, originalDisplayName;
 
         // Пункт меню сравнения: имя из вкладки и путь к его снимку.
         class CompareShot
         {
             public string Name { get; set; }
+            public string DisplayName { get; set; }
             public string Path { get; set; }
             public string Category { get; set; }
-            public CompareShot(string name, string path) { Name = name; Path = path; }
+            public CompareShot(string name, string path)
+            {
+                Name = name;
+                DisplayName = name;
+                Path = path;
+            }
         }
 
         public ShotViewer(string path, string presetName, List<CfgMonitor> monitors)
@@ -46,7 +52,10 @@ namespace MonitorPresets
             originalName = presetName;
             string dir = Path.GetDirectoryName(path) ?? "";
             originalCategory = string.Equals(dir, IconLayoutStore.Dir, StringComparison.OrdinalIgnoreCase)
-                ? Loc.T("Значки") : Loc.T("Пресеты");
+                ? Loc.T("Значки")
+                : string.Equals(dir, WindowLayoutStore.Dir, StringComparison.OrdinalIgnoreCase)
+                    ? Loc.T("Окна") : Loc.T("Пресеты");
+            originalDisplayName = DisplayOf(originalCategory, presetName);
             Title = "Снимок рабочего стола — " + presetName;
             Background = (Brush)FindResource("WindowBg");
             Icon = new BitmapImage(new Uri("pack://application:,,,/appicon.ico"));
@@ -236,7 +245,7 @@ namespace MonitorPresets
                 Content = "Сравнить…",
                 Margin = new Thickness(0, 0, 8, 0),
                 Padding = new Thickness(10, 4, 10, 4),
-                ToolTip = "Выбрать снимок пресета или раскладки значков для сравнения"
+                ToolTip = Loc.T("Выбрать снимок пресета, раскладки значков или окон для сравнения")
             };
             compareBtn.Click += Compare_Click;
             Grid.SetColumn(compareBtn, 5);
@@ -330,13 +339,28 @@ namespace MonitorPresets
             if (Owner is MainWindow) (Owner as MainWindow).SetStatusExternal(Loc.T(text));
         }
 
-        // Дата последнего изменения пресета или раскладки значков.
+        // Имя с меткой той вкладки, из которой открыт снимок. Метка только для UI.
+        static string DisplayOf(string category, string name)
+        {
+            if (string.Equals(category, Loc.T("Значки"), StringComparison.OrdinalIgnoreCase))
+                return NameMarks.IconName(name);
+            if (string.Equals(category, Loc.T("Окна"), StringComparison.OrdinalIgnoreCase))
+                return NameMarks.WindowName(name);
+            return NameMarks.PresetName(name);
+        }
+
+        // Дата последнего изменения пресета, раскладки значков или окон.
         static string ModifiedAt(string category, string name)
         {
             try
             {
-                string path = string.Equals(category, Loc.T("Значки"), StringComparison.OrdinalIgnoreCase)
-                    ? IconLayoutStore.PathOf(name) : PresetStore.PathOf(name);
+                string path;
+                if (string.Equals(category, Loc.T("Значки"), StringComparison.OrdinalIgnoreCase))
+                    path = IconLayoutStore.PathOf(name);
+                else if (string.Equals(category, Loc.T("Окна"), StringComparison.OrdinalIgnoreCase))
+                    path = WindowLayoutStore.Path;
+                else
+                    path = PresetStore.PathOf(name);
                 return File.Exists(path) ? File.GetLastWriteTime(path).ToString("dd.MM.yyyy HH:mm") : "";
             }
             catch { return ""; }
@@ -350,6 +374,7 @@ namespace MonitorPresets
             var menu = NewCompareMenu(btn);
             menu.Items.Add(BuildCompareGroup(Loc.T("Пресеты"), PresetShots()));
             menu.Items.Add(BuildCompareGroup(Loc.T("Значки"), IconShots()));
+            menu.Items.Add(BuildCompareGroup(Loc.T("Окна"), WindowShots()));
             menu.IsOpen = true;
         }
 
@@ -363,7 +388,7 @@ namespace MonitorPresets
             };
         }
 
-        // Вложенное подменю открывается при наведении на пункт «Пресеты» / «Значки».
+        // Вложенное подменю открывается при наведении на пункт «Пресеты» / «Значки» / «Окна».
         MenuItem BuildCompareGroup(string header, List<CompareShot> shots)
         {
             var group = new MenuItem { Header = header, Width = compareMenuWidth };
@@ -380,7 +405,8 @@ namespace MonitorPresets
             foreach (CompareShot s in shots)
             {
                 s.Category = header;
-                var item = new MenuItem { Header = s.Name, Tag = s, Width = compareMenuWidth };
+                string label = string.IsNullOrEmpty(s.DisplayName) ? s.Name : s.DisplayName;
+                var item = new MenuItem { Header = label, Tag = s, Width = compareMenuWidth };
                 item.Click += CompareShot_Click;
                 group.Items.Add(item);
             }
@@ -396,7 +422,11 @@ namespace MonitorPresets
                 foreach (Preset p in PresetStore.LoadAll())
                 {
                     string path = DesktopCapture.PathOf(p.name);
-                    if (File.Exists(path)) res.Add(new CompareShot(p.name, path));
+                    if (File.Exists(path))
+                        res.Add(new CompareShot(p.name, path)
+                        {
+                            DisplayName = NameMarks.PresetName(p.name)
+                        });
                 }
             }
             catch (Exception ex) { Log.Write("compare preset list: " + ex); }
@@ -412,10 +442,34 @@ namespace MonitorPresets
                 foreach (string name in IconLayoutStore.List())
                 {
                     string path = IconLayoutStore.ShotPathOf(name);
-                    if (File.Exists(path)) res.Add(new CompareShot(name, path));
+                    if (File.Exists(path))
+                        res.Add(new CompareShot(name, path)
+                        {
+                            DisplayName = NameMarks.IconName(name)
+                        });
                 }
             }
             catch (Exception ex) { Log.Write("compare icon list: " + ex); }
+            return res;
+        }
+
+        // Снимки раскладок вкладки «Окна».
+        static List<CompareShot> WindowShots()
+        {
+            var res = new List<CompareShot>();
+            try
+            {
+                foreach (string name in WindowLayoutStore.List())
+                {
+                    string path = WindowLayoutStore.ShotPathOf(name);
+                    if (File.Exists(path))
+                        res.Add(new CompareShot(name, path)
+                        {
+                            DisplayName = NameMarks.WindowName(name)
+                        });
+                }
+            }
+            catch (Exception ex) { Log.Write("compare window list: " + ex); }
             return res;
         }
 
@@ -444,9 +498,10 @@ namespace MonitorPresets
                 diffCheck.IsEnabled = true;
                 diffCheck.IsChecked = false;
                 diff = null;
-                string pair = originalCategory + " — " + originalName + "  ⇄  " +
+                string shotName = string.IsNullOrEmpty(shot.DisplayName) ? shot.Name : shot.DisplayName;
+                string pair = originalCategory + " — " + originalDisplayName + "  ⇄  " +
                     (string.IsNullOrEmpty(shot.Category) ? Loc.T("Снимок") : shot.Category) +
-                    " — " + shot.Name;
+                    " — " + shotName;
                 captionText.Text = pair;
                 dateText.Text = ModifiedAt(originalCategory, originalName) + "  ⇄  " +
                                 ModifiedAt(shot.Category, shot.Name);

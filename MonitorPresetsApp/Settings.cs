@@ -114,7 +114,7 @@ namespace MonitorPresets
         }
     }
 
-    // Настройки интерфейса в отдельном файле: метки ▣/◆ и отображение журнала.
+    // Настройки интерфейса в отдельном файле: метки ▣/◆/◧ и отображение журнала.
     // Отдельный файл не ломает формат пресетов и не зависит от языковых настроек.
     public static class AppUiSettings
     {
@@ -306,7 +306,7 @@ namespace MonitorPresets
             { "Границы", "Bounds" },
             { "Копировать", "Copy" },
             { "Сравнить…", "Compare…" },
-            { "Выбрать снимок пресета или раскладки значков для сравнения", "Choose a preset or icon layout screenshot to compare" },
+            { "Выбрать снимок пресета, раскладки значков или окон для сравнения", "Choose a preset, icon or window layout screenshot to compare" },
             { "Нет сохранённых снимков", "No saved screenshots" },
             { "Второй снимок загружен: ", "Second screenshot loaded: " },
             { "Сравнение: ", "Comparison: " },
@@ -467,7 +467,7 @@ namespace MonitorPresets
             // Вкладка «Настройки» (Task 2).
             { "Настройки", "Settings" },
             { "Программа", "Program" },
-            { "Метки ▣/◆", "Marks ▣/◆" },
+            { "Метки ▣/◆/◧", "Marks ▣/◆/◧" },
             { "Открыть папку", "Open folder" },
             { "Открыть журнал", "Open log" },
             { "Показать журнал", "Show log" },

@@ -712,7 +712,7 @@
                                 <StackPanel Orientation="Horizontal" Margin="0,2">
                                     <Ellipse x:Name="MarksApplied" Width="8" Height="8" Fill="#FF43A047" Visibility="Collapsed" Margin="0,0,6,0" VerticalAlignment="Center"/>
                                     <Ellipse x:Name="MarksDirty" Width="8" Height="8" Fill="{StaticResource Accent}" Visibility="Collapsed" Margin="0,0,6,0" VerticalAlignment="Center"/>
-                                    <CheckBox x:Name="SettingsMarks" Content="Метки ▣/◆"
+                                    <CheckBox x:Name="SettingsMarks" Content="Метки ▣/◆/◧"
                                               Checked="SettingsMarks_Changed" Unchecked="SettingsMarks_Changed"/>
                                 </StackPanel>
                             </StackPanel>
