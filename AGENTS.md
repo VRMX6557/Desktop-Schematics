@@ -1,4 +1,4 @@
-# AGENTS.md — проект Desktop Schematics / MonitorPresetsApp
+# AGENTS.md — проект Desktop Schematics
 
 Этот файл дополняет глобальный `C:\Users\VRMX\.config\opencode\AGENTS.md` и описывает
 только особенности данного проекта. При конфликте приоритет у явных указаний
@@ -8,7 +8,7 @@
 
 Графическая утилита для пресетов мониторов, значков, раскладок окон и событий.
 Код — WPF / C# 5 / .NET Framework 4.8, классический (не SDK-стиля) проект
-`MonitorPresetsApp\MonitorPresets.csproj`. Работает поверх внешних утилит
+`Desktop Schematics\MonitorPresets.csproj`. Работает поверх внешних утилит
 `MultiMonitorTool.exe`, `DesktopOK.exe` (лежат в этой папке). Готовый билд —
 `bin\Desktop Schematics.exe`; live-приложение называется «Desktop Schematics».
 Подробное описание возможностей — в `README_DesktopSchematics.txt`.
@@ -21,7 +21,7 @@
 
 ## Структура
 
-- `MonitorPresetsApp\` — исходники (WPF-проект).
+- `Desktop Schematics\` — исходники (WPF-проект).
   - `Settings.cs` — локализация (`Loc.En`), метки имён `NameMarks`
     (`▣` пресет, `◆` значки, `◧` раскладки окон), `AppUiSettings`.
   - `Services.cs` — `Tools` (Root, SafeName, WriteTextAtomic, LoadNames…).
@@ -46,7 +46,7 @@
 Проект классический, C# 5 (без синтаксиса C# 6+), AnyCPU, `Prefer32Bit=false`:
 
 ```
-MSBuild.exe MonitorPresetsApp\MonitorPresets.csproj /p:FrameworkPathOverride="<папка>\refs" /p:TargetFrameworkVersion=v4.8
+MSBuild.exe "Desktop Schematics\MonitorPresets.csproj" /p:FrameworkPathOverride="<папка>\refs" /p:TargetFrameworkVersion=v4.8
 ```
 
 Скрипт-обёртка: `C:\Users\VRMX\AppData\Local\Temp\opencode\build_task12.ps1`.

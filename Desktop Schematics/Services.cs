@@ -53,7 +53,7 @@ namespace MonitorPresets
     // ============================ Tools paths ============================
     public static class Tools
     {
-        // exe может лежать как в корне Tools, так и в подпапке MonitorPresetsApp —
+        // exe может лежать как в корне Tools, так и в подпапке Desktop Schematics —
         // ищем каталог с инструментами/пресетами вверх по дереву.
         public static readonly string Root = DetectRoot();
 

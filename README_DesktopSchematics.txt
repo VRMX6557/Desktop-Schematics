@@ -87,7 +87,7 @@ presets.settings.json.
 ------
 Проект классический (не SDK-стиля), собирается MSBuild для .NET Framework 4.8:
 
-  cd MonitorPresetsApp
+  cd "Desktop Schematics"
   MSBuild.exe MonitorPresets.csproj /p:FrameworkPathOverride="<папка>\refs" ^
       /p:TargetFrameworkVersion=v4.8
 
