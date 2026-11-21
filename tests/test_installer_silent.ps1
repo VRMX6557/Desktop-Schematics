@@ -5,7 +5,7 @@ $exe = Join-Path $root 'Desktop Schematics.exe'
 $pv = (Get-Item -LiteralPath $exe).VersionInfo.ProductVersion
 if ([string]::IsNullOrWhiteSpace($pv)) { $pv = '0.0.1 Beta' }
 $suffix = ($pv.Trim() -replace '\s+','-').ToLowerInvariant()
-$setup = Join-Path $root ('installer\Output\desktopschematics_' + $suffix + '_setup.exe')
+$setup = Join-Path $root ('installer\Output\DS_' + $suffix + '_setup.exe')
 $test = Join-Path $env:TEMP ('ds_installer_test_' + [guid]::NewGuid().ToString('N'))
 $files = @(
   'Desktop Schematics.exe', 'MultiMonitorTool.exe', 'DesktopOK.exe',

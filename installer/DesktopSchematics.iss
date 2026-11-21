@@ -22,7 +22,7 @@ UninstallDisplayIcon={app}\Desktop Schematics.exe
 SetupIconFile=Desktop Schematics\appicon.ico
 SourceDir=..
 OutputDir=installer\Output
-OutputBaseFilename=desktopschematics_{#SetupSuffix}_setup
+OutputBaseFilename=DS_{#SetupSuffix}_setup
 Compression=lzma2
 SolidCompression=yes
 

@@ -13,8 +13,8 @@ $exe=Join-Path $root 'Desktop Schematics.exe'
 $pv=(Get-Item -LiteralPath $exe).VersionInfo.ProductVersion
 if ([string]::IsNullOrWhiteSpace($pv)) { $pv='0.0.1 Beta' }
 $suffix=($pv.Trim() -replace '\s+','-').ToLowerInvariant()
-$setup=Join-Path $dir ('Output\desktopschematics_' + $suffix + '_setup.exe')
-$oldSetup=Join-Path $dir 'Output\desktopschematics_setup.exe'
+$setup=Join-Path $dir ('Output\DS_' + $suffix + '_setup.exe')
+$oldSetup=Join-Path $dir 'Output\DS_setup.exe'
 $buildScript=(Join-Path $repo 'build\build_installer.ps1')
 $src=''
 $build=''
@@ -25,7 +25,7 @@ Check (Test-Path -LiteralPath $dir) 'installer.dir'
 Check (Test-Path -LiteralPath $iss) 'installer.iss'
 Check ($src.Contains('AppId={{1D614753-6910-474A-A19B-8925BE77B3C4}')) 'installer.appId'
 Check ($src.Contains('AppVersion={#AppVersion}')) 'installer.versionDefine'
-Check ($src.Contains('OutputBaseFilename=desktopschematics_{#SetupSuffix}_setup')) 'installer.suffixDefine'
+Check ($src.Contains('OutputBaseFilename=DS_{#SetupSuffix}_setup')) 'installer.suffixDefine'
 Check ($build.Contains('/dSetupSuffix=')) 'installer.buildPassesSuffix'
 Check ($build.Contains('ProductVersion') -and $build.Contains('ToLowerInvariant')) 'installer.buildComputesSuffix'
 Check ($src.Contains('DefaultDirName={localappdata}\Desktop Schematics')) 'installer.defaultDir'
@@ -56,7 +56,7 @@ Check (-not $src.Contains('RegWrite')) 'installer.noRegistryWrite'
 Check ($src.Contains('NextButtonClick') -and $src.Contains('wpSelectDir') -and $src.Contains('PROGRAM FILES')) 'installer.pathGuard'
 Check (Test-Path -LiteralPath $setup) 'installer.setupExe'
 Check (-not (Test-Path -LiteralPath $oldSetup)) 'installer.noOldSetupName'
-Write-Output ("SETUP_NAME=desktopschematics_" + $suffix + "_setup.exe")
+Write-Output ("SETUP_NAME=DS_" + $suffix + "_setup.exe")
 Check ($suffix -eq '0.0.6-beta') 'installer.suffixFormat'
 
 Write-Output ("RESULT=" + $(if ($script:fail -eq 0) { 'PASS' } else { 'FAIL' }))

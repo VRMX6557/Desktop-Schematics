@@ -55,7 +55,7 @@ if ($kv.ContainsKey('VERSION') -and $kv.ContainsKey('SUFFIX')) {
 }
 
 if ($kv.ContainsKey('VERSION') -and $kv.ContainsKey('SUFFIX')) {
-  $name = 'desktopschematics_' + $kv['VERSION'] + '-' + $kv['SUFFIX'] + '_setup.exe'
+  $name = 'DS_' + $kv['VERSION'] + '-' + $kv['SUFFIX'] + '_setup.exe'
   $setup = Join-Path $repo ('installer\Output\' + $name)
   Write-Output ('SETUP_NAME=' + $name)
   Check (Test-Path -LiteralPath $setup) 'artifact.setupExists'

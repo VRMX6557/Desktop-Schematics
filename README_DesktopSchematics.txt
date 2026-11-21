@@ -112,7 +112,7 @@ build\set_version.ps1 проставляет числа в AssemblyInfo.cs и Bu
       /p:FrameworkPathOverride="<папка>\refs" /p:TargetFrameworkVersion=v4.8
 
 build\build_task12.ps1 — штатная сборка; build\build_installer.ps1 — Inno
-Setup 6 (ISCC.exe), создаёт installer\Output\desktopschematics_0.0.6-beta_setup.exe
+Setup 6 (ISCC.exe), создаёт installer\Output\DS_0.0.6-beta_setup.exe
 и копирует его на Рабочий стол. Установка — в %LOCALAPPDATA%\Desktop Schematics,
 без прав администратора; ярлык на рабочем столе — по желанию. Конфиги ставятся
 из обезличенных шаблонов installer\templates\ с DestName в реальные имена.
