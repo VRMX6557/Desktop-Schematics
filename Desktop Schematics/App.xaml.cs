@@ -645,6 +645,10 @@ namespace MonitorPresets
         protected override void OnExit(ExitEventArgs e)
         {
             running = false;
+            // Сохраняем выбранное значение «Работать в фоне» при настоящем выходе
+            // (в том числе через трей), не дожидаясь нажатия «Применить».
+            MainWindow w = Application.Current.MainWindow as MainWindow;
+            if (w != null) AppUiSettings.RunInBackground = w.SelectedRunInBackground;
             try { if (wake != null) wake.Set(); } catch { }
             try { if (wakeTask != null) wakeTask.Wait(1000); } catch { }
             // Останавливаем только реально запущенные менеджеры (идемпотентно).

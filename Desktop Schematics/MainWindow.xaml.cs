@@ -56,9 +56,13 @@ namespace MonitorPresets
         bool selForbidScreenshots;
         Point _dragStart;
         bool _dragPending;
-        bool _suppressSchemeAutoRefresh;
+        // Одноразовый шлагбаум: гасит отложенное SelectionChanged после загрузки схемы пресета.
+        bool suppressNextSchemeAutoRefresh;
+        // Пока true, возврат на вкладку «Схема» не должен перезахватывать актуальные мониторы.
+        bool showingPresetScheme;
         // Публичный интерфейс для XAML-триггера пустого списка («Создать»).
         public static string PickerCreateText { get { return Loc.T("Создать"); } }
+        public bool SelectedRunInBackground { get { return selBackground; } }
         string currentShotPath;       // снимок стола в текущем предпросмотре
         Preset currentShotPreset;     // пресет, которому принадлежит снимок
         ContextMenu _itemMenu;        // меню по клику на пресет (переименовать/удалить)
@@ -174,7 +178,7 @@ namespace MonitorPresets
 
 
         // Дата сборки текущей версии. Меняется вместе с атрибутами сборки.
-        const string BuildDate = "21.11.2026";
+        const string BuildDate = "22.11.2026";
 
         // Версия для пользователя: строковая из AssemblyInformationalVersion,
         // при её отсутствии — числовая версия сборки.

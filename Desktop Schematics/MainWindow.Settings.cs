@@ -53,6 +53,7 @@ namespace MonitorPresets
                 SettingsMarks.IsChecked = selMarks;
                 SettingsAutostart.IsChecked = selAutostart;
                 SettingsShowLog.IsChecked = selShowLog;
+                SettingsBackground.IsChecked = selBackground;
                 SettingsForbidScreenshots.IsChecked = selForbidScreenshots;
 
                 Visibility logVisibility = selShowLog ? Visibility.Visible : Visibility.Collapsed;

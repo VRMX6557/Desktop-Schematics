@@ -473,9 +473,9 @@ namespace MonitorPresets
             SchemeHint.Text = Loc.Msg(edit
                 ? "Пресет «" + p.name + "»: «Сохранить» — в файл пресета, «Применить» — на мониторы без сохранения"
                 : "Схема пресета «" + p.name + "» (не применена)");
-            _suppressSchemeAutoRefresh = true;
+            suppressNextSchemeAutoRefresh = true;
+            showingPresetScheme = true;
             MainTabs.SelectedIndex = 1;
-            _suppressSchemeAutoRefresh = false;
             SetStatus(edit
                 ? "Редактируется пресет «" + p.name + "». «Сохранить» меняет файл пресета; «Применить» — только мониторы."
                 : "Просмотр схемы пресета «" + p.name + "». Текущие мониторы не изменены.");

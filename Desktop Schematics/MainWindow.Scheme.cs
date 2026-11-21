@@ -62,14 +62,31 @@ namespace MonitorPresets
         // как по кнопке «Обновить» (только при реальной смене вкладки).
         void MainTabs_SelectionChanged(object sender, SelectionChangedEventArgs e)
         {
-            if (MainTabs == null || MainTabs.SelectedIndex != 1) return;
-            if (_suppressSchemeAutoRefresh) return;
+            if (MainTabs == null) return;
+            if (MainTabs.SelectedIndex != 1)
+            {
+                suppressNextSchemeAutoRefresh = false;
+                return;
+            }
+            if (suppressNextSchemeAutoRefresh)
+            {
+                suppressNextSchemeAutoRefresh = false;
+                return;
+            }
+            if (showingPresetScheme)
+            {
+                RenderScheme();
+                BuildEditorPanel();
+                return;
+            }
             BtnRefreshScheme_Click(this, null);
         }
 
         void BtnRefreshScheme_Click(object sender, RoutedEventArgs e)
         {
             editingPreset = null;   // ручной захват — это уже не редактирование пресета
+            suppressNextSchemeAutoRefresh = false;
+            showingPresetScheme = false;
             var mons = CaptureAllMonitors();
             if (mons.Count == 0) { Warn("Не удалось получить список мониторов."); return; }
             editorMonitors.Clear();
@@ -229,7 +246,13 @@ namespace MonitorPresets
                 xBox.LostFocus += delegate
                 {
                     int v;
-                    if (int.TryParse(xBox.Text, out v)) { emLocal.X = v; RenderScheme(); }
+                    if (int.TryParse(xBox.Text, out v))
+                    {
+                        emLocal.X = v;
+                        bool chainFixed = EnsureAllMonitorsTouch();
+                        RenderScheme();
+                        if (chainFixed && !RefreshEditorPositions(lastAutoFixedMonitors)) BuildEditorPanel();
+                    }
                     else xBox.Text = emLocal.X.ToString();
                 };
                 right.Children.Add(xBox);
@@ -238,7 +261,13 @@ namespace MonitorPresets
                 yBox.LostFocus += delegate
                 {
                     int v;
-                    if (int.TryParse(yBox.Text, out v)) { emLocal.Y = v; RenderScheme(); }
+                    if (int.TryParse(yBox.Text, out v))
+                    {
+                        emLocal.Y = v;
+                        bool chainFixed = EnsureAllMonitorsTouch();
+                        RenderScheme();
+                        if (chainFixed && !RefreshEditorPositions(lastAutoFixedMonitors)) BuildEditorPanel();
+                    }
                     else yBox.Text = emLocal.Y.ToString();
                 };
                 right.Children.Add(yBox);
@@ -568,6 +597,8 @@ namespace MonitorPresets
         int dragOrigZ;
         double dragScale;            // scale frozen at drag start (stable while moving)
         int dragMinX, dragMinY;      // origin frozen at drag start
+        string lastAutoFixedNames = ""; // monitors pulled back into contact by the last edit
+        List<EditableMonitor> lastAutoFixedMonitors = new List<EditableMonitor>();
 
         void SchemeBorder_MouseLeftButtonDown(object sender, MouseButtonEventArgs e)
         {
@@ -596,11 +627,11 @@ namespace MonitorPresets
         }
 
         // Candidate rect must not overlap any other enabled monitor (touching edges is fine).
-        bool RectFits(int x, int y, int w, int h)
+        bool RectFits(int x, int y, int w, int h, EditableMonitor except)
         {
             foreach (EditableMonitor o in editorMonitors)
             {
-                if (o == dragEm || !o.Enabled) continue;
+                if (o == except || !o.Enabled) continue;
                 int ox = o.X, oy = o.Y, ow = o.Info.Width, oh = o.Info.Height;
                 int ovX = Math.Min(x + w, ox + ow) - Math.Max(x, ox);
                 int ovY = Math.Min(y + h, oy + oh) - Math.Max(y, oy);
@@ -637,7 +668,7 @@ namespace MonitorPresets
                     {
                         if (ys[i] < loY || ys[i] > hiY) continue;
                         int[] c = { cx, ys[i] };
-                        if (!RectFits(c[0], c[1], w, h)) continue;
+                        if (!RectFits(c[0], c[1], w, h, dragEm)) continue;
                         candidates.Add(c);
                         if (i > 0) fine.Add(c);
                     }
@@ -652,7 +683,7 @@ namespace MonitorPresets
                     {
                         if (xs[i] < loX || xs[i] > hiX) continue;
                         int[] c = { xs[i], cy };
-                        if (!RectFits(c[0], c[1], w, h)) continue;
+                        if (!RectFits(c[0], c[1], w, h, dragEm)) continue;
                         candidates.Add(c);
                         if (i > 0) fine.Add(c);
                     }
@@ -681,6 +712,109 @@ namespace MonitorPresets
                 if (d < nearestD) { nearestD = d; nearest = c; }
             }
             return new[] { nearest[0], nearest[1] };
+        }
+
+        // Two enabled monitors touch when an edge is exactly adjacent and the
+        // projection on the other axis overlaps by at least one pixel.
+        bool AreTouching(EditableMonitor a, EditableMonitor b)
+        {
+            int aw = a.Info.Width, ah = a.Info.Height;
+            int bw = b.Info.Width, bh = b.Info.Height;
+            int ovX = Math.Min(a.X + aw, b.X + bw) - Math.Max(a.X, b.X);
+            int ovY = Math.Min(a.Y + ah, b.Y + bh) - Math.Max(a.Y, b.Y);
+            if (ovX >= 0 && ovY >= 0)
+            {
+                if ((a.X == b.X + bw || b.X == a.X + aw) && ovY > 0) return true;
+                if ((a.Y == b.Y + bh || b.Y == a.Y + ah) && ovX > 0) return true;
+            }
+            return false;
+        }
+
+        // Nearest position where the given monitor touches a neighbour without
+        // overlapping any other enabled monitor. Returns null when impossible.
+        int[] NearestContact(EditableMonitor em)
+        {
+            int w = em.Info.Width, h = em.Info.Height;
+            var candidates = new List<int[]>();
+            foreach (EditableMonitor o in editorMonitors)
+            {
+                if (o == em || !o.Enabled) continue;
+                int ox = o.X, oy = o.Y, ow = o.Info.Width, oh = o.Info.Height;
+                int[] xs = { ox - w, ox + ow, ox, ox + ow - w, ox + ow / 2 - w / 2 };
+                int[] ys = { oy - h, oy + oh, oy, oy + oh - h, oy + oh / 2 - h / 2 };
+                foreach (int x in xs)
+                {
+                    foreach (int y in ys)
+                    {
+                        if (!RectFits(x, y, w, h, em)) continue;
+                        bool touches = false;
+                        if ((x == ox - w || x == ox + ow) &&
+                            Math.Min(y + h, oy + oh) - Math.Max(y, oy) > 0) touches = true;
+                        if ((y == oy - h || y == oy + oh) &&
+                            Math.Min(x + w, ox + ow) - Math.Max(x, ox) > 0) touches = true;
+                        if (touches) candidates.Add(new[] { x, y });
+                    }
+                }
+            }
+            int[] best = null;
+            double bestD = double.MaxValue;
+            foreach (int[] c in candidates)
+            {
+                double d = Math.Abs(c[0] - em.X) + Math.Abs(c[1] - em.Y);
+                if (d < bestD) { bestD = d; best = c; }
+            }
+            return best;
+        }
+
+        // Pull every isolated monitor back to the nearest neighbour. Bounded by
+        // the monitor count so a pathological layout cannot loop forever.
+        bool EnsureAllMonitorsTouch()
+        {
+            lastAutoFixedNames = "";
+            lastAutoFixedMonitors.Clear();
+            List<EditableMonitor> enabled = editorMonitors.Where(m => m.Enabled).ToList();
+            if (enabled.Count < 2) return false;
+            var names = new List<string>();
+            bool moved = false;
+            for (int pass = 0; pass < enabled.Count; pass++)
+            {
+                EditableMonitor lone = null;
+                foreach (EditableMonitor m in enabled)
+                {
+                    bool touches = false;
+                    foreach (EditableMonitor o in enabled)
+                    {
+                        if (o == m) continue;
+                        if (AreTouching(m, o)) { touches = true; break; }
+                    }
+                    if (!touches) { lone = m; break; }
+                }
+                if (lone == null) break;
+                int[] c = NearestContact(lone);
+                if (c == null || (c[0] == lone.X && c[1] == lone.Y)) break;
+                lone.X = c[0];
+                lone.Y = c[1];
+                names.Add(NameOf(lone));
+                lastAutoFixedMonitors.Add(lone);
+                moved = true;
+            }
+            if (moved) lastAutoFixedNames = string.Join(", ", names.ToArray());
+            return moved;
+        }
+
+        // Обновляем только поля X/Y сдвинутых мониторов, не пересобирая весь список:
+        // иначе при удержании стрелок теряется фокус и прерывается ввод.
+        bool RefreshEditorPositions(List<EditableMonitor> monitors)
+        {
+            if (monitors == null || monitors.Count == 0) return true;
+            foreach (EditableMonitor em in monitors)
+            {
+                TextBox[] boxes;
+                if (!editorPosBoxes.TryGetValue(em, out boxes) || boxes == null || boxes.Length != 2) return false;
+                boxes[0].Text = em.X.ToString();
+                boxes[1].Text = em.Y.ToString();
+            }
+            return true;
         }
 
         void SchemeBorder_MouseMove(object sender, MouseEventArgs e)
@@ -731,12 +865,14 @@ namespace MonitorPresets
                     resolved = true;
                 }
             }
+            bool chainFixed = EnsureAllMonitorsTouch();
             // Re-render the WHOLE scheme: positions and scale change after a drop,
             // otherwise the other boxes stay at stale coordinates and look overlapping.
             RenderScheme();
             BuildEditorPanel();
             SetStatus("Позиция " + (dragEm != null ? DisplayId(dragEm.Info) : "") + ": " +
-                (dragEm != null ? dragEm.X + ", " + dragEm.Y : "") + (resolved ? " (притянуто к соседу)" : ""));
+                (dragEm != null ? dragEm.X + ", " + dragEm.Y : "") + (resolved ? " (притянуто к соседу)" : "") +
+                (chainFixed ? " | " + Loc.T("Притянуто для касания: ") + lastAutoFixedNames : ""));
         }
 
 
@@ -770,17 +906,28 @@ namespace MonitorPresets
             }
             selectedEm.X += dx;
             selectedEm.Y += dy;
+            bool chainFixed = EnsureAllMonitorsTouch();
             RenderScheme();
-            // Точечно обновляем поля X/Y в редакторе, не пересобирая весь список
-            // (иначе при удержании стрелок заново создаются все TextBox/ComboBox).
-            TextBox[] posBoxes;
-            if (editorPosBoxes.TryGetValue(selectedEm, out posBoxes) && posBoxes != null && posBoxes.Length == 2)
+            if (chainFixed)
             {
-                posBoxes[0].Text = selectedEm.X.ToString();
-                posBoxes[1].Text = selectedEm.Y.ToString();
+                bool ok = RefreshEditorPositions(lastAutoFixedMonitors);
+                ok = RefreshEditorPositions(new List<EditableMonitor> { selectedEm }) && ok;
+                if (!ok) BuildEditorPanel();
             }
-            else BuildEditorPanel();
-            SetStatus("Позиция " + DisplayId(selectedEm.Info) + ": " + selectedEm.X + ", " + selectedEm.Y);
+            else
+            {
+                // Точечно обновляем поля X/Y в редакторе, не пересобирая весь список
+                // (иначе при удержании стрелок заново создаются все TextBox/ComboBox).
+                TextBox[] posBoxes;
+                if (editorPosBoxes.TryGetValue(selectedEm, out posBoxes) && posBoxes != null && posBoxes.Length == 2)
+                {
+                    posBoxes[0].Text = selectedEm.X.ToString();
+                    posBoxes[1].Text = selectedEm.Y.ToString();
+                }
+                else BuildEditorPanel();
+            }
+            SetStatus("Позиция " + DisplayId(selectedEm.Info) + ": " + selectedEm.X + ", " + selectedEm.Y +
+                (chainFixed ? " | " + Loc.T("Притянуто для касания: ") + lastAutoFixedNames : ""));
             e.Handled = true;
         }
 

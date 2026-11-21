@@ -498,6 +498,7 @@ namespace MonitorPresets
             { "Схема применена (проверено); пресет не изменён.", "Layout applied (verified); preset not changed." },
             { "НЕ УДАЛОСЬ применить схему: Windows отклонил изменение. Попробуйте ещё раз или отключите/включите монитор в настройках Windows.", "FAILED to apply layout: Windows rejected the change. Try again or disable/enable the monitor in Windows settings." },
             { "ОШИБКА: схема не применилась", "ERROR: layout was not applied" },
+            { "Притянуто для касания: ", "Pulled into contact: " },
             { "Редактируется пресет «", "Editing preset «" },
             { "». «Сохранить» меняет файл пресета; «Применить» — только мониторы.", "». Save changes the preset file; Apply affects monitors only." },
             { "Просмотр схемы пресета «", "Viewing preset layout «" },

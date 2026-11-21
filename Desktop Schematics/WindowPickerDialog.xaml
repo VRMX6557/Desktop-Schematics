@@ -79,36 +79,54 @@
                        Foreground="{DynamicResource FgDim}" VerticalAlignment="Center"/>
             <TextBlock Grid.Column="3" Text="Монитор" Margin="6,0,0,0"
                        Foreground="{DynamicResource FgDim}" VerticalAlignment="Center"/>
+            <Border Grid.Column="1" Width="1" HorizontalAlignment="Right" VerticalAlignment="Stretch"
+                    BorderBrush="{DynamicResource BorderCol}" BorderThickness="1,0,0,0"/>
+            <Border Grid.Column="2" Width="1" HorizontalAlignment="Right" VerticalAlignment="Stretch"
+                    BorderBrush="{DynamicResource BorderCol}" BorderThickness="1,0,0,0"/>
         </Grid>
 
-        <ListBox x:Name="WindowList" Grid.Row="3"
-                 SelectionChanged="WindowList_SelectionChanged"
-                 SizeChanged="WindowList_SizeChanged"
-                 ItemContainerStyle="{StaticResource PickerRowStyle}"
-                 Background="{DynamicResource PanelBg}"
-                 Foreground="{DynamicResource Fg}"
-                 BorderBrush="{DynamicResource BorderCol}"
-                 BorderThickness="1"
-                 ScrollViewer.HorizontalScrollBarVisibility="Disabled">
-            <ListBox.ItemTemplate>
-                <DataTemplate>
-                    <Grid>
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="28" SharedSizeGroup="ProcCheck"/>
-                            <ColumnDefinition Width="170" SharedSizeGroup="ProcCol"/>
-                            <ColumnDefinition Width="224" SharedSizeGroup="TitleCol"/>
-                            <ColumnDefinition Width="122" SharedSizeGroup="MonCol"/>
-                        </Grid.ColumnDefinitions>
-                        <CheckBox Grid.Column="0" IsChecked="{Binding Selected, Mode=TwoWay}"
-                                  Click="RowCheck_Click" VerticalAlignment="Center"
-                                  HorizontalAlignment="Left"/>
-                        <TextBlock Grid.Column="1" Text="{Binding Proc}" VerticalAlignment="Center"/>
-                        <TextBlock Grid.Column="2" Text="{Binding Title}" VerticalAlignment="Center"/>
-                        <TextBlock Grid.Column="3" Text="{Binding Monitor}" VerticalAlignment="Center"/>
-                    </Grid>
-                </DataTemplate>
-            </ListBox.ItemTemplate>
-        </ListBox>
+        <Grid Grid.Row="3">
+            <ListBox x:Name="WindowList"
+                     SelectionChanged="WindowList_SelectionChanged"
+                     SizeChanged="WindowList_SizeChanged"
+                     ItemContainerStyle="{StaticResource PickerRowStyle}"
+                     Background="{DynamicResource PanelBg}"
+                     Foreground="{DynamicResource Fg}"
+                     BorderBrush="{DynamicResource BorderCol}"
+                     BorderThickness="1"
+                     ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+                <ListBox.ItemTemplate>
+                    <DataTemplate>
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="28" SharedSizeGroup="ProcCheck"/>
+                                <ColumnDefinition Width="170" SharedSizeGroup="ProcCol"/>
+                                <ColumnDefinition Width="224" SharedSizeGroup="TitleCol"/>
+                                <ColumnDefinition Width="122" SharedSizeGroup="MonCol"/>
+                            </Grid.ColumnDefinitions>
+                            <CheckBox Grid.Column="0" IsChecked="{Binding Selected, Mode=TwoWay}"
+                                      Click="RowCheck_Click" VerticalAlignment="Center"
+                                      HorizontalAlignment="Left"/>
+                            <TextBlock Grid.Column="1" Text="{Binding Proc}" VerticalAlignment="Center"/>
+                            <TextBlock Grid.Column="2" Text="{Binding Title}" VerticalAlignment="Center"/>
+                            <TextBlock Grid.Column="3" Text="{Binding Monitor}" VerticalAlignment="Center"/>
+                        </Grid>
+                    </DataTemplate>
+                </ListBox.ItemTemplate>
+            </ListBox>
+            <Grid IsHitTestVisible="False" Margin="0,0,17,0">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="28" SharedSizeGroup="ProcCheck"/>
+                    <ColumnDefinition Width="170" SharedSizeGroup="ProcCol"/>
+                    <ColumnDefinition Width="224" SharedSizeGroup="TitleCol"/>
+                    <ColumnDefinition Width="122" SharedSizeGroup="MonCol"/>
+                </Grid.ColumnDefinitions>
+                <Border Grid.Column="1" Width="1" HorizontalAlignment="Right" VerticalAlignment="Stretch"
+                        BorderBrush="{DynamicResource BorderCol}" BorderThickness="1,0,0,0"/>
+                <Border Grid.Column="2" Width="1" HorizontalAlignment="Right" VerticalAlignment="Stretch"
+                        BorderBrush="{DynamicResource BorderCol}" BorderThickness="1,0,0,0"/>
+            </Grid>
+        </Grid>
 
         <StackPanel Grid.Row="4" Orientation="Horizontal" HorizontalAlignment="Right"
                     Margin="0,8,0,0">

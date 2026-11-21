@@ -22,6 +22,7 @@ function U([int[]]$codes) {
 
 $tabWindows = U @(0x041E,0x043A,0x043D,0x0430)
 $moved      = U @(0x041F,0x0435,0x0440,0x0435,0x043C,0x0435,0x0449,0x0435,0x043D,0x043E)
+$apply      = U @(0x041F,0x0440,0x0438,0x043C,0x0435,0x043D,0x0438,0x0442,0x044C)
 
 $xaml = ReadText 'MainWindow.xaml'
 $code = ((Get-ChildItem -LiteralPath (Join-Path $repo 'Desktop Schematics') -Filter 'MainWindow*.cs' | Sort-Object Name | ForEach-Object { [System.IO.File]::ReadAllText($_.FullName, [System.Text.Encoding]::UTF8) }) -join "`n")
@@ -29,7 +30,7 @@ $code = ((Get-ChildItem -LiteralPath (Join-Path $repo 'Desktop Schematics') -Fil
 Check ($xaml.Contains('Header="' + $tabWindows + '"')) 'ui.tabWindows'
 Check ($xaml.Contains('x:Name="WindowList"')) 'ui.windowList'
 Check ($xaml.Contains('x:Name="BtnWindowSaveCurrent"')) 'ui.btnSave'
-Check ($xaml.Contains('x:Name="BtnWindowLoad"')) 'ui.btnLoad'
+Check ($xaml.Contains('x:Name="BtnWindowLoad"') -and $xaml.Contains('x:Name="BtnWindowLoad" Content="' + $apply + '"')) 'ui.btnLoadLabel'
 Check ($xaml.Contains('x:Name="BtnWindowRename"')) 'ui.btnRename'
 Check ($xaml.Contains('x:Name="BtnWindowDelete"')) 'ui.btnDelete'
 Check ($xaml.Contains('x:Name="WindowPreviewImage"')) 'ui.previewImage'
