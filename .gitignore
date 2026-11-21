@@ -7,3 +7,18 @@ graphify-out/cache/
 
 # Временные файлы навыков superpowers.
 .superpowers/
+
+# Кэш байткода Python (локальный обёртчик Графа).
+/graphify-local/__pycache__/
+
+# Пользовательские данные: пресеты, значки, окна, сценарии и настройки — не в git
+/presets/
+/windows/
+/events/
+/hotkeys/
+/app.windows.json
+/app.settings.json
+/app.events.json
+/app.ui.settings.json
+/presets.settings.json
+/icon2.png

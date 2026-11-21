@@ -773,6 +773,14 @@
                                 <Button x:Name="BtnSettingsOpenFolder" Content="Открыть папку"
                                         HorizontalAlignment="Left" Padding="14,5"
                                         Click="BtnSettingsOpenFolder_Click"/>
+                                <StackPanel Orientation="Horizontal" Margin="0,0,0,10">
+                                    <Button x:Name="BtnBackupExport" Content="Экспорт данных…"
+                                            HorizontalAlignment="Left" Padding="14,5" Margin="0,0,8,0"
+                                            Width="150" Click="BtnBackupExport_Click"/>
+                                    <Button x:Name="BtnBackupImport" Content="Импорт данных…"
+                                            HorizontalAlignment="Left" Padding="14,5"
+                                            Width="150" Click="BtnBackupImport_Click"/>
+                                </StackPanel>
                             </StackPanel>
                         </Border>
 

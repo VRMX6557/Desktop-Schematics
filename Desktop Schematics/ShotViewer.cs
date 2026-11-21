@@ -56,7 +56,7 @@ namespace MonitorPresets
                 : string.Equals(dir, WindowLayoutStore.Dir, StringComparison.OrdinalIgnoreCase)
                     ? Loc.T("Окна") : Loc.T("Пресеты");
             originalDisplayName = DisplayOf(originalCategory, presetName);
-            Title = "Снимок рабочего стола — " + presetName;
+            Title = Loc.T("Снимок рабочего стола — ") + presetName;
             Background = (Brush)FindResource("WindowBg");
             Icon = new BitmapImage(new Uri("pack://application:,,,/appicon.ico"));
             WindowStartupLocation = WindowStartupLocation.CenterOwner;
@@ -253,7 +253,7 @@ namespace MonitorPresets
 
             var copyBtn = new Button
             {
-                Content = "Копировать",
+                Content = Loc.T("Копировать"),
                 Margin = new Thickness(0, 0, 8, 0),
                 Padding = new Thickness(10, 4, 10, 4),
                 ToolTip = "Скопировать снимок в буфер обмена (Ctrl+C)"
@@ -264,7 +264,7 @@ namespace MonitorPresets
 
             var close = new Button
             {
-                Content = "Закрыть",
+                Content = Loc.T("Закрыть"),
                 Width = 90,
                 HorizontalAlignment = HorizontalAlignment.Right
             };
@@ -325,7 +325,7 @@ namespace MonitorPresets
             try
             {
                 System.Windows.Forms.Clipboard.SetImage(new System.Drawing.Bitmap(filePath));
-                SetStatusLocal("Снимок скопирован в буфер обмена");
+                SetStatusLocal(Loc.T("Снимок скопирован в буфер обмена"));
             }
             catch (Exception ex)
             {

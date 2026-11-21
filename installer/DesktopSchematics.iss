@@ -25,11 +25,12 @@ Source: "DesktopOK.exe"; DestDir: "{app}"; Flags: ignoreversion
 Source: "DesktopOK.ini"; DestDir: "{app}"; Flags: ignoreversion uninsneveruninstall
 Source: "MultiMonitorTool.cfg"; DestDir: "{app}"; Flags: ignoreversion uninsneveruninstall
 Source: "monitors.cfg"; DestDir: "{app}"; Flags: ignoreversion uninsneveruninstall
-Source: "app.settings.json"; DestDir: "{app}"; Flags: ignoreversion uninsneveruninstall
-Source: "app.events.json"; DestDir: "{app}"; Flags: ignoreversion uninsneveruninstall
-Source: "app.ui.settings.json"; DestDir: "{app}"; Flags: ignoreversion uninsneveruninstall
-Source: "presets.settings.json"; DestDir: "{app}"; Flags: ignoreversion uninsneveruninstall
-Source: "icon2.png"; DestDir: "{app}"; Flags: ignoreversion uninsneveruninstall
+; Пользовательские данные не хранятся в git — установщик берёт чистые шаблоны из installer\templates.
+Source: "installer\templates\app.settings.template.json"; DestDir: "{app}"; DestName: "app.settings.json"; Flags: ignoreversion uninsneveruninstall
+Source: "installer\templates\app.events.template.json"; DestDir: "{app}"; DestName: "app.events.json"; Flags: ignoreversion uninsneveruninstall
+Source: "installer\templates\app.ui.settings.template.json"; DestDir: "{app}"; DestName: "app.ui.settings.json"; Flags: ignoreversion uninsneveruninstall
+Source: "installer\templates\presets.settings.template.json"; DestDir: "{app}"; DestName: "presets.settings.json"; Flags: ignoreversion uninsneveruninstall
+Source: "installer\templates\icon2.template.png"; DestDir: "{app}"; DestName: "icon2.png"; Flags: ignoreversion uninsneveruninstall
 
 [Dirs]
 Name: "{app}\presets\presets"

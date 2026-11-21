@@ -1,0 +1,924 @@
+using System;
+using System.Collections.Generic;
+using System.Diagnostics;
+using System.Globalization;
+using System.IO;
+using System.Linq;
+using System.Reflection;
+using System.Threading.Tasks;
+using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Controls.Primitives;
+using System.Windows.Data;
+using System.Windows.Documents;
+using System.Windows.Input;
+using System.Windows.Media;
+using System.Windows.Media.Effects;
+using System.Windows.Media.Imaging;
+using Microsoft.Win32;              // SaveFileDialog (WPF)
+using WinForms = System.Windows.Forms;
+
+namespace MonitorPresets
+{
+    public partial class MainWindow : Window
+    {
+        List<MonitorInfo> CaptureAllMonitors()
+        {
+            var mons = MonitorService.GetMonitors()
+                .Where(m => (m.Active || !m.Disconnected) && m.Name.Length > 0).ToList();
+
+            // /stab omits some disabled monitors completely. Add them back from the
+            // saved configs, but only if Windows still knows that display name.
+            var sel = PresetList.SelectedItem as Preset;
+            var physical = DisplayDevices.AllNames();
+            foreach (CfgMonitor cm in PresetLayout.KnownMonitors(sel == null ? null : sel.name))
+            {
+                if (!physical.Contains(cm.Name)) continue;
+                if (mons.Any(m => string.Equals(m.Name, cm.Name, StringComparison.OrdinalIgnoreCase) ||
+                    (cm.MonitorId.Length > 0 && string.Equals(m.MonitorId, cm.MonitorId, StringComparison.OrdinalIgnoreCase))))
+                    continue;
+                mons.Add(new MonitorInfo
+                {
+                    Name = cm.Name,
+                    MonitorId = cm.MonitorId,
+                    ShortId = cm.ShortId,
+                    ResolutionText = cm.Width + " X " + cm.Height,
+                    PositionText = cm.PosX + ", " + cm.PosY,
+                    FrequencyText = cm.Freq > 0 ? cm.Freq.ToString() : "0",
+                    OrientationText = cm.OrientIndex == 1 ? "90 Degrees" :
+                                      cm.OrientIndex == 2 ? "180 Degrees" :
+                                      cm.OrientIndex == 3 ? "270 Degrees" : "Default",
+                    Active = false,
+                    Disconnected = false,
+                    Primary = false,
+                    PosX = cm.PosX, PosY = cm.PosY,
+                    Width = cm.Width, Height = cm.Height, Freq = cm.Freq
+                });
+            }
+            return mons;
+        }
+
+        // При переключении на вкладку «Схема» обновляем список мониторов,
+        // как по кнопке «Обновить» (только при реальной смене вкладки).
+        void MainTabs_SelectionChanged(object sender, SelectionChangedEventArgs e)
+        {
+            if (MainTabs == null || MainTabs.SelectedIndex != 1) return;
+            if (_suppressSchemeAutoRefresh) return;
+            BtnRefreshScheme_Click(this, null);
+        }
+
+        void BtnRefreshScheme_Click(object sender, RoutedEventArgs e)
+        {
+            editingPreset = null;   // ручной захват — это уже не редактирование пресета
+            var mons = CaptureAllMonitors();
+            if (mons.Count == 0) { Warn("Не удалось получить список мониторов."); return; }
+            editorMonitors.Clear();
+            editorBoxes.Clear();
+            editorPrimaryBoxes.Clear();
+            editorPosBoxes.Clear();
+            var names = Tools.LoadNames();
+            var scales = Tools.LoadScales();
+            foreach (MonitorInfo mi in mons)
+            {
+                int oi;
+                int.TryParse(mi.OrientIndex, out oi);
+                oi = Math.Max(0, Math.Min(3, oi));
+                var em = new EditableMonitor();
+                em.Info = mi;
+                string key = NameKey(mi);
+                em.CustomName = names.ContainsKey(key) ? names[key] : "";
+                em.DpiScale = scales.ContainsKey(key) ? scales[key] : 100;
+                em.X = mi.PosX;
+                em.Y = mi.PosY;
+                em.Freq = mi.Freq > 0 ? mi.Freq : 60;
+                em.OrientIndex = oi;
+                em.Primary = mi.Primary;
+                em.Enabled = mi.Active;
+                editorMonitors.Add(em);
+            }
+            if (editorMonitors.All(m => !m.Primary))
+            {
+                var first = editorMonitors.FirstOrDefault(m => m.Enabled);
+                if (first != null) first.Primary = true;
+            }
+            RenderScheme();
+            BuildEditorPanel();
+            UpdateZoomLabel();
+            int offCount = editorMonitors.Count(m => !m.Enabled);
+            SchemeHint.Text = "Захвачено мониторов: " + editorMonitors.Count +
+                (offCount > 0 ? "  (выключено: " + offCount + ")" : "");
+            SetStatus("Схема обновлена (" + editorMonitors.Count + " мониторов" +
+                (offCount > 0 ? ", выключено: " + offCount : "") + ").");
+        }
+
+        void BuildEditorPanel()
+        {
+            EditorList.Children.Clear();
+            editorBoxes.Clear();
+            editorPosBoxes.Clear();
+            // Текущий основной монитор — всегда первым в списке.
+            foreach (EditableMonitor em in editorMonitors.OrderByDescending(m => m.Primary))
+            {
+                var emLocal = em;
+                var box = new Border
+                {
+                    Background = (Brush)FindResource("PanelBg"),
+                    BorderBrush = (Brush)FindResource(em == selectedEm ? "Accent" : "BorderCol"),
+                    BorderThickness = new Thickness(em == selectedEm ? 2 : 1),
+                    CornerRadius = new CornerRadius(3),
+                    Padding = new Thickness(10),
+                    Margin = new Thickness(0, 0, 0, 8),
+                    Tag = em
+                };
+                box.MouseLeftButtonDown += delegate { SelectFromEditor(emLocal); };
+                string dispId = DisplayId(em.Info);
+                var head = new TextBlock
+                {
+                    Text = em.CustomName.Length > 0
+                        ? em.CustomName + "  (" + dispId + ")"
+                        : dispId + (em.Info.MonitorName.Length > 0 ? "  —  " + em.Info.MonitorName : ""),
+                    FontWeight = FontWeights.SemiBold,
+                    Margin = new Thickness(0, 0, 0, 8)
+                };
+
+                // Звездочка «Основной» слева от названия: серая — не выбрана, жёлтая — выбрана.
+                var headRow = new Grid { Margin = new Thickness(0, 0, 0, 8) };
+                headRow.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+                headRow.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
+                head.Margin = new Thickness(0, 0, 0, 0);
+                head.TextTrimming = TextTrimming.CharacterEllipsis;
+                Grid.SetColumn(head, 1);
+                headRow.Children.Add(head);
+                var star = new TextBlock
+                {
+                    Text = "★",
+                    FontSize = 12,
+                    Foreground = em.Primary ? (Brush)new SolidColorBrush(Colors.Gold) : (Brush)FindResource("FgDim"),
+                    Margin = new Thickness(0, 0, 6, 0),
+                    VerticalAlignment = VerticalAlignment.Center,
+                    HorizontalAlignment = HorizontalAlignment.Left,
+                    Cursor = Cursors.Hand,
+                    ToolTip = "Основной монитор",
+                    // Увеличиваем визуально, не меняя высоту строки; сдвиг вверх выравнивает
+                    // центр звезды с центром строки названия (у глифа «★» низкий визуальный центр).
+                    RenderTransform = new TransformGroup
+                    {
+                        Children = new TransformCollection
+                        {
+                            new ScaleTransform(1.6, 1.6),
+                            new TranslateTransform(0, -2)
+                        }
+                    },
+                    RenderTransformOrigin = new Point(0.5, 0.5)
+                };
+                star.MouseLeftButtonDown += delegate(object s2, MouseButtonEventArgs e2)
+                {
+                    SetPrimary(emLocal);
+                    e2.Handled = true;
+                };
+                Grid.SetColumn(star, 0);
+                headRow.Children.Add(star);
+                editorPrimaryBoxes[emLocal] = star;
+
+                // user-defined name
+                var nameRow = new StackPanel { Margin = new Thickness(0, 0, 0, 8) };
+                nameRow.Children.Add(new TextBlock { Text = "Своё имя монитора (пусто = " + dispId + "):", Foreground = (Brush)FindResource("FgDim"), FontSize = 11, Margin = new Thickness(0, 0, 0, 2) });
+                var nameBox = new TextBox { Text = em.CustomName };
+                nameBox.LostFocus += delegate
+                {
+                    string v = nameBox.Text.Trim();
+                    if (v == emLocal.CustomName) return;
+                    emLocal.CustomName = v;
+                    Tools.SaveName(NameKey(emLocal.Info), v);
+                    head.Text = v.Length > 0 ? v + "  (" + DisplayId(emLocal.Info) + ")" : DisplayId(emLocal.Info) + (emLocal.Info.MonitorName.Length > 0 ? "  —  " + emLocal.Info.MonitorName : "");
+                    RenderScheme();
+                    SetStatus("Имя монитора " + DisplayId(emLocal.Info) + ": " + (v.Length > 0 ? "«" + v + "»" : "сброшено"));
+                };
+                nameRow.Children.Add(nameBox);
+
+                var grid = new Grid();
+                grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
+                grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
+
+                // left column: orientation + frequency
+                var left = new StackPanel { Margin = new Thickness(0, 0, 12, 0) };
+                left.Children.Add(new TextBlock { Text = "Ориентация:", Foreground = (Brush)FindResource("FgDim"), FontSize = 11, Margin = new Thickness(0, 0, 0, 2) });
+                var cbo = new ComboBox { Margin = new Thickness(0, 0, 0, 8) };
+                cbo.Items.Add("0° (по умолчанию)");
+                cbo.Items.Add("90°");
+                cbo.Items.Add("180°");
+                cbo.Items.Add("270°");
+                cbo.SelectedIndex = Math.Max(0, Math.Min(3, em.OrientIndex));
+                cbo.SelectionChanged += delegate { emLocal.OrientIndex = cbo.SelectedIndex; };
+                left.Children.Add(cbo);
+
+                left.Children.Add(new TextBlock { Text = "Частота (Гц):", Foreground = (Brush)FindResource("FgDim"), FontSize = 11, Margin = new Thickness(0, 0, 0, 2) });
+                var freqBox = new TextBox { Text = em.Freq.ToString(), Margin = new Thickness(0, 0, 0, 8) };
+                freqBox.LostFocus += delegate
+                {
+                    int f;
+                    if (int.TryParse(freqBox.Text, out f) && f > 0) emLocal.Freq = f;
+                    else freqBox.Text = emLocal.Freq.ToString();
+                };
+                left.Children.Add(freqBox);
+
+                // right column: positions + checkboxes
+                var right = new StackPanel();
+                right.Children.Add(new TextBlock { Text = "Позиция X:", Foreground = (Brush)FindResource("FgDim"), FontSize = 11, Margin = new Thickness(0, 0, 0, 2) });
+                var xBox = new TextBox { Text = em.X.ToString(), Margin = new Thickness(0, 0, 0, 8) };
+                xBox.LostFocus += delegate
+                {
+                    int v;
+                    if (int.TryParse(xBox.Text, out v)) { emLocal.X = v; RenderScheme(); }
+                    else xBox.Text = emLocal.X.ToString();
+                };
+                right.Children.Add(xBox);
+                right.Children.Add(new TextBlock { Text = "Позиция Y:", Foreground = (Brush)FindResource("FgDim"), FontSize = 11, Margin = new Thickness(0, 0, 0, 2) });
+                var yBox = new TextBox { Text = em.Y.ToString(), Margin = new Thickness(0, 0, 0, 8) };
+                yBox.LostFocus += delegate
+                {
+                    int v;
+                    if (int.TryParse(yBox.Text, out v)) { emLocal.Y = v; RenderScheme(); }
+                    else yBox.Text = emLocal.Y.ToString();
+                };
+                right.Children.Add(yBox);
+
+                // Нижний ряд: Разрешение, Масштаб, Состояние — в одну линию, одинаковая ширина списков и отступы.
+                var controlsRow = new StackPanel { Orientation = Orientation.Horizontal };
+
+                // Разрешение
+                var resCol = new StackPanel { Margin = new Thickness(0, 0, 8, 0) };
+                resCol.Children.Add(new TextBlock { Text = "Разрешение:", Foreground = (Brush)FindResource("FgDim"), FontSize = 11, Margin = new Thickness(0, 0, 0, 2) });
+                var resBox = new ComboBox { IsEditable = true, Width = 100, Margin = new Thickness(0, 0, 0, 2) };
+                foreach (string r in DisplayModes.GetResolutions(em.Info.Name)) resBox.Items.Add(r);
+                string curRes = em.Info.Width + "×" + em.Info.Height;
+                if (!resBox.Items.Contains(curRes)) resBox.Items.Insert(0, curRes);
+                resBox.Text = curRes;
+                Action<string> applyRes = delegate(string text)
+                {
+                    string[] parts = text.Split(new[] { '×', 'x', 'X' }, StringSplitOptions.RemoveEmptyEntries);
+                    int w2, h2;
+                    if (parts.Length >= 2 && int.TryParse(parts[0].Trim(), out w2) && int.TryParse(parts[1].Trim(), out h2) && w2 > 0 && h2 > 0)
+                    {
+                        emLocal.Info.Width = w2; emLocal.Info.Height = h2;
+                        RenderScheme();
+                        SetStatus("Разрешение " + emLocal.Info.ShortId + ": " + w2 + "×" + h2);
+                    }
+                    else resBox.Text = emLocal.Info.Width + "×" + emLocal.Info.Height;
+                };
+                resBox.LostFocus += delegate { applyRes(resBox.Text); };
+                resBox.SelectionChanged += delegate
+                {
+                    if (resBox.SelectedItem != null) applyRes((string)resBox.SelectedItem);
+                };
+                resBox.KeyDown += delegate(object s2, KeyEventArgs ke)
+                {
+                    if (ke.Key == Key.Enter) applyRes(resBox.Text);
+                };
+                resCol.Children.Add(resBox);
+                controlsRow.Children.Add(resCol);
+
+                // Масштаб отображения Windows для этого монитора (только запись в настройки).
+                var dpiCol = new StackPanel { Margin = new Thickness(0, 0, 8, 0) };
+                dpiCol.Children.Add(new TextBlock { Text = "Масштаб:", Foreground = (Brush)FindResource("FgDim"), FontSize = 11, Margin = new Thickness(0, 0, 0, 2), HorizontalAlignment = HorizontalAlignment.Left });
+                var dpiBox = new ComboBox { Margin = new Thickness(0, 0, 0, 2), Width = 100 };
+                int[] dpiValues = { 100, 125, 150, 175, 200 };
+                foreach (int dv in dpiValues) dpiBox.Items.Add(dv + "%");
+                int sel = 0;
+                for (int i = 0; i < dpiValues.Length; i++) if (dpiValues[i] == emLocal.DpiScale) sel = i;
+                dpiBox.SelectedIndex = sel;
+                dpiBox.SelectionChanged += delegate
+                {
+                    if (dpiBox.SelectedIndex < 0) return;
+                    emLocal.DpiScale = dpiValues[dpiBox.SelectedIndex];
+                    Tools.SaveScale(NameKey(emLocal.Info), emLocal.DpiScale);
+                    RenderScheme();
+                    SetStatus("Масштаб " + NameOf(emLocal) + ": " + emLocal.DpiScale + "% (записано в настройки)");
+                };
+                dpiCol.Children.Add(dpiBox);
+                controlsRow.Children.Add(dpiCol);
+
+                // Состояние
+                var stateCol = new StackPanel { Margin = new Thickness(0, 0, 8, 0) };
+                stateCol.Children.Add(new TextBlock { Text = "Состояние:", Foreground = (Brush)FindResource("FgDim"), FontSize = 11, Margin = new Thickness(0, 0, 0, 2) });
+                var enBox = new ComboBox { Width = 100, Margin = new Thickness(0, 0, 0, 2) };
+                enBox.Items.Add("Вкл");
+                enBox.Items.Add("Выкл");
+                enBox.SelectedIndex = em.Enabled ? 0 : 1;
+                enBox.SelectionChanged += delegate
+                {
+                    emLocal.Enabled = enBox.SelectedIndex == 0;
+                    RenderScheme();
+                };
+                stateCol.Children.Add(enBox);
+                controlsRow.Children.Add(stateCol);
+
+                Grid.SetColumn(left, 0);
+                Grid.SetColumn(right, 1);
+                grid.Children.Add(left);
+                grid.Children.Add(right);
+
+                var sp = new StackPanel();
+                sp.Children.Add(headRow);
+                sp.Children.Add(nameRow);
+                sp.Children.Add(grid);
+                sp.Children.Add(controlsRow);
+                box.Child = sp;
+                editorBoxes[em] = box;
+                editorPosBoxes[em] = new TextBox[] { xBox, yBox };
+                EditorList.Children.Add(box);
+            }
+        }
+
+        // Highlight the same monitor in both the settings list and the scheme.
+        void HighlightEditorBoxes()
+        {
+            foreach (var kv in editorBoxes)
+            {
+                bool sel = kv.Key == selectedEm;
+                kv.Value.BorderBrush = (Brush)FindResource(sel ? "Accent" : "BorderCol");
+                kv.Value.BorderThickness = new Thickness(sel ? 2 : 1);
+            }
+        }
+
+        void SelectFromEditor(EditableMonitor em)
+        {
+            if (selectedEm == em) return;
+            selectedEm = em;
+            HighlightEditorBoxes();
+            RenderScheme();
+        }
+
+        void SetPrimary(EditableMonitor who)
+        {
+            if (_settingPrimary) return;
+            _settingPrimary = true;
+            try
+            {
+                foreach (EditableMonitor em in editorMonitors) em.Primary = (em == who);
+                foreach (var kv in editorPrimaryBoxes)
+                    kv.Value.Foreground = kv.Key == who
+                        ? (Brush)new SolidColorBrush(Colors.Gold)
+                        : (Brush)FindResource("FgDim");
+                BuildEditorPanel();   // основной монитор поднимается наверх списка
+                RenderScheme();
+            }
+            finally { _settingPrimary = false; }
+        }
+
+        // Пользовательский масштаб схемы колесом мыши: 1.0 = автоматическое вписывание.
+        double schemeZoomFactor = 1.0;
+
+        // Сдвиг просмотра: прибавляется к экранным координатам мониторов и не меняет
+        // их реальные X/Y. Позволяет «двигаться» по схеме перетаскиванием пустого поля.
+        double schemePanX = 0, schemePanY = 0;
+        bool panning;
+        Point panStart;
+        double panStartX, panStartY;
+
+        double CurrentScale()
+        {
+            double cw = SchemeCanvas.ActualWidth > 10 ? SchemeCanvas.ActualWidth : 600;
+            double ch = SchemeCanvas.ActualHeight > 10 ? SchemeCanvas.ActualHeight : 320;
+            double minX = editorMonitors.Min(m => m.X);
+            double minY = editorMonitors.Min(m => m.Y);
+            double maxX = editorMonitors.Max(m => m.X + m.Info.Width);
+            double maxY = editorMonitors.Max(m => m.Y + m.Info.Height);
+            double w = Math.Max(1, maxX - minX), h = Math.Max(1, maxY - minY);
+            double fit = Math.Max(0.0001, Math.Min((cw - 40) / w, (ch - 40) / h));
+            return Math.Max(0.00001, fit * schemeZoomFactor);
+        }
+
+        void UpdateZoomLabel()
+        {
+            SchemeZoomLabel.Text = "Масштаб: " + Math.Round(schemeZoomFactor * 100) + "%";
+        }
+
+        void SchemeCanvas_MouseWheel(object sender, MouseWheelEventArgs e)
+        {
+            if (editorMonitors.Count == 0) return;
+            double k = e.Delta > 0 ? 1.12 : 1.0 / 1.12;
+            schemeZoomFactor = Math.Max(0.15, Math.Min(8.0, schemeZoomFactor * k));
+            UpdateZoomLabel();
+            RenderScheme();
+            e.Handled = true;
+        }
+
+        void BtnZoomReset_Click(object sender, RoutedEventArgs e)
+        {
+            schemeZoomFactor = 1.0;
+            schemePanX = 0;
+            schemePanY = 0;
+            UpdateZoomLabel();
+            RenderScheme();
+        }
+
+        // --- панорамирование схемы перетаскиванием по пустому полю ---
+        void SchemeCanvas_MouseLeftButtonDown(object sender, MouseButtonEventArgs e)
+        {
+            // По монитору событие гасится его собственным обработчиком (e.Handled = true),
+            // поэтому сюда попадает только клик по пустому полю Canvas.
+            if (e.OriginalSource != sender) return;
+            panning = true;
+            panStart = e.GetPosition(SchemeCanvas);
+            panStartX = schemePanX;
+            panStartY = schemePanY;
+            SchemeCanvas.CaptureMouse();
+            SchemeCanvas.Cursor = Cursors.ScrollAll;
+            e.Handled = true;
+        }
+
+        void SchemeCanvas_MouseMove(object sender, MouseEventArgs e)
+        {
+            if (!panning) return;
+            Point p = e.GetPosition(SchemeCanvas);
+            schemePanX = panStartX + (p.X - panStart.X);
+            schemePanY = panStartY + (p.Y - panStart.Y);
+            RenderScheme();
+            e.Handled = true;
+        }
+
+        void EndSchemePan()
+        {
+            if (!panning) return;
+            panning = false;
+            SchemeCanvas.Cursor = Cursors.Hand;
+            SchemeCanvas.ReleaseMouseCapture();
+            RenderScheme(); // вернуть курсоры мониторов с ScrollAll на SizeAll
+        }
+
+        void SchemeCanvas_MouseLeftButtonUp(object sender, MouseButtonEventArgs e)
+        {
+            EndSchemePan();
+            e.Handled = true;
+        }
+
+        void SchemeCanvas_LostMouseCapture(object sender, MouseEventArgs e)
+        {
+            EndSchemePan();
+        }
+
+        // у выключенных мониторов Short ID и Monitor ID пустые — используем имя DISPLAYx
+        static string DisplayId(MonitorInfo mi)
+        {
+            return mi.ShortId.Length > 0 ? mi.ShortId : mi.Name;
+        }
+        static string NameKey(MonitorInfo mi)
+        {
+            return mi.MonitorId.Length > 0 ? mi.MonitorId : DisplayId(mi);
+        }
+        string NameOf(EditableMonitor em)
+        {
+            return em.CustomName.Length > 0 ? em.CustomName : DisplayId(em.Info);
+        }
+
+        void RenderScheme()
+        {
+            SchemeCanvas.Children.Clear();
+            if (editorMonitors.Count == 0) return;
+            double scale = CurrentScale();
+            double minX = editorMonitors.Min(m => m.X);
+            double minY = editorMonitors.Min(m => m.Y);
+            foreach (EditableMonitor em in editorMonitors)
+            {
+                bool on = em.Enabled;
+                var border = new Border
+                {
+                    Width = Math.Max(30, em.Info.Width * scale),
+                    Height = Math.Max(24, em.Info.Height * scale),
+                    CornerRadius = new CornerRadius(4),
+                    Background = on
+                        ? (Brush)new SolidColorBrush(Color.FromArgb(0xB3, 0x3E, 0x3E, 0x42))
+                        : (Brush)FindResource("PanelBg"),
+                    // Blue = currently selected monitor (same as in settings).
+                    // Green = primary monitor, so it no longer conflicts with selection.
+                    BorderBrush = (Brush)FindResource(!on ? "FgDim"
+                        : em == selectedEm ? "Accent" : em.Primary ? "PrimaryCol" : "BorderCol"),
+                    BorderThickness = new Thickness(em == selectedEm || (on && em.Primary) ? 2 : 1),
+                    Opacity = on ? 1 : 0.8,
+                    Cursor = panning ? Cursors.ScrollAll : Cursors.SizeAll,
+                    Tag = em
+                };
+                Canvas.SetZIndex(border, on ? 1 : 0);
+                var sp = new StackPanel { VerticalAlignment = VerticalAlignment.Center, HorizontalAlignment = HorizontalAlignment.Center };
+                // Название центрируется само по себе; звезда висит слева и не влияет на центр.
+                var nameWrap = new Grid { HorizontalAlignment = HorizontalAlignment.Center };
+                var nameLine = new TextBlock
+                {
+                    Text = NameOf(em),
+                    FontWeight = FontWeights.SemiBold,
+                    TextAlignment = TextAlignment.Center,
+                    TextWrapping = TextWrapping.Wrap,
+                    MaxWidth = Math.Max(30, em.Info.Width * scale) - 8
+                };
+                nameWrap.Children.Add(nameLine);
+                if (em.Primary)
+                    nameWrap.Children.Add(new TextBlock
+                    {
+                        Text = "★",
+                        Foreground = (Brush)new SolidColorBrush(Colors.Gold),
+                        FontWeight = FontWeights.SemiBold,
+                        HorizontalAlignment = HorizontalAlignment.Left,
+                        VerticalAlignment = VerticalAlignment.Center,
+                        Margin = new Thickness(-18, 0, 0, 0)
+                    });
+                sp.Children.Add(nameWrap);
+                sp.Children.Add(new TextBlock
+                {
+                    Text = em.Info.Width + "x" + em.Info.Height + ", " + em.DpiScale + "%",
+                    Foreground = (Brush)FindResource("FgDim"),
+                    FontSize = 10,
+                    HorizontalAlignment = HorizontalAlignment.Center
+                });
+                sp.Children.Add(new TextBlock
+                {
+                    Text = em.X + ", " + em.Y,
+                    Foreground = (Brush)FindResource("Accent"),
+                    FontSize = 10,
+                    HorizontalAlignment = HorizontalAlignment.Center
+                });
+                if (!on) sp.Children.Add(new TextBlock
+                {
+                    Text = "ВЫКЛЮЧЕН",
+                    Foreground = (Brush)FindResource("FgDim"),
+                    FontSize = 10,
+                    HorizontalAlignment = HorizontalAlignment.Center
+                });
+                border.Child = sp;
+
+                double left = (em.X - minX) * scale + 20 + schemePanX;
+                double top = (em.Y - minY) * scale + 20 + schemePanY;
+                Canvas.SetLeft(border, left);
+                Canvas.SetTop(border, top);
+                border.MouseLeftButtonDown += SchemeBorder_MouseLeftButtonDown;
+                border.MouseMove += SchemeBorder_MouseMove;
+                border.MouseLeftButtonUp += SchemeBorder_MouseLeftButtonUp;
+                border.LostMouseCapture += delegate { if (dragging) FinishDrag(); };
+                SchemeCanvas.Children.Add(border);
+            }
+        }
+
+        // --- drag ---
+        EditableMonitor dragEm;
+        Border dragBorder;
+        Brush dragOrigBg;
+        Point dragStart;
+        int dragStartX, dragStartY;
+        bool dragging;
+        int dragOrigZ;
+        double dragScale;            // scale frozen at drag start (stable while moving)
+        int dragMinX, dragMinY;      // origin frozen at drag start
+
+        void SchemeBorder_MouseLeftButtonDown(object sender, MouseButtonEventArgs e)
+        {
+            dragBorder = sender as Border;
+            if (dragBorder == null) return;
+            dragEm = dragBorder.Tag as EditableMonitor;
+            dragStart = e.GetPosition(SchemeCanvas);
+            dragStartX = dragEm.X;
+            dragStartY = dragEm.Y;
+            dragScale = CurrentScale();
+            dragMinX = editorMonitors.Min(m => m.X);
+            dragMinY = editorMonitors.Min(m => m.Y);
+            selectedEm = dragEm;
+            // highlight and scroll the editor panel to this monitor
+            HighlightEditorBoxes();
+            Border editBox;
+            if (editorBoxes.TryGetValue(dragEm, out editBox)) editBox.BringIntoView();
+            dragging = true;
+            dragBorder.CaptureMouse();
+            dragOrigBg = dragBorder.Background;
+            dragBorder.Background = new SolidColorBrush(Color.FromArgb(0xFF, 0xF5, 0xA6, 0x23)); // как в Windows
+            dragBorder.Opacity = 0.95;
+            dragOrigZ = Canvas.GetZIndex(dragBorder);
+            Canvas.SetZIndex(dragBorder, 50); // always visible while dragging
+            e.Handled = true;
+        }
+
+        // Candidate rect must not overlap any other enabled monitor (touching edges is fine).
+        bool RectFits(int x, int y, int w, int h)
+        {
+            foreach (EditableMonitor o in editorMonitors)
+            {
+                if (o == dragEm || !o.Enabled) continue;
+                int ox = o.X, oy = o.Y, ow = o.Info.Width, oh = o.Info.Height;
+                int ovX = Math.Min(x + w, ox + ow) - Math.Max(x, ox);
+                int ovY = Math.Min(y + h, oy + oh) - Math.Max(y, oy);
+                if (ovX > 0 && ovY > 0) return false;
+            }
+            return true;
+        }
+
+        // Мониторы обязаны образовать непрерывную область без наложений, как в Windows.
+        // Возвращает ближайшую к (nx,ny) позицию, где перемещаемый монитор касается
+        // кромки хотя бы одного включённого монитора. Кнопка «Прилипание» и Shift
+        // включают только точное выравнивание краёв и центров в пределах порога.
+        int[] ResolveToContact(int nx, int ny)
+        {
+            int w = dragEm.Info.Width, h = dragEm.Info.Height;
+            double scale = dragScale > 0.0001 ? dragScale : CurrentScale();
+            double thr = 20 / scale;                       // ~20 экранных px, как в Windows
+            bool fineAlign = SnapToggle.IsChecked == true &&
+                             (Keyboard.Modifiers & ModifierKeys.Shift) == ModifierKeys.None;
+
+            var candidates = new List<int[]>();
+            var fine = new List<int[]>();
+            foreach (EditableMonitor o in editorMonitors)
+            {
+                if (o == dragEm || !o.Enabled) continue;
+                int ox = o.X, oy = o.Y, ow = o.Info.Width, oh = o.Info.Height;
+
+                // Касание по вертикальной кромке: X вплотную, проекция по Y пересекается.
+                int loY = oy - h + 1, hiY = oy + oh - 1;
+                foreach (int cx in new[] { ox - w, ox + ow })
+                {
+                    int[] ys = { Math.Min(hiY, Math.Max(loY, ny)), oy, oy + oh - h, oy + oh / 2 - h / 2 };
+                    for (int i = 0; i < ys.Length; i++)
+                    {
+                        if (ys[i] < loY || ys[i] > hiY) continue;
+                        int[] c = { cx, ys[i] };
+                        if (!RectFits(c[0], c[1], w, h)) continue;
+                        candidates.Add(c);
+                        if (i > 0) fine.Add(c);
+                    }
+                }
+
+                // Касание по горизонтальной кромке: Y вплотную, проекция по X пересекается.
+                int loX = ox - w + 1, hiX = ox + ow - 1;
+                foreach (int cy in new[] { oy - h, oy + oh })
+                {
+                    int[] xs = { Math.Min(hiX, Math.Max(loX, nx)), ox, ox + ow - w, ox + ow / 2 - w / 2 };
+                    for (int i = 0; i < xs.Length; i++)
+                    {
+                        if (xs[i] < loX || xs[i] > hiX) continue;
+                        int[] c = { xs[i], cy };
+                        if (!RectFits(c[0], c[1], w, h)) continue;
+                        candidates.Add(c);
+                        if (i > 0) fine.Add(c);
+                    }
+                }
+            }
+
+            Func<int[], double> dist = c => Math.Abs(c[0] - nx) + Math.Abs(c[1] - ny);
+            if (fineAlign)
+            {
+                int[] best = null;
+                double bestD = double.MaxValue;
+                foreach (int[] c in fine)
+                {
+                    double d = dist(c);
+                    if (d <= thr && d < bestD) { bestD = d; best = c; }
+                }
+                if (best != null) return new[] { best[0], best[1] };
+            }
+
+            if (candidates.Count == 0) return new[] { nx, ny }; // не с кем касаться
+            int[] nearest = null;
+            double nearestD = double.MaxValue;
+            foreach (int[] c in candidates)
+            {
+                double d = dist(c);
+                if (d < nearestD) { nearestD = d; nearest = c; }
+            }
+            return new[] { nearest[0], nearest[1] };
+        }
+
+        void SchemeBorder_MouseMove(object sender, MouseEventArgs e)
+        {
+            if (!dragging || dragBorder == null || dragEm == null) return;
+            Point p = e.GetPosition(SchemeCanvas);
+            double scale = dragScale > 0.0001 ? dragScale : CurrentScale();
+            int nx = dragStartX + (int)Math.Round((p.X - dragStart.X) / scale);
+            int ny = dragStartY + (int)Math.Round((p.Y - dragStart.Y) / scale);
+            // Во время драга позиция свободная: перекрытия и отрыв допустимы.
+            // Запрет зазоров и наложений применяется только при отпускании.
+            double left = (nx - dragMinX) * scale + 20;
+            double top = (ny - dragMinY) * scale + 20;
+            Canvas.SetLeft(dragBorder, left);
+            Canvas.SetTop(dragBorder, top);
+            dragEm.X = nx;
+            dragEm.Y = ny;
+            var sp = dragBorder.Child as StackPanel;
+            if (sp != null && sp.Children.Count > 2)
+                ((TextBlock)sp.Children[2]).Text = nx + ", " + ny;
+        }
+
+        void SchemeBorder_MouseLeftButtonUp(object sender, MouseButtonEventArgs e)
+        {
+            if (!dragging) return;
+            FinishDrag();
+        }
+
+        void FinishDrag()
+        {
+            dragging = false;
+            if (dragBorder != null)
+            {
+                dragBorder.ReleaseMouseCapture();
+                dragBorder.Opacity = 1;
+                if (dragOrigBg != null) dragBorder.Background = dragOrigBg;
+                Canvas.SetZIndex(dragBorder, dragOrigZ);
+            }
+            // При отпускании монитор всегда притягивается к касанию с соседом
+            // и не может остаться в перекрытии — как в настройках Windows.
+            bool resolved = false;
+            if (dragEm != null)
+            {
+                int[] fin = ResolveToContact(dragEm.X, dragEm.Y);
+                if (fin[0] != dragEm.X || fin[1] != dragEm.Y)
+                {
+                    dragEm.X = fin[0]; dragEm.Y = fin[1];
+                    resolved = true;
+                }
+            }
+            // Re-render the WHOLE scheme: positions and scale change after a drop,
+            // otherwise the other boxes stay at stale coordinates and look overlapping.
+            RenderScheme();
+            BuildEditorPanel();
+            SetStatus("Позиция " + (dragEm != null ? DisplayId(dragEm.Info) : "") + ": " +
+                (dragEm != null ? dragEm.X + ", " + dragEm.Y : "") + (resolved ? " (притянуто к соседу)" : ""));
+        }
+
+
+
+        // Arrow keys nudge the selected monitor precisely (Ctrl = 1 px, otherwise 10 px).
+        void Scheme_PreviewKeyDown(object sender, KeyEventArgs e)
+        {
+            if (selectedEm == null || dragging) return;
+            if (e.OriginalSource is TextBox || e.OriginalSource is ComboBox ||
+                e.OriginalSource is CheckBox || e.OriginalSource is Button ||
+                e.OriginalSource is ScrollViewer || e.OriginalSource is ListBox) return;
+            // Стрелки должны двигать монитор только когда фокус в редакторе схемы,
+            // иначе они перехватываются у списка пресетов и других элементов.
+            DependencyObject src = e.OriginalSource as DependencyObject;
+            bool inEditor = false;
+            while (src != null)
+            {
+                if (src == EditorList || src == SchemeCanvas) { inEditor = true; break; }
+                src = VisualTreeHelper.GetParent(src);
+            }
+            if (!inEditor) return;
+            int step = (Keyboard.Modifiers & ModifierKeys.Control) == ModifierKeys.Control ? 1 : 10;
+            int dx = 0, dy = 0;
+            switch (e.Key)
+            {
+                case Key.Left: dx = -step; break;
+                case Key.Right: dx = step; break;
+                case Key.Up: dy = -step; break;
+                case Key.Down: dy = step; break;
+                default: return;
+            }
+            selectedEm.X += dx;
+            selectedEm.Y += dy;
+            RenderScheme();
+            // Точечно обновляем поля X/Y в редакторе, не пересобирая весь список
+            // (иначе при удержании стрелок заново создаются все TextBox/ComboBox).
+            TextBox[] posBoxes;
+            if (editorPosBoxes.TryGetValue(selectedEm, out posBoxes) && posBoxes != null && posBoxes.Length == 2)
+            {
+                posBoxes[0].Text = selectedEm.X.ToString();
+                posBoxes[1].Text = selectedEm.Y.ToString();
+            }
+            else BuildEditorPanel();
+            SetStatus("Позиция " + DisplayId(selectedEm.Info) + ": " + selectedEm.X + ", " + selectedEm.Y);
+            e.Handled = true;
+        }
+
+        // ======================= scheme snapshot / save to preset =======================
+        List<EditableMonitor> SchemeSnapshot()
+        {
+            return editorMonitors.Select(m => new EditableMonitor
+            {
+                Info = m.Info, X = m.X, Y = m.Y, Freq = m.Freq,
+                OrientIndex = m.OrientIndex, Primary = m.Primary,
+                Enabled = m.Enabled, CustomName = m.CustomName
+            }).ToList();
+        }
+
+        void SaveSchemeToPreset(Preset target, List<EditableMonitor> snapshot)
+        {
+            var refs = new List<MonitorRef>();
+            foreach (EditableMonitor em in snapshot)
+            {
+                string id = DisplayId(em.Info);
+                string key = NameKey(em.Info);
+                MonitorRef old = target.monitors.FirstOrDefault(r =>
+                    (key.Length > 0 && string.Equals(r.monitorId, key, StringComparison.OrdinalIgnoreCase)) ||
+                    (r.name.Length > 0 && string.Equals(r.name, em.Info.Name, StringComparison.OrdinalIgnoreCase)) ||
+                    (r.shortId.Length > 0 && string.Equals(r.shortId, id, StringComparison.OrdinalIgnoreCase)));
+                MonitorRef mr = old ?? new MonitorRef();
+                mr.name = em.Info.Name;
+                mr.shortId = id;
+                mr.monitorId = em.Info.MonitorId;
+                mr.summary = string.Format("{0}  {1}×{2} @{3} Hz  {4}, {5}{6}",
+                    id, em.Info.Width, em.Info.Height, em.Freq, em.X, em.Y,
+                    em.Primary ? "  [основной]" : "");
+                mr.enabled = em.Enabled;
+                mr.primary = em.Primary;
+                refs.Add(mr);
+            }
+            target.monitors = refs;
+            try
+            {
+                PresetStore.Save(target);
+                PresetLayout.SaveConfig(target, snapshot);
+            }
+            catch (Exception ex) { Warn("Не удалось сохранить схему: " + ex.Message); return; }
+            ShowDetails(target);
+            PresetList.Items.Refresh();
+            LogUi("Пресет «" + target.name + "» перезаписан схемой редактора.");
+        }
+
+        void BtnSaveScheme_Click(object sender, RoutedEventArgs e)
+        {
+            if (editorMonitors.Count == 0) { Warn("Сначала нажмите «Обновить», чтобы загрузить схему."); return; }
+            Preset target = editingPreset ?? Selected;
+            if (target == null) { Warn("Выберите пресет в списке, в который нужно сохранить схему."); return; }
+            var confirm = System.Windows.MessageBox.Show(this,
+                "Сохранить схему в пресет «" + target.name + "»?\nРасположение мониторов не будет изменено.",
+                "Сохранение схемы", MessageBoxButton.YesNo, MessageBoxImage.Question);
+            if (confirm != MessageBoxResult.Yes) return;
+
+            SaveSchemeToPreset(target, SchemeSnapshot());
+            SchemeHint.Text = "Схема сохранена в пресет «" + target.name + "» (не применена)";
+            SetStatus("Схема сохранена в пресет «" + target.name + "». Мониторы не изменены.");
+        }
+
+        // ======================= apply scheme =======================
+        void BtnApplyScheme_Click(object sender, RoutedEventArgs e)
+        {
+            if (_applyingScheme) { Warn("Применение схемы уже выполняется, подождите."); return; }
+            if (editorMonitors.Count == 0) { Warn("Сначала нажмите «Обновить», чтобы захватить мониторы."); return; }
+            var confirm = System.Windows.MessageBox.Show(this,
+                "Применить схему расположения? Позиции, ориентация и частота будут выставлены как в редакторе.\nПресет НЕ будет изменён — для этого используйте «Сохранить».",
+                "Подтверждение", MessageBoxButton.YesNo, MessageBoxImage.Question);
+            if (confirm != MessageBoxResult.Yes) return;
+
+            // Snapshot: the background task must not depend on the UI changing.
+            var snapshot = SchemeSnapshot();
+            // Applying a scheme never writes preset files — use «Сохранить» for that.
+
+            string args = MonitorService.BuildSetMonitorsArgs(snapshot.Where(m => m.Enabled));
+            var off = snapshot.Where(m => !m.Enabled).Select(m => DisplayId(m.Info)).ToArray();
+            SetStatus("Применяю схему...");
+            LogUi("/SetMonitors " + args + (off.Length > 0 ? "  + выключение: " + string.Join(" ", off) : ""));
+            BtnApplyScheme.IsEnabled = false;
+            _applyingScheme = true;
+            // /extend меняет раскладку мониторов — гасим события на время применения,
+            // иначе новое WM_DISPLAYCHANGE снова вызвало бы применение схемы.
+            EventManager.SetApplying(true);
+
+            Task.Run(delegate
+            {
+                bool applied = false;
+                List<MonitorInfo> snap;
+                for (int attempt = 0; attempt < 2 && !applied; attempt++)
+                {
+                    try
+                    {
+                        // Windows 11 24H2 can silently ignore all display changes
+                        // (see MultiMonitorTool readme). /extend resets that state.
+                        if (attempt > 0)
+                        {
+                            Log.Write("apply scheme: повтор после DisplaySwitch /extend");
+                            MonitorService.Extend();
+                            MonitorService.WaitStable(out snap);
+                        }
+                        if (off.Length > 0)
+                        {
+                            MonitorService.Disable(string.Join(" ", off));
+                            if (!MonitorService.WaitForDisabled(off, out snap))
+                                Log.Write("apply scheme: /disable не возымел действия");
+                        }
+                        // Вместо слепых пауз опрашиваем состояние после каждой команды.
+                        if (args.Length > 0)
+                        {
+                            MonitorService.SetMonitors(args);
+                            applied = MonitorService.WaitForLayout(snapshot, out snap);
+                        }
+                        else applied = MonitorService.WaitForDisabled(off, out snap);
+                        if (!applied) Log.Write("apply scheme attempt " + (attempt + 1) + " had no effect");
+                    }
+                    catch (Exception ex) { Log.Write("SetMonitors error: " + ex); }
+                }
+                bool ok = applied;
+                Dispatcher.Invoke(delegate
+                {
+                    EventManager.SetApplying(false);
+                    BtnApplyScheme.IsEnabled = true;
+                    _applyingScheme = false;
+                    if (ok)
+                    {
+                        SetStatus("Схема применена и проверена по текущему состоянию мониторов. Пресет не изменён.");
+                        LogUi("Схема применена (проверено); пресет не изменён.");
+                    }
+                    else
+                    {
+                        SetStatus("НЕ УДАЛОСЬ применить схему: Windows отклонил изменение. Попробуйте ещё раз или отключите/включите монитор в настройках Windows.");
+                        LogUi("ОШИБКА: схема не применилась");
+                    }
+                });
+            });
+        }
+    }
+}

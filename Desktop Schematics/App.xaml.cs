@@ -438,8 +438,8 @@ namespace MonitorPresets
             trayMenu.ForeColor = light ? System.Drawing.Color.FromArgb(0x1E, 0x1E, 0x22)
                                         : System.Drawing.Color.FromArgb(0xE1, 0xE1, 0xE1);
             trayMenu.Renderer = light
-                ? (ToolStripProfessionalRenderer)new ToolStripProfessionalRenderer(new LightColors())
-                : new DarkMenuRenderer();
+                ? (ToolStripProfessionalRenderer)new ToolStripProfessionalRenderer(new TrayColors(true))
+                : new TrayMenuRenderer(false);
         }
 
         static ToolStripMenuItem MakeItem(string text, EventHandler click, bool enabled = true)
@@ -448,79 +448,6 @@ namespace MonitorPresets
             item.Enabled = enabled;
             if (click != null) item.Click += click;
             return item;
-        }
-
-        // Тёмные цвета для системного (WinForms) меню трея.
-        class DarkColors : ProfessionalColorTable
-        {
-            static readonly System.Drawing.Color Bg = System.Drawing.Color.FromArgb(0x1E, 0x1E, 0x20);
-            static readonly System.Drawing.Color Hover = System.Drawing.Color.FromArgb(0x3E, 0x3E, 0x42);
-            static readonly System.Drawing.Color Down = System.Drawing.Color.FromArgb(0x5A, 0x5A, 0x62);
-            static readonly System.Drawing.Color Edge = System.Drawing.Color.FromArgb(0x5F, 0x5F, 0x64);
-
-            public override System.Drawing.Color MenuStripGradientBegin { get { return Bg; } }
-            public override System.Drawing.Color MenuStripGradientEnd { get { return Bg; } }
-            public override System.Drawing.Color ToolStripDropDownBackground { get { return Bg; } }
-            public override System.Drawing.Color MenuItemSelected { get { return Hover; } }
-            public override System.Drawing.Color MenuItemSelectedGradientBegin { get { return Hover; } }
-            public override System.Drawing.Color MenuItemSelectedGradientEnd { get { return Hover; } }
-            public override System.Drawing.Color MenuItemPressedGradientBegin { get { return Down; } }
-            public override System.Drawing.Color MenuItemPressedGradientEnd { get { return Down; } }
-            public override System.Drawing.Color MenuBorder { get { return Edge; } }
-            public override System.Drawing.Color SeparatorLight { get { return Edge; } }
-            public override System.Drawing.Color SeparatorDark { get { return Edge; } }
-            public override System.Drawing.Color ImageMarginGradientBegin { get { return Bg; } }
-            public override System.Drawing.Color ImageMarginGradientMiddle { get { return Bg; } }
-            public override System.Drawing.Color ImageMarginGradientEnd { get { return Bg; } }
-        }
-
-        // Собственный рендерер: стандартный ProfessionalRenderer красит
-        // выделенный разделитель/пункт в системный (оранжевый) цвет, который
-        // не подходит тёмной теме. Рисуем фон сами.
-        class DarkMenuRenderer : ToolStripProfessionalRenderer
-        {
-            public DarkMenuRenderer() : base(new DarkColors())
-            {
-                RoundedEdges = false;
-            }
-
-            protected override void OnRenderMenuItemBackground(ToolStripItemRenderEventArgs e)
-            {
-                if (e.Item.Selected || e.Item.Pressed)
-                {
-                    System.Drawing.Color col = e.Item.Pressed
-                        ? System.Drawing.Color.FromArgb(0x5A, 0x5A, 0x62)
-                        : System.Drawing.Color.FromArgb(0x3E, 0x3E, 0x42);
-                    using (System.Drawing.SolidBrush brush = new System.Drawing.SolidBrush(col))
-                        e.Graphics.FillRectangle(brush, new System.Drawing.Rectangle(System.Drawing.Point.Empty, e.Item.Size));
-                    return;
-                }
-                base.OnRenderMenuItemBackground(e);
-            }
-        }
-
-        // Светлые цвета для системного (WinForms) меню трея.
-        class LightColors : ProfessionalColorTable
-        {
-            static readonly System.Drawing.Color Bg = System.Drawing.Color.FromArgb(0xF3, 0xF3, 0xF5);
-            static readonly System.Drawing.Color Hover = System.Drawing.Color.FromArgb(0xD2, 0xD2, 0xD8);
-            static readonly System.Drawing.Color Down = System.Drawing.Color.FromArgb(0xC4, 0xC4, 0xCC);
-            static readonly System.Drawing.Color Edge = System.Drawing.Color.FromArgb(0xB0, 0xB0, 0xB8);
-
-            public override System.Drawing.Color MenuStripGradientBegin { get { return Bg; } }
-            public override System.Drawing.Color MenuStripGradientEnd { get { return Bg; } }
-            public override System.Drawing.Color ToolStripDropDownBackground { get { return Bg; } }
-            public override System.Drawing.Color MenuItemSelected { get { return Hover; } }
-            public override System.Drawing.Color MenuItemSelectedGradientBegin { get { return Hover; } }
-            public override System.Drawing.Color MenuItemSelectedGradientEnd { get { return Hover; } }
-            public override System.Drawing.Color MenuItemPressedGradientBegin { get { return Down; } }
-            public override System.Drawing.Color MenuItemPressedGradientEnd { get { return Down; } }
-            public override System.Drawing.Color MenuBorder { get { return Edge; } }
-            public override System.Drawing.Color SeparatorLight { get { return Edge; } }
-            public override System.Drawing.Color SeparatorDark { get { return Edge; } }
-            public override System.Drawing.Color ImageMarginGradientBegin { get { return Bg; } }
-            public override System.Drawing.Color ImageMarginGradientMiddle { get { return Bg; } }
-            public override System.Drawing.Color ImageMarginGradientEnd { get { return Bg; } }
         }
 
         // Включение/выключение фонового режима («Работать в фоне»).

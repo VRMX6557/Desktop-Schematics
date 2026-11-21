@@ -311,6 +311,7 @@ namespace MonitorPresets
             { "Сначала включить расширенный режим (DisplaySwitch /extend)", "Enable extended mode first (DisplaySwitch /extend)" },
             { "Восстанавливать расположение значков (DesktopOK)", "Restore icon positions (DesktopOK)" },
             { "Снимок рабочего стола на момент сохранения значков • ", "Desktop screenshot taken when icons were saved • " },
+            { "Снимок рабочего стола — ", "Desktop screenshot — " },
             { "Границы", "Bounds" },
             { "Копировать", "Copy" },
             { "Сравнить…", "Compare…" },
@@ -355,6 +356,7 @@ namespace MonitorPresets
             { "Нет сохранённых значков для этого пресета.", "No saved icons for this preset." },
             { "Сохранить копию", "Save a copy" },
             { "Пресет скопирован: ", "Preset duplicated: " },
+            { "Снимок скопирован в буфер обмена", "Screenshot copied to clipboard" },
             { "Выберите раскладку слева.", "Select a layout on the left." },
             { "Пресет:", "Preset:" },
             { "Раскладку можно привязать к пресету: при применении пресета будут восстановлены значки из библиотеки, а не из файла пресета.", "A layout can be bound to a preset: applying the preset restores icons from the library instead of the preset file." },
@@ -507,6 +509,8 @@ namespace MonitorPresets
             En["Применить"] = "Apply";
             En["Настройки применены."] = "Settings applied.";
             En["Изменения не применены."] = "Changes were not applied.";
+            En["Экспорт данных…"] = "Export data…";
+            En["Импорт данных…"] = "Import data…";
 
             // Вкладка «Сценарии» / колонка «События» (Task 5). Ключи «Создать»,
             // «Изменить», «Дублировать», «Удалить», «Из пресета», сообщения

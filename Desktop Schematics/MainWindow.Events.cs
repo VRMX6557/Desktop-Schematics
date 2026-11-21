@@ -1,0 +1,200 @@
+using System;
+using System.Collections.Generic;
+using System.Diagnostics;
+using System.Globalization;
+using System.IO;
+using System.Linq;
+using System.Reflection;
+using System.Threading.Tasks;
+using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Controls.Primitives;
+using System.Windows.Data;
+using System.Windows.Documents;
+using System.Windows.Input;
+using System.Windows.Media;
+using System.Windows.Media.Effects;
+using System.Windows.Media.Imaging;
+using Microsoft.Win32;              // SaveFileDialog (WPF)
+using WinForms = System.Windows.Forms;
+
+namespace MonitorPresets
+{
+    public partial class MainWindow : Window
+    {
+        bool _eventHistoryVisible;
+
+        public void RefreshEventsPublic() { RefreshEvents(); }
+
+        void BtnEventHistory_Click(object sender, RoutedEventArgs e)
+        {
+            _eventHistoryVisible = !_eventHistoryVisible;
+            BtnEventHistory.Content = Loc.T(_eventHistoryVisible ? "Правила" : "История");
+            BtnEventHistory.ToolTip = Loc.T(_eventHistoryVisible ? "Показать правила событий" : "Показать историю событий");
+            BtnEventClearHistory.Visibility = _eventHistoryVisible ? Visibility.Visible : Visibility.Collapsed;
+            RefreshEvents();
+        }
+
+        void RefreshEvents()
+        {
+            var data = EventStore.Load();
+            var items = new List<object>();
+            if (_eventHistoryVisible)
+            {
+                // История показывается отдельно, по кнопке, без дублей в списке правил.
+                int start = Math.Max(0, data.history.Count - 20);
+                for (int i = start; i < data.history.Count; i++) items.Add(data.history[i]);
+            }
+            else
+            {
+                foreach (EventBinding b in data.rules) items.Add(b);
+                items.Add(new EventCreateMarker());
+            }
+            EventList.ItemsSource = items;
+        }
+
+        // Правила берём из списка: чекбокс меняет объект на месте, перечитывать файл не нужно.
+        List<EventBinding> CurrentEventRules()
+        {
+            var rules = new List<EventBinding>();
+            if (EventList.ItemsSource == null) return rules;
+            foreach (object o in EventList.ItemsSource)
+            {
+                var b = o as EventBinding;
+                if (b != null) rules.Add(b);
+            }
+            return rules;
+        }
+
+        // Сохраняем правила вместе с историей, иначе правка правил вытерла бы журнал.
+        void CommitEvents(List<EventBinding> rules)
+        {
+            EventStore.Save(rules, EventStore.Load().history);
+            EventManager.Reload();
+            RefreshEvents();
+        }
+
+        EventBinding SelectedEvent
+        {
+            get { return EventList.SelectedItem as EventBinding; }
+        }
+
+        void EventList_PreviewMouseRightButtonUp(object sender, MouseButtonEventArgs e)
+        {
+            // По строке правила — меню правила; по истории, разделителю и пустому
+            // месту — меню колонки.
+            DependencyObject hit = EventList.InputHitTest(e.GetPosition(EventList)) as DependencyObject;
+            while (hit != null && !(hit is ListBoxItem))
+                hit = VisualTreeHelper.GetParent(hit);
+            ListBoxItem row = hit as ListBoxItem;
+            object item = row == null ? null : EventList.ItemContainerGenerator.ItemFromContainer(row);
+            if (item is EventBinding)
+            {
+                EventList.SelectedItem = item;
+                EventList.ContextMenu = _evItemMenu;
+                return;
+            }
+
+            e.Handled = true;
+            EventList.SelectedItem = null;
+            EventList.ContextMenu = _evEmptyMenu;
+            if (_evEmptyMenu != null)
+            {
+                _evEmptyMenu.PlacementTarget = EventList;
+                _evEmptyMenu.IsOpen = true;
+            }
+        }
+
+        void EventMenuCreate_Click(object sender, RoutedEventArgs e) { EditEvent(null, false); }
+        void EventMenuEdit_Click(object sender, RoutedEventArgs e) { EditEvent(SelectedEvent, false); }
+        void EventMenuDuplicate_Click(object sender, RoutedEventArgs e) { EditEvent(SelectedEvent, true); }
+
+        void EditEvent(EventBinding existing, bool duplicate)
+        {
+            // Правило с неизвестным типом открывать нельзя: правка испортила бы его.
+            // Оно остаётся в списке и удаляется через контекстное меню.
+            if (existing != null && Array.IndexOf(EventStore.Types, existing.type) < 0)
+            {
+                Warn(Loc.T("Неизвестное событие")); return;
+            }
+
+            // Дублирование заполняет форму из исходного правила, но отдельным объектом:
+            // правка дубля не должна менять оригинал.
+            EventBinding seed = existing;
+            if (existing != null && duplicate)
+                seed = new EventBinding
+                {
+                    type = existing.type,
+                    preset = existing.preset,
+                    icons = existing.icons,
+                    enabled = existing.enabled,
+                    param = existing.param,
+                    delay = existing.delay
+                };
+            var dlg = new EventDialog(seed) { Owner = this };
+            if (dlg.ShowDialog() != true || dlg.Binding == null) return;
+
+            List<EventBinding> rules = CurrentEventRules();
+            if (existing != null && !duplicate)
+            {
+                int idx = rules.IndexOf(existing);
+                if (idx >= 0) rules[idx] = dlg.Binding;
+                else rules.Add(dlg.Binding);
+            }
+            else rules.Add(dlg.Binding);
+
+            CommitEvents(rules);
+            LogUi(existing == null || duplicate
+                ? Loc.T("Правило события создано")
+                : Loc.T("Правило события изменено"));
+            SetStatus(Loc.T("Правила событий сохранены"));
+        }
+
+        void EventMenuDelete_Click(object sender, RoutedEventArgs e)
+        {
+            EventBinding b = SelectedEvent;
+            if (b == null) { Warn(Loc.T("Выберите правило события.")); return; }
+            var r = System.Windows.MessageBox.Show(this,
+                Loc.T("Удалить правило «") + b.Description + "»?",
+                Loc.T("Подтверждение"), MessageBoxButton.YesNo, MessageBoxImage.Question);
+            if (r != MessageBoxResult.Yes) return;
+
+            List<EventBinding> rules = CurrentEventRules();
+            rules.Remove(b);
+            CommitEvents(rules);
+            LogUi(Loc.T("Удалено правило события: ") + b.Description);
+        }
+
+        void EventClearHistory_Click(object sender, RoutedEventArgs e)
+        {
+            var r = System.Windows.MessageBox.Show(this,
+                Loc.T("Очистить историю событий?"),
+                Loc.T("Подтверждение"), MessageBoxButton.YesNo, MessageBoxImage.Question);
+            if (r != MessageBoxResult.Yes) return;
+            EventStore.Save(EventStore.Load().rules, new List<EventRecord>());
+            RefreshEvents();
+            SetStatus(Loc.T("История событий очищена"));
+        }
+
+        // Чекбокс в карточке и пункт меню «Включить-Выключить» меняют один и тот же флаг.
+        void EventEnabled_Click(object sender, RoutedEventArgs e)
+        {
+            EventBinding b = null;
+            CheckBox cb = sender as CheckBox;
+            bool fromCheck = cb != null;
+            if (fromCheck) b = cb.DataContext as EventBinding;
+            else
+            {
+                MenuItem item = sender as MenuItem;
+                if (item != null) b = EventList.SelectedItem as EventBinding;
+            }
+            if (b == null) return;
+
+            b.enabled = fromCheck ? cb.IsChecked == true : !b.enabled;
+            CommitEvents(CurrentEventRules());
+            SetStatus(b.enabled
+                ? Loc.T("Правило события включено")
+                : Loc.T("Правило события отключено"));
+        }
+    }
+}

@@ -1,0 +1,12 @@
+# graphify ignore file: gitignore-style FILE PATH patterns, relative to scan root.
+# Syntax: one pattern per line; '#' starts a comment; '*' matches inside one
+# path segment, '**' spans directories; a leading '/' anchors at the root.
+# graphify also persists CLI --exclude patterns in graphify-out/.graphify_build.json
+# as {"excludes": ["..."]}; both mechanisms are PATH-level only.
+#
+# TrayColors.cs contains only WinForms colour-table overrides for the tray menu.
+# Excluding this dedicated file removes 30 noise nodes without dropping any real
+# application logic. Excluding App.xaml.cs would be wrong: it holds App_Startup.
+Desktop Schematics/TrayColors.cs
+#
+# graphify-out/ is excluded from scanning by graphify itself; no pattern needed.

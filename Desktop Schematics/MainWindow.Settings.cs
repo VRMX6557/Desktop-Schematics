@@ -1,0 +1,274 @@
+using System;
+using System.Collections.Generic;
+using System.Diagnostics;
+using System.Globalization;
+using System.IO;
+using System.Linq;
+using System.Reflection;
+using System.Threading.Tasks;
+using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Controls.Primitives;
+using System.Windows.Data;
+using System.Windows.Documents;
+using System.Windows.Input;
+using System.Windows.Media;
+using System.Windows.Media.Effects;
+using System.Windows.Media.Imaging;
+using Microsoft.Win32;              // SaveFileDialog (WPF)
+using WinForms = System.Windows.Forms;
+
+namespace MonitorPresets
+{
+    public partial class MainWindow : Window
+    {
+        void RefreshSettingsUi()
+        {
+            _suppress = true;
+            try
+            {
+                if (SettingsThemeCombo.Items.Count >= 3)
+                {
+                    // Localizer не переводит ComboBoxItem.Content — задаём значения здесь.
+                    // Системный пункт первый, как просил пользователь.
+                    string t0 = Loc.T("Системная"), t1 = Loc.T("Тёмная"), t2 = Loc.T("Светлая");
+                    ((ComboBoxItem)SettingsThemeCombo.Items[0]).Content = Loc.T("Системная");
+                    ((ComboBoxItem)SettingsThemeCombo.Items[1]).Content = t1;
+                    ((ComboBoxItem)SettingsThemeCombo.Items[2]).Content = t2;
+                    FitComboWidth(SettingsThemeCombo, t0, t1, t2);
+                    SettingsThemeCombo.SelectedIndex = selTheme == "dark" ? 1 : selTheme == "light" ? 2 : 0;
+                }
+                if (SettingsLangCombo.Items.Count >= 3)
+                {
+                    string l0 = Loc.T("Системный"), l1 = Loc.T("Русский"), l2 = Loc.T("English");
+                    ((ComboBoxItem)SettingsLangCombo.Items[0]).Content = Loc.T("Системный");
+                    ((ComboBoxItem)SettingsLangCombo.Items[1]).Content = l1;
+                    ((ComboBoxItem)SettingsLangCombo.Items[2]).Content = l2;
+                    FitComboWidth(SettingsLangCombo, l0, l1, l2);
+                    SettingsLangCombo.SelectedIndex = selLang == "ru" ? 1 : selLang == "en" ? 2 : 0;
+                }
+                // Оба списка одинаковой ширины — берём максимум из двух подгонок.
+                SettingsThemeCombo.Width = SettingsLangCombo.Width =
+                    Math.Max(SettingsThemeCombo.Width, SettingsLangCombo.Width);
+                SettingsMarks.IsChecked = selMarks;
+                SettingsAutostart.IsChecked = selAutostart;
+                SettingsShowLog.IsChecked = selShowLog;
+
+                Visibility logVisibility = selShowLog ? Visibility.Visible : Visibility.Collapsed;
+                LogLabel.Visibility = logVisibility;
+                LogBox.Visibility = logVisibility;
+                // При скрытом журнале превью занимает освободившееся место снизу.
+                PreviewRow.Height = selShowLog ? new GridLength(240) : new GridLength(1, GridUnitType.Star);
+                LogRow.Height = selShowLog ? new GridLength(1, GridUnitType.Star) : new GridLength(0);
+                // При скрытом журнале низ карточки совпадает с низом обводки «Применить».
+                DetailsBorder.Margin = selShowLog ? new Thickness(0, 0, 0, 8) : new Thickness(0);
+            }
+            finally { _suppress = false; }
+            UpdatePendingMarkers();
+        }
+
+        // Ширина списка подгоняется под самый длинный пункт (включая «Системная/Системный»).
+        void FitComboWidth(ComboBox combo, string a, string b, string c)
+        {
+            Typeface face = new Typeface(combo.FontFamily, combo.FontStyle, combo.FontWeight, combo.FontStretch);
+            var ft = new FormattedText(a, CultureInfo.CurrentCulture, FlowDirection.LeftToRight,
+                face, combo.FontSize, Brushes.Black, 1.0);
+            double w = ft.Width;
+            foreach (string s in new[] { b, c })
+            {
+                ft = new FormattedText(s, CultureInfo.CurrentCulture, FlowDirection.LeftToRight,
+                    face, combo.FontSize, Brushes.Black, 1.0);
+                if (ft.Width > w) w = ft.Width;
+            }
+            combo.Width = Math.Ceiling(w) + 42; // запас под стрелку и отступы
+        }
+
+        void SettingsThemeCombo_SelectionChanged(object sender, SelectionChangedEventArgs e)
+        {
+            if (_suppress) return;
+            App.AppliedSettings.Clear();
+            selTheme = SettingsThemeCombo.SelectedIndex == 0 ? "system" : SettingsThemeCombo.SelectedIndex == 2 ? "light" : "dark";
+            UpdatePendingMarkers();
+        }
+
+        void SettingsLangCombo_SelectionChanged(object sender, SelectionChangedEventArgs e)
+        {
+            if (_suppress) return;
+            App.AppliedSettings.Clear();
+            selLang = SettingsLangCombo.SelectedIndex == 0 ? "system" : SettingsLangCombo.SelectedIndex == 2 ? "en" : "ru";
+            UpdatePendingMarkers();
+        }
+
+        // Прежние обработчики кнопок оставлены тонкими обёртками: XAML больше их не вызывает,
+        // но старые вызовы теперь тоже только меняют выбранное значение, не записывая файлы.
+        void SettingsTheme_Click(object sender, RoutedEventArgs e)
+        {
+            SettingsThemeCombo_SelectionChanged(sender, null);
+        }
+
+        void SettingsLang_Click(object sender, RoutedEventArgs e)
+        {
+            SettingsLangCombo_SelectionChanged(sender, null);
+        }
+
+        void SettingsAutostart_Changed(object sender, RoutedEventArgs e)
+        {
+            if (_suppress) return;
+            App.AppliedSettings.Clear();
+            selAutostart = SettingsAutostart.IsChecked == true;
+            UpdatePendingMarkers();
+        }
+
+        void SettingsMarks_Changed(object sender, RoutedEventArgs e)
+        {
+            if (_suppress) return;
+            App.AppliedSettings.Clear();
+            selMarks = SettingsMarks.IsChecked == true;
+            UpdatePendingMarkers();
+        }
+
+        void SettingsShowLog_Changed(object sender, RoutedEventArgs e)
+        {
+            if (_suppress) return;
+            App.AppliedSettings.Clear();
+            selShowLog = SettingsShowLog.IsChecked == true;
+            UpdatePendingMarkers();
+        }
+
+        void SettingsBackground_Changed(object sender, RoutedEventArgs e)
+        {
+            if (_suppress) return;
+            App.AppliedSettings.Clear();
+            selBackground = SettingsBackground.IsChecked == true;
+            UpdatePendingMarkers();
+        }
+
+        bool HasPendingChanges()
+        {
+            return selTheme != baseTheme
+                || selLang != baseLang
+                || selAutostart != baseAutostart
+                || selMarks != baseMarks
+                || selShowLog != baseShowLog
+                || selBackground != baseBackground;
+        }
+
+        // Пять точек и кнопка применения синхронизированы с состоянием изменений.
+        void UpdatePendingMarkers()
+        {
+            ThemeDirty.Visibility = selTheme != baseTheme ? Visibility.Visible : Visibility.Collapsed;
+            LangDirty.Visibility = selLang != baseLang ? Visibility.Visible : Visibility.Collapsed;
+            AutostartDirty.Visibility = selAutostart != baseAutostart ? Visibility.Visible : Visibility.Collapsed;
+            MarksDirty.Visibility = selMarks != baseMarks ? Visibility.Visible : Visibility.Collapsed;
+            ShowLogDirty.Visibility = selShowLog != baseShowLog ? Visibility.Visible : Visibility.Collapsed;
+            BackgroundDirty.Visibility = selBackground != baseBackground ? Visibility.Visible : Visibility.Collapsed;
+            BtnSettingsApply.IsEnabled = HasPendingChanges();
+            UpdateAppliedMarkers();
+        }
+
+        // Зелёные точки показывают пункты, применённые последним нажатием «Применить».
+        // Синяя точка (pending) имеет приоритет, пока изменение не применено.
+        void UpdateAppliedMarkers()
+        {
+            ThemeApplied.Visibility = App.AppliedSettings.Contains("theme") ? Visibility.Visible : Visibility.Collapsed;
+            LangApplied.Visibility = App.AppliedSettings.Contains("lang") ? Visibility.Visible : Visibility.Collapsed;
+            AutostartApplied.Visibility = App.AppliedSettings.Contains("autostart") ? Visibility.Visible : Visibility.Collapsed;
+            MarksApplied.Visibility = App.AppliedSettings.Contains("marks") ? Visibility.Visible : Visibility.Collapsed;
+            ShowLogApplied.Visibility = App.AppliedSettings.Contains("showlog") ? Visibility.Visible : Visibility.Collapsed;
+            BackgroundApplied.Visibility = App.AppliedSettings.Contains("background") ? Visibility.Visible : Visibility.Collapsed;
+        }
+
+        // Единственная точка записи отложенных настроек.
+        void ApplyPendingSettings()
+        {
+            if (!HasPendingChanges()) return;
+
+            bool themeChanged = selTheme != baseTheme;
+            bool langChanged = selLang != baseLang;
+
+            AppSettings.Theme = selTheme;
+            AppSettings.Lang = selLang;
+            AutoStart.Set(selAutostart);
+            AppUiSettings.Marks = selMarks;
+            AppUiSettings.ShowLog = selShowLog;
+            AppUiSettings.RunInBackground = selBackground;
+            App.SetRunInBackground(selBackground);
+
+            // Напротив применённых пунктов загорается зелёная точка вместо синей.
+            App.AppliedSettings.Clear();
+            if (themeChanged) App.AppliedSettings.Add("theme");
+            if (langChanged) App.AppliedSettings.Add("lang");
+            if (selAutostart != baseAutostart) App.AppliedSettings.Add("autostart");
+            if (selMarks != baseMarks) App.AppliedSettings.Add("marks");
+            if (selShowLog != baseShowLog) App.AppliedSettings.Add("showlog");
+            if (selBackground != baseBackground) App.AppliedSettings.Add("background");
+            UpdateAppliedMarkers();
+
+            SetStatus(Loc.T("Настройки применены."));
+
+            if (themeChanged || langChanged)
+            {
+                if (themeChanged) App.ApplyResources();
+                // Окно пересоздаётся один раз для темы и/или языка.
+                ((App)Application.Current).RebuildUiPublic();
+                MainWindow current = Application.Current.MainWindow as MainWindow;
+                if (current != null) current.SetStatusExternal(Loc.T("Настройки применены."));
+                return;
+            }
+
+            baseTheme = selTheme;
+            baseLang = selLang;
+            baseAutostart = selAutostart;
+            baseMarks = selMarks;
+            baseShowLog = selShowLog;
+            baseBackground = selBackground;
+
+            try
+            {
+                RefreshPresets();
+                RefreshIconLibrary();
+                RefreshHotkeys();
+                RefreshEvents();
+            }
+            catch (Exception ex) { Warn("Ошибка обновления меток: " + ex.Message); }
+
+            Visibility logVisibility = selShowLog ? Visibility.Visible : Visibility.Collapsed;
+            LogLabel.Visibility = logVisibility;
+            LogBox.Visibility = logVisibility;
+            RefreshSettingsUi();
+        }
+
+        void SettingsApply_Click(object sender, RoutedEventArgs e)
+        {
+            ApplyPendingSettings();
+        }
+
+        void BtnSettingsOpenFolder_Click(object sender, RoutedEventArgs e)
+        {
+            EmptyViewRoot_Click(sender, e);
+        }
+
+        void BtnSettingsOpenLog_Click(object sender, RoutedEventArgs e)
+        {
+            string path = Path.Combine(Path.GetTempPath(), "DesktopSchematics.log");
+            try
+            {
+                Process.Start("notepad.exe", "\"" + path + "\"");
+                Log.Write("open log: " + path);
+            }
+            catch (Exception ex) { Warn("Ошибка открытия журнала: " + ex.Message); }
+        }
+
+        void BtnSettingsClearLog_Click(object sender, RoutedEventArgs e)
+        {
+            string path = Path.Combine(Path.GetTempPath(), "DesktopSchematics.log");
+            try
+            {
+                if (File.Exists(path)) File.WriteAllText(path, "");
+                LogBox.Clear();
+                SetStatus("Готово.");
+            }
+            catch (Exception ex) { Warn("Ошибка очистки журнала: " + ex.Message); }
+        }
+    }
+}
