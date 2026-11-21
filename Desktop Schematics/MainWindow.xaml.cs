@@ -46,12 +46,14 @@ namespace MonitorPresets
         bool baseMarks;
         bool baseShowLog;
         bool baseBackground;
+        bool baseForbidScreenshots;
         string selTheme;
         string selLang;
         bool selAutostart;
         bool selMarks;
         bool selShowLog;
         bool selBackground;
+        bool selForbidScreenshots;
         Point _dragStart;
         bool _dragPending;
         bool _suppressSchemeAutoRefresh;
@@ -102,12 +104,14 @@ namespace MonitorPresets
             baseMarks = AppUiSettings.Marks;
             baseShowLog = AppUiSettings.ShowLog;
             baseBackground = AppUiSettings.RunInBackground;
+            baseForbidScreenshots = AppUiSettings.ForbidScreenshots;
             selTheme = baseTheme;
             selLang = baseLang;
             selAutostart = baseAutostart;
             selMarks = baseMarks;
             selShowLog = baseShowLog;
             selBackground = baseBackground;
+            selForbidScreenshots = baseForbidScreenshots;
             RefreshSettingsUi();
             try { RefreshPresets(); }
             catch (Exception ex) { Log.Write("startup refresh error: " + ex); }

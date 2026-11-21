@@ -53,6 +53,7 @@ namespace MonitorPresets
                 SettingsMarks.IsChecked = selMarks;
                 SettingsAutostart.IsChecked = selAutostart;
                 SettingsShowLog.IsChecked = selShowLog;
+                SettingsForbidScreenshots.IsChecked = selForbidScreenshots;
 
                 Visibility logVisibility = selShowLog ? Visibility.Visible : Visibility.Collapsed;
                 LogLabel.Visibility = logVisibility;
@@ -131,6 +132,14 @@ namespace MonitorPresets
             UpdatePendingMarkers();
         }
 
+        void SettingsForbidScreenshots_Changed(object sender, RoutedEventArgs e)
+        {
+            if (_suppress) return;
+            App.AppliedSettings.Clear();
+            selForbidScreenshots = SettingsForbidScreenshots.IsChecked == true;
+            UpdatePendingMarkers();
+        }
+
         bool HasPendingChanges()
         {
             return selTheme != baseTheme
@@ -138,7 +147,8 @@ namespace MonitorPresets
                 || selAutostart != baseAutostart
                 || selMarks != baseMarks
                 || selShowLog != baseShowLog
-                || selBackground != baseBackground;
+                || selBackground != baseBackground
+                || selForbidScreenshots != baseForbidScreenshots;
         }
 
         // Пять точек и кнопка применения синхронизированы с состоянием изменений.
@@ -150,6 +160,7 @@ namespace MonitorPresets
             MarksDirty.Visibility = selMarks != baseMarks ? Visibility.Visible : Visibility.Collapsed;
             ShowLogDirty.Visibility = selShowLog != baseShowLog ? Visibility.Visible : Visibility.Collapsed;
             BackgroundDirty.Visibility = selBackground != baseBackground ? Visibility.Visible : Visibility.Collapsed;
+            ForbidScreenshotsDirty.Visibility = selForbidScreenshots != baseForbidScreenshots ? Visibility.Visible : Visibility.Collapsed;
             BtnSettingsApply.IsEnabled = HasPendingChanges();
             UpdateAppliedMarkers();
         }
@@ -164,6 +175,7 @@ namespace MonitorPresets
             MarksApplied.Visibility = App.AppliedSettings.Contains("marks") ? Visibility.Visible : Visibility.Collapsed;
             ShowLogApplied.Visibility = App.AppliedSettings.Contains("showlog") ? Visibility.Visible : Visibility.Collapsed;
             BackgroundApplied.Visibility = App.AppliedSettings.Contains("background") ? Visibility.Visible : Visibility.Collapsed;
+            ForbidScreenshotsApplied.Visibility = App.AppliedSettings.Contains("screenshots") ? Visibility.Visible : Visibility.Collapsed;
         }
 
         // Единственная точка записи отложенных настроек.
@@ -180,6 +192,7 @@ namespace MonitorPresets
             AppUiSettings.Marks = selMarks;
             AppUiSettings.ShowLog = selShowLog;
             AppUiSettings.RunInBackground = selBackground;
+            AppUiSettings.ForbidScreenshots = selForbidScreenshots;
             App.SetRunInBackground(selBackground);
 
             // Напротив применённых пунктов загорается зелёная точка вместо синей.
@@ -190,9 +203,14 @@ namespace MonitorPresets
             if (selMarks != baseMarks) App.AppliedSettings.Add("marks");
             if (selShowLog != baseShowLog) App.AppliedSettings.Add("showlog");
             if (selBackground != baseBackground) App.AppliedSettings.Add("background");
+            if (selForbidScreenshots != baseForbidScreenshots) App.AppliedSettings.Add("screenshots");
             UpdateAppliedMarkers();
 
             SetStatus(Loc.T("Настройки применены."));
+
+            // Базовое значение обновляем до пересоздания окна: иначе новый экземпляр
+            // увидит старый флаг и покажет чекбокс как изменённый.
+            baseForbidScreenshots = selForbidScreenshots;
 
             if (themeChanged || langChanged)
             {
@@ -257,6 +275,16 @@ namespace MonitorPresets
                 SetStatus("Готово.");
             }
             catch (Exception ex) { Warn("Ошибка очистки журнала: " + ex.Message); }
+        }
+
+        // Немедленное действие: удаление старых снимков не ждёт «Применить».
+        void BtnDeleteScreenshots_Click(object sender, RoutedEventArgs e)
+        {
+            if (MessageBox.Show(Loc.T("Удалить все сохранённые скриншоты?"), Loc.T("Удалить скриншоты"),
+                MessageBoxButton.YesNo, MessageBoxImage.Question) != MessageBoxResult.Yes) return;
+            int n = Tools.DeleteScreenshots();
+            SetStatus(Loc.T("Удалено снимков: ") + n);
+            Log.Write("screenshots deleted: " + n);
         }
     }
 }

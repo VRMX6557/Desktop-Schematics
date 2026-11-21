@@ -418,12 +418,16 @@ namespace MonitorPresets
         {
             Ensure();
             bool shotOk = false;
-            try { shotOk = DesktopCapture.Save(ShotPathOf(name), hideWindow, MetaPathOf(name)); }
-            catch (Exception ex) { Log.Write("icon layout screenshot error: " + ex.Message); }
+            bool shotSkipped = AppUiSettings.ForbidScreenshots;
+            if (!shotSkipped)
+            {
+                try { shotOk = DesktopCapture.Save(ShotPathOf(name), hideWindow, MetaPathOf(name)); }
+                catch (Exception ex) { Log.Write("icon layout screenshot error: " + ex.Message); }
+            }
             // DesktopOK вызываем ПОСЛЕ снимка: пока идёт захват, окна свёрнуты,
             // поэтому положение значков фиксируется в стабильном состоянии.
             MonitorService.DesktopOkSave(PathOf(name));
-            Log.Write("icon layout saved with screenshot: " + name + " (shot=" + shotOk + ")");
+            Log.Write("icon layout saved with screenshot: " + name + " (shot=" + shotOk + ", skipped=" + shotSkipped + ")");
             return shotOk;
         }
 

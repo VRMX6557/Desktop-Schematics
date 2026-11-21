@@ -191,6 +191,14 @@ namespace MonitorPresets
             get { return Get("background", "true") == "true"; }
             set { Set("background", value ? "true" : "false"); }
         }
+
+        // Запрет создания новых снимков. По умолчанию выключен: старые конфиги
+        // продолжают сохранять снимки, как и раньше.
+        public static bool ForbidScreenshots
+        {
+            get { return Get("forbidScreenshots", "false") == "true"; }
+            set { Set("forbidScreenshots", value ? "true" : "false"); }
+        }
     }
 
     // Минимальный словарь интерфейса. Логи и имена файлов остаются на русском —
@@ -446,6 +454,12 @@ namespace MonitorPresets
             { "Ошибка импорта значков: ", "Icon import error: " },
             { "Снимок стола не удался", "Screenshot failed" },
             { "Снимок стола не удался (значки сохранены)", "Screenshot failed (icons saved)" },
+            { "Значки сохранены, создание снимка запрещено", "Icons saved, screenshot creation forbidden" },
+            { "Запретить создание скриншотов", "Forbid screenshot creation" },
+            { "Удалить скриншоты", "Delete screenshots" },
+            { "Удалить все сохранённые скриншоты?", "Delete all saved screenshots?" },
+            { "Удалено снимков: ", "Screenshots deleted: " },
+            { "Раскладка сохранена: ", "Layout saved: " },
             { "Раскладка значков скопирована из пресета: ", "Icon layout copied from preset: " },
             { "Ошибка копирования значков: ", "Icon copy error: " },
             { "Раскладка значков загружена: ", "Icon layout loaded: " },

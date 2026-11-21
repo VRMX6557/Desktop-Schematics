@@ -37,15 +37,19 @@ namespace MonitorPresets
             Task.Run(delegate
             {
                 bool iconsOk = false, shotOk = false;
+                bool shotSkipped = AppUiSettings.ForbidScreenshots;
                 string error = "";
                 try { MonitorService.DesktopOkSave(dok); iconsOk = true; }
                 catch (Exception ex) { error = "Ошибка DesktopOK: " + ex.Message; Log.Write("DesktopOK save: " + ex); }
                 // Снимок всегда охватывает все мониторы (виртуальный экран).
-                try { shotOk = DesktopCapture.Save(png, hwnd); }
-                catch (Exception ex)
+                if (!shotSkipped)
                 {
-                    error += (error.Length > 0 ? " " : "") + "Ошибка снимка: " + ex.Message;
-                    Log.Write("desktop capture: " + ex);
+                    try { shotOk = DesktopCapture.Save(png, hwnd); }
+                    catch (Exception ex)
+                    {
+                        error += (error.Length > 0 ? " " : "") + "Ошибка снимка: " + ex.Message;
+                        Log.Write("desktop capture: " + ex);
+                    }
                 }
                 Dispatcher.Invoke(delegate
                 {
@@ -62,7 +66,7 @@ namespace MonitorPresets
                             ShowDetails(cur);
                         }
                     }
-                    if (shotOk)
+                    if (shotOk && !shotSkipped)
                     {
                         LogUi("Снимок рабочего стола (все мониторы) сохранён: " + png);
                         // Файл перезаписан — сбрасываем кэш декодирования, иначе превью
@@ -72,7 +76,8 @@ namespace MonitorPresets
                         currentShotPreset = null;
                         RenderPresetPreview(Selected != null && Selected.name == presetName ? Selected : null);
                     }
-                    if (shotOk) SetStatus("Значки и снимок рабочего стола сохранены: " + presetName);
+                    if (shotOk && !shotSkipped) SetStatus("Значки и снимок рабочего стола сохранены: " + presetName);
+                    else if (shotSkipped) SetStatus(Loc.T("Значки сохранены, создание снимка запрещено"));
                     else SetStatus("Снимок стола не удался" + (iconsOk ? " (значки сохранены)" : ""));
                 });
             });
@@ -214,6 +219,7 @@ namespace MonitorPresets
             IntPtr hwnd = new System.Windows.Interop.WindowInteropHelper(this).Handle;
             BtnIconSaveCurrent.IsEnabled = false;
             SetStatus(Loc.T("Сохраняю значки и снимок рабочего стола..."));
+            bool shotSkipped = AppUiSettings.ForbidScreenshots;
             Task.Run(delegate
             {
                 bool iconsOk = false, shotOk = false;
@@ -242,7 +248,11 @@ namespace MonitorPresets
                         LogUi(Loc.T("Раскладка значков сохранена: ") + name);
                         ShowIconDetails(name);
                     }
-                    if (shotOk)
+                    if (shotSkipped && iconsOk)
+                    {
+                        SetStatus(Loc.T("Значки сохранены, создание снимка запрещено"));
+                    }
+                    else if (shotOk)
                     {
                         LogUi(Loc.T("Снимок рабочего стола (все мониторы) сохранён: ") + IconLayoutStore.ShotPathOf(name));
                         SetStatus(Loc.T("Значки и снимок рабочего стола сохранены: ") + name);

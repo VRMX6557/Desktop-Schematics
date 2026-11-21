@@ -94,6 +94,37 @@ namespace MonitorPresets
                 ? ShotsDir : PresetFilesDir;
         }
 
+        // Удаляет только файлы снимков в трёх хранилищах. Описания,текстовые
+        // метаданные раскладок и прочие пользовательские файлы не трогаются.
+        public static int DeleteScreenshots()
+        {
+            int count = 0;
+            string[] dirs = { ShotsDir, IconLayoutStore.Dir, WindowLayoutStore.Dir };
+            foreach (string dir in dirs)
+            {
+                if (!Directory.Exists(dir)) continue;
+                string[] files;
+                try
+                {
+                    var found = new List<string>();
+                    found.AddRange(Directory.GetFiles(dir, "*.png"));
+                    found.AddRange(Directory.GetFiles(dir, "*.shot.txt"));
+                    files = found.ToArray();
+                }
+                catch (Exception ex)
+                {
+                    Log.Write("screenshot list error: " + ex.Message);
+                    continue;
+                }
+                foreach (string file in files)
+                {
+                    try { File.Delete(file); count++; }
+                    catch (Exception ex) { Log.Write("screenshot delete error: " + ex.Message); }
+                }
+            }
+            return count;
+        }
+
         public static string PresetFile(string name, string ext)
         {
             return Path.Combine(PresetFilesDir, SafeName(name) + ext);

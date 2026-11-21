@@ -736,7 +736,13 @@
                                     <CheckBox x:Name="SettingsBackground" Content="Работать в фоне"
                                               Checked="SettingsBackground_Changed" Unchecked="SettingsBackground_Changed"/>
                                 </StackPanel>
-                                <StackPanel Orientation="Horizontal" Margin="0,0,0,10">
+                                <StackPanel Orientation="Horizontal" Margin="0,2,0,10">
+                                    <Ellipse x:Name="ForbidScreenshotsApplied" Width="8" Height="8" Fill="#FF43A047" Visibility="Collapsed" Margin="0,0,6,0" VerticalAlignment="Center"/>
+                                    <Ellipse x:Name="ForbidScreenshotsDirty" Width="8" Height="8" Fill="{StaticResource Accent}" Visibility="Collapsed" Margin="0,0,6,0" VerticalAlignment="Center"/>
+                                    <CheckBox x:Name="SettingsForbidScreenshots" Content="Запретить создание скриншотов"
+                                              Checked="SettingsForbidScreenshots_Changed" Unchecked="SettingsForbidScreenshots_Changed"/>
+                                </StackPanel>
+                                <StackPanel Orientation="Horizontal" Margin="0,0,0,0">
                                     <Button x:Name="BtnSettingsOpenFolder" Content="Открыть папку"
                                             HorizontalAlignment="Left" Padding="14,5" Margin="0,0,8,0"
                                             Click="BtnSettingsOpenFolder_Click"/>
@@ -746,6 +752,9 @@
                                     <Button x:Name="BtnBackupImport" Content="Импорт данных…"
                                             HorizontalAlignment="Left" Padding="14,5"
                                             Width="150" Click="BtnBackupImport_Click"/>
+                                    <Button x:Name="BtnDeleteScreenshots" Content="Удалить скриншоты"
+                                            HorizontalAlignment="Left" Padding="14,5" Margin="8,0,0,0"
+                                            Click="BtnDeleteScreenshots_Click"/>
                                 </StackPanel>
                             </StackPanel>
                         </Border>

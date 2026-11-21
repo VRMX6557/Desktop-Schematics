@@ -127,12 +127,16 @@ namespace MonitorPresets
             Task.Run(delegate
             {
                 bool saved = false, shotOk = false;
+                bool shotSkipped = AppUiSettings.ForbidScreenshots;
                 string error = "";
                 try
                 {
-                    shotOk = DesktopCapture.SaveSelectedWindows(
-                        WindowLayoutStore.ShotPathOf(name), keep, hwnd,
-                        WindowLayoutStore.MetaPathOf(name));
+                    if (!shotSkipped)
+                    {
+                        shotOk = DesktopCapture.SaveSelectedWindows(
+                            WindowLayoutStore.ShotPathOf(name), keep, hwnd,
+                            WindowLayoutStore.MetaPathOf(name));
+                    }
                     WindowLayoutStore.Save(layout);
                     saved = true;
                 }
@@ -153,7 +157,8 @@ namespace MonitorPresets
                             : items.FirstOrDefault(x => string.Equals(x.Name, name, StringComparison.OrdinalIgnoreCase));
                         if (savedItem != null) WindowList.SelectedItem = savedItem;
                         LogUi(Loc.T("Раскладка окон сохранена: ") + name);
-                        SetStatus(shotOk
+                        if (shotSkipped) SetStatus(Loc.T("Раскладка сохранена: ") + name);
+                        else SetStatus(shotOk
                             ? Loc.T("Раскладка окон и снимок сохранены: ") + name
                             : Loc.T("Раскладка сохранена, снимок не удался: ") + name);
                     }
