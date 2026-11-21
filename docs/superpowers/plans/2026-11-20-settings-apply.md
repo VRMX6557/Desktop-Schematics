@@ -8,7 +8,7 @@
 
 **Tech Stack:** C# 5, WPF, .NET Framework 4.8, classic non-SDK MSBuild, AnyCPU.
 
-**Spec:** `C:\Users\VRMX\Documents\OpenCode projects\Tools\docs\superpowers\specs\2026-11-20-settings-apply-design.md`
+**Spec:** `C:\Users\VRMX\Documents\OpenCode projects\Desktop Schematics\docs\superpowers\specs\2026-11-20-settings-apply-design.md`
 
 ## Global Constraints
 
@@ -139,7 +139,7 @@ Expected: новые `apply.hasPending` … PASS/FAIL как на 단계 RED —
 - [ ] **Step 4: GREEN + сборка**
 
 Run: харнесс; затем
-`& 'C:\Windows\Microsoft.NET\Framework64\v4.0.30319\MSBuild.exe' 'C:\Users\VRMX\Documents\OpenCode projects\Tools\MonitorPresetsApp\MonitorPresets.csproj' /p:Configuration=Debug /p:Platform=AnyCPU /v:minimal /nologo`
+`& 'C:\Windows\Microsoft.NET\Framework64\v4.0.30319\MSBuild.exe' 'C:\Users\VRMX\Documents\OpenCode projects\Desktop Schematics\Desktop Schematics\MonitorPresets.csproj' /p:Configuration=Debug /p:Platform=AnyCPU /v:minimal /nologo`
 Expected: `RESULT=PASS`; `MSBUILD_EXIT=0` ожидается после Task 3 (пока `RebuildUiPublic` отсутствует — зафиксировать как ожидаемое).
 
 - [ ] **Step 5: Снапшот и ledger**

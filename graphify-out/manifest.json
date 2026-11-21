@@ -90,9 +90,9 @@
     "semantic_hash": ""
   },
   "Desktop Schematics/App.xaml.cs": {
-    "mtime": 1795256116.8745165,
-    "seen": 1795256172.9265146,
-    "ast_hash": "a26de66917123657aa3851d33af0968a",
+    "mtime": 1795260616.0773613,
+    "seen": 1795262091.4297333,
+    "ast_hash": "86c5eb3527d004975053993bcac88316",
     "semantic_hash": ""
   },
   "Desktop Schematics/EventDialog.xaml": {
@@ -180,15 +180,15 @@
     "semantic_hash": ""
   },
   "Desktop Schematics/MainWindow.xaml": {
-    "mtime": 1795257360.325726,
-    "seen": 1795258008.4005027,
-    "ast_hash": "7942052673b38f03ac5e0a3bea573d25",
+    "mtime": 1795260688.1962674,
+    "seen": 1795262091.4297333,
+    "ast_hash": "9e80fe84cbd9f608bd04d967988e21ec",
     "semantic_hash": ""
   },
   "Desktop Schematics/MainWindow.xaml.cs": {
-    "mtime": 1795257007.9027336,
-    "seen": 1795258008.4005027,
-    "ast_hash": "a21e4c4811cacb0df4dd41daad363dde",
+    "mtime": 1795260701.273435,
+    "seen": 1795262091.4297333,
+    "ast_hash": "af47cdbaa41c44f87fc7f613b0037299",
     "semantic_hash": ""
   },
   "Desktop Schematics/MonitorPresets.csproj": {
@@ -342,9 +342,9 @@
     "semantic_hash": ""
   },
   "Desktop Schematics/AssemblyInfo.cs": {
-    "mtime": 1795257007.901268,
-    "seen": 1795258008.4005027,
-    "ast_hash": "2bc907986a9d76abc889d3bc9c063946",
+    "mtime": 1795259154.4720886,
+    "seen": 1795262091.4297333,
+    "ast_hash": "bbd0d2fdeb6418dd8f74ff7d19367708",
     "semantic_hash": ""
   },
   "Desktop Schematics/MainWindow.Converters.cs": {

@@ -15,7 +15,7 @@
 - `LangVersion 5`, .NET Framework 4.8, WPF, классический не-SDK MSBuild, AnyCPU, `Prefer32Bit=false`.
 - Только встроенные средства Windows/MSBuild; `.ps1` только ASCII; сборка после каждого изменения.
 - Никогда не удалять данные в `presets/`; в тестах не применять пресеты, не менять конфигурацию мониторов; после теста восстановить файлы тестового пресета из копии и сверить хэши.
-- Команда сборки: `& 'C:\Windows\Microsoft.NET\Framework64\v4.0.30319\MSBuild.exe' 'C:\Users\VRMX\Documents\OpenCode projects\Tools\MonitorPresetsApp\MonitorPresets.csproj' /p:Configuration=Debug /p:Platform=AnyCPU /v:minimal /nologo` → `MSBUILD_EXIT=0`.
+- Команда сборки: `& 'C:\Windows\Microsoft.NET\Framework64\v4.0.30319\MSBuild.exe' 'C:\Users\VRMX\Documents\OpenCode projects\Desktop Schematics\Desktop Schematics\MonitorPresets.csproj' /p:Configuration=Debug /p:Platform=AnyCPU /v:minimal /nologo` → `MSBUILD_EXIT=0`.
 - Деплой: `powershell.exe -NoProfile -ExecutionPolicy Bypass -File 'C:\Users\VRMX\AppData\Local\Temp\opencode\deploy_restart.ps1'`.
 
 ## Review Focus

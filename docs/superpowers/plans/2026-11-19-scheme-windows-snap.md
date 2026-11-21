@@ -15,7 +15,7 @@
 - Русский интерфейс; все ответы пользователю — на русском.
 - Без изменений `presets\`, `app.settings.json`, реальных координат мониторов во время тестов.
 - `.ps1` только ASCII; не использовать `Format-Table`; не запускать `label_shots.ps1`; не подписывать скриншоты.
-- Сборка: `& 'C:\Windows\Microsoft.NET\Framework64\v4.0.30319\MSBuild.exe' 'C:\Users\VRMX\Documents\OpenCode projects\Tools\MonitorPresetsApp\MonitorPresets.csproj' /p:Configuration=Debug /p:Platform=AnyCPU /v:minimal /nologo`
+- Сборка: `& 'C:\Windows\Microsoft.NET\Framework64\v4.0.30319\MSBuild.exe' 'C:\Users\VRMX\Documents\OpenCode projects\Desktop Schematics\Desktop Schematics\MonitorPresets.csproj' /p:Configuration=Debug /p:Platform=AnyCPU /v:minimal /nologo`
 - Деплой: `powershell.exe -NoProfile -ExecutionPolicy Bypass -File 'C:\Users\VRMX\AppData\Local\Temp\opencode\deploy_restart.ps1'`
 
 ## Review Focus

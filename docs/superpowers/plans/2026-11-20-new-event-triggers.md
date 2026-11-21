@@ -17,9 +17,9 @@
 - `.ps1` только ASCII, без `Format-Table`; русские строки в харнессах задавать через `U()`-helper из `verify_no_old_triggers.ps1`.
 - Тесты не нажимают «Применить» и не перестраивают мониторы.
 - `presets\` (13 файлов), `app.settings.json`, `app.events.json` вручную не менять; `label_shots.ps1` не запускать, скриншоты не подписывать.
-- `Tools.Root` — `C:\Users\VRMX\Documents\OpenCode projects\Tools\` (не подпапка `MonitorPresetsApp`).
+- `Tools.Root` — `C:\Users\VRMX\Documents\OpenCode projects\Desktop Schematics\` (не подпапка `MonitorPresetsApp`).
 - Git в рабочем дереве отсутствует: шагов `git commit` нет, вместо них — верификация.
-- Сборка: `& 'C:\Windows\Microsoft.NET\Framework64\v4.0.30319\MSBuild.exe' 'C:\Users\VRMX\Documents\OpenCode projects\Tools\MonitorPresetsApp\MonitorPresets.csproj' /p:Configuration=Debug /p:Platform=AnyCPU /v:minimal /nologo` → `MSBUILD_EXIT=0`.
+- Сборка: `& 'C:\Windows\Microsoft.NET\Framework64\v4.0.30319\MSBuild.exe' 'C:\Users\VRMX\Documents\OpenCode projects\Desktop Schematics\Desktop Schematics\MonitorPresets.csproj' /p:Configuration=Debug /p:Platform=AnyCPU /v:minimal /nologo` → `MSBUILD_EXIT=0`.
 - Харнессы: `powershell.exe -NoProfile -ExecutionPolicy Bypass -File '<путь>.ps1'` (прямой `&` блокируется ExecutionPolicy).
 - Деплой: `powershell.exe -NoProfile -ExecutionPolicy Bypass -File 'C:\Users\VRMX\AppData\Local\Temp\opencode\deploy_restart.ps1'` → `hash match: True`.
 

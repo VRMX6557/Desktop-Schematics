@@ -20,7 +20,7 @@
 - Не очищать и не перезаписывать `app.settings.json` (там `theme/lang="system"` и реальные привязки; `HotkeyStore.None="-"`, `FromPreset="fromPreset"`).
 - Тесты не нажимают «Применить» и не перестраивают мониторы.
 - Ответы и UI только на русском; метки ▣/◆ только в UI.
-- Сборка: `& 'C:\Windows\Microsoft.NET\Framework64\v4.0.30319\MSBuild.exe' 'C:\Users\VRMX\Documents\OpenCode projects\Tools\MonitorPresetsApp\MonitorPresets.csproj' /p:Configuration=Debug /p:Platform=AnyCPU /v:minimal /nologo`.
+- Сборка: `& 'C:\Windows\Microsoft.NET\Framework64\v4.0.30319\MSBuild.exe' 'C:\Users\VRMX\Documents\OpenCode projects\Desktop Schematics\Desktop Schematics\MonitorPresets.csproj' /p:Configuration=Debug /p:Platform=AnyCPU /v:minimal /nologo`.
 - `git` в среде нет: вместо commit делать snapshot изменённых файлов в `C:\Users\VRMX\AppData\Local\Temp\opencode\snapshots\<task>\`.
 
 ## Review Focus

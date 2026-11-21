@@ -8,7 +8,7 @@
 
 **Tech Stack:** C# 5, WPF, .NET Framework 4.8, классический MSBuild, AnyCPU, `Prefer32Bit=false`.
 
-**Spec:** `C:\Users\VRMX\Documents\OpenCode projects\Tools\docs\superpowers\specs\2026-11-20-idle-units-and-spacing-design.md`
+**Spec:** `C:\Users\VRMX\Documents\OpenCode projects\Desktop Schematics\docs\superpowers\specs\2026-11-20-idle-units-and-spacing-design.md`
 
 ## Global Constraints
 
@@ -17,7 +17,7 @@
 - `.ps1` только ASCII, без `Format-Table`; русские строки в харнессах — через `U()`-helper.
 - Харнессы запускать через `powershell.exe -NoProfile -ExecutionPolicy Bypass -File '<путь>.ps1'`.
 - Не трогать `presets\` (13 файлов), `app.settings.json`, `app.events.json`; не запускать `label_shots.ps1`, не нажимать «Применить», не перестраивать мониторы.
-- Сборка: `& 'C:\Windows\Microsoft.NET\Framework64\v4.0.30319\MSBuild.exe' 'C:\Users\VRMX\Documents\OpenCode projects\Tools\MonitorPresetsApp\MonitorPresets.csproj' /p:Configuration=Debug /p:Platform=AnyCPU /v:minimal /nologo` → `MSBUILD_EXIT=0`.
+- Сборка: `& 'C:\Windows\Microsoft.NET\Framework64\v4.0.30319\MSBuild.exe' 'C:\Users\VRMX\Documents\OpenCode projects\Desktop Schematics\Desktop Schematics\MonitorPresets.csproj' /p:Configuration=Debug /p:Platform=AnyCPU /v:minimal /nologo` → `MSBUILD_EXIT=0`.
 - Полный прогон: `powershell.exe -NoProfile -ExecutionPolicy Bypass -File 'C:\Users\VRMX\AppData\Local\Temp\opencode\run_verify_all.ps1'` → `HARNESS_FAIL=0`, `FILES=13`, `PRESETS_IDENTICAL=True`.
 - Git-дерева нет. Изменения фиксируются snapshot'ами; генератор — `C:\Users\VRMX\AppData\Local\Temp\opencode\sdd-new-triggers\make-review.ps1`.
 - Деплой `deploy_restart.ps1` выполнять ТОЛЬКО по отдельному сигналу пользователя.
@@ -37,8 +37,8 @@
 ### Task 1: UI «Простого» и отступы редакторов
 
 **Files:**
-- Modify: `C:\Users\VRMX\Documents\OpenCode projects\Tools\MonitorPresetsApp\EventDialog.xaml` (`IdlePanel` ≈ 58–62; `Margin` всех шести панелей 46–92)
-- Modify: `C:\Users\VRMX\Documents\OpenCode projects\Tools\MonitorPresetsApp\EventDialog.xaml.cs` (конструктор 51–56, восстановление `param` ≈ 121, `BuildParam()` ≈ 231–232)
+- Modify: `C:\Users\VRMX\Documents\OpenCode projects\Desktop Schematics\Desktop Schematics\EventDialog.xaml` (`IdlePanel` ≈ 58–62; `Margin` всех шести панелей 46–92)
+- Modify: `C:\Users\VRMX\Documents\OpenCode projects\Desktop Schematics\Desktop Schematics\EventDialog.xaml.cs` (конструктор 51–56, восстановление `param` ≈ 121, `BuildParam()` ≈ 231–232)
 - Test: `C:\Users\VRMX\AppData\Local\Temp\opencode\verify_new_triggers_ui.ps1`
 
 **Interfaces:**
@@ -67,7 +67,7 @@
 ### Task 2: Локализация новых подписей
 
 **Files:**
-- Modify: `C:\Users\VRMX\Documents\OpenCode projects\Tools\MonitorPresetsApp\Settings.cs` (блок `En[...]` событий, ≈ 501–527)
+- Modify: `C:\Users\VRMX\Documents\OpenCode projects\Desktop Schematics\Desktop Schematics\Settings.cs` (блок `En[...]` событий, ≈ 501–527)
 - Test: `C:\Users\VRMX\AppData\Local\Temp\opencode\verify_events_localization.ps1`
 
 **Interfaces:**

@@ -18,7 +18,7 @@
 - Не подписывать скриншоты; не запускать `label_shots.ps1`.
 - Тесты не применяют пресеты к мониторам и не перестраивают мониторы.
 - `app.settings.json` (реальные привязки пользователя) не должен измениться — побайтово.
-- Сборка: `& 'C:\Windows\Microsoft.NET\Framework64\v4.0.30319\MSBuild.exe' 'C:\Users\VRMX\Documents\OpenCode projects\Tools\MonitorPresetsApp\MonitorPresets.csproj' /p:Configuration=Debug /p:Platform=AnyCPU /v:minimal /nologo`
+- Сборка: `& 'C:\Windows\Microsoft.NET\Framework64\v4.0.30319\MSBuild.exe' 'C:\Users\VRMX\Documents\OpenCode projects\Desktop Schematics\Desktop Schematics\MonitorPresets.csproj' /p:Configuration=Debug /p:Platform=AnyCPU /v:minimal /nologo`
 - Деплой: `powershell.exe -NoProfile -ExecutionPolicy Bypass -File 'C:\Users\VRMX\AppData\Local\Temp\opencode\deploy_restart.ps1'`
 - Харнесс: `powershell.exe -NoProfile -ExecutionPolicy Bypass -File 'C:\Users\VRMX\AppData\Local\Temp\opencode\verify_hotkey_cards.ps1'`
 - Рабочая папка не git-репозиторий: вместо commit — запись в `C:\Users\VRMX\AppData\Local\Temp\opencode\settings_tab_ledger.md`.
