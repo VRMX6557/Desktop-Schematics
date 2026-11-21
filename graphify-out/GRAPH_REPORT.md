@@ -1,7 +1,7 @@
 # Graph Report - Desktop Schematics  (2026-11-21)
 
 ## Corpus Check
-- 138 files · ~98,842 words
+- 138 files · ~98,845 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 30 file(s) not represented in the graph (top: .dll 23, .exe 4, (none) 2)
 
@@ -11,7 +11,7 @@
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `655b2b88`
+- Built from commit: `d770423c`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -289,7 +289,7 @@ Nodes (13): `EventDialog.xaml.cs`, `MainWindow.xaml.cs`, `Settings.cs`, Анти
 
 ### Community 50 - "Решение"
 Cohesion: 0.18
-Nodes (10): 1. Граница данных, 2. Версия, 3. Свежесть бинарников, 4. Харнессы в репозитории, 5. Локализация и XAML, Намерение, Ограничения, Политика данных и релиз 0.0.4 beta (+2 more)
+Nodes (10): 1. Граница данных, 2. Версия, 3. Свежесть бинарников, 4. Харнессы в репозитории, 5. Локализация и XAML, Намерение, Ограничения, Политика данных и релиз (+2 more)
 
 ### Community 51 - "EventRecord"
 Cohesion: 0.11
