@@ -22,14 +22,21 @@ namespace MonitorPresets
         public string Result { get; private set; }
 
         public RenameDialog(string current, IEnumerable<string> existingNames,
-            string title = "Переименовать пресет",
-            string nameLabel = "Новое имя пресета:",
-            string emptyMessage = "Введите имя пресета.",
-            string duplicateMessage = "Пресет с таким именем уже существует.",
-            string messageTitle = "Переименовать",
+            string title = null,
+            string nameLabel = null,
+            string emptyMessage = null,
+            string duplicateMessage = null,
+            string messageTitle = null,
             bool allowExisting = false,
             string prefix = null)
         {
+            // Значения по умолчанию не могут быть вызовами Loc.T (C# 5 требует констант),
+            // поэтому подставляем и переводим их уже в конструкторе.
+            title = Loc.T(title ?? "Переименовать пресет");
+            nameLabel = Loc.T(nameLabel ?? "Новое имя пресета:");
+            emptyMessage = Loc.T(emptyMessage ?? "Введите имя пресета.");
+            duplicateMessage = Loc.T(duplicateMessage ?? "Пресет с таким именем уже существует.");
+            messageTitle = Loc.T(messageTitle ?? "Переименовать");
             this.prefix = prefix;
             taken = existingNames ?? new List<string>();
             this.allowExisting = allowExisting;
@@ -81,7 +88,7 @@ namespace MonitorPresets
             }
             if (name.IndexOfAny(Path.GetInvalidFileNameChars()) >= 0)
             {
-                MessageBox.Show(this, "Имя содержит недопустимые для файла символы.", messageTitle, MessageBoxButton.OK, MessageBoxImage.Warning);
+                MessageBox.Show(this, Loc.T("Имя содержит недопустимые для файла символы."), messageTitle, MessageBoxButton.OK, MessageBoxImage.Warning);
                 return;
             }
             if (!allowExisting && taken.Any(x => string.Equals(x, name, StringComparison.OrdinalIgnoreCase)))

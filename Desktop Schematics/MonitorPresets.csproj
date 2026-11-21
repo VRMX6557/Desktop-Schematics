@@ -121,6 +121,8 @@
     <Compile Include="HotkeyManager.cs" />
     <Compile Include="RenameDialog.cs" />
     <Compile Include="ShotViewer.cs" />
+    <Compile Include="ShotViewer.Compare.cs" />
+    <Compile Include="ShotViewer.Bounds.cs" />
     <Compile Include="ImportDialog.cs" />
     <Compile Include="TrayColors.cs" />
     <Resource Include="appicon.ico" />

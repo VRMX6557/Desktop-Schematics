@@ -55,7 +55,8 @@ namespace MonitorPresets
         Point _dragStart;
         bool _dragPending;
         bool _suppressSchemeAutoRefresh;
-        const string PickerCreate = "Создать";
+        // Публичный интерфейс для XAML-триггера пустого списка («Создать»).
+        public static string PickerCreateText { get { return Loc.T("Создать"); } }
         string currentShotPath;       // снимок стола в текущем предпросмотре
         Preset currentShotPreset;     // пресет, которому принадлежит снимок
         ContextMenu _itemMenu;        // меню по клику на пресет (переименовать/удалить)
@@ -143,21 +144,6 @@ namespace MonitorPresets
         void SetStatus(string s) { StatusText.Text = Loc.Msg(s); }
         public void SetStatusExternal(string s) { SetStatus(s); }
         public void LogUiExternal(string s) { LogUi(s); }
-
-        // ======================= presets list =======================
-
-
-        // ======================= hotkeys =======================
-
-
-        // ======================= события =======================
-        // Публичный доступ из App: обновить список после записи истории события.
-        // Показывать в колонке «События» правила или историю (переключается кнопкой).
-
-
-
-
-
 
         // ======================= window layout library =======================
         class WindowItem
@@ -277,7 +263,7 @@ namespace MonitorPresets
         // ======================= scheme editor =======================
         // Live /stab rows plus disabled monitors that Windows still knows about.
 
-        // Цифры 1/2/3/4 (и цифровой блок) переключают вкладки, когда окно активно
+        // Цифры 1-6 (и цифровой блок) переключают вкладки, когда окно активно
         // и фокус не находится в поле ввода. Модификаторы Ctrl/Alt/Win игнорируем,
         // чтобы не перехватывать чужие сочетания.
         void TabSwitch_PreviewKeyDown(object sender, KeyEventArgs e)
@@ -297,6 +283,10 @@ namespace MonitorPresets
                 case Key.NumPad3: index = 2; break;
                 case Key.D4:
                 case Key.NumPad4: index = 3; break;
+                case Key.D5:
+                case Key.NumPad5: index = 4; break;
+                case Key.D6:
+                case Key.NumPad6: index = 5; break;
                 default: return;
             }
 

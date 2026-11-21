@@ -1,4 +1,5 @@
 using System;
+using System.IO;
 using System.Windows;
 using Microsoft.Win32;
 
@@ -16,9 +17,20 @@ namespace MonitorPresets
             dlg.Filter = "Архив данных (*.zip)|*.zip";
             dlg.FilterIndex = 1;
             if (dlg.ShowDialog(this) != true) return;
+
+            // FileMode.CreateNew не перезаписывает молча — спрашиваем подтверждение.
+            bool overwrite = false;
+            if (File.Exists(dlg.FileName))
+            {
+                var ask = MessageBox.Show(this,
+                    Loc.T("Архив уже существует. Заменить его?") + "\n" + dlg.FileName,
+                    Loc.T("Экспорт данных…"), MessageBoxButton.YesNo, MessageBoxImage.Question);
+                if (ask != MessageBoxResult.Yes) return;
+                overwrite = true;
+            }
             try
             {
-                string report = BackupService.ExportBackup(dlg.FileName);
+                string report = BackupService.ExportBackup(dlg.FileName, overwrite);
                 Log.Write("backup export dialog: " + dlg.FileName);
                 LogUi(report);
                 SetStatus(report);
@@ -43,16 +55,25 @@ namespace MonitorPresets
             if (dlg.ShowDialog(this) != true) return;
 
             var confirm = MessageBox.Show(this,
-                "Импортировать данные из архива?\nСуществующие файлы не будут перезаписаны: для коллизий создаются копии.\nПеред импортом текущие данные будут сохранены в отдельную папку.",
+                Loc.T("Импортировать данные из архива?\nПеред импортом текущие данные будут сохранены в отдельную папку.\nПо умолчанию существующие файлы не перезаписываются."),
                 Loc.T("Импорт данных…"), MessageBoxButton.YesNo, MessageBoxImage.Question);
             if (confirm != MessageBoxResult.Yes) return;
+
+            // Отдельное подтверждение на режим «Заменить настройки».
+            var replaceAsk = MessageBox.Show(this,
+                Loc.T("Заменить настройки из архива?\nСуществующие файлы будут заменены, включая горячие клавиши и события.\nПри ошибке импорт будет откачен."),
+                Loc.T("Импорт данных…"), MessageBoxButton.YesNo, MessageBoxImage.Question);
+            bool replaceSettings = replaceAsk == MessageBoxResult.Yes;
             try
             {
-                string report = BackupService.ImportBackup(dlg.FileName);
-                Log.Write("backup import dialog: " + dlg.FileName);
+                string report = BackupService.ImportBackup(dlg.FileName, replaceSettings);
+                Log.Write("backup import dialog: " + dlg.FileName + " replace=" + replaceSettings);
                 LogUi(report);
                 SetStatus(report);
                 RefreshPresets();
+                RefreshIconLibrary();
+                RefreshHotkeys();
+                RefreshEvents();
                 MessageBox.Show(this, report, Loc.T("Импорт данных…"),
                     MessageBoxButton.OK, MessageBoxImage.Information);
             }

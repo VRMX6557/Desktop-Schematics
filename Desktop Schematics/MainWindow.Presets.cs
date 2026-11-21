@@ -28,7 +28,7 @@ namespace MonitorPresets
             _pickerSync = true;
             PresetList.ItemsSource = presets;
             var names = presets.Select(p => p.name).ToList();
-            names.Add(PickerCreate); // «Создать» всегда последним
+            names.Add(PickerCreateText); // «Создать» всегда последним
             PresetPicker.ItemsSource = names;
             if (presets.Count > 0)
             {
@@ -54,7 +54,7 @@ namespace MonitorPresets
             if (!_pickerSync && (string)PresetPicker.SelectedItem != (sel == null ? null : sel.name))
             {
                 _pickerSync = true;
-                PresetPicker.SelectedItem = sel == null ? (object)PickerCreate : sel.name;
+                PresetPicker.SelectedItem = sel == null ? (object)PickerCreateText : sel.name;
                 _pickerSync = false;
             }
             if (editingPreset != null && editingPreset != sel)
@@ -120,7 +120,7 @@ namespace MonitorPresets
             PresetList.Items.Refresh();
             _pickerSync = true;
             var names = presets.Select(p => p.name).ToList();
-            names.Add(PickerCreate);
+            names.Add(PickerCreateText);
             PresetPicker.ItemsSource = names;
             PresetList.SelectedItem = src;
             PresetPicker.SelectedItem = src.name;
@@ -134,11 +134,11 @@ namespace MonitorPresets
             if (_pickerSync) return;
             string name = ((ComboBox)sender).SelectedItem as string;
             if (name == null) return;
-            if (name == PickerCreate)
+            if (name == PickerCreateText)
             {
                 Preset cur = Selected;
                 _pickerSync = true;
-                PresetPicker.SelectedItem = cur == null ? (object)PickerCreate : cur.name;
+                PresetPicker.SelectedItem = cur == null ? (object)PickerCreateText : cur.name;
                 _pickerSync = false;
                 CreateFromCurrentState();
                 return;
@@ -711,6 +711,7 @@ namespace MonitorPresets
             e.Handled = true;
             ContextMenu menu = FindResource("PresetListEmptyMenu") as ContextMenu;
             if (menu == null) return;
+            TranslateMenu(menu);
             PresetList.ContextMenu = menu;
             menu.PlacementTarget = PresetList;
             menu.IsOpen = true;

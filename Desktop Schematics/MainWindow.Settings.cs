@@ -99,18 +99,6 @@ namespace MonitorPresets
             UpdatePendingMarkers();
         }
 
-        // Прежние обработчики кнопок оставлены тонкими обёртками: XAML больше их не вызывает,
-        // но старые вызовы теперь тоже только меняют выбранное значение, не записывая файлы.
-        void SettingsTheme_Click(object sender, RoutedEventArgs e)
-        {
-            SettingsThemeCombo_SelectionChanged(sender, null);
-        }
-
-        void SettingsLang_Click(object sender, RoutedEventArgs e)
-        {
-            SettingsLangCombo_SelectionChanged(sender, null);
-        }
-
         void SettingsAutostart_Changed(object sender, RoutedEventArgs e)
         {
             if (_suppress) return;

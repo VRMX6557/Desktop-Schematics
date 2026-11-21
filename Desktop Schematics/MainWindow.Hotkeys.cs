@@ -89,11 +89,7 @@ namespace MonitorPresets
                 menu.Measure(new Size(2000, 2000));
                 w = menu.DesiredSize.Width;
             }
-            if (w > 0)
-            {
-                menu.HorizontalOffset = w;
-                Log.Write("menu width=" + w.ToString("F0") + " offset=" + menu.HorizontalOffset.ToString("F0"));
-            }
+            if (w > 0) menu.HorizontalOffset = w;
         }
 
         void HotkeyMenuCreate_Click(object sender, RoutedEventArgs e)

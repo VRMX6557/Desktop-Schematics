@@ -847,7 +847,6 @@ namespace MonitorPresets
         // ======================= apply scheme =======================
         void BtnApplyScheme_Click(object sender, RoutedEventArgs e)
         {
-            if (_applyingScheme) { Warn("Применение схемы уже выполняется, подождите."); return; }
             if (editorMonitors.Count == 0) { Warn("Сначала нажмите «Обновить», чтобы захватить мониторы."); return; }
             var confirm = System.Windows.MessageBox.Show(this,
                 "Применить схему расположения? Позиции, ориентация и частота будут выставлены как в редакторе.\nПресет НЕ будет изменён — для этого используйте «Сохранить».",
@@ -862,49 +861,60 @@ namespace MonitorPresets
             var off = snapshot.Where(m => !m.Enabled).Select(m => DisplayId(m.Info)).ToArray();
             SetStatus("Применяю схему...");
             LogUi("/SetMonitors " + args + (off.Length > 0 ? "  + выключение: " + string.Join(" ", off) : ""));
+            // Один шлагбаум на схему, пресеты, трей, клавиши и события.
+            if (!App.TryBeginApply("scheme"))
+            {
+                Warn("Применение уже выполняется, подождите.");
+                return;
+            }
             BtnApplyScheme.IsEnabled = false;
             _applyingScheme = true;
-            // /extend меняет раскладку мониторов — гасим события на время применения,
-            // иначе новое WM_DISPLAYCHANGE снова вызвало бы применение схемы.
-            EventManager.SetApplying(true);
 
             Task.Run(delegate
             {
                 bool applied = false;
-                List<MonitorInfo> snap;
-                for (int attempt = 0; attempt < 2 && !applied; attempt++)
+                try
                 {
-                    try
+                    List<MonitorInfo> snap;
+                    for (int attempt = 0; attempt < 2 && !applied; attempt++)
                     {
-                        // Windows 11 24H2 can silently ignore all display changes
-                        // (see MultiMonitorTool readme). /extend resets that state.
-                        if (attempt > 0)
+                        try
                         {
-                            Log.Write("apply scheme: повтор после DisplaySwitch /extend");
-                            MonitorService.Extend();
-                            MonitorService.WaitStable(out snap);
+                            // Windows 11 24H2 can silently ignore all display changes
+                            // (see MultiMonitorTool readme). /extend resets that state.
+                            if (attempt > 0)
+                            {
+                                Log.Write("apply scheme: повтор после DisplaySwitch /extend");
+                                MonitorService.Extend();
+                                MonitorService.WaitStable(out snap);
+                            }
+                            if (off.Length > 0)
+                            {
+                                MonitorService.Disable(string.Join(" ", off));
+                                if (!MonitorService.WaitForDisabled(off, out snap))
+                                    Log.Write("apply scheme: /disable не возымел действия");
+                            }
+                            // Вместо слепых пауз опрашиваем состояние после каждой команды.
+                            if (args.Length > 0)
+                            {
+                                MonitorService.SetMonitors(args);
+                                applied = MonitorService.WaitForLayout(snapshot, out snap);
+                            }
+                            else applied = MonitorService.WaitForDisabled(off, out snap);
+                            if (!applied) Log.Write("apply scheme attempt " + (attempt + 1) + " had no effect");
                         }
-                        if (off.Length > 0)
-                        {
-                            MonitorService.Disable(string.Join(" ", off));
-                            if (!MonitorService.WaitForDisabled(off, out snap))
-                                Log.Write("apply scheme: /disable не возымел действия");
-                        }
-                        // Вместо слепых пауз опрашиваем состояние после каждой команды.
-                        if (args.Length > 0)
-                        {
-                            MonitorService.SetMonitors(args);
-                            applied = MonitorService.WaitForLayout(snapshot, out snap);
-                        }
-                        else applied = MonitorService.WaitForDisabled(off, out snap);
-                        if (!applied) Log.Write("apply scheme attempt " + (attempt + 1) + " had no effect");
+                        catch (Exception ex) { Log.Write("SetMonitors error: " + ex); }
                     }
-                    catch (Exception ex) { Log.Write("SetMonitors error: " + ex); }
+                }
+                finally
+                {
+                    // Шлагбаум снимается в любом исходе, даже при неожиданном сбое.
+                    App.EndApply();
+                    EventManager.SetApplying(false);
                 }
                 bool ok = applied;
                 Dispatcher.Invoke(delegate
                 {
-                    EventManager.SetApplying(false);
                     BtnApplyScheme.IsEnabled = true;
                     _applyingScheme = false;
                     if (ok)

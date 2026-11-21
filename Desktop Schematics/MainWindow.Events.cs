@@ -176,21 +176,15 @@ namespace MonitorPresets
             SetStatus(Loc.T("История событий очищена"));
         }
 
-        // Чекбокс в карточке и пункт меню «Включить-Выключить» меняют один и тот же флаг.
+        // Чекбокс в карточке меняет флаг правила.
         void EventEnabled_Click(object sender, RoutedEventArgs e)
         {
-            EventBinding b = null;
             CheckBox cb = sender as CheckBox;
-            bool fromCheck = cb != null;
-            if (fromCheck) b = cb.DataContext as EventBinding;
-            else
-            {
-                MenuItem item = sender as MenuItem;
-                if (item != null) b = EventList.SelectedItem as EventBinding;
-            }
+            if (cb == null) return;
+            EventBinding b = cb.DataContext as EventBinding;
             if (b == null) return;
 
-            b.enabled = fromCheck ? cb.IsChecked == true : !b.enabled;
+            b.enabled = cb.IsChecked == true;
             CommitEvents(CurrentEventRules());
             SetStatus(b.enabled
                 ? Loc.T("Правило события включено")

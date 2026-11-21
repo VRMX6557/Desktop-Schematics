@@ -22,3 +22,13 @@ graphify-out/cache/
 /app.ui.settings.json
 /presets.settings.json
 /icon2.png
+
+# Пользовательские конфиги инструментов, архивы и временные файлы — не в git
+/*.zip
+/*.mppack
+/backup_*/
+/*.log
+/query
+/monitors.cfg
+/DesktopOK.ini
+/MultiMonitorTool.cfg

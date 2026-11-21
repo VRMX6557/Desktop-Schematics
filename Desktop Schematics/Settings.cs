@@ -7,6 +7,7 @@ using Microsoft.Win32;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
+using System.Windows.Documents;
 using System.Windows.Media;
 
 namespace MonitorPresets
@@ -52,6 +53,13 @@ namespace MonitorPresets
                 Tools.WriteTextAtomic(Path, js.Serialize(data), new UTF8Encoding(false));
             }
             catch (Exception ex) { Log.Write("settings save: " + ex.Message); }
+        }
+
+        // Сброс кэша после импорта настроек из бэкапа: следующий Ensure() перечитает файл.
+        public static void ResetCache()
+        {
+            loaded = false;
+            data = new Dictionary<string, object>();
         }
 
         public static string Theme
@@ -155,6 +163,13 @@ namespace MonitorPresets
                 Tools.WriteTextAtomic(Path, js.Serialize(data), new UTF8Encoding(false));
             }
             catch (Exception ex) { Log.Write("ui settings save: " + ex.Message); }
+        }
+
+        // Сброс кэша после импорта настроек интерфейса из бэкапа.
+        public static void ResetCache()
+        {
+            loaded = false;
+            data = new Dictionary<string, object>();
         }
 
         public static bool Marks
@@ -492,7 +507,59 @@ namespace MonitorPresets
             { "Версия", "Version" },
             { "Дата сборки", "Build date" },
             { "Путь программы", "Program path" },
-            { "Путь журнала", "Log path" }
+            { "Путь журнала", "Log path" },
+            // ToolTip-строки MainWindow.xaml и хардкоды диалогов/просмотра снимков.
+            { "Перетащите пресет, чтобы изменить порядок", "Drag a preset to change the order" },
+            { "Создать копию пресета вместе со снимком и значками", "Duplicate the preset with its screenshot and icons" },
+            { "Загружать значки рабочего стола из .dok при применении пресета", "Load desktop icons from .dok when applying a preset" },
+            { "Применить выбранный пресет к мониторам", "Apply the selected preset to monitors" },
+            { "Загрузить схему пресета в редактор, не применяя её к мониторам", "Load the preset layout into the editor without applying it to monitors" },
+            { "Отключите, чтобы снимок стола был виден без подписей", "Turn off to show the desktop screenshot without labels" },
+            { "Нажмите, чтобы открыть снимок рабочего стола полностью", "Click to open the desktop screenshot full size" },
+            { "Сбросить масштаб схемы на автоматический (вмещение всех мониторов)", "Reset layout zoom to automatic (fit all monitors)" },
+            { "Загрузить схему выбранного пресета в редактор (не применяя к мониторам)", "Load the selected preset layout into the editor (without applying to monitors)" },
+            { "Переименовать выбранный пресет (вместе с его файлами .cfg и .dok)", "Rename the selected preset (including its .cfg and .dok files)" },
+            { "Применить схему из редактора к мониторам, не сохраняя её в пресет", "Apply the editor layout to monitors without saving it to the preset" },
+            { "Сохранить схему в текущий пресет, не меняя расположение мониторов", "Save the layout to the current preset without moving monitors" },
+            { "При отпускании монитор точно выравнивает края и центры по соседям; зазоры и наложения недопустимы всегда", "On release, a monitor snaps its edges and centers to neighbours; gaps and overlaps are always disallowed" },
+            { "Выберите раскладку окон для просмотра и загрузки", "Select a window layout to view and load" },
+            { "Показать историю событий", "Show event history" },
+            { "Очистить историю событий", "Clear event history" },
+            { "перетащите — переместить монитор", "drag to move a monitor" },
+            { "перетащите поле — сдвинуть схему", "drag the field to move the layout" },
+            { "колёсико — масштаб", "mouse wheel to zoom" },
+            { "Shift — без точного выравнивания", "Shift — no snapping" },
+            { "Ctrl+стрелки — 1px", "Ctrl+arrows — 1px" },
+            { "стрелки — 10px", "arrows — 10px" },
+            { "Двойной щелчок удаляет время", "Double-click removes the time" },
+            { "Режим питания:", "Power mode:" },
+            { "Монитор:", "Monitor:" },
+            { "Процесс:", "Process:" },
+            { "Заголовок", "Title" },
+            { "Открыть и переместить", "Open and move" },
+            { "Только переместить", "Move only" },
+            { "Отметьте окна, которые нужно сохранить:", "Select the windows to save:" },
+            { "Сохранить выбранные", "Save selected" },
+            { "Изменить пресет: ", "Edit preset: " },
+            { "Основной", "Primary" },
+            { "Введите название пресета.", "Enter a preset name." },
+            { "Название содержит недопустимые для имени файла символы.", "The name contains characters invalid in a file name." },
+            { "Пресет с таким названием уже существует.", "A preset with this name already exists." },
+            { "Выберите основной монитор среди включённых.", "Select a primary monitor among the enabled ones." },
+            { "Имя содержит недопустимые для файла символы.", "The name contains characters invalid in a file name." },
+            { "уже существует — будет создана копия", "already exists — a copy will be created" },
+            { "Не удалось загрузить снимок: ", "Failed to load screenshot: " },
+            { "Показать границы мониторов поверх снимка", "Show monitor bounds over the screenshot" },
+            { "Для этого пресета нет данных о мониторах (.cfg)", "No monitor data for this preset (.cfg)" },
+            { "Показать пиксели, отличающиеся от второго снимка", "Show pixels differing from the second screenshot" },
+            { "Прозрачность второго снимка", "Opacity of the second screenshot" },
+            { "Скопировать снимок в буфер обмена (Ctrl+C)", "Copy screenshot to clipboard (Ctrl+C)" },
+            { "Не удалось скопировать снимок: ", "Failed to copy screenshot: " },
+            // Ключи, добавленные другими потоками после начала работы (App, Backup).
+            { "Не удалось включить фоновый режим в этой сессии. Перезапустите программу.", "Could not enable background mode in this session. Restart the application." },
+            { "Архив уже существует. Заменить его?", "The archive already exists. Replace it?" },
+            { "Импортировать данные из архива?\nПеред импортом текущие данные будут сохранены в отдельную папку.\nПо умолчанию существующие файлы не перезаписываются.", "Import data from the archive?\nCurrent data will be saved to a separate folder first.\nExisting files are not overwritten by default." },
+            { "Заменить настройки из архива?\nСуществующие файлы будут заменены, включая горячие клавиши и события.\nПри ошибке импорт будет откачен.", "Replace settings from the archive?\nExisting files will be replaced, including hotkeys and events.\nA failed import will be rolled back." }
         };
 
         // Ключи вкладки «Настройки» с отложенным применением. Индексатор (не Add)
@@ -530,7 +597,6 @@ namespace MonitorPresets
             En["При выбранном событии будет применен пресет и/или значки."] = "The selected event will apply a preset and/or icons.";
             En["Включено"] = "Enabled";
             En["Удалено правило события: "] = "Event rule deleted: ";
-            En["Включить-Выключить"] = "Enable/Disable";
             En["Выберите правило события."] = "Select an event rule.";
             En["Удалить правило «"] = "Delete rule «";
             En["Правило события создано"] = "Event rule created";
@@ -634,13 +700,38 @@ namespace MonitorPresets
                 Apply(VisualTreeHelper.GetChild(root, i));
             // Логические дети (ContextMenu, ToolTip и т.п. не всегда в visual tree).
             var fe = root as FrameworkElement;
-            if (fe != null && fe.ContextMenu != null) Apply(fe.ContextMenu);
+            if (fe != null)
+            {
+                if (fe.ContextMenu != null) Apply(fe.ContextMenu);
+                var tip = fe.ToolTip as ToolTip;
+                if (tip != null && tip.Content is DependencyObject)
+                    Apply((DependencyObject)tip.Content);
+            }
         }
 
         static void Translate(DependencyObject o)
         {
+            // ToolTip может быть обычной строкой (ToolTipService/FrameworkElement.ToolTip),
+            // а не элементом ToolTip — такой объект в visual tree не попадается.
+            if (ToolTipService.GetToolTip(o) is string)
+                ToolTipService.SetToolTip(o, Loc.T((string)ToolTipService.GetToolTip(o)));
+
             var tb = o as TextBlock;
-            if (tb != null && !string.IsNullOrEmpty(tb.Text)) { tb.Text = Loc.T(tb.Text); return; }
+            if (tb != null)
+            {
+                // Многострочные подсказки собраны из Run; привязанные Run не трогаем.
+                if (tb.Inlines.Count > 1)
+                {
+                    foreach (Inline inline in tb.Inlines)
+                    {
+                        var run = inline as Run;
+                        if (run == null || string.IsNullOrEmpty(run.Text)) continue;
+                        if (System.Windows.Data.BindingOperations.GetBindingExpression(run, Run.TextProperty) != null) continue;
+                        run.Text = Loc.T(run.Text);
+                    }
+                }
+                else if (!string.IsNullOrEmpty(tb.Text)) { tb.Text = Loc.T(tb.Text); return; }
+            }
             var label = o as Label;
             if (label != null && label.Content is string) { label.Content = Loc.T((string)label.Content); return; }
             var btn = o as Button;

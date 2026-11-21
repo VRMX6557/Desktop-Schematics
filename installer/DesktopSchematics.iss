@@ -1,5 +1,13 @@
 ﻿; Desktop Schematics - Inno Setup script
-; Version is passed by build_installer.ps1: /dAppVersion=<exe FileVersion>
+; Defaults come from build\version.txt (VERSION=0.0.4, SUFFIX=beta).
+; build_installer.ps1 overrides them: /dAppVersion=<FileVersion> /dSetupSuffix=0.0.4-beta.
+; The defaults let the script be compiled from the IDE without /d switches.
+#ifndef AppVersion
+  #define AppVersion 0.0.4
+#endif
+#ifndef SetupSuffix
+  #define SetupSuffix 0.0.4-beta
+#endif
 
 [Setup]
 AppId={{1D614753-6910-474A-A19B-8925BE77B3C4}
@@ -22,10 +30,10 @@ SolidCompression=yes
 Source: "Desktop Schematics.exe"; DestDir: "{app}"; Flags: ignoreversion
 Source: "MultiMonitorTool.exe"; DestDir: "{app}"; Flags: ignoreversion
 Source: "DesktopOK.exe"; DestDir: "{app}"; Flags: ignoreversion
-Source: "DesktopOK.ini"; DestDir: "{app}"; Flags: ignoreversion uninsneveruninstall
-Source: "MultiMonitorTool.cfg"; DestDir: "{app}"; Flags: ignoreversion uninsneveruninstall
-Source: "monitors.cfg"; DestDir: "{app}"; Flags: ignoreversion uninsneveruninstall
 ; Пользовательские данные не хранятся в git — установщик берёт чистые шаблоны из installer\templates.
+Source: "installer\templates\DesktopOK.template.ini"; DestDir: "{app}"; DestName: "DesktopOK.ini"; Flags: ignoreversion uninsneveruninstall
+Source: "installer\templates\MultiMonitorTool.template.cfg"; DestDir: "{app}"; DestName: "MultiMonitorTool.cfg"; Flags: ignoreversion uninsneveruninstall
+Source: "installer\templates\monitors.template.cfg"; DestDir: "{app}"; DestName: "monitors.cfg"; Flags: ignoreversion uninsneveruninstall
 Source: "installer\templates\app.settings.template.json"; DestDir: "{app}"; DestName: "app.settings.json"; Flags: ignoreversion uninsneveruninstall
 Source: "installer\templates\app.events.template.json"; DestDir: "{app}"; DestName: "app.events.json"; Flags: ignoreversion uninsneveruninstall
 Source: "installer\templates\app.ui.settings.template.json"; DestDir: "{app}"; DestName: "app.ui.settings.json"; Flags: ignoreversion uninsneveruninstall

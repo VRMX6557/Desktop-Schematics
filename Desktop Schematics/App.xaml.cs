@@ -18,6 +18,8 @@ namespace MonitorPresets
         const string WakeName = "DesktopSchematics_Wake";
 
         private static NotifyIcon tray;
+        // Фоновые менеджеры уже подняты в этой сессии (идемпотентный запуск).
+        private static bool managersStarted;
         private ContextMenuStrip trayMenu;
         private Mutex mutex;
         private EventWaitHandle wake;
@@ -56,53 +58,7 @@ namespace MonitorPresets
             List<string> hotkeyFailures = new List<string>();
             if (AppUiSettings.RunInBackground)
             {
-                hotkeyFailures = HotkeyManager.Init(delegate(HotkeyBinding b)
-                {
-                    ApplyBinding(HotkeyStore.PresetOf(b), HotkeyStore.IconOf(b),
-                                 Loc.T("Горячая клавиша") + ": " + b.combo, HotkeyStatus);
-                });
-                CreateTray();
-                // Системные события идут через тот же путь применения, что и клавиши.
-                try
-                {
-                    EventManager.Init(delegate(EventBinding b)
-                    {
-                        string type = b.type;
-                        string presetName = EventStore.PresetOf(b);
-                        string icons = EventStore.IconOf(b);
-                        string param = b.param ?? "";
-                        string label = Loc.T("Событие") + ": " + EventStore.TypeName(type);
-                        bool ok = ApplyBinding(presetName, icons, label, null);
-                        EventStoreData data = EventStore.Load();
-                        string result = ok ? Loc.T("Применено") : Loc.T("Не удалось");
-                        bool duplicate = false;
-                        if (data.history.Count > 0)
-                        {
-                            EventRecord last = data.history[data.history.Count - 1];
-                            duplicate = last.Type == type && last.Preset == presetName && last.Param == param && last.Result == result;
-                        }
-                        if (!duplicate)
-                        {
-                            data.history.Add(new EventRecord
-                            {
-                                Time = DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss"),
-                                Type = type,
-                                Preset = presetName,
-                                Param = param,
-                                Result = result
-                            });
-                        }
-                        EventStore.Save(data.rules, data.history);
-                        Log.Write("event fired: " + type + " -> " + presetName);
-                        try
-                        {
-                            MainWindow w = Application.Current.MainWindow as MainWindow;
-                            if (w != null) w.RefreshEventsPublic();
-                        }
-                        catch (Exception ex) { Log.Write("events refresh error: " + ex.Message); }
-                    });
-                }
-                catch (Exception ex) { Log.Write("events init error: " + ex); }
+                hotkeyFailures = StartBackgroundManagers();
             }
             else
             {
@@ -131,6 +87,103 @@ namespace MonitorPresets
                     catch (Exception ex) { Log.Write("wake dispatch error: " + ex.Message); }
                 }
             });
+        }
+
+        // Идемпотентный запуск фоновых менеджеров в текущей сессии.
+        // Возвращает комбинации, которые Windows отказалась зарегистрировать.
+        static List<string> StartBackgroundManagers()
+        {
+            if (managersStarted) return new List<string>();
+            // Помечаем запуск ДО создания скрытых окон: повторный вызов не должен
+            // зарегистрировать WM_HOTKEY второй раз.
+            managersStarted = true;
+            List<string> failures = HotkeyManager.Init(delegate(HotkeyBinding b)
+            {
+                ApplyBinding(HotkeyStore.PresetOf(b), HotkeyStore.IconOf(b),
+                             Loc.T("Горячая клавиша") + ": " + b.combo, HotkeyStatus);
+            });
+            App current = Application.Current as App;
+            if (current != null) current.CreateTray();
+            else Log.Write("tray skipped: no current App");
+            // Системные события идут через тот же путь применения, что и клавиши.
+            try
+            {
+                EventManager.Init(delegate(EventBinding b)
+                {
+                    string type = b.type;
+                    string presetName = EventStore.PresetOf(b);
+                    string icons = EventStore.IconOf(b);
+                    string param = b.param ?? "";
+                    string label = Loc.T("Событие") + ": " + EventStore.TypeName(type);
+                    bool ok = ApplyBinding(presetName, icons, label, null);
+                    EventStoreData data = EventStore.Load();
+                    string result = ok ? Loc.T("Применено") : Loc.T("Не удалось");
+                    // Время входит в ключ: повтор того же события на другой секунде
+                    // (в том числе в ту же минуту) не должен теряться как дубликат.
+                    string nowTime = DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss");
+                    bool duplicate = false;
+                    if (data.history.Count > 0)
+                    {
+                        EventRecord last = data.history[data.history.Count - 1];
+                        duplicate = last.Type == type && last.Preset == presetName && last.Param == param && last.Result == result;
+                        // + время: повтор в ту же минуту (но на другой секунде) не теряется.
+                        if (duplicate) duplicate = last.Time == nowTime;
+                    }
+                    if (!duplicate)
+                    {
+                        data.history.Add(new EventRecord
+                        {
+                            Time = nowTime,
+                            Type = type,
+                            Preset = presetName,
+                            Param = param,
+                            Result = result
+                        });
+                    }
+                    EventStore.Save(data.rules, data.history);
+                    Log.Write("event fired: " + type + " -> " + presetName);
+                    try
+                    {
+                        MainWindow w = Application.Current.MainWindow as MainWindow;
+                        if (w != null) w.RefreshEventsPublic();
+                    }
+                    catch (Exception ex) { Log.Write("events refresh error: " + ex.Message); }
+                });
+            }
+            catch (Exception ex) { Log.Write("events init error: " + ex); }
+            return failures;
+        }
+
+        // Освобождение трея и его контекстного меню. Идемпотентно: повторный
+        // вызов (в том числе при повторном включении фона) не оставляет утечек.
+        void DisposeTray()
+        {
+            if (tray != null)
+            {
+                try { tray.Visible = false; } catch { }
+                try { tray.ContextMenuStrip = null; } catch { }
+                try { tray.Dispose(); } catch { }
+                tray = null;
+            }
+            if (trayMenu != null)
+            {
+                try { trayMenu.Dispose(); } catch { }
+                trayMenu = null;
+            }
+            themeItem = null;
+            langItem = null;
+            exitItem = null;
+        }
+
+        // Остановка фоновых менеджеров: безопасна при повторном вызове.
+        static void StopBackgroundManagers()
+        {
+            if (!managersStarted) return;
+            managersStarted = false;
+            App current = Application.Current as App;
+            if (current != null) current.DisposeTray();
+            EventManager.Dispose();
+            HotkeyManager.Dispose();
         }
 
         // Общий путь применения привязки: горячие клавиши и системные события
@@ -185,9 +238,29 @@ namespace MonitorPresets
             return true;
         }
 
-        // Один фоновый путь применения пресета для окна, трея и горячих клавиш.
-        // Один Interlocked-флаг не даёт двум входам запустить ApplyPreset одновременно.
+        // Единый шлагбаум применений: схема, пресет, трей, горячие клавиши и события
+        // делят один Interlocked-флаг, поэтому два применения не идут параллельно.
         static int applyingFlag;
+
+        // Захватывает шлагбаум. false — другое применение уже выполняется.
+        // Заодно гасим события: смена мониторов не должна зациклит применение.
+        public static bool TryBeginApply(string source)
+        {
+            if (Interlocked.CompareExchange(ref applyingFlag, 1, 0) != 0)
+            {
+                Log.Write("apply already running, skipped source=" + source);
+                return false;
+            }
+            EventManager.SetApplying(true);
+            return true;
+        }
+
+        // Освобождает шлагбаум и возвращает обработку событий в нормальный режим.
+        public static void EndApply()
+        {
+            Interlocked.Exchange(ref applyingFlag, 0);
+            EventManager.SetApplying(false);
+        }
 
         public static bool ApplyPresetInBackground(Preset p, string source, bool withIcons, Action<string> onFinished)
         {
@@ -200,14 +273,7 @@ namespace MonitorPresets
                                                    string iconLayout, Action<string> onFinished)
         {
             if (p == null && string.IsNullOrEmpty(iconLayout)) return false;
-            if (Interlocked.CompareExchange(ref applyingFlag, 1, 0) != 0)
-            {
-                Log.Write("apply already running, skipped source=" + source);
-                return false;
-            }
-            // Гасим события до запуска ApplyPreset: иначе смена мониторов
-            // вызовет новое событие и зациклит применение.
-            EventManager.SetApplying(true);
+            if (!TryBeginApply(source)) return false;
             Log.Write("apply from " + source + ": " + (p == null ? iconLayout : p.name));
             Task.Run(delegate
             {
@@ -245,7 +311,7 @@ namespace MonitorPresets
                 }
                 finally
                 {
-                    Interlocked.Exchange(ref applyingFlag, 0);
+                    EndApply();
                     EventManager.SetApplying(false);
                     if (onFinished != null)
                     {
@@ -364,6 +430,8 @@ namespace MonitorPresets
 
         void CreateTray()
         {
+            // Повторное включение фона не должно оставлять предыдущий NotifyIcon.
+            DisposeTray();
             tray = new NotifyIcon();
             try
             {
@@ -429,7 +497,11 @@ namespace MonitorPresets
                             Preset p = PresetStore.LoadAll().Find(x => x.name == prName);
                             if (p == null) return;
                             trayApplying = true;
-                            if (!ApplyPresetInBackground(p, "tray", false, delegate(string result) { trayApplying = false; }))
+                            // Как у горячих клавиш и событий: стягиваем значки из пресета
+                            // и явную раскладку iconLayout, если она к нему привязана.
+                            string iconLayout = string.IsNullOrEmpty(p.iconLayout) ? null : p.iconLayout;
+                            if (!ApplyPresetInBackground(p, "tray", true, iconLayout,
+                                                         delegate(string result) { trayApplying = false; }))
                             {
                                 trayApplying = false;
                                 Log.Write("tray apply skipped: " + p.name);
@@ -463,8 +535,7 @@ namespace MonitorPresets
         }
 
         // Включение/выключение фонового режима («Работать в фоне»).
-        // Выключение: трей и менеджеры останавливаются, закрытие окна завершает процесс.
-        // Включение 적용ится полностью при следующем запуске (менеджеры создаются в App_Startup).
+        // Включение поднимает трей и менеджеры в той же сессии, выключение — останавливает.
         public static void SetRunInBackground(bool on)
         {
             AppUiSettings.RunInBackground = on;
@@ -474,12 +545,30 @@ namespace MonitorPresets
                     : ShutdownMode.OnMainWindowClose;
             if (!on)
             {
-                if (tray != null)
+                StopBackgroundManagers();
+                return;
+            }
+            if (managersStarted) return;
+            try
+            {
+                StartBackgroundManagers();
+            }
+            catch (Exception ex)
+            {
+                // Безопасный откат: флаг сброшен, настройка сохранена. Менеджеры
+                // поднимутся при следующем запуске — предупреждаем об этом.
+                StopBackgroundManagers();
+                string msg = Loc.T("Не удалось включить фоновый режим в этой сессии. Перезапустите программу.") +
+                             " " + ex.Message;
+                Log.Write("SetRunInBackground(true) failed: " + ex);
+                HotkeyStatus(msg);
+                try
                 {
-                    try { tray.Visible = false; } catch { }
+                    if (Application.Current != null && Application.Current.MainWindow != null)
+                        System.Windows.MessageBox.Show(Application.Current.MainWindow, msg,
+                            "Desktop Schematics", MessageBoxButton.OK, MessageBoxImage.Warning);
                 }
-                EventManager.Dispose();
-                HotkeyManager.Dispose();
+                catch { }
             }
         }
 
@@ -494,18 +583,10 @@ namespace MonitorPresets
             running = false;
             try { if (wake != null) wake.Set(); } catch { }
             try { if (wakeTask != null) wakeTask.Wait(1000); } catch { }
-            if (tray != null)
-            {
-                try { tray.Visible = false; } catch { }
-                tray.Dispose();
-            }
-            if (trayMenu != null) trayMenu.Dispose();
-            // При выключенном фоновом режиме менеджеры не создавались — останавливать нечего.
-            if (AppUiSettings.RunInBackground)
-            {
-                EventManager.Dispose();
-                HotkeyManager.Dispose();
-            }
+            // Останавливаем только реально запущенные менеджеры (идемпотентно).
+            StopBackgroundManagers();
+            // Страховка: освободить трей, даже если флаг уже сброшен.
+            DisposeTray();
             if (wake != null) wake.Dispose();
             if (mutex != null)
             {

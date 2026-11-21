@@ -33,7 +33,7 @@ namespace MonitorPresets
 
             if (editing != null)
             {
-                this.Title = "Изменить пресет: " + NameMarks.PresetName(editing.name);
+                this.Title = Loc.T("Изменить пресет: ") + NameMarks.PresetName(editing.name);
                 NameBox.Text = NameMarks.PresetName(editing.name);
                 ExtendFirstBox.IsChecked = editing.extendFirst;
                 DesktopOkBox.IsChecked = editing.desktopok;
@@ -80,7 +80,7 @@ namespace MonitorPresets
                 };
                 var pr = new CheckBox
                 {
-                    Content = "Основной",
+                    Content = Loc.T("Основной"),
                     IsChecked = row.WasPrimary,
                     VerticalAlignment = VerticalAlignment.Center,
                     Margin = new Thickness(0, 0, 0, 0)
@@ -168,13 +168,29 @@ namespace MonitorPresets
                     primary = pri
                 });
             }
+            // Среди включённых мониторов должен быть хотя бы один основной.
+            // Если включённых нет, ограничение не навязываем.
+            bool hasEnabled = false;
+            bool hasPrimary = false;
+            foreach (MonitorRef mr in pr.monitors)
+            {
+                if (!mr.enabled) continue;
+                hasEnabled = true;
+                if (mr.primary) { hasPrimary = true; break; }
+            }
+            if (hasEnabled && !hasPrimary)
+            {
+                Warn(Loc.T("Выберите основной монитор среди включённых."));
+                return;
+            }
             Result = pr;
             DialogResult = true;
         }
 
         void Warn(string msg)
         {
-            System.Windows.MessageBox.Show(this, msg, "Пресет мониторов", MessageBoxButton.OK, MessageBoxImage.Warning);
+            System.Windows.MessageBox.Show(this, Loc.T(msg), Loc.T("Пресет мониторов"),
+                MessageBoxButton.OK, MessageBoxImage.Warning);
         }
     }
 }

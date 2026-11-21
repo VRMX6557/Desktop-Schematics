@@ -33,7 +33,7 @@
                 </Setter.Value>
             </Setter>
             <Style.Triggers>
-                <DataTrigger Binding="{Binding}" Value="Создать">
+                <DataTrigger Binding="{Binding}" Value="{x:Static local:MainWindow.PickerCreateText}">
                     <Setter Property="FontWeight" Value="Bold"/>
                 </DataTrigger>
             </Style.Triggers>
