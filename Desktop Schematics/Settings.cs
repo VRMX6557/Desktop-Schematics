@@ -480,6 +480,7 @@ namespace MonitorPresets
             { "Тёмная", "Dark" },
             { "Светлая", "Light" },
             { "Версия", "Version" },
+            { "Дата сборки", "Build date" },
             { "Путь программы", "Program path" },
             { "Путь журнала", "Log path" }
         };

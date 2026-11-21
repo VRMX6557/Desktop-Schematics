@@ -258,15 +258,15 @@
     "semantic_hash": ""
   },
   "Desktop Schematics/MainWindow.xaml.cs": {
-    "mtime": 1795204557.7091653,
-    "seen": 1795213465.2307637,
-    "ast_hash": "02594ddd716b34066bcc6be755db2a22",
+    "mtime": 1795247175.8746219,
+    "seen": 1795247366.3384323,
+    "ast_hash": "a868418f7121505ad171166683b9f888",
     "semantic_hash": ""
   },
   "Desktop Schematics/MonitorPresets.csproj": {
-    "mtime": 1795201179.660161,
-    "seen": 1795213465.2307637,
-    "ast_hash": "2cf894d2a2cfa9aab9ddf79226eacc7d",
+    "mtime": 1795246777.4654424,
+    "seen": 1795247366.3384323,
+    "ast_hash": "e31c03b63304a70efca90fd83ea4f2f6",
     "semantic_hash": ""
   },
   "Desktop Schematics/PresetDialog.xaml": {
@@ -318,9 +318,9 @@
     "semantic_hash": ""
   },
   "Desktop Schematics/Settings.cs": {
-    "mtime": 1795212853.3626907,
-    "seen": 1795213465.2307637,
-    "ast_hash": "1626f7da15f5831187f52ac1c1003e3c",
+    "mtime": 1795247181.6772907,
+    "seen": 1795247366.3384323,
+    "ast_hash": "316c58ad1f2d8fa3001545126f0937fd",
     "semantic_hash": ""
   },
   "Desktop Schematics/ShotViewer.cs": {
@@ -354,8 +354,8 @@
     "semantic_hash": ""
   },
   "app.events.json": {
-    "mtime": 1795212628.835374,
-    "seen": 1795213465.2307637,
+    "mtime": 1795245925.7516484,
+    "seen": 1795247366.3384323,
     "ast_hash": "81528173f2c090c5b942de48d3207442",
     "semantic_hash": ""
   },
@@ -435,6 +435,12 @@
     "mtime": 1795211982.311831,
     "seen": 1795213465.2307637,
     "ast_hash": "a195dd0ed0a9b15e6eca915741f92cd0",
+    "semantic_hash": ""
+  },
+  "Desktop Schematics/AssemblyInfo.cs": {
+    "mtime": 1795246937.4570582,
+    "seen": 1795247366.3384323,
+    "ast_hash": "a6b9c1a4c0b609d3d54a9e36e900d096",
     "semantic_hash": ""
   }
 }

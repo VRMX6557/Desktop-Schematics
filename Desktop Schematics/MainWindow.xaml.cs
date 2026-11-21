@@ -137,6 +137,7 @@ namespace MonitorPresets
         {
             InitializeComponent();
             Localizer.Apply(this);
+            Title = "Desktop Schematics — " + AppVersion();
             Loaded += delegate { Localizer.Apply(this); };
             _itemMenu = PresetList.ContextMenu;
             _hkEmptyMenu = FindResource("HotkeyEmptyMenu") as ContextMenu;
@@ -2171,15 +2172,36 @@ namespace MonitorPresets
             catch (Exception ex) { Warn("Ошибка очистки журнала: " + ex.Message); }
         }
 
+        // Дата сборки текущей версии. Меняется вместе с атрибутами сборки.
+        const string BuildDate = "21.11.2026";
+
+        // Версия для пользователя: строковая из AssemblyInformationalVersion,
+        // при её отсутствии — числовая версия сборки.
+        static string AppVersion()
+        {
+            try
+            {
+                Assembly assembly = Assembly.GetExecutingAssembly();
+                object[] attrs = assembly.GetCustomAttributes(
+                    typeof(AssemblyInformationalVersionAttribute), false);
+                if (attrs != null && attrs.Length > 0)
+                {
+                    string info = ((AssemblyInformationalVersionAttribute)attrs[0]).InformationalVersion;
+                    if (!string.IsNullOrEmpty(info)) return info;
+                }
+                Version v = assembly.GetName().Version;
+                return v != null ? v.ToString() : "—";
+            }
+            catch { return "—"; }
+        }
+
         void BtnAbout_Click(object sender, RoutedEventArgs e)
         {
             string logPath = Path.Combine(Path.GetTempPath(), "DesktopSchematics.log");
-            // Версия может отсутствовать, если атрибут AssemblyVersion не задан.
-            Version v = Assembly.GetExecutingAssembly().GetName().Version;
-            string version = v != null ? v.ToString() : "—";
             string text =
                 Loc.T("Программа") + ": Desktop Schematics\n" +
-                Loc.T("Версия") + ": " + version + "\n" +
+                Loc.T("Версия") + ": " + AppVersion() + "\n" +
+                Loc.T("Дата сборки") + ": " + BuildDate + "\n" +
                 Loc.T("Путь программы") + ": " + Tools.Root + "\n" +
                 Loc.T("Путь журнала") + ": " + logPath;
             MessageBox.Show(this, text, Loc.T("О программе"), MessageBoxButton.OK, MessageBoxImage.Information);

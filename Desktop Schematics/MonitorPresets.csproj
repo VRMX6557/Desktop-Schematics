@@ -102,6 +102,7 @@
     <Compile Include="EventTriggers.Monitor.cs" />
     <Compile Include="EventTriggers.Foreground.cs" />
     <Compile Include="Settings.cs" />
+    <Compile Include="AssemblyInfo.cs" />
     <Compile Include="Hotkeys.cs" />
     <Compile Include="HotkeyManager.cs" />
     <Compile Include="RenameDialog.cs" />
