@@ -29,7 +29,9 @@ $settings = ReadText $setPath
 
 $icons = U @(0x0417,0x043D,0x0430,0x0447,0x043A,0x0438)
 $windows = U @(0x041E,0x043A,0x043D,0x0430)
+$presets = U @(0x041F,0x0440,0x0435,0x0441,0x0435,0x0442,0x044B)
 $emptyRu = U @(0x28,0x043D,0x0435,0x0442,0x20,0x0440,0x0430,0x0441,0x043A,0x043B,0x0430,0x0434,0x043E,0x043A,0x29)
+$emptyPresetsRu = U @(0x28,0x043D,0x0435,0x0442,0x20,0x043F,0x0440,0x0435,0x0441,0x0435,0x0442,0x043E,0x0432,0x29)
 $q = [string][char]34
 
 # Submenus are mounted in CreateTray with localized headers.
@@ -65,6 +67,60 @@ Check ($settings.Contains($emptyRu) -and $settings.Contains('(no layouts)')) 'tr
 # Both submenu headers are localized too.
 Check ($app.Contains('Loc.T(' + $q + $icons + $q + ')') -and
        $app.Contains('Loc.T(' + $q + $windows + $q + ')')) 'tray.headers.localized'
+
+# Presets are now a submenu instead of a flat list.
+$createBody = MethodBody $app 'CreateTray'
+
+Check ($app.Contains('MakeLayoutSubmenu(Loc.T(' + $q + $presets + $q +
+       '), presetNames, ApplyPresetFromTray, Loc.T(' + $q + $emptyPresetsRu + $q + '))')) 'tray.presets.submenu'
+
+Check (-not $createBody.Contains('foreach (Preset pr in presets)') -and
+       -not $createBody.Contains('MakeItem(prName')) 'tray.presets.noFlatItems'
+
+$ixPresets = $app.IndexOf('MakeLayoutSubmenu(Loc.T(' + $q + $presets + $q)
+$ixIcons = $app.IndexOf('MakeLayoutSubmenu(Loc.T(' + $q + $icons + $q)
+Check ($ixPresets -ge 0 -and $ixIcons -ge 0 -and $ixPresets -lt $ixIcons) 'tray.presets.order'
+
+if ($ixPresets -ge 0 -and $ixIcons -ge $ixPresets) {
+  $between = $app.Substring($ixPresets, $ixIcons - $ixPresets)
+} else {
+  $between = ''
+}
+Check ($ixPresets -ge 0 -and $ixIcons -ge 0 -and
+       -not $between.Contains('new ToolStripSeparator()')) 'tray.presets.noSeparatorBetweenLayouts'
+
+$presetBody = MethodBody $app 'ApplyPresetFromTray'
+Check ($presetBody.Contains('PresetStore.LoadAll()') -and
+       $presetBody.Contains('ApplyPresetInBackground(p, "tray", true')) 'tray.presets.apply'
+
+Check ($presetBody.Contains('if (trayApplying)') -and
+       $presetBody.Contains('trayApplying = false')) 'tray.presets.guard'
+
+Check ($app.Contains('Loc.T(' + $q + $emptyPresetsRu + $q + ')') -and
+       $settings.Contains($emptyPresetsRu) -and $settings.Contains('(no presets)')) 'tray.presets.emptyLocalized'
+
+Check ($app.Contains('string emptyText') -and
+       $app.Contains('if (string.IsNullOrEmpty(emptyText))')) 'tray.presets.helperSignature'
+
+# The tray menu must not reserve space for an icon/check column: text starts at the left edge.
+Check ($app.Contains('trayMenu.ShowImageMargin = false;') -and
+       $app.Contains('trayMenu.ShowCheckMargin = false;')) 'tray.margin.main'
+$subMatch = [regex]::Match($app, 'ToolStripMenuItem MakeLayoutSubmenu\([^)]*\)\s*\{([\s\S]*?)\n        \}')
+$subBody = if ($subMatch.Success) { $subMatch.Groups[1].Value } else { '' }
+Check ($subBody.Contains('ToolStripDropDownMenu') -and
+       $subBody.Contains('ShowImageMargin = false;') -and
+       $subBody.Contains('ShowCheckMargin = false;')) 'tray.margin.submenu'
+
+# Separators are drawn edge-to-edge in both themes by one shared renderer.
+$trayColorsPath = Join-Path $repo 'Desktop Schematics\TrayColors.cs'
+$trayColors = ReadText $trayColorsPath
+Check ($trayColors.Contains('OnRenderSeparator(ToolStripSeparatorRenderEventArgs e') -and
+       $trayColors.Contains('e.Graphics.DrawLine(') -and
+       $trayColors.Contains('e.Item.Width')) 'tray.separator.fullWidth'
+
+$colorsBody = MethodBody $app 'ApplyTrayColors'
+Check ($colorsBody.Contains('new TrayMenuRenderer(light)') -and
+       -not $colorsBody.Contains('new ToolStripProfessionalRenderer')) 'tray.renderer.shared'
 
 Write-Output ('LAYOUTS_FAIL=' + $script:fail)
 exit $script:fail

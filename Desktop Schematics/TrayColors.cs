@@ -91,5 +91,12 @@ namespace MonitorPresets
                 ? TrayColors.LightColor(role)
                 : TrayColors.DarkColor(role);
         }
+
+        // Разделитель во всю ширину меню, без штатных отступов по краям.
+        protected override void OnRenderSeparator(ToolStripSeparatorRenderEventArgs e)
+        {
+            using (System.Drawing.Pen pen = new System.Drawing.Pen(PaletteColor("edge")))
+                e.Graphics.DrawLine(pen, 0, e.Item.Height / 2, e.Item.Width, e.Item.Height / 2);
+        }
     }
 }

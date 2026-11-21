@@ -491,35 +491,10 @@ namespace MonitorPresets
                 }
 
                 var presets = PresetStore.LoadAll();
+                List<string> presetNames = new List<string>();
+                foreach (Preset presetItem in presets) presetNames.Add(presetItem.name);
                 int idx = 2;
-                if (presets.Count == 0)
-                {
-                    trayMenu.Items.Insert(idx++, MakeItem(AppSettings.English ? "(no presets)" : "(нет пресетов)", null, false));
-                }
-                else
-                {
-                    foreach (Preset pr in presets)
-                    {
-                        string prName = pr.name;
-                        trayMenu.Items.Insert(idx++, MakeItem(prName, delegate
-                        {
-                            if (trayApplying) { Log.Write("tray apply уже выполняется"); return; }
-                            Preset p = PresetStore.LoadAll().Find(x => x.name == prName);
-                            if (p == null) return;
-                            trayApplying = true;
-                            // Как у горячих клавиш и событий: стягиваем значки из пресета
-                            // и явную раскладку iconLayout, если она к нему привязана.
-                            string iconLayout = string.IsNullOrEmpty(p.iconLayout) ? null : p.iconLayout;
-                            if (!ApplyPresetInBackground(p, "tray", true, iconLayout,
-                                                         delegate(string result) { trayApplying = false; }))
-                            {
-                                trayApplying = false;
-                                Log.Write("tray apply skipped: " + p.name);
-                            }
-                        }));
-                    }
-                }
-                trayMenu.Items.Insert(idx++, new ToolStripSeparator());
+                trayMenu.Items.Insert(idx++, MakeLayoutSubmenu(Loc.T("Пресеты"), presetNames, ApplyPresetFromTray, Loc.T("(нет пресетов)")));
                 trayMenu.Items.Insert(idx++, MakeLayoutSubmenu(Loc.T("Значки"),
                     IconLayoutStore.List(), ApplyIconLayoutFromTray));
                 trayMenu.Items.Insert(idx++, MakeLayoutSubmenu(Loc.T("Окна"),
@@ -535,9 +510,11 @@ namespace MonitorPresets
                                         : System.Drawing.Color.FromArgb(0x1E, 0x1E, 0x20);
             trayMenu.ForeColor = light ? System.Drawing.Color.FromArgb(0x1E, 0x1E, 0x22)
                                         : System.Drawing.Color.FromArgb(0xE1, 0xE1, 0xE1);
-            trayMenu.Renderer = light
-                ? (ToolStripProfessionalRenderer)new ToolStripProfessionalRenderer(new TrayColors(true))
-                : new TrayMenuRenderer(false);
+            // Текст начинается у левого края: места под иконку/галочку не нужно.
+            trayMenu.ShowImageMargin = false;
+            trayMenu.ShowCheckMargin = false;
+            // Один рендерер для обеих тем: он рисует разделители на всю ширину.
+            trayMenu.Renderer = new TrayMenuRenderer(light);
         }
 
         static ToolStripMenuItem MakeItem(string text, EventHandler click, bool enabled = true)
@@ -549,14 +526,22 @@ namespace MonitorPresets
         }
 
         // Подменю со списком сохранённых раскладок (значки или окна).
-        ToolStripMenuItem MakeLayoutSubmenu(string title, List<string> names, Action<string> onPick)
+        ToolStripMenuItem MakeLayoutSubmenu(string title, List<string> names, Action<string> onPick,
+                                            string emptyText = null)
         {
             ToolStripMenuItem sub = new ToolStripMenuItem(title);
             sub.DropDown.BackColor = trayMenu.BackColor;
             sub.DropDown.ForeColor = trayMenu.ForeColor;
+            ToolStripDropDownMenu subMenu = sub.DropDown as ToolStripDropDownMenu;
+            if (subMenu != null)
+            {
+                subMenu.ShowImageMargin = false;
+                subMenu.ShowCheckMargin = false;
+            }
+            if (string.IsNullOrEmpty(emptyText)) emptyText = Loc.T("(нет раскладок)");
             if (names == null || names.Count == 0)
             {
-                sub.DropDownItems.Add(MakeItem(Loc.T("(нет раскладок)"), null, false));
+                sub.DropDownItems.Add(MakeItem(emptyText, null, false));
                 return sub;
             }
             foreach (string n in names)
@@ -573,6 +558,23 @@ namespace MonitorPresets
         {
             ApplyPresetInBackground(null, "tray icons", true, name,
                 delegate(string result) { Log.Write("tray icons applied: " + name + " " + result); });
+        }
+
+        void ApplyPresetFromTray(string name)
+        {
+            if (trayApplying) { Log.Write("tray apply уже выполняется"); return; }
+            Preset p = PresetStore.LoadAll().Find(x => x.name == name);
+            if (p == null) return;
+            trayApplying = true;
+            // Как у горячих клавиш и событий: стягиваем значки из пресета
+            // и явную раскладку iconLayout, если она к нему привязана.
+            string iconLayout = string.IsNullOrEmpty(p.iconLayout) ? null : p.iconLayout;
+            if (!ApplyPresetInBackground(p, "tray", true, iconLayout,
+                                         delegate(string result) { trayApplying = false; }))
+            {
+                trayApplying = false;
+                Log.Write("tray apply skipped: " + p.name);
+            }
         }
 
         // Только окна: не трогаем мониторы и текущий пресет.
