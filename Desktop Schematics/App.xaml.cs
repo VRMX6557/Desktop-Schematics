@@ -477,6 +477,16 @@ namespace MonitorPresets
                 {
                     ToolStripItem old = trayMenu.Items[i];
                     trayMenu.Items.RemoveAt(i);
+                    ToolStripMenuItem mi = old as ToolStripMenuItem;
+                    if (mi != null && mi.HasDropDownItems)
+                    {
+                        while (mi.DropDownItems.Count > 0)
+                        {
+                            ToolStripItem child = mi.DropDownItems[0];
+                            mi.DropDownItems.RemoveAt(0);
+                            child.Dispose();
+                        }
+                    }
                     old.Dispose();
                 }
 
@@ -510,6 +520,10 @@ namespace MonitorPresets
                     }
                 }
                 trayMenu.Items.Insert(idx++, new ToolStripSeparator());
+                trayMenu.Items.Insert(idx++, MakeLayoutSubmenu(Loc.T("Значки"),
+                    IconLayoutStore.List(), ApplyIconLayoutFromTray));
+                trayMenu.Items.Insert(idx++, MakeLayoutSubmenu(Loc.T("Окна"),
+                    WindowLayoutStore.List(), ApplyWindowLayoutFromTray));
             };
             tray.ContextMenuStrip = trayMenu;
         }
@@ -532,6 +546,54 @@ namespace MonitorPresets
             item.Enabled = enabled;
             if (click != null) item.Click += click;
             return item;
+        }
+
+        // Подменю со списком сохранённых раскладок (значки или окна).
+        ToolStripMenuItem MakeLayoutSubmenu(string title, List<string> names, Action<string> onPick)
+        {
+            ToolStripMenuItem sub = new ToolStripMenuItem(title);
+            sub.DropDown.BackColor = trayMenu.BackColor;
+            sub.DropDown.ForeColor = trayMenu.ForeColor;
+            if (names == null || names.Count == 0)
+            {
+                sub.DropDownItems.Add(MakeItem(Loc.T("(нет раскладок)"), null, false));
+                return sub;
+            }
+            foreach (string n in names)
+            {
+                // Копия имени обязательна: замыкания C# 5 ловят переменную цикла.
+                string picked = n;
+                sub.DropDownItems.Add(MakeItem(picked, delegate { onPick(picked); }));
+            }
+            return sub;
+        }
+
+        // Только значки: p == null заставляет ApplyPresetInBackground пропустить мониторы.
+        void ApplyIconLayoutFromTray(string name)
+        {
+            ApplyPresetInBackground(null, "tray icons", true, name,
+                delegate(string result) { Log.Write("tray icons applied: " + name + " " + result); });
+        }
+
+        // Только окна: не трогаем мониторы и текущий пресет.
+        void ApplyWindowLayoutFromTray(string name)
+        {
+            try
+            {
+                WindowLayout layout = WindowLayoutStore.Load(name);
+                if (layout == null)
+                {
+                    Log.Write("tray window layout not found: " + name);
+                    return;
+                }
+                int moved = WindowLayoutStore.Restore(layout);
+                HotkeyStatus(Loc.T("Перемещено") + " " + moved);
+                Log.Write("tray windows restored: " + name + " (" + moved + ")");
+            }
+            catch (Exception ex)
+            {
+                Log.Write("tray window restore error: " + ex);
+            }
         }
 
         // Включение/выключение фонового режима («Работать в фоне»).

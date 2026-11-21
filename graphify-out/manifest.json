@@ -90,9 +90,9 @@
     "semantic_hash": ""
   },
   "Desktop Schematics/App.xaml.cs": {
-    "mtime": 1795266649.802141,
-    "seen": 1795267708.8317544,
-    "ast_hash": "6c98335cdb9743fe44e0ac93ab8a974d",
+    "mtime": 1795268931.6398761,
+    "seen": 1795269164.687557,
+    "ast_hash": "b6083e3b4ae3f4c62e6feef32099b7bd",
     "semantic_hash": ""
   },
   "Desktop Schematics/EventDialog.xaml": {
@@ -246,9 +246,9 @@
     "semantic_hash": ""
   },
   "Desktop Schematics/Settings.cs": {
-    "mtime": 1795266803.859998,
-    "seen": 1795267708.8327544,
-    "ast_hash": "8c5bae607b5230c01dec63f5587950b3",
+    "mtime": 1795268892.823255,
+    "seen": 1795269164.687557,
+    "ast_hash": "588303965c2eee6f4a40b8498581135e",
     "semantic_hash": ""
   },
   "Desktop Schematics/ShotViewer.cs": {
@@ -492,9 +492,9 @@
     "semantic_hash": ""
   },
   "tests/run_verify_all.ps1": {
-    "mtime": 1795267083.6941464,
-    "seen": 1795267708.8327544,
-    "ast_hash": "069b25977adb26bf158588d08ca6ae38",
+    "mtime": 1795268855.4273055,
+    "seen": 1795269164.687557,
+    "ast_hash": "1d11408eb0d35c62f577028cef444714",
     "semantic_hash": ""
   },
   "tests/test_installer_silent.ps1": {
@@ -606,9 +606,9 @@
     "semantic_hash": ""
   },
   "tests/verify_graph_extractor.ps1": {
-    "mtime": 1795267158.767291,
-    "seen": 1795267708.8327544,
-    "ast_hash": "5e34e62ac483390142c956300fcff157",
+    "mtime": 1795267835.218601,
+    "seen": 1795269164.687557,
+    "ast_hash": "480fee943989d15c09f1200e5efd5738",
     "semantic_hash": ""
   },
   "tests/verify_harness_lib.ps1": {
@@ -801,6 +801,24 @@
     "mtime": 1795254977.9192219,
     "seen": 1795267708.8327544,
     "ast_hash": "5c8bff00eeb9753ca28c7922a1e78d23",
+    "semantic_hash": ""
+  },
+  "tests/verify_tray_layouts.ps1": {
+    "mtime": 1795268919.828309,
+    "seen": 1795269164.687557,
+    "ast_hash": "d1d0e665e745970fe935e3a98fa59cba",
+    "semantic_hash": ""
+  },
+  "docs/superpowers/plans/2026-11-21-tray-icon-window-menus.md": {
+    "mtime": 1795268787.658593,
+    "seen": 1795269164.687557,
+    "ast_hash": "01ba08a77da657ba781258d685e29cc1",
+    "semantic_hash": ""
+  },
+  "docs/superpowers/specs/2026-11-21-tray-icon-window-menus-design.md": {
+    "mtime": 1795268681.5726366,
+    "seen": 1795269164.687557,
+    "ast_hash": "e75ea720393cba2634916415f3601c45",
     "semantic_hash": ""
   }
 }

@@ -277,6 +277,7 @@ namespace MonitorPresets
             { "Выберите пресет или значки", "Select a preset or icons" },
             { "Сначала выберите пресет", "Select a preset first" },
             { "Раскладка значков не найдена", "Icon layout not found" },
+            { "(нет раскладок)", "(no layouts)" },
             { "Комбинация", "Shortcut" },
             { "Комбинация:", "Shortcut:" },
             { "Нажмите сочетание, например Ctrl+Alt+1", "Press a combination, e.g. Ctrl+Alt+1" },
