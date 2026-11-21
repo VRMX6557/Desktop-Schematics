@@ -282,9 +282,9 @@
     "semantic_hash": ""
   },
   "AGENTS.md": {
-    "mtime": 1795213222.7203543,
-    "seen": 1795213465.2307637,
-    "ast_hash": "b80caa7d5f7a6de09a7c5e6cebf0722b",
+    "mtime": 1795298703.8473806,
+    "seen": 1795298783.994943,
+    "ast_hash": "72b65296fd971b88c2e3e4f0e55fbad0",
     "semantic_hash": ""
   },
   "docs/superpowers/plans/2026-11-20-events-hybrid.md": {
@@ -909,6 +909,12 @@
     "mtime": 1795297555.1274552,
     "seen": 1795297921.0724442,
     "ast_hash": "414b13a0f3ea82f459548563cf155298",
+    "semantic_hash": ""
+  },
+  "docs/superpowers/HANDOFF.md": {
+    "mtime": 1795298769.1834447,
+    "seen": 1795298783.994943,
+    "ast_hash": "e4c0322cad6d2a4bc9aa68fa3247e6f6",
     "semantic_hash": ""
   }
 }
