@@ -105,7 +105,7 @@ namespace MonitorPresets
             if (source == null) return;
             foreach (int id in new List<int>(registered.Keys))
             {
-                try { UnregisterHotKey(source.Handle, id); } catch { }
+                try { UnregisterHotKey(source.Handle, id); } catch (Exception ex) { Log.Write("hotkey unregister error: " + ex.Message); }
             }
             registered.Clear();
             source.RemoveHook(WndProc);

@@ -1,6 +1,6 @@
 # Политика данных и релиз
 
-Дата: 2026-11-21 (актуальная версия — 0.0.6 beta)
+Дата: 2026-11-21 (актуальная версия — 0.0.7 beta)
 
 ## Намерение
 
@@ -39,14 +39,14 @@
 
 ### 2. Версия
 
-`build\version.txt` — единственный источник: `VERSION=0.0.6`, `SUFFIX=beta`,
-`DATE=22.11.2026`, `ASSEMBLY=0.0.6.0`. `build\set_version.ps1` переносит
+`build\version.txt` — единственный источник: `VERSION=0.0.7`, `SUFFIX=beta`,
+`DATE=22.11.2026`, `ASSEMBLY=0.0.7.0`. `build\set_version.ps1` переносит
 значения в `AssemblyInfo.cs` (AssemblyVersion, AssemblyFileVersion —
-`0.0.6.0`; InformationalVersion — `0.0.6 beta`) и `BuildDate` в
+`0.0.7.0`; InformationalVersion — `0.0.7 beta`) и `BuildDate` в
 `MainWindow.xaml.cs`.
 
 `installer\DesktopSchematics.iss` содержит `#ifndef AppVersion` /
-`#ifndef SetupSuffix` с дефолтами `0.0.6` и `0.0.6-beta` (версия 0.0.6,
+`#ifndef SetupSuffix` с дефолтами `0.0.7` и `0.0.7-beta` (версия 0.0.7,
 суффикс beta из version.txt), поэтому собирается из IDE без ключей `/d`.
 `build\build_installer.ps1` по-прежнему передаёт значения явно.
 
@@ -55,7 +55,7 @@
 `tests\verify_build_artifacts.ps1` сравнивает SHA-256 корневого `Desktop
 Schematics.exe` и `Desktop Schematics\bin\Desktop Schematics.exe`, сверяет
 ProductVersion/FileVersion с version.txt и проверяет наличие
-`installer\Output\DS_0.0.6-beta_setup.exe`. Это post-build
+`installer\Output\DS_0.0.7-beta_setup.exe`. Это post-build
 проверка: до сборки она ожидаемо красная (RED), зелёной становится только
 после сборки и копирования setup.
 
@@ -83,8 +83,9 @@ verify-скрипты, включая проверки потоков B–E, и 
 C# 5 / WPF / .NET 4.8, классический MSBuild, AnyCPU; ответы и UI — только
 на русском; `.ps1` — только ASCII, без `Format-Table`; `presets\` (13 файлов),
 `app.settings.json` и `app.events.json` во время проверок не трогаются;
-«Применить» не нажимается, мониторы не перестраиваются; коммит — один,
-в конце, по явной просьбе пользователя.
+«Применить» не нажимается, мониторы не перестраиваются. После крупных
+изменений коммит выполняется автоматически по правилам `AGENTS.md` и
+`HANDOFF.md` (версия → exe/установщик → деплой → Граф → один коммит в конце).
 
 ## Статус предыдущего дизайна
 

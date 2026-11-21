@@ -132,7 +132,7 @@ namespace MonitorPresets
                 if (hideWindow != IntPtr.Zero)
                 {
                     hidden = ShowWindow(hideWindow, SW_HIDE);
-                    System.Threading.Thread.Sleep(250);
+                    if (hidden) D.WaitUntil(delegate { return !IsWindowVisible(hideWindow); }, 1000, 50);
                 }
                 // Hide ALL visible top-level windows except the desktop shell itself,
                 // so the capture contains wallpaper + icons + taskbars on every monitor.
@@ -149,7 +149,12 @@ namespace MonitorPresets
                     if (ShowWindow(h, SW_MINIMIZE)) hiddenWindows.Add(h);
                     return true;
                 }, IntPtr.Zero);
-                System.Threading.Thread.Sleep(400);
+                D.WaitUntil(delegate
+                {
+                    foreach (IntPtr h in hiddenWindows)
+                        if (!IsIconic(h)) return false;
+                    return true;
+                }, 1500, 50);
                 int x, y, w, ht;
                 // Сначала физические границы мониторов, метрики — только запасной вариант.
                 // GetSystemMetrics в DPI-неосведомлённом процессе занижает высоту (1944 вместо 2160).
@@ -207,7 +212,7 @@ namespace MonitorPresets
                 if (ownHandle != IntPtr.Zero)
                 {
                     hidden = ShowWindow(ownHandle, SW_HIDE);
-                    Thread.Sleep(250);
+                    if (hidden) D.WaitUntil(delegate { return !IsWindowVisible(ownHandle); }, 1000, 50);
                 }
                 // Only selected windows, the desktop shell and taskbars stay visible.
                 EnumWindows(delegate(IntPtr h, IntPtr l)
@@ -224,7 +229,12 @@ namespace MonitorPresets
                     if (ShowWindow(h, SW_MINIMIZE)) minimized.Add(h);
                     return true;
                 }, IntPtr.Zero);
-                Thread.Sleep(400);
+                D.WaitUntil(delegate
+                {
+                    foreach (IntPtr h in minimized)
+                        if (!IsIconic(h)) return false;
+                    return true;
+                }, 1500, 50);
                 int x, y, w, ht;
                 if (!GetPhysicalScreenBounds(out x, out y, out w, out ht))
                 {
@@ -289,7 +299,7 @@ namespace MonitorPresets
                     string def = MetaPathOf(Path.GetFileNameWithoutExtension(path));
                     if (File.Exists(def)) File.Copy(def, metaPath, true);
                 }
-                catch { }
+                catch (Exception ex) { Log.Write("screenshot meta mirror error: " + ex.Message); }
             }
             return ok;
         }
@@ -336,7 +346,7 @@ namespace MonitorPresets
                 EnumDisplayMonitors(IntPtr.Zero, IntPtr.Zero, delegate(IntPtr h, IntPtr hdc, ref DesktopRect r, IntPtr d)
                 { res.Add(r); return true; }, IntPtr.Zero);
             }
-            catch { }
+            catch (Exception ex) { Log.Write("logical monitor rects error: " + ex.Message); }
             return res;
         }
 
@@ -401,7 +411,7 @@ namespace MonitorPresets
                     }
                 }
             }
-            catch { }
+            catch (Exception ex) { Log.Write("wallpaper registry read error: " + ex.Message); }
             try
             {
                 var sb = new StringBuilder(1024);
@@ -411,7 +421,7 @@ namespace MonitorPresets
                     if (!string.IsNullOrEmpty(p) && File.Exists(p)) return p;
                 }
             }
-            catch { }
+            catch (Exception ex) { Log.Write("wallpaper API read error: " + ex.Message); }
             return null;
         }
 
@@ -534,7 +544,7 @@ namespace MonitorPresets
                     if (!wasVisible)
                     {
                         ShowWindow(tbw, SW_SHOW);
-                        System.Threading.Thread.Sleep(250);
+                        D.WaitUntil(delegate { return IsWindowVisible(tbw); }, 1000, 50);
                     }
                     try
                     {

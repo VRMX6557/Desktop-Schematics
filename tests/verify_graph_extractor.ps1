@@ -87,6 +87,8 @@ print("WARN_COUNT=" + (m.group(1) if m else "0"))
 print("WARN_PCT=" + (m.group(3) if m else "0"))
 m2 = re.search(r"(\d+)\s+communities", report)
 print("COMMUNITIES=" + (m2.group(1) if m2 else "-1"))
+m3 = re.search(r"Built from commit:\D+([0-9a-fA-F]{8})", report)
+print("GRAPH_COMMIT=" + (m3.group(1) if m3 else "-"))
 "@
 $tmpPy = Join-Path $env:TEMP 'verify_graph_extractor_probe.py'
 [IO.File]::WriteAllText($tmpPy, $code, (New-Object System.Text.UTF8Encoding $false))
@@ -119,6 +121,30 @@ if ($facts.ContainsKey('WARN_COUNT')) { $cnt = [int]$facts['WARN_COUNT'] }
 Check ($pct -lt 33) 'graph.unsupported_share_dropped'
 Check ($cnt -lt 35) 'graph.unsupported_count_dropped'
 Check ($facts.ContainsKey('COMMUNITIES')) 'graph.communities_reported'
+
+# Freshness: the graph must be stamped with a hash of its input corpus.
+# The stamp is written after the graph rebuild, so it survives the release commit.
+$graphCommit = '-'
+if ($facts.ContainsKey('GRAPH_COMMIT')) { $graphCommit = $facts['GRAPH_COMMIT'] }
+Check ($graphCommit -ne '-' -and $graphCommit.Length -ge 8) 'graph.commit_stamped'
+$stampPath = Join-Path $repo 'graphify-out\graph_source_hash.txt'
+$stamp = ''
+if (Test-Path -LiteralPath $stampPath) {
+  $stamp = ([System.IO.File]::ReadAllText($stampPath, [System.Text.Encoding]::UTF8)).Trim().ToLowerInvariant()
+}
+Check ($stamp -match '^[0-9a-f]{64}$') 'graph.sourceStampPresent'
+$hashOut = & powershell.exe -NoProfile -ExecutionPolicy Bypass -File (Join-Path $PSScriptRoot 'graph_source_hash.ps1') 2>&1
+$current = ''
+foreach ($line in $hashOut) {
+  $s = [string]$line
+  if ($s.StartsWith('GRAPH_SOURCE_HASH=')) { $current = $s.Substring('GRAPH_SOURCE_HASH='.Length).Trim() }
+}
+Check ($current -match '^[0-9a-f]{64}$') 'graph.sourceHashComputed'
+if ($current -eq $stamp -and $stamp -ne '') {
+  Check $true 'graph.fresh'
+} else {
+  Check $false ('graph.fresh (stamp=' + $stamp + ' current=' + $current + ')')
+}
 
 Check (-not (Test-Path -LiteralPath (Join-Path $repo 'graphify-out\.graphify_build_state.json'))) 'cleanup.no_build_state'
 Check (-not (Test-Path -LiteralPath (Join-Path $repo 'graphify-out\.graphify_labels.json.sig'))) 'cleanup.no_labels_sig'

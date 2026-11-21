@@ -102,6 +102,28 @@ namespace MonitorPresets
         const int MONITOR_DEFAULTTONEAREST = 2;
         const int DWMWA_CLOAKED = 14;
 
+        // Запускаем только существующие локальные .exe: пользовательский JSON
+        // не должен превращаться в путь к сетевому ресурсу или сценарию.
+        static bool IsSafeLaunchPath(string path)
+        {
+            if (string.IsNullOrWhiteSpace(path)) return false;
+            if (path.IndexOfAny(new[] { '*', '?' }) >= 0) return false;
+            try
+            {
+                Uri uri;
+                if (Uri.TryCreate(path, UriKind.Absolute, out uri) &&
+                    (uri.IsUnc || !string.Equals(uri.Scheme, Uri.UriSchemeFile, StringComparison.OrdinalIgnoreCase)))
+                    return false;
+                if (!System.IO.Path.IsPathRooted(path)) return false;
+                string full = System.IO.Path.GetFullPath(path);
+                string root = System.IO.Path.GetPathRoot(full);
+                if (string.IsNullOrEmpty(root) || root.Length < 3 || root[1] != ':') return false;
+                if (!string.Equals(System.IO.Path.GetExtension(full), ".exe", StringComparison.OrdinalIgnoreCase)) return false;
+                return File.Exists(full);
+            }
+            catch (Exception ex) { Log.Write("window launch path check error: " + ex.Message); return false; }
+        }
+
         [StructLayout(LayoutKind.Sequential)]
         struct NativeRect
         {
@@ -339,7 +361,7 @@ namespace MonitorPresets
                 if (classInstead) GetClassName(h, sb, sb.Capacity);
                 else GetWindowText(h, sb, sb.Capacity);
             }
-            catch { }
+            catch (Exception ex) { Log.Write("window text read error: " + ex.Message); }
             return sb.ToString();
         }
 
@@ -367,7 +389,7 @@ namespace MonitorPresets
                 if (string.IsNullOrEmpty(custom)) return shortId;
                 return custom + " (" + shortId + ")";
             }
-            catch { }
+            catch (Exception ex) { Log.Write("window monitor resolve error: " + ex.Message); }
             return "";
         }
 
@@ -412,7 +434,7 @@ namespace MonitorPresets
                         using (Process p = Process.GetProcessById(pid))
                         {
                             proc = p.ProcessName;
-                            try { path = p.MainModule.FileName; } catch { }
+                            try { path = p.MainModule.FileName; } catch (Exception ex) { Log.Write("process path read error: " + ex.Message); }
                         }
                     }
                     catch { return true; }
@@ -475,6 +497,7 @@ namespace MonitorPresets
                         { already = true; break; }
                     }
                     if (already) continue;
+                    if (!IsSafeLaunchPath(path)) { Log.Write("window launch rejected: " + path); continue; }
                     try { Process.Start(path); }
                     catch (Exception ex) { Log.Write("window launch: " + ex.Message); }
                 }

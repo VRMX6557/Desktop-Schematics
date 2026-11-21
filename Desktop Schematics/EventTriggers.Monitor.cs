@@ -16,7 +16,7 @@ namespace MonitorPresets
                         return true;
                 }
             }
-            catch { }
+            catch (Exception ex) { Log.Write("monitor trigger probe error: " + ex.Message); }
             return false;
         }
     }

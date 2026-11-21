@@ -31,7 +31,7 @@ namespace MonitorPresets
                 if (p == null) throw new InvalidOperationException("Не удалось запустить: " + exe);
                 if (!p.WaitForExit(60000))
                 {
-                    try { p.Kill(); } catch { }
+                    try { p.Kill(); } catch (Exception ex) { Log.Write("process kill after timeout error: " + ex.Message); }
                     Log.Write("TIMEOUT: " + exe);
                 }
             }
@@ -49,7 +49,7 @@ namespace MonitorPresets
                 return DecodeStab(File.ReadAllBytes(tmp));
             }
             catch (Exception ex) { Log.Write("stab error: " + ex); return null; }
-            finally { try { if (File.Exists(tmp)) File.Delete(tmp); } catch { } }
+            finally { try { if (File.Exists(tmp)) File.Delete(tmp); } catch (Exception ex) { Log.Write("stab temp cleanup error: " + ex.Message); } }
         }
 
         // MMT обычно пишет UTF-16LE, но в разных версиях/локальях встречается и UTF-8/ANSI.

@@ -671,6 +671,8 @@ namespace MonitorPresets
             En["Выберите монитор"] = "Select a monitor";
             En["не подключён"] = "not connected";
             En["Укажите имя процесса"] = "Specify a process name";
+            En["Произошла непредвиденная ошибка. Подробности записаны в лог:\n"] = "An unexpected error occurred. Details are written to the log:\n";
+            En["Ошибка Desktop Schematics"] = "Desktop Schematics error";
         }
 
         public static string T(string ru)

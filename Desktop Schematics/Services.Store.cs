@@ -117,7 +117,7 @@ namespace MonitorPresets
                         if (File.Exists(m[1])) File.Move(m[1], m[0]);
                         else if (File.Exists(m[2])) File.Move(m[2], m[0]);
                     }
-                    catch { }
+                    catch (Exception ex) { Log.Write("preset rename rollback error: " + ex.Message); }
                 }
                 throw;
             }

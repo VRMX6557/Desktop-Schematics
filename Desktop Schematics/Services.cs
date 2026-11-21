@@ -33,11 +33,11 @@ namespace MonitorPresets
                             File.Move(LogPath, old);
                         }
                     }
-                    catch { }
+                    catch { } // intentional-logger-swallow: запись в лог внутри Log.Write вызвала бы рекурсию.
                     File.AppendAllText(LogPath, DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss") + "  " + s + Environment.NewLine);
                 }
             }
-            catch { }
+            catch { } // intentional-logger-swallow: последняя точка отказа логгера, запись здесь рекурсивна.
         }
     }
 
@@ -48,6 +48,24 @@ namespace MonitorPresets
         public const int PollIntervalMs = 300;
         public const int PollTimeoutMs = 7000;
         public const int ExtendSettleMs = 1200;
+
+        public delegate bool WaitCondition();
+
+        // Ждёт выполнения условия с общим таймаутом вместо фиксированной паузы.
+        // Возвращает true, если условие выполнено (в том числе на последней проверке).
+        public static bool WaitUntil(WaitCondition condition, int timeoutMs, int intervalMs)
+        {
+            if (condition == null) return false;
+            if (intervalMs <= 0) intervalMs = 50;
+            Stopwatch sw = Stopwatch.StartNew();
+            while (sw.ElapsedMilliseconds < timeoutMs)
+            {
+                if (condition()) { sw.Stop(); return true; }
+                Thread.Sleep(intervalMs);
+            }
+            sw.Stop();
+            return condition();
+        }
     }
 
     // ============================ Tools paths ============================
@@ -203,7 +221,7 @@ namespace MonitorPresets
                 }
                 else File.Move(tmp, path);
             }
-            finally { try { if (File.Exists(tmp)) File.Delete(tmp); } catch { } }
+            finally { try { if (File.Exists(tmp)) File.Delete(tmp); } catch (Exception ex) { Log.Write("atomic write temp cleanup error: " + ex.Message); } }
         }
 
         // -------- user-defined monitor names (key = full Monitor ID) --------

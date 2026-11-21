@@ -26,6 +26,8 @@ namespace MonitorPresets
         private Task wakeTask;
         private volatile bool running = true;
         private bool trayApplying;
+        // Сериализация записи истории событий: колбэки триггеров приходят из разных потоков.
+        static readonly object EventHistorySync = new object();
         private ToolStripMenuItem exitItem;
         private ToolStripMenuItem themeItem;
         private ToolStripMenuItem langItem;
@@ -116,31 +118,34 @@ namespace MonitorPresets
                     string param = b.param ?? "";
                     string label = Loc.T("Событие") + ": " + EventStore.TypeName(type);
                     bool ok = ApplyBinding(presetName, icons, label, null);
-                    EventStoreData data = EventStore.Load();
                     string result = ok ? Loc.T("Применено") : Loc.T("Не удалось");
-                    // Время входит в ключ: повтор того же события на другой секунде
-                    // (в том числе в ту же минуту) не должен теряться как дубликат.
-                    string nowTime = DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss");
-                    bool duplicate = false;
-                    if (data.history.Count > 0)
+                    lock (EventHistorySync)
                     {
-                        EventRecord last = data.history[data.history.Count - 1];
-                        duplicate = last.Type == type && last.Preset == presetName && last.Param == param && last.Result == result;
-                        // + время: повтор в ту же минуту (но на другой секунде) не теряется.
-                        if (duplicate) duplicate = last.Time == nowTime;
-                    }
-                    if (!duplicate)
-                    {
-                        data.history.Add(new EventRecord
+                        EventStoreData data = EventStore.Load();
+                        // Время входит в ключ: повтор того же события на другой секунде
+                        // (в том числе в ту же минуту) не должен теряться как дубликат.
+                        string nowTime = DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss");
+                        bool duplicate = false;
+                        if (data.history.Count > 0)
                         {
-                            Time = nowTime,
-                            Type = type,
-                            Preset = presetName,
-                            Param = param,
-                            Result = result
-                        });
+                            EventRecord last = data.history[data.history.Count - 1];
+                            duplicate = last.Type == type && last.Preset == presetName && last.Param == param && last.Result == result;
+                            // + время: повтор в ту же минуту (но на другой секунде) не теряется.
+                            if (duplicate) duplicate = last.Time == nowTime;
+                        }
+                        if (!duplicate)
+                        {
+                            data.history.Add(new EventRecord
+                            {
+                                Time = nowTime,
+                                Type = type,
+                                Preset = presetName,
+                                Param = param,
+                                Result = result
+                            });
+                        }
+                        EventStore.Save(data.rules, data.history);
                     }
-                    EventStore.Save(data.rules, data.history);
                     Log.Write("event fired: " + type + " -> " + presetName);
                     try
                     {
@@ -160,14 +165,14 @@ namespace MonitorPresets
         {
             if (tray != null)
             {
-                try { tray.Visible = false; } catch { }
-                try { tray.ContextMenuStrip = null; } catch { }
-                try { tray.Dispose(); } catch { }
+                try { tray.Visible = false; } catch (Exception ex) { Log.Write("tray hide error: " + ex.Message); }
+                try { tray.ContextMenuStrip = null; } catch (Exception ex) { Log.Write("tray menu detach error: " + ex.Message); }
+                try { tray.Dispose(); } catch (Exception ex) { Log.Write("tray dispose error: " + ex.Message); }
                 tray = null;
             }
             if (trayMenu != null)
             {
-                try { trayMenu.Dispose(); } catch { }
+                try { trayMenu.Dispose(); } catch (Exception ex) { Log.Write("tray menu dispose error: " + ex.Message); }
                 trayMenu = null;
             }
             themeItem = null;
@@ -406,8 +411,8 @@ namespace MonitorPresets
             Log.Write("FATAL: " + e.Exception);
             string logPath = Path.Combine(Path.GetTempPath(), "DesktopSchematics.log");
             System.Windows.MessageBox.Show(
-                "Произошла непредвиденная ошибка. Подробности записаны в лог:\n" + logPath,
-                "Ошибка Desktop Schematics", MessageBoxButton.OK, MessageBoxImage.Error);
+                Loc.T("Произошла непредвиденная ошибка. Подробности записаны в лог:\n") + logPath,
+                Loc.T("Ошибка Desktop Schematics"), MessageBoxButton.OK, MessageBoxImage.Error);
             e.Handled = true;
         }
 
@@ -632,7 +637,7 @@ namespace MonitorPresets
                         System.Windows.MessageBox.Show(Application.Current.MainWindow, msg,
                             "Desktop Schematics", MessageBoxButton.OK, MessageBoxImage.Warning);
                 }
-                catch { }
+                catch (Exception ex2) { Log.Write("fatal message box error: " + ex2.Message); }
             }
         }
 
@@ -649,8 +654,8 @@ namespace MonitorPresets
             // (в том числе через трей), не дожидаясь нажатия «Применить».
             MainWindow w = Application.Current.MainWindow as MainWindow;
             if (w != null) AppUiSettings.RunInBackground = w.SelectedRunInBackground;
-            try { if (wake != null) wake.Set(); } catch { }
-            try { if (wakeTask != null) wakeTask.Wait(1000); } catch { }
+            try { if (wake != null) wake.Set(); } catch (Exception ex) { Log.Write("wake set error: " + ex.Message); }
+            try { if (wakeTask != null) wakeTask.Wait(1000); } catch (Exception ex) { Log.Write("wake task wait error: " + ex.Message); }
             // Останавливаем только реально запущенные менеджеры (идемпотентно).
             StopBackgroundManagers();
             // Страховка: освободить трей, даже если флаг уже сброшен.
@@ -658,7 +663,7 @@ namespace MonitorPresets
             if (wake != null) wake.Dispose();
             if (mutex != null)
             {
-                try { mutex.ReleaseMutex(); } catch { }
+                try { mutex.ReleaseMutex(); } catch (Exception ex) { Log.Write("mutex release error: " + ex.Message); }
                 mutex.Dispose();
             }
             Log.Write("=== exit ===");

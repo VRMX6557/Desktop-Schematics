@@ -57,7 +57,7 @@ namespace MonitorPresets
                     if (string.Equals(NormalizeName(name), want, StringComparison.OrdinalIgnoreCase))
                         return true;
                 }
-                catch { }
+                catch (Exception ex) { Log.Write("foreground process probe error: " + ex.Message); }
             }
             return false;
         }

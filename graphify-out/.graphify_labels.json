@@ -2,7 +2,6 @@
   "3": "MainWindow.xaml.cs",
   "5": "Hotkey docs: dialog and icons",
   "6": "Window",
-  "13": "App",
   "21": "Hotkey design docs",
   "22": "Scheme and snap docs",
   "23": "Window",
@@ -21,6 +20,5 @@
   "61": "AddTimeButton",
   "63": "ComboBox",
   "65": "TimeList",
-  "69": "MonitorPresets.csproj",
-  "73": "События и карточки сценариев: Implementation Plan"
+  "69": "MonitorPresets.csproj"
 }

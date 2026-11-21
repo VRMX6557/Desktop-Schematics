@@ -94,7 +94,7 @@ namespace MonitorPresets
                         if (!name.EndsWith(".exe", StringComparison.OrdinalIgnoreCase)) name += ".exe";
                         AddChoice(ForegroundCombo, name, name, false);
                     }
-                    catch { }
+                    catch (Exception ex) { Log.Write("event dialog process choice error: " + ex.Message); }
                 }
             }
             catch (Exception ex) { Log.Write("event dialog processes: " + ex.Message); }
