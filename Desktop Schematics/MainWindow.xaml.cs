@@ -106,11 +106,13 @@ namespace MonitorPresets
         bool baseAutostart;
         bool baseMarks;
         bool baseShowLog;
+        bool baseBackground;
         string selTheme;
         string selLang;
         bool selAutostart;
         bool selMarks;
         bool selShowLog;
+        bool selBackground;
         Point _dragStart;
         bool _dragPending;
         bool _suppressSchemeAutoRefresh;
@@ -138,6 +140,7 @@ namespace MonitorPresets
             InitializeComponent();
             Localizer.Apply(this);
             Title = "Desktop Schematics — " + AppVersion();
+            TitleVersionText.Text = AppVersion();
             Loaded += delegate { Localizer.Apply(this); };
             _itemMenu = PresetList.ContextMenu;
             _hkEmptyMenu = FindResource("HotkeyEmptyMenu") as ContextMenu;
@@ -159,11 +162,13 @@ namespace MonitorPresets
             baseAutostart = AutoStart.IsEnabled();
             baseMarks = AppUiSettings.Marks;
             baseShowLog = AppUiSettings.ShowLog;
+            baseBackground = AppUiSettings.RunInBackground;
             selTheme = baseTheme;
             selLang = baseLang;
             selAutostart = baseAutostart;
             selMarks = baseMarks;
             selShowLog = baseShowLog;
+            selBackground = baseBackground;
             RefreshSettingsUi();
             try { RefreshPresets(); }
             catch (Exception ex) { Log.Write("startup refresh error: " + ex); }
@@ -2050,6 +2055,42 @@ namespace MonitorPresets
             UpdatePendingMarkers();
         }
 
+        void SettingsBackground_Changed(object sender, RoutedEventArgs e)
+        {
+            if (_suppress) return;
+            App.AppliedSettings.Clear();
+            selBackground = SettingsBackground.IsChecked == true;
+            UpdatePendingMarkers();
+        }
+
+        // Перетаскивание окна за собственной заголовок (WindowStyle=None).
+        void TitleBar_MouseLeftButtonDown(object sender, MouseButtonEventArgs e)
+        {
+            if (e.ClickCount == 2)
+            {
+                WindowState = WindowState == WindowState.Maximized
+                    ? WindowState.Normal : WindowState.Maximized;
+                return;
+            }
+            if (e.ButtonState == MouseButtonState.Pressed) DragMove();
+        }
+
+        void TitleMinButton_Click(object sender, RoutedEventArgs e)
+        {
+            WindowState = WindowState.Minimized;
+        }
+
+        void TitleMaxButton_Click(object sender, RoutedEventArgs e)
+        {
+            WindowState = WindowState == WindowState.Maximized
+                ? WindowState.Normal : WindowState.Maximized;
+        }
+
+        void TitleCloseButton_Click(object sender, RoutedEventArgs e)
+        {
+            Close();
+        }
+
         // Кнопка «Применить» активна только при отличии выбранных значений от базовых.
         bool HasPendingChanges()
         {
@@ -2057,7 +2098,8 @@ namespace MonitorPresets
                 || selLang != baseLang
                 || selAutostart != baseAutostart
                 || selMarks != baseMarks
-                || selShowLog != baseShowLog;
+                || selShowLog != baseShowLog
+                || selBackground != baseBackground;
         }
 
         // Пять точек и кнопка применения синхронизированы с состоянием изменений.
@@ -2068,6 +2110,7 @@ namespace MonitorPresets
             AutostartDirty.Visibility = selAutostart != baseAutostart ? Visibility.Visible : Visibility.Collapsed;
             MarksDirty.Visibility = selMarks != baseMarks ? Visibility.Visible : Visibility.Collapsed;
             ShowLogDirty.Visibility = selShowLog != baseShowLog ? Visibility.Visible : Visibility.Collapsed;
+            BackgroundDirty.Visibility = selBackground != baseBackground ? Visibility.Visible : Visibility.Collapsed;
             BtnSettingsApply.IsEnabled = HasPendingChanges();
             UpdateAppliedMarkers();
         }
@@ -2081,6 +2124,7 @@ namespace MonitorPresets
             AutostartApplied.Visibility = App.AppliedSettings.Contains("autostart") ? Visibility.Visible : Visibility.Collapsed;
             MarksApplied.Visibility = App.AppliedSettings.Contains("marks") ? Visibility.Visible : Visibility.Collapsed;
             ShowLogApplied.Visibility = App.AppliedSettings.Contains("showlog") ? Visibility.Visible : Visibility.Collapsed;
+            BackgroundApplied.Visibility = App.AppliedSettings.Contains("background") ? Visibility.Visible : Visibility.Collapsed;
         }
 
         // Единственная точка записи отложенных настроек.
@@ -2096,6 +2140,8 @@ namespace MonitorPresets
             AutoStart.Set(selAutostart);
             AppUiSettings.Marks = selMarks;
             AppUiSettings.ShowLog = selShowLog;
+            AppUiSettings.RunInBackground = selBackground;
+            App.SetRunInBackground(selBackground);
 
             // Напротив применённых пунктов загорается зелёная точка вместо синей.
             App.AppliedSettings.Clear();
@@ -2104,6 +2150,7 @@ namespace MonitorPresets
             if (selAutostart != baseAutostart) App.AppliedSettings.Add("autostart");
             if (selMarks != baseMarks) App.AppliedSettings.Add("marks");
             if (selShowLog != baseShowLog) App.AppliedSettings.Add("showlog");
+            if (selBackground != baseBackground) App.AppliedSettings.Add("background");
             UpdateAppliedMarkers();
 
             SetStatus(Loc.T("Настройки применены."));
@@ -2123,6 +2170,7 @@ namespace MonitorPresets
             baseAutostart = selAutostart;
             baseMarks = selMarks;
             baseShowLog = selShowLog;
+            baseBackground = selBackground;
 
             try
             {

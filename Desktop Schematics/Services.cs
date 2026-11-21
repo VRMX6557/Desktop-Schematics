@@ -77,6 +77,9 @@ namespace MonitorPresets
         public static string Mmt { get { return Find("MultiMonitorTool.exe", "mmt"); } }
         public static string Dok { get { return Find("DesktopOK.exe", "dok"); } }
         public static string PresetsDir { get { return Path.Combine(Root, "presets"); } }
+        // Сценарии хранятся по одному файлу на объект — как пресеты и значки.
+        public static string HotkeysDir { get { return Path.Combine(Root, "hotkeys"); } }
+        public static string EventsDir { get { return Path.Combine(Root, "events"); } }
 
         // Описания пресетов и скриншоты лежат в разных подпапках.
         public static string PresetFilesDir { get { return Path.Combine(PresetsDir, "presets"); } }

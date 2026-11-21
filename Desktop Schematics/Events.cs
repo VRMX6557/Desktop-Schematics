@@ -100,8 +100,20 @@ namespace MonitorPresets
         // доступны для удаления, но новых типов в списке нет.
         public static readonly string[] Types = new string[] { "schedule", "idle", "power", "monitor", "foreground" };
 
-        static readonly string Path = Tools.Root + "\\app.events.json";
+        // Старый файл остаётся на диске как резерв; новые правила лежат по одному
+        // в events\ev-*.json, история — в одном events\history.json.
+        static readonly string LegacyPath = Tools.Root + "\\app.events.json";
+        const string FilePrefix = "ev-";
+        const string HistoryName = "history.json";
+        const string MarkerName = ".migrated";
         const int MaxHistory = 20;
+
+        static string HistoryPath { get { return Path.Combine(Tools.EventsDir, HistoryName); } }
+        static string Marker { get { return Path.Combine(Tools.EventsDir, MarkerName); } }
+        static string RulePath(int index)
+        {
+            return Path.Combine(Tools.EventsDir, FilePrefix + index.ToString("0000") + ".json");
+        }
 
         // Внутренний DTO для JavaScriptSerializer: имена совпадают с ключами JSON.
         class EventFile
@@ -120,11 +132,48 @@ namespace MonitorPresets
         public static EventStoreData Load()
         {
             var result = new EventStoreData();
-            if (!File.Exists(Path)) return result;
-            EventFile file = ReadFile();
-            if (file == null) return result;
-            if (file.rules != null) result.rules = file.rules;
-            if (file.history != null) result.history = file.history;
+            try
+            {
+                Directory.CreateDirectory(Tools.EventsDir);
+                string[] files = Directory.GetFiles(Tools.EventsDir, FilePrefix + "*.json");
+                Array.Sort(files, StringComparer.OrdinalIgnoreCase);
+                bool hasHistory = File.Exists(HistoryPath);
+                var js = new JavaScriptSerializer();
+                if (files.Length == 0 && !hasHistory && !File.Exists(Marker))
+                {
+                    EventFile old = ReadFile();
+                    if (old != null)
+                    {
+                        if (old.rules != null) result.rules = old.rules;
+                        if (old.history != null) result.history = old.history;
+                    }
+                    Save(result.rules, result.history);
+                    File.WriteAllText(Marker, "1", new UTF8Encoding(false));
+                    return result;
+                }
+                foreach (string file in files)
+                {
+                    try
+                    {
+                        string json = File.ReadAllText(file).TrimStart('\uFEFF');
+                        var rule = js.Deserialize<EventBinding>(json);
+                        if (rule != null) result.rules.Add(rule);
+                    }
+                    catch (Exception ex) { Log.Write("events rule " + file + ": " + ex.Message); }
+                }
+                if (hasHistory)
+                {
+                    try
+                    {
+                        string json = File.ReadAllText(HistoryPath).TrimStart('\uFEFF');
+                        var arr = js.Deserialize<List<EventRecord>>(json);
+                        if (arr != null) result.history = arr;
+                    }
+                    catch (Exception ex) { Log.Write("events history: " + ex.Message); }
+                }
+                if (!File.Exists(Marker)) File.WriteAllText(Marker, "1", new UTF8Encoding(false));
+            }
+            catch (Exception ex) { Log.Write("events load: " + ex.Message); }
             return result;
         }
 
@@ -140,24 +189,35 @@ namespace MonitorPresets
         {
             try
             {
-                string json = File.ReadAllText(Path).TrimStart('\uFEFF');
+                if (!File.Exists(LegacyPath)) return null;
+                string json = File.ReadAllText(LegacyPath).TrimStart('\uFEFF');
                 var result = new JavaScriptSerializer().Deserialize<EventFile>(json);
                 return result;
             }
-            catch (Exception ex) { Log.Write("events load: " + ex.Message); return null; }
+            catch (Exception ex) { Log.Write("events legacy load: " + ex.Message); return null; }
         }
 
         public static void Save(List<EventBinding> rules, List<EventRecord> history)
         {
             try
             {
-                var data = new Dictionary<string, object>();
-                data["rules"] = rules ?? new List<EventBinding>();
+                Directory.CreateDirectory(Tools.EventsDir);
+                var list = rules ?? new List<EventBinding>();
+                var js = new JavaScriptSerializer();
+                var keep = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+                for (int i = 0; i < list.Count; i++)
+                {
+                    string file = RulePath(i + 1);
+                    Tools.WriteTextAtomic(file, js.Serialize(list[i]), new UTF8Encoding(false));
+                    keep.Add(Path.GetFileName(file));
+                }
+                foreach (string file in Directory.GetFiles(Tools.EventsDir, FilePrefix + "*.json"))
+                    if (!keep.Contains(Path.GetFileName(file))) File.Delete(file);
+
                 List<EventRecord> h = history ?? new List<EventRecord>();
                 if (h.Count > MaxHistory) h = h.GetRange(h.Count - MaxHistory, MaxHistory);
-                data["history"] = h;
-                Tools.WriteTextAtomic(Path, new JavaScriptSerializer().Serialize(data), new UTF8Encoding(false));
-                Log.Write("events saved: " + Path);
+                Tools.WriteTextAtomic(HistoryPath, js.Serialize(h), new UTF8Encoding(false));
+                if (!File.Exists(Marker)) File.WriteAllText(Marker, "1", new UTF8Encoding(false));
             }
             catch (Exception ex) { Log.Write("events save: " + ex.Message); }
         }

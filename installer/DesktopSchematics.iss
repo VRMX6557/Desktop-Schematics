@@ -14,7 +14,7 @@ UninstallDisplayIcon={app}\Desktop Schematics.exe
 SetupIconFile=Desktop Schematics\appicon.ico
 SourceDir=..
 OutputDir=installer\Output
-OutputBaseFilename=desktopschematics_setup
+OutputBaseFilename=desktopschematics_{#SetupSuffix}_setup
 Compression=lzma2
 SolidCompression=yes
 
@@ -36,6 +36,8 @@ Name: "{app}\presets\presets"
 Name: "{app}\presets\screenshots"
 Name: "{app}\presets\icons"
 Name: "{app}\windows"
+Name: "{app}\hotkeys"
+Name: "{app}\events"
 
 [Tasks]
 Name: desktopicon; Description: "Создать ярлык на рабочем столе"; Flags: unchecked

@@ -17,7 +17,7 @@ namespace MonitorPresets
         const string MutexName = "DesktopSchematics_Mutex";
         const string WakeName = "DesktopSchematics_Wake";
 
-        private NotifyIcon tray;
+        private static NotifyIcon tray;
         private ContextMenuStrip trayMenu;
         private Mutex mutex;
         private EventWaitHandle wake;
@@ -51,54 +51,64 @@ namespace MonitorPresets
             wake = new EventWaitHandle(false, EventResetMode.AutoReset, WakeName);
             this.DispatcherUnhandledException += OnUnhandled;
             Log.Write("=== app started ===");
-            List<string> hotkeyFailures = HotkeyManager.Init(delegate(HotkeyBinding b)
+            // Фоновый режим: трей, горячие клавиши и события работают только при включении.
+            // При выключении окно закрывает программу (ShutdownMode.OnMainWindowClose).
+            List<string> hotkeyFailures = new List<string>();
+            if (AppUiSettings.RunInBackground)
             {
-                ApplyBinding(HotkeyStore.PresetOf(b), HotkeyStore.IconOf(b),
-                             Loc.T("Горячая клавиша") + ": " + b.combo, HotkeyStatus);
-            });
-            CreateTray();
-            ShowMain();
-            // Системные события идут через тот же путь применения, что и клавиши.
-            try
-            {
-                EventManager.Init(delegate(EventBinding b)
+                hotkeyFailures = HotkeyManager.Init(delegate(HotkeyBinding b)
                 {
-                    string type = b.type;
-                    string presetName = EventStore.PresetOf(b);
-                    string icons = EventStore.IconOf(b);
-                    string param = b.param ?? "";
-                    string label = Loc.T("Событие") + ": " + EventStore.TypeName(type);
-                    bool ok = ApplyBinding(presetName, icons, label, null);
-                    EventStoreData data = EventStore.Load();
-                    string result = ok ? Loc.T("Применено") : Loc.T("Не удалось");
-                    bool duplicate = false;
-                    if (data.history.Count > 0)
-                    {
-                        EventRecord last = data.history[data.history.Count - 1];
-                        duplicate = last.Type == type && last.Preset == presetName && last.Param == param && last.Result == result;
-                    }
-                    if (!duplicate)
-                    {
-                        data.history.Add(new EventRecord
-                        {
-                            Time = DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss"),
-                            Type = type,
-                            Preset = presetName,
-                            Param = param,
-                            Result = result
-                        });
-                    }
-                    EventStore.Save(data.rules, data.history);
-                    Log.Write("event fired: " + type + " -> " + presetName);
-                    try
-                    {
-                        MainWindow w = Application.Current.MainWindow as MainWindow;
-                        if (w != null) w.RefreshEventsPublic();
-                    }
-                    catch (Exception ex) { Log.Write("events refresh error: " + ex.Message); }
+                    ApplyBinding(HotkeyStore.PresetOf(b), HotkeyStore.IconOf(b),
+                                 Loc.T("Горячая клавиша") + ": " + b.combo, HotkeyStatus);
                 });
+                CreateTray();
+                // Системные события идут через тот же путь применения, что и клавиши.
+                try
+                {
+                    EventManager.Init(delegate(EventBinding b)
+                    {
+                        string type = b.type;
+                        string presetName = EventStore.PresetOf(b);
+                        string icons = EventStore.IconOf(b);
+                        string param = b.param ?? "";
+                        string label = Loc.T("Событие") + ": " + EventStore.TypeName(type);
+                        bool ok = ApplyBinding(presetName, icons, label, null);
+                        EventStoreData data = EventStore.Load();
+                        string result = ok ? Loc.T("Применено") : Loc.T("Не удалось");
+                        bool duplicate = false;
+                        if (data.history.Count > 0)
+                        {
+                            EventRecord last = data.history[data.history.Count - 1];
+                            duplicate = last.Type == type && last.Preset == presetName && last.Param == param && last.Result == result;
+                        }
+                        if (!duplicate)
+                        {
+                            data.history.Add(new EventRecord
+                            {
+                                Time = DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss"),
+                                Type = type,
+                                Preset = presetName,
+                                Param = param,
+                                Result = result
+                            });
+                        }
+                        EventStore.Save(data.rules, data.history);
+                        Log.Write("event fired: " + type + " -> " + presetName);
+                        try
+                        {
+                            MainWindow w = Application.Current.MainWindow as MainWindow;
+                            if (w != null) w.RefreshEventsPublic();
+                        }
+                        catch (Exception ex) { Log.Write("events refresh error: " + ex.Message); }
+                    });
+                }
+                catch (Exception ex) { Log.Write("events init error: " + ex); }
             }
-            catch (Exception ex) { Log.Write("events init error: " + ex); }
+            else
+            {
+                ShutdownMode = ShutdownMode.OnMainWindowClose;
+            }
+            ShowMain();
             // Окно создано — показываем комбинации, занятые при запуске.
             if (hotkeyFailures.Count > 0)
             {
@@ -513,6 +523,33 @@ namespace MonitorPresets
             public override System.Drawing.Color ImageMarginGradientEnd { get { return Bg; } }
         }
 
+        // Включение/выключение фонового режима («Работать в фоне»).
+        // Выключение: трей и менеджеры останавливаются, закрытие окна завершает процесс.
+        // Включение 적용ится полностью при следующем запуске (менеджеры создаются в App_Startup).
+        public static void SetRunInBackground(bool on)
+        {
+            AppUiSettings.RunInBackground = on;
+            if (Application.Current != null)
+                Application.Current.ShutdownMode = on
+                    ? ShutdownMode.OnExplicitShutdown
+                    : ShutdownMode.OnMainWindowClose;
+            if (!on)
+            {
+                if (tray != null)
+                {
+                    try { tray.Visible = false; } catch { }
+                }
+                EventManager.Dispose();
+                HotkeyManager.Dispose();
+            }
+        }
+
+        // Закрытие главного окна при выключенном фоновом режиме завершает программу.
+        public static void OnMainWindowClose()
+        {
+            if (Application.Current != null) Application.Current.Shutdown();
+        }
+
         protected override void OnExit(ExitEventArgs e)
         {
             running = false;
@@ -524,8 +561,12 @@ namespace MonitorPresets
                 tray.Dispose();
             }
             if (trayMenu != null) trayMenu.Dispose();
-            EventManager.Dispose();
-            HotkeyManager.Dispose();
+            // При выключенном фоновом режиме менеджеры не создавались — останавливать нечего.
+            if (AppUiSettings.RunInBackground)
+            {
+                EventManager.Dispose();
+                HotkeyManager.Dispose();
+            }
             if (wake != null) wake.Dispose();
             if (mutex != null)
             {

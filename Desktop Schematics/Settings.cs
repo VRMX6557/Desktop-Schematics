@@ -168,6 +168,14 @@ namespace MonitorPresets
             get { return Get("showLog", "true") == "true"; }
             set { Set("showLog", value ? "true" : "false"); }
         }
+
+        // Фоновый режим: трей, горячие клавиши и события при закрытом окне.
+        // По умолчанию включён — старые конфиги без ключа работают как раньше.
+        public static bool RunInBackground
+        {
+            get { return Get("background", "true") == "true"; }
+            set { Set("background", value ? "true" : "false"); }
+        }
     }
 
     // Минимальный словарь интерфейса. Логи и имена файлов остаются на русском —

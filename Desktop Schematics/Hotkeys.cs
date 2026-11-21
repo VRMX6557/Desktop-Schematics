@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
+using System.Text;
 using System.Web.Script.Serialization;
 using System.Windows.Input;
 
@@ -68,16 +69,49 @@ namespace MonitorPresets
             return b == null || b.enabled;
         }
 
+        // Одна привязка — один файл hk-0001.json и т.д. Старый ключ в app.settings.json
+        // читается только при первой миграции и остаётся на диске как резерв.
+        const string FilePrefix = "hk-";
+        const string MarkerName = ".migrated";
+
+        static string Marker { get { return Path.Combine(Tools.HotkeysDir, MarkerName); } }
+        static string FilePath(int index)
+        {
+            return Path.Combine(Tools.HotkeysDir, FilePrefix + index.ToString("0000") + ".json");
+        }
+
         public static List<HotkeyBinding> Load()
         {
             var result = new List<HotkeyBinding>();
             try
             {
-                string json = AppSettings.Hotkeys;
-                if (string.IsNullOrEmpty(json)) return result;
+                Directory.CreateDirectory(Tools.HotkeysDir);
+                string[] files = Directory.GetFiles(Tools.HotkeysDir, FilePrefix + "*.json");
+                Array.Sort(files, StringComparer.OrdinalIgnoreCase);
                 var js = new JavaScriptSerializer();
-                var arr = js.Deserialize<List<HotkeyBinding>>(json);
-                if (arr != null) result.AddRange(arr);
+                if (files.Length == 0 && !File.Exists(Marker))
+                {
+                    string legacy = AppSettings.Hotkeys;
+                    if (!string.IsNullOrEmpty(legacy))
+                    {
+                        var old = js.Deserialize<List<HotkeyBinding>>(legacy);
+                        if (old != null) result.AddRange(old);
+                    }
+                    Save(result);
+                    File.WriteAllText(Marker, "1", new UTF8Encoding(false));
+                    return result;
+                }
+                foreach (string file in files)
+                {
+                    try
+                    {
+                        string json = File.ReadAllText(file).TrimStart('\uFEFF');
+                        var b = js.Deserialize<HotkeyBinding>(json);
+                        if (b != null) result.Add(b);
+                    }
+                    catch (Exception ex) { Log.Write("hotkeys file " + file + ": " + ex.Message); }
+                }
+                if (!File.Exists(Marker)) File.WriteAllText(Marker, "1", new UTF8Encoding(false));
             }
             catch (Exception ex) { Log.Write("hotkeys load: " + ex.Message); }
             return result;
@@ -87,8 +121,19 @@ namespace MonitorPresets
         {
             try
             {
+                Directory.CreateDirectory(Tools.HotkeysDir);
+                var list = items ?? new List<HotkeyBinding>();
                 var js = new JavaScriptSerializer();
-                AppSettings.Hotkeys = js.Serialize(items ?? new List<HotkeyBinding>());
+                var keep = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+                for (int i = 0; i < list.Count; i++)
+                {
+                    string file = FilePath(i + 1);
+                    Tools.WriteTextAtomic(file, js.Serialize(list[i]), new UTF8Encoding(false));
+                    keep.Add(Path.GetFileName(file));
+                }
+                foreach (string file in Directory.GetFiles(Tools.HotkeysDir, FilePrefix + "*.json"))
+                    if (!keep.Contains(Path.GetFileName(file))) File.Delete(file);
+                if (!File.Exists(Marker)) File.WriteAllText(Marker, "1", new UTF8Encoding(false));
             }
             catch (Exception ex) { Log.Write("hotkeys save: " + ex.Message); }
         }
