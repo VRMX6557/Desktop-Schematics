@@ -197,7 +197,7 @@
                    Grid.Column="0" VerticalAlignment="Center"/>
             <TextBlock Text="Desktop Schematics" Grid.Column="1" VerticalAlignment="Center"
                        Foreground="{StaticResource Fg}" FontWeight="SemiBold"/>
-            <TextBlock x:Name="TitleVersionText" Text="0.0.2 beta" Grid.Column="2"
+            <TextBlock x:Name="TitleVersionText" Text="0.0.3 beta" Grid.Column="2"
                        Margin="8,0,0,0" VerticalAlignment="Center" Opacity="0.55"
                        Foreground="{StaticResource FgDim}"/>
             <Button x:Name="TitleMinButton" Content="_" Grid.Column="4" Width="30" Height="26"
