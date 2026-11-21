@@ -304,8 +304,20 @@ namespace MonitorPresets
             MainWindow old = w.MainWindow as MainWindow;
             // Сохраняем открытую вкладку: окно пересоздаётся полностью.
             int idx = (old != null) ? old.MainTabs.SelectedIndex : -1;
-            if (old != null) old.Close();
-            w.ShowMain();
+            // При выключенном фоновом режиме закрытие окна завершает процесс.
+            // На время пересоздания окна запрещаем выход, затем восстанавливаем режим.
+            ShutdownMode = ShutdownMode.OnExplicitShutdown;
+            try
+            {
+                if (old != null) old.Close();
+                w.ShowMain();
+            }
+            finally
+            {
+                ShutdownMode = AppUiSettings.RunInBackground
+                    ? ShutdownMode.OnExplicitShutdown
+                    : ShutdownMode.OnMainWindowClose;
+            }
             MainWindow current = w.MainWindow as MainWindow;
             if (current != null && idx >= 0 && current.MainTabs.Items.Count > 0)
                 current.MainTabs.SelectedIndex = Math.Min(idx, current.MainTabs.Items.Count - 1);

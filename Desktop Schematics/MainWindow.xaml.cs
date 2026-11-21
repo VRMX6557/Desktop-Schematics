@@ -79,7 +79,6 @@ namespace MonitorPresets
             InitializeComponent();
             Localizer.Apply(this);
             Title = "Desktop Schematics — " + AppVersion();
-            TitleVersionText.Text = AppVersion();
             Loaded += delegate { Localizer.Apply(this); };
             _itemMenu = PresetList.ContextMenu;
             _hkEmptyMenu = FindResource("HotkeyEmptyMenu") as ContextMenu;
@@ -180,34 +179,6 @@ namespace MonitorPresets
         // Подставляет выбранные (ещё не применённые) значения в контролы вкладки.
         // Файловые настройки здесь не читаются: источник — поля sel*.
 
-
-        // Перетаскивание окна за собственной заголовок (WindowStyle=None).
-        void TitleBar_MouseLeftButtonDown(object sender, MouseButtonEventArgs e)
-        {
-            if (e.ClickCount == 2)
-            {
-                WindowState = WindowState == WindowState.Maximized
-                    ? WindowState.Normal : WindowState.Maximized;
-                return;
-            }
-            if (e.ButtonState == MouseButtonState.Pressed) DragMove();
-        }
-
-        void TitleMinButton_Click(object sender, RoutedEventArgs e)
-        {
-            WindowState = WindowState.Minimized;
-        }
-
-        void TitleMaxButton_Click(object sender, RoutedEventArgs e)
-        {
-            WindowState = WindowState == WindowState.Maximized
-                ? WindowState.Normal : WindowState.Maximized;
-        }
-
-        void TitleCloseButton_Click(object sender, RoutedEventArgs e)
-        {
-            Close();
-        }
 
         // Кнопка «Применить» активна только при отличии выбранных значений от базовых.
 
