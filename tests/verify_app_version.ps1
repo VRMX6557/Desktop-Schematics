@@ -30,6 +30,7 @@ Check ($csproj.Contains('Compile Include="AssemblyInfo.cs"')) 'version.csprojCom
 
 Check ($mw.Contains('static string AppVersion()')) 'version.method'
 Check ($mw -match 'Title\s*=\s*"Desktop Schematics[^"]*"\s*\+\s*AppVersion\(\)') 'version.titleUses'
+Check ($mw.Contains('Title = "Desktop Schematics v" + AppVersion();')) 'version.titleFormat'
 Check ($mw.Contains('Loc.T("' + $sVersion + '") + ": " + AppVersion()')) 'version.aboutUses'
 Check ($mw.Contains('const string BuildDate = "22.11.2026"')) 'version.buildDate'
 Check ($mw.Contains('Loc.T("' + $sDate + '") + ": " + BuildDate')) 'version.aboutDate'

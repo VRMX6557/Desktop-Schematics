@@ -10,10 +10,10 @@
 - Дерево Git: изменения подготовлены к коммиту; после коммита должно быть чистое.
 - Версия приложения: **0.0.8 beta**, `DATE=22.11.2026`, `AssemblyVersion`/`AssemblyFileVersion` = `0.0.8.0`.
 - Установщик: `installer\Output\DS_0.0.8-beta_setup.exe`, SHA256
-  `EDCFA950BED07254E4D4C15486FA0B6C152E2CE6B71319ECE101E22F2DE70440`.
+  `34537F93BA293386FAF16604293B5A3384C9135A3AECE62D7221990651783A41`.
 - Копия на Рабочем столе: `C:\Users\VRMX\Desktop\DS_0.0.8-beta_setup.exe`, `DESKTOP_HASH_MATCH=True`.
-- Приложение задеплоено и запущено: `hash match: True AA43C4CFB6ECCFE5D9A7C5F0B0E4E25BBED44EEB9230C720EDB89EEDD363FB87`,
-  заголовок «Desktop Schematics - 0.0.8 beta».
+- Приложение задеплоено и запущено: `hash match: True FA03D0DD0B1B7F88980B8690B08C66099C6806F8184589168803EB2C65F4CE03`,
+  заголовок «Desktop Schematics v0.0.8 beta».
 - Граф: 1802 узла / 4120 связей / 149 сообществ; свежесть проверяется по
   `graphify-out\graph_source_hash.txt` (SHA-256 входного корпуса).
 - Последний полный прогон: `tests\run_verify_all.ps1` → `HARNESS_FAIL=0`, `FILES=13`,

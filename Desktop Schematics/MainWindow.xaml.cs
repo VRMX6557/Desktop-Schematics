@@ -85,7 +85,7 @@ namespace MonitorPresets
         {
             InitializeComponent();
             Localizer.Apply(this);
-            Title = "Desktop Schematics — " + AppVersion();
+            Title = "Desktop Schematics v" + AppVersion();
             Loaded += delegate { Localizer.Apply(this); };
             _itemMenu = PresetList.ContextMenu;
             _hkEmptyMenu = FindResource("HotkeyEmptyMenu") as ContextMenu;
