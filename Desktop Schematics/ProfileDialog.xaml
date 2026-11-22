@@ -24,15 +24,15 @@
             </Grid.ColumnDefinitions>
             <StackPanel Grid.Column="0" Margin="0,0,8,0">
                 <CheckBox x:Name="ApplySchemeCheck" Content="Схема" Margin="0,0,0,6"/>
-                <ListBox x:Name="SchemeList" Height="180"/>
+                <ComboBox x:Name="SchemeList" Height="28" VerticalAlignment="Top"/>
             </StackPanel>
             <StackPanel Grid.Column="1" Margin="8,0,8,0">
                 <CheckBox x:Name="ApplyIconsCheck" Content="Значки" Margin="0,0,0,6"/>
-                <ListBox x:Name="IconsList" Height="180"/>
+                <ComboBox x:Name="IconsList" Height="28" VerticalAlignment="Top"/>
             </StackPanel>
             <StackPanel Grid.Column="2" Margin="8,0,0,0">
                 <CheckBox x:Name="ApplyWindowsCheck" Content="Окна" Margin="0,0,0,6"/>
-                <ListBox x:Name="WindowsList" Height="180"/>
+                <ComboBox x:Name="WindowsList" Height="28" VerticalAlignment="Top"/>
             </StackPanel>
         </Grid>
         <StackPanel Grid.Row="3" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,12,0,0">

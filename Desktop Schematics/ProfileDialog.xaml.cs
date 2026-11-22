@@ -43,7 +43,7 @@ namespace MonitorPresets
             }
         }
 
-        static void Fill(ListBox box, IEnumerable<string> names, string selected)
+        static void Fill(ComboBox box, IEnumerable<string> names, string selected)
         {
             box.Items.Clear();
             box.Items.Add(Dash);
@@ -54,7 +54,7 @@ namespace MonitorPresets
             if (box.SelectedItem == null) box.SelectedItem = Dash;
         }
 
-        static string Pick(ListBox box)
+        static string Pick(ComboBox box)
         {
             string s = box.SelectedItem as string;
             return string.IsNullOrEmpty(s) || s == Dash ? ProfileStore.None : s;
