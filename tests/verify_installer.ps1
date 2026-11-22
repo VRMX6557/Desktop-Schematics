@@ -33,8 +33,8 @@ Check ($src.Contains('DisableDirPage=no')) 'installer.dirPage'
 Check ($src.Contains('PrivilegesRequired=lowest')) 'installer.privileges'
 Check ($src.Contains('SetupIconFile=Desktop Schematics\appicon.ico')) 'installer.setupIcon'
 Check ($src.Contains('uninsneveruninstall')) 'installer.configFlags'
-Check ($src.Contains('#ifndef AppVersion') -and $src.Contains('#define AppVersion 0.0.10.7')) 'installer.versionDefault'
-Check ($src.Contains('#ifndef SetupSuffix') -and $src.Contains('#define SetupSuffix 0.0.10.7b')) 'installer.suffixDefault'
+Check ($src.Contains('#ifndef AppVersion') -and $src.Contains('#define AppVersion 0.0.10.8')) 'installer.versionDefault'
+Check ($src.Contains('#ifndef SetupSuffix') -and $src.Contains('#define SetupSuffix 0.0.10.8b')) 'installer.suffixDefault'
 Check ($src.Contains('Source: "installer\templates\monitors.template.cfg"; DestDir: "{app}"; DestName: "monitors.cfg"')) 'installer.monitorsTemplate'
 Check ($src.Contains('Source: "installer\templates\DesktopOK.template.ini"; DestDir: "{app}"; DestName: "DesktopOK.ini"')) 'installer.desktopOkTemplate'
 Check ($src.Contains('Source: "installer\templates\MultiMonitorTool.template.cfg"; DestDir: "{app}"; DestName: "MultiMonitorTool.cfg"')) 'installer.mmtTemplate'
@@ -57,7 +57,7 @@ Check ($src.Contains('NextButtonClick') -and $src.Contains('wpSelectDir') -and $
 Check (Test-Path -LiteralPath $setup) 'installer.setupExe'
 Check (-not (Test-Path -LiteralPath $oldSetup)) 'installer.noOldSetupName'
 Write-Output ("SETUP_NAME=DS_" + $suffix + "_setup.exe")
-Check ($suffix -eq '0.0.10.7b') 'installer.suffixFormat'
+Check ($suffix -eq '0.0.10.8b') 'installer.suffixFormat'
 
 Write-Output ("RESULT=" + $(if ($script:fail -eq 0) { 'PASS' } else { 'FAIL' }))
 Write-Output ("FAIL=" + $script:fail)

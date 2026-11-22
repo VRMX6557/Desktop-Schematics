@@ -14,7 +14,7 @@ namespace MonitorPresets
         class ProfileItem
         {
             public ProfileBinding Profile;
-            public bool IsNew;
+            public bool IsNew { get; set; }
             public string DisplayName { get { return Profile == null ? "" : NameMarks.ProfileName(Profile.name); } }
             public string Info { get { return Profile == null ? "" : Profile.Description; } }
         }
