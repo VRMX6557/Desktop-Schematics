@@ -42,6 +42,7 @@ $harnesses = @(
   'verify_independent_types_scheme.ps1',
   'verify_independent_types_ui.ps1',
   'verify_independent_types_compat.ps1',
+  'verify_scheme_picker.ps1',
   'verify_profiles_ui.ps1',
   'verify_binding_profiles_model.ps1',
   'verify_binding_profiles_ui.ps1',
