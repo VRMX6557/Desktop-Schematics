@@ -325,7 +325,7 @@
                                     <StackPanel Margin="4">
                                         <TextBlock Text="{Binding DisplayName}" FontWeight="SemiBold"/>
                                         <TextBlock Text="{Binding Info}" Foreground="{StaticResource FgDim}"
-                                                   FontSize="11" TextWrapping="Wrap"/>
+                                                   FontSize="11"/>
                                     </StackPanel>
                                 </DataTemplate>
                             </ListBox.ItemTemplate>
@@ -382,7 +382,7 @@
                                         </StackPanel>
                                     </Border>
                                     <TextBlock x:Name="ProfilePreviewCaption" Foreground="{StaticResource Fg}" FontSize="11"
-                                               Margin="6,4,0,0" TextWrapping="Wrap"/>
+                                               Margin="6,4,0,0"/>
                                 </StackPanel>
                                 <TextBlock x:Name="ProfilePreviewHint" VerticalAlignment="Bottom"
                                            HorizontalAlignment="Left" Margin="8" Foreground="{StaticResource Fg}"
