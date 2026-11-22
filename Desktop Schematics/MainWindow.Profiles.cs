@@ -56,6 +56,23 @@ namespace MonitorPresets
             RenderProfilePreview();
         }
 
+        void ProfilesList_PreviewMouseRightButtonUp(object sender, System.Windows.Input.MouseButtonEventArgs e)
+        {
+            if (ProfilesList == null) return;
+            DependencyObject hit = ProfilesList.InputHitTest(e.GetPosition(ProfilesList)) as DependencyObject;
+            while (hit != null)
+            {
+                ListBoxItem item = hit as ListBoxItem;
+                if (item != null)
+                {
+                    int index = ProfilesList.ItemContainerGenerator.IndexFromContainer(item);
+                    if (index >= 0) ProfilesList.SelectedIndex = index;
+                    return;
+                }
+                hit = VisualTreeHelper.GetParent(hit);
+            }
+        }
+
         void ProfileApplyFlag_Changed(object sender, RoutedEventArgs e)
         {
             if (_suppress || ApplySchemeCheck == null) return;

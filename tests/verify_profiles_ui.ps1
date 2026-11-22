@@ -14,12 +14,25 @@ $compat = ReadText (Join-Path $dir 'Profiles.Compatibility.cs')
 $profileLabel = U @(0x041F,0x0440,0x043E,0x0444,0x0438,0x043B,0x0438)
 $dash = U @(0x2212)
 $srcLabel = U @(0x041F,0x0440,0x043E,0x0444,0x0438,0x043B,0x044C,0x003A,0x0020)
+$menuEdit = U @(0x0418,0x0437,0x043C,0x0435,0x043D,0x0438,0x0442,0x044C)
+$menuDup = U @(0x0414,0x0443,0x0431,0x043B,0x0438,0x0440,0x043E,0x0432,0x0430,0x0442,0x044C)
+$menuDel = U @(0x0423,0x0434,0x0430,0x043B,0x0438,0x0442,0x044C)
 
 Check ($xaml.Contains('Header="' + $profileLabel + '"')) 'profiles.tabAdded'
 Check ($xaml.Contains('x:Name="ProfilesList"')) 'profiles.listAndButtons'
 Check ($code.Contains('BtnProfileNew_Click')) 'profiles.listAndButtons'
 Check ($code.Contains('BtnProfileDuplicate_Click')) 'profiles.listAndButtons'
 Check ($code.Contains('BtnProfileDelete_Click')) 'profiles.listAndButtons'
+Check ($xaml.Contains('PreviewMouseRightButtonUp="ProfilesList_PreviewMouseRightButtonUp"')) 'profiles.cardContextMenu'
+Check ([regex]::IsMatch($xaml, '(?s)x:Name="ProfilesList".*?<ListBox\.ContextMenu>.*?BtnProfileEdit_Click.*?BtnProfileDuplicate_Click.*?BtnProfileDelete_Click.*?</ListBox\.ContextMenu>')) 'profiles.cardContextMenu'
+Check ($xaml.Contains('Header="' + $menuEdit + '" Click="BtnProfileEdit_Click"')) 'profiles.cardContextMenu'
+Check ($xaml.Contains('Header="' + $menuDup + '" Click="BtnProfileDuplicate_Click"')) 'profiles.cardContextMenu'
+Check ($xaml.Contains('Header="' + $menuDel + '" Click="BtnProfileDelete_Click"')) 'profiles.cardContextMenu'
+Check (-not $xaml.Contains('x:Name="BtnProfileEdit"')) 'profiles.cardContextMenu'
+Check (-not $xaml.Contains('x:Name="BtnProfileDuplicate"')) 'profiles.cardContextMenu'
+Check (-not $xaml.Contains('x:Name="BtnProfileDelete"')) 'profiles.cardContextMenu'
+Check ($xaml.Contains('x:Name="BtnProfileNew"')) 'profiles.cardContextMenu'
+Check ($code.Contains('void ProfilesList_PreviewMouseRightButtonUp(')) 'profiles.cardContextMenu'
 Check ($xaml.Contains('x:Name="ProfilePreviewCanvas"')) 'profiles.previewPanel'
 Check ($xaml.Contains('x:Name="ProfilePreviewImage"')) 'profiles.previewPanel'
 Check ($xaml.Contains('x:Name="PreviewSchemeCheck"')) 'profiles.previewPanel'

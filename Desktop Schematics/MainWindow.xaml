@@ -319,7 +319,16 @@
                             <RowDefinition Height="Auto"/>
                         </Grid.RowDefinitions>
                         <ListBox x:Name="ProfilesList" Grid.Row="0"
-                                 SelectionChanged="ProfilesList_SelectionChanged">
+                                 SelectionChanged="ProfilesList_SelectionChanged"
+                                 PreviewMouseRightButtonUp="ProfilesList_PreviewMouseRightButtonUp">
+                            <ListBox.ContextMenu>
+                                <ContextMenu FlowDirection="LeftToRight"
+                                             Placement="MousePoint" Opened="ContextMenu_Opened">
+                                    <MenuItem Header="Изменить" Click="BtnProfileEdit_Click"/>
+                                    <MenuItem Header="Дублировать" Click="BtnProfileDuplicate_Click"/>
+                                    <MenuItem Header="Удалить" Click="BtnProfileDelete_Click"/>
+                                </ContextMenu>
+                            </ListBox.ContextMenu>
                             <ListBox.ItemTemplate>
                                 <DataTemplate>
                                     <StackPanel Margin="4">
@@ -333,16 +342,8 @@
                         <StackPanel Grid.Row="1" Margin="0,8,0,0">
                             <Border BorderBrush="{StaticResource BorderCol}" BorderThickness="1"
                                     CornerRadius="3" Padding="4" Margin="0,0,0,6">
-                                <UniformGrid Columns="4" Rows="1">
-                                    <Button x:Name="BtnProfileNew" Content="Создать" Click="BtnProfileNew_Click"
-                                            Margin="2,0" Padding="1,4" FontSize="10"/>
-                                    <Button x:Name="BtnProfileEdit" Content="Изменить" Click="BtnProfileEdit_Click"
-                                            Margin="2,0" Padding="1,4" FontSize="10"/>
-                                    <Button x:Name="BtnProfileDuplicate" Content="Дублировать" Click="BtnProfileDuplicate_Click"
-                                            Margin="2,0" Padding="1,4" FontSize="10"/>
-                                    <Button x:Name="BtnProfileDelete" Content="Удалить" Click="BtnProfileDelete_Click"
-                                            Margin="2,0" Padding="1,4" FontSize="10"/>
-                                </UniformGrid>
+                                <Button x:Name="BtnProfileNew" Content="Создать" Click="BtnProfileNew_Click"
+                                        Padding="1,4" FontSize="10"/>
                             </Border>
                             <Border BorderBrush="{StaticResource Accent}" BorderThickness="1"
                                     CornerRadius="3" Padding="4">
