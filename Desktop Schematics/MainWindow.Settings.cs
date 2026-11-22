@@ -173,20 +173,6 @@ namespace MonitorPresets
             SetItalic(SettingsBackground, selBackground != baseBackground);
             SetItalic(SettingsForbidScreenshots, selForbidScreenshots != baseForbidScreenshots);
             BtnSettingsApply.IsEnabled = HasPendingChanges();
-            UpdateAppliedMarkers();
-        }
-
-        // Зелёные точки показывают пункты, применённые последним нажатием «Применить».
-        // Неприменённые изменения выделяются курсивом (см. UpdatePendingMarkers).
-        void UpdateAppliedMarkers()
-        {
-            ThemeApplied.Visibility = App.AppliedSettings.Contains("theme") ? Visibility.Visible : Visibility.Collapsed;
-            LangApplied.Visibility = App.AppliedSettings.Contains("lang") ? Visibility.Visible : Visibility.Collapsed;
-            AutostartApplied.Visibility = App.AppliedSettings.Contains("autostart") ? Visibility.Visible : Visibility.Collapsed;
-            MarksApplied.Visibility = App.AppliedSettings.Contains("marks") ? Visibility.Visible : Visibility.Collapsed;
-            ShowLogApplied.Visibility = App.AppliedSettings.Contains("showlog") ? Visibility.Visible : Visibility.Collapsed;
-            BackgroundApplied.Visibility = App.AppliedSettings.Contains("background") ? Visibility.Visible : Visibility.Collapsed;
-            ForbidScreenshotsApplied.Visibility = App.AppliedSettings.Contains("screenshots") ? Visibility.Visible : Visibility.Collapsed;
         }
 
         // Единственная точка записи отложенных настроек.
@@ -215,7 +201,6 @@ namespace MonitorPresets
             if (selShowLog != baseShowLog) App.AppliedSettings.Add("showlog");
             if (selBackground != baseBackground) App.AppliedSettings.Add("background");
             if (selForbidScreenshots != baseForbidScreenshots) App.AppliedSettings.Add("screenshots");
-            UpdateAppliedMarkers();
 
             SetStatus(Loc.T("Настройки применены."));
 

@@ -14,7 +14,7 @@ $code = ReadText (Join-Path $root 'MainWindow.Settings.cs')
 $names = @('Theme','Lang','Autostart','Marks','ShowLog','Background','ForbidScreenshots')
 foreach ($n in $names) {
     Check (-not $xaml.Contains('x:Name="' + $n + 'Dirty"')) ('xaml.noDirty.' + $n)
-    Check ($xaml.Contains('x:Name="' + $n + 'Applied"')) ('xaml.keepsApplied.' + $n)
+    Check (-not $xaml.Contains('x:Name="' + $n + 'Applied"')) ('xaml.noApplied.' + $n)
 }
 Check ($xaml.Contains('x:Name="ThemeLabel"')) 'xaml.themeLabelNamed'
 Check ($xaml.Contains('x:Name="LangLabel"')) 'xaml.langLabelNamed'
@@ -23,6 +23,8 @@ Check ($code.Contains('static void SetItalic(') -or $code.Contains('void SetItal
 Check ($code.Contains('FontStyles.Italic')) 'code.fontItalic'
 Check ($code.Contains('FontStyles.Normal')) 'code.fontNormal'
 Check (-not ([regex]::IsMatch($code, '[A-Za-z]+Dirty\.Visibility'))) 'code.noDirtyVisibility'
+Check (-not ([regex]::IsMatch($code, '[A-Za-z]+Applied\.Visibility'))) 'code.noAppliedVisibility'
+Check (-not $code.Contains('UpdateAppliedMarkers')) 'code.noAppliedMarkers'
 Check ($code.Contains('BtnSettingsApply.IsEnabled = HasPendingChanges();')) 'code.applyStillEnabled'
 foreach ($n in $names) {
     Check ([regex]::IsMatch($code, 'SetItalic\((Settings)?' + $n + '(Label)?,\s*sel' + $n + '\s*!=\s*base' + $n + '\);')) ('code.italic.' + $n)

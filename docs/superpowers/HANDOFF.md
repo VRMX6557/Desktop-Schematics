@@ -10,9 +10,9 @@
 - Дерево Git: изменения подготовлены к коммиту; после коммита должно быть чистое.
 - Версия приложения: **0.0.8.4b**, `DATE=22.11.2026`, `AssemblyVersion`/`AssemblyFileVersion` = `0.0.8.4`.
 - Установщик: `installer\Output\DS_0.0.8.4b_setup.exe`, SHA256
-  `2BE004C01BC07E83B63F8142575FAA928B9ADEEDD1CBFC3C992DF600A485F00E`.
+  `0190A8CF086569E6063844D8E885E261F8D0546D0DD9E865D3218C12063D414F`.
 - Копия на Рабочем столе: `C:\Users\VRMX\Desktop\DS_0.0.8.4b_setup.exe`, `DESKTOP_HASH_MATCH=True`.
-- Приложение задеплоено и запущено: `hash match: True C21D84EE1C9631A387C017AB67253B52A1DAE969BA1490D5AA49D637AB0AD662`,
+- Приложение задеплоено и запущено: `hash match: True 3954D540D9CFF2E336CF8E673D9CF1A9977958B89E390199702AE8B482EBAF4E`,
   заголовок «Desktop Schematics v0.0.8.4b».
 - Граф: 1802 узла / 4120 связей / 149 сообществ; свежесть проверяется по
   `graphify-out\graph_source_hash.txt` (SHA-256 входного корпуса).

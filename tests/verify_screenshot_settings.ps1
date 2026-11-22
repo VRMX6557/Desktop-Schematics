@@ -43,7 +43,7 @@ Check ($set.Contains($def)) 'model.defaultFalse'
 # 3-6: XAML controls
 Check ($xaml.Contains('x:Name="SettingsForbidScreenshots"') -and $xaml.Contains($forbid)) 'ui.checkbox'
 Check ($xaml.Contains('Checked="SettingsForbidScreenshots_Changed"') -and $xaml.Contains('Unchecked="SettingsForbidScreenshots_Changed"')) 'ui.checkboxHandlers'
-Check ($xaml.Contains('x:Name="ForbidScreenshotsApplied"')) 'ui.applied'
+Check (-not $xaml.Contains('x:Name="ForbidScreenshotsApplied"')) 'ui.noApplied'
 Check ($xaml.Contains('x:Name="BtnDeleteScreenshots"') -and $xaml.Contains($delete)) 'ui.deleteButton'
 
 # 7-11: pending-apply logic

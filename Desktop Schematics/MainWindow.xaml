@@ -688,7 +688,6 @@
                                 CornerRadius="3" Padding="12" Margin="0,0,0,12">
                             <StackPanel>
                                 <StackPanel Orientation="Horizontal" Margin="0,0,0,8">
-                                    <Ellipse x:Name="ThemeApplied" Width="8" Height="8" Fill="#FF43A047" Visibility="Collapsed" Margin="0,0,6,0" VerticalAlignment="Center"/>
                                     <TextBlock x:Name="ThemeLabel" Text="Тема:" VerticalAlignment="Center" Margin="0,0,8,0"/>
                                     <ComboBox x:Name="SettingsThemeCombo" Width="140"
                                               SelectionChanged="SettingsThemeCombo_SelectionChanged">
@@ -698,7 +697,6 @@
                                     </ComboBox>
                                 </StackPanel>
                                 <StackPanel Orientation="Horizontal" Margin="0,0,0,8">
-                                    <Ellipse x:Name="LangApplied" Width="8" Height="8" Fill="#FF43A047" Visibility="Collapsed" Margin="0,0,6,0" VerticalAlignment="Center"/>
                                     <TextBlock x:Name="LangLabel" Text="Язык:" VerticalAlignment="Center" Margin="0,0,8,0"/>
                                     <ComboBox x:Name="SettingsLangCombo" Width="140"
                                               SelectionChanged="SettingsLangCombo_SelectionChanged">
@@ -708,7 +706,6 @@
                                     </ComboBox>
                                 </StackPanel>
                                 <StackPanel Orientation="Horizontal" Margin="0,2">
-                                    <Ellipse x:Name="MarksApplied" Width="8" Height="8" Fill="#FF43A047" Visibility="Collapsed" Margin="0,0,6,0" VerticalAlignment="Center"/>
                                     <CheckBox x:Name="SettingsMarks" Content="Метки ▣/◆/◧"
                                               Checked="SettingsMarks_Changed" Unchecked="SettingsMarks_Changed"/>
                                 </StackPanel>
@@ -722,17 +719,14 @@
                                 CornerRadius="3" Padding="12" Margin="0,0,0,12">
                             <StackPanel>
                                 <StackPanel Orientation="Horizontal" Margin="0,2,0,10">
-                                    <Ellipse x:Name="AutostartApplied" Width="8" Height="8" Fill="#FF43A047" Visibility="Collapsed" Margin="0,0,6,0" VerticalAlignment="Center"/>
                                     <CheckBox x:Name="SettingsAutostart" Content="Автозапуск с Windows"
                                               Checked="SettingsAutostart_Changed" Unchecked="SettingsAutostart_Changed"/>
                                 </StackPanel>
                                 <StackPanel Orientation="Horizontal" Margin="0,2,0,10">
-                                    <Ellipse x:Name="BackgroundApplied" Width="8" Height="8" Fill="#FF43A047" Visibility="Collapsed" Margin="0,0,6,0" VerticalAlignment="Center"/>
                                     <CheckBox x:Name="SettingsBackground" Content="Работать в фоне"
                                               Checked="SettingsBackground_Changed" Unchecked="SettingsBackground_Changed"/>
                                 </StackPanel>
                                 <StackPanel Orientation="Horizontal" Margin="0,2,0,10">
-                                    <Ellipse x:Name="ForbidScreenshotsApplied" Width="8" Height="8" Fill="#FF43A047" Visibility="Collapsed" Margin="0,0,6,0" VerticalAlignment="Center"/>
                                     <CheckBox x:Name="SettingsForbidScreenshots" Content="Запретить создание скриншотов"
                                               Checked="SettingsForbidScreenshots_Changed" Unchecked="SettingsForbidScreenshots_Changed"/>
                                 </StackPanel>
@@ -760,7 +754,6 @@
                                 CornerRadius="3" Padding="12" Margin="0,0,0,12">
                             <StackPanel>
                                 <StackPanel Orientation="Horizontal" Margin="0,2,0,10">
-                                    <Ellipse x:Name="ShowLogApplied" Width="8" Height="8" Fill="#FF43A047" Visibility="Collapsed" Margin="0,0,6,0" VerticalAlignment="Center"/>
                                     <CheckBox x:Name="SettingsShowLog" Content="Отображать журнал"
                                               Checked="SettingsShowLog_Changed" Unchecked="SettingsShowLog_Changed"/>
                                 </StackPanel>
