@@ -1,0 +1,114 @@
+using System;
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using System.Text;
+
+namespace MonitorPresets
+{
+    // Снимок мониторов схемы: schemes\*.cfg + метаданные из Scheme.monitors.
+    public static class SchemeLayout
+    {
+        public static string CfgPath(Scheme s)
+        {
+            if (s == null) return null;
+            return Path.Combine(SchemeStore.Dir(), Tools.SafeName(s.name) + ".cfg");
+        }
+
+        public static List<CfgMonitor> Load(Scheme s)
+        {
+            List<CfgMonitor> res = new List<CfgMonitor>();
+            if (s == null) return res;
+            string cfg = CfgPath(s);
+            if (!File.Exists(cfg)) return res;
+
+            PresetLayout.ParseCfgFile(cfg, res);
+
+            Dictionary<string, string> names = Tools.LoadNames();
+            foreach (CfgMonitor cm in res)
+            {
+                if (cm.ShortId.Length == 0 && cm.MonitorId.Length > 0)
+                {
+                    string[] parts = cm.MonitorId.Split('\\');
+                    if (parts.Length > 1) cm.ShortId = parts[1];
+                }
+                MonitorRef mr = s.monitors.FirstOrDefault(r => r.monitorId.Length > 0 &&
+                        string.Equals(r.monitorId, cm.MonitorId, StringComparison.OrdinalIgnoreCase))
+                    ?? s.monitors.FirstOrDefault(r => string.Equals(r.name, cm.Name, StringComparison.OrdinalIgnoreCase))
+                    ?? s.monitors.FirstOrDefault(r => r.shortId.Length > 0 &&
+                        string.Equals(r.shortId, cm.ShortId, StringComparison.OrdinalIgnoreCase));
+                if (mr != null)
+                {
+                    cm.Enabled = mr.enabled;
+                    cm.Primary = mr.primary;
+                    if (cm.ShortId.Length == 0) cm.ShortId = mr.shortId;
+                    if (cm.Width <= 0 || cm.Height <= 0 || cm.Freq <= 0)
+                        PresetLayout.ParseSummary(mr.summary, cm);
+                    if (cm.Freq <= 0) cm.Freq = 60;
+                }
+                else if (s.monitors.Count == 0)
+                {
+                    cm.Enabled = false;
+                }
+            }
+
+            foreach (MonitorRef mr in s.monitors)
+            {
+                if (res.Any(c => (!string.IsNullOrEmpty(mr.monitorId) &&
+                        string.Equals(c.MonitorId, mr.monitorId, StringComparison.OrdinalIgnoreCase)) ||
+                    string.Equals(c.Name, mr.name, StringComparison.OrdinalIgnoreCase) ||
+                    (!string.IsNullOrEmpty(mr.shortId) &&
+                     string.Equals(c.ShortId, mr.shortId, StringComparison.OrdinalIgnoreCase))))
+                    continue;
+                CfgMonitor cm2 = new CfgMonitor
+                {
+                    Name = mr.name, MonitorId = mr.monitorId, ShortId = mr.shortId,
+                    Enabled = mr.enabled, Primary = mr.primary, Label = mr.shortId
+                };
+                PresetLayout.ParseSummary(mr.summary, cm2);
+                res.Add(cm2);
+            }
+
+            if (!res.Any(c => c.Primary && c.Enabled))
+            {
+                CfgMonitor firstEnabled = res.FirstOrDefault(c => c.Enabled);
+                if (firstEnabled != null) firstEnabled.Primary = true;
+            }
+
+            foreach (CfgMonitor cm in res)
+            {
+                string key = cm.MonitorId.Length > 0 ? cm.MonitorId : cm.Name;
+                string custom;
+                cm.Label = names.TryGetValue(key, out custom) && custom.Length > 0
+                    ? custom : (cm.ShortId.Length > 0 ? cm.ShortId : cm.Name);
+            }
+            return res;
+        }
+
+        public static void SaveConfig(Scheme s, IEnumerable<EditableMonitor> mons)
+        {
+            if (s == null) return;
+            if (!Directory.Exists(SchemeStore.Dir())) Directory.CreateDirectory(SchemeStore.Dir());
+            StringBuilder sb = new StringBuilder();
+            int i = 0;
+            foreach (EditableMonitor em in mons)
+            {
+                if (em.Info == null) continue;
+                sb.AppendLine("[Monitor" + (i++) + "]");
+                sb.AppendLine("Name=" + em.Info.Name);
+                sb.AppendLine("MonitorID=" + em.Info.MonitorId);
+                sb.AppendLine("SerialNumber=" + (em.Info.Serial ?? ""));
+                sb.AppendLine("BitsPerPixel=32");
+                sb.AppendLine("Width=" + (em.Info.Width > 0 ? em.Info.Width : 1920));
+                sb.AppendLine("Height=" + (em.Info.Height > 0 ? em.Info.Height : 1080));
+                sb.AppendLine("DisplayFlags=0");
+                sb.AppendLine("DisplayFrequency=" + (em.Freq > 0 ? em.Freq : 60));
+                sb.AppendLine("DisplayOrientation=" + Math.Max(0, Math.Min(3, em.OrientIndex)));
+                sb.AppendLine("PositionX=" + em.X);
+                sb.AppendLine("PositionY=" + em.Y);
+            }
+            Tools.WriteTextAtomic(CfgPath(s), sb.ToString(), new UTF8Encoding(false));
+            Log.Write("scheme cfg rewritten: " + CfgPath(s));
+        }
+    }
+}

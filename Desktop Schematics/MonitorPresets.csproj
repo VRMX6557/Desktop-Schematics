@@ -124,6 +124,9 @@
     <Compile Include="BindingProfiles.cs" />
     <Compile Include="PreviewHelper.cs" />
     <Compile Include="Profiles.Compatibility.cs" />
+    <Compile Include="Scheme.cs" />
+    <Compile Include="SchemeStore.cs" />
+    <Compile Include="SchemeLayout.cs" />
     <Compile Include="Services.Backup.cs" />
     <Compile Include="Services.Voice.cs" />
     <Compile Include="Events.cs" />

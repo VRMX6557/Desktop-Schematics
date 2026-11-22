@@ -580,7 +580,7 @@ namespace MonitorPresets
             return res;
         }
 
-        static void ParseCfgFile(string cfg, List<CfgMonitor> res)
+        internal static void ParseCfgFile(string cfg, List<CfgMonitor> res)
         {
             if (!File.Exists(cfg)) return;
             CfgMonitor cur = null;
@@ -651,7 +651,7 @@ namespace MonitorPresets
             return res;
         }
 
-        static void ParseSummary(string summary, CfgMonitor cm)
+        internal static void ParseSummary(string summary, CfgMonitor cm)
         {
             if (string.IsNullOrEmpty(summary)) return;
             Match res = Regex.Match(summary, @"(\d+)\s*(?:x|×|X)\s*(\d+)");
