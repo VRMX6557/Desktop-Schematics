@@ -25,13 +25,11 @@ namespace MonitorPresets
 
     public partial class MainWindow : Window
     {
-        List<Preset> presets = new List<Preset>();
         List<EditableMonitor> editorMonitors = new List<EditableMonitor>();
         Dictionary<EditableMonitor, Border> editorBoxes = new Dictionary<EditableMonitor, Border>();
         Dictionary<EditableMonitor, TextBlock> editorPrimaryBoxes = new Dictionary<EditableMonitor, TextBlock>();
         Dictionary<EditableMonitor, TextBox[]> editorPosBoxes = new Dictionary<EditableMonitor, TextBox[]>(); // [0]=X, [1]=Y — точечное обновление координат без пересборки списка
         EditableMonitor selectedEm;
-        Preset editingPreset;   // preset being re-edited; «Сохранить» writes it back
         BitmapImage currentShotImage;  // decoded once, reused by the preview
         ShotViewer shotViewer;
         bool _suppress;
@@ -68,8 +66,6 @@ namespace MonitorPresets
         public static string PickerCreateText { get { return Loc.T("Создать"); } }
         public bool SelectedRunInBackground { get { return selBackground; } }
         string currentShotPath;       // снимок стола в текущем предпросмотре
-        Preset currentShotPreset;     // пресет, которому принадлежит снимок
-        ContextMenu _itemMenu;        // меню по клику на пресет (переименовать/удалить)
         ContextMenu _hkEmptyMenu;     // меню по пустому месту колонки горячих клавиш
         ContextMenu _hkItemMenu;      // меню по привязке (дублировать/изменить/удалить)
         ContextMenu _evEmptyMenu;     // меню по пустому месту колонки событий
@@ -91,7 +87,6 @@ namespace MonitorPresets
             Localizer.Apply(this);
             Title = "Desktop Schematics v" + AppVersion();
             Loaded += delegate { Localizer.Apply(this); };
-            _itemMenu = PresetList.ContextMenu;
             _hkEmptyMenu = FindResource("HotkeyEmptyMenu") as ContextMenu;
             _hkItemMenu = FindResource("HotkeyItemMenu") as ContextMenu;
             _evEmptyMenu = FindResource("EventEmptyMenu") as ContextMenu;
@@ -102,8 +97,6 @@ namespace MonitorPresets
             TranslateMenu(_evItemMenu);
             PreviewKeyDown += Scheme_PreviewKeyDown;
             PreviewKeyDown += TabSwitch_PreviewKeyDown;
-            PreviewCanvas.SizeChanged += delegate { RenderPresetPreview(Selected); };
-            PresetList.PreviewMouseLeftButtonUp += delegate { _dragPending = false; };
             // База и выбранные значения совпадают: до «Применить» меняется только UI.
             // Инициализация идёт до RefreshSettingsUi(), который читает sel* для контролов.
             baseTheme = AppSettings.Theme;
@@ -126,8 +119,6 @@ namespace MonitorPresets
             selVoiceAllow = baseVoiceAllow;
             selVoiceDevice = baseVoiceDevice;
             RefreshSettingsUi();
-            try { RefreshPresets(); }
-            catch (Exception ex) { Log.Write("startup refresh error: " + ex); }
             try { RefreshIconLibrary(); }
             catch (Exception ex) { Log.Write("icon library refresh error: " + ex); }
             try { RefreshWindowLibrary(); }
@@ -231,11 +222,6 @@ namespace MonitorPresets
                 Log.Write("open app root: " + Tools.Root);
             }
             catch (Exception ex) { Warn("Ошибка открытия папки: " + ex.Message); }
-        }
-
-        void IconPresetPicker_SelectionChanged(object sender, SelectionChangedEventArgs e)
-        {
-            RenderIconPreview();
         }
 
         void RenderIconPreview()

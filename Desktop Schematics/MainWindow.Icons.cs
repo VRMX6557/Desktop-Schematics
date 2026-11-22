@@ -31,7 +31,7 @@ namespace MonitorPresets
             string png = IconLayoutStore.ShotPathOf(name);
             // Дескриптор окна нужно получить на UI-потоке до ухода в фон.
             IntPtr hwnd = new System.Windows.Interop.WindowInteropHelper(this).Handle;
-            BtnIconsSave.IsEnabled = false;
+            BtnIconSaveCurrent.IsEnabled = false;
             SetStatus("Сохраняю значки и снимок рабочего стола...");
 
             Task.Run(delegate
@@ -53,7 +53,7 @@ namespace MonitorPresets
                 }
                 Dispatcher.Invoke(delegate
                 {
-                    BtnIconsSave.IsEnabled = true;
+                    BtnIconSaveCurrent.IsEnabled = true;
                     if (error.Length > 0) Warn(error);
                     if (iconsOk)
                     {

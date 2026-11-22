@@ -581,7 +581,7 @@ namespace MonitorPresets
                 List<string> presetNames = new List<string>();
                 foreach (Scheme presetItem in presets) presetNames.Add(presetItem.name);
                 int idx = 2;
-                trayMenu.Items.Insert(idx++, MakeLayoutSubmenu(Loc.T("Пресеты"), presetNames, ApplyPresetFromTray, Loc.T("(нет пресетов)")));
+                trayMenu.Items.Insert(idx++, MakeLayoutSubmenu(Loc.T("Схемы"), presetNames, ApplySchemeFromTray, Loc.T("(нет схем)")));
                 trayMenu.Items.Insert(idx++, MakeLayoutSubmenu(Loc.T("Значки"),
                     IconLayoutStore.List(), ApplyIconLayoutFromTray));
                 trayMenu.Items.Insert(idx++, MakeLayoutSubmenu(Loc.T("Окна"),
@@ -647,7 +647,7 @@ namespace MonitorPresets
                 delegate(string result) { Log.Write("tray icons applied: " + name + " " + result); });
         }
 
-        void ApplyPresetFromTray(string name)
+        void ApplySchemeFromTray(string name)
         {
             if (trayApplying) { Log.Write("tray apply уже выполняется"); return; }
             Scheme p = SchemeStore.LoadAll().Find(x => x.name == name);

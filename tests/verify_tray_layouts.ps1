@@ -29,9 +29,9 @@ $settings = ReadText $setPath
 
 $icons = U @(0x0417,0x043D,0x0430,0x0447,0x043A,0x0438)
 $windows = U @(0x041E,0x043A,0x043D,0x0430)
-$presets = U @(0x041F,0x0440,0x0435,0x0441,0x0435,0x0442,0x044B)
+$presets = U @(0x0421,0x0445,0x0435,0x043C,0x044B)
 $emptyRu = U @(0x28,0x043D,0x0435,0x0442,0x20,0x0440,0x0430,0x0441,0x043A,0x043B,0x0430,0x0434,0x043E,0x043A,0x29)
-$emptyPresetsRu = U @(0x28,0x043D,0x0435,0x0442,0x20,0x043F,0x0440,0x0435,0x0441,0x0435,0x0442,0x043E,0x0432,0x29)
+$emptyPresetsRu = U @(0x28,0x043D,0x0435,0x0442,0x20,0x0441,0x0445,0x0435,0x043C,0x29)
 $q = [string][char]34
 
 # Submenus are mounted in CreateTray with localized headers.
@@ -46,7 +46,7 @@ $iconBody = MethodBody $app 'ApplyIconLayoutFromTray'
 $windowBody = MethodBody $app 'ApplyWindowLayoutFromTray'
 
 # Icons: only ApplyPresetInBackground with p=null; no monitor work.
-Check ($iconBody.Contains('ApplyPresetInBackground(null, "tray icons", true')) 'tray.icons.apply'
+Check ($iconBody.Contains('ApplySchemeInBackground(null, "tray icons", true')) 'tray.icons.apply'
 Check (-not $iconBody.Contains('MonitorService.ApplyPreset')) 'tray.icons.noMonitors'
 
 # Windows: restore from the named layout; no monitor work.
@@ -72,9 +72,9 @@ Check ($app.Contains('Loc.T(' + $q + $icons + $q + ')') -and
 $createBody = MethodBody $app 'CreateTray'
 
 Check ($app.Contains('MakeLayoutSubmenu(Loc.T(' + $q + $presets + $q +
-       '), presetNames, ApplyPresetFromTray, Loc.T(' + $q + $emptyPresetsRu + $q + '))')) 'tray.presets.submenu'
+       '), presetNames, ApplySchemeFromTray, Loc.T(' + $q + $emptyPresetsRu + $q + '))')) 'tray.presets.submenu'
 
-Check (-not $createBody.Contains('foreach (Preset pr in presets)') -and
+Check (-not $createBody.Contains('foreach (Scheme sc in presets)') -and
        -not $createBody.Contains('MakeItem(prName')) 'tray.presets.noFlatItems'
 
 $ixPresets = $app.IndexOf('MakeLayoutSubmenu(Loc.T(' + $q + $presets + $q)
@@ -89,15 +89,15 @@ if ($ixPresets -ge 0 -and $ixIcons -ge $ixPresets) {
 Check ($ixPresets -ge 0 -and $ixIcons -ge 0 -and
        -not $between.Contains('new ToolStripSeparator()')) 'tray.presets.noSeparatorBetweenLayouts'
 
-$presetBody = MethodBody $app 'ApplyPresetFromTray'
-Check ($presetBody.Contains('PresetStore.LoadAll()') -and
-       $presetBody.Contains('ApplyPresetInBackground(p, "tray", true')) 'tray.presets.apply'
+$presetBody = MethodBody $app 'ApplySchemeFromTray'
+Check ($presetBody.Contains('SchemeStore.LoadAll()') -and
+       $presetBody.Contains('ApplySchemeInBackground(p, "tray", true')) 'tray.presets.apply'
 
 Check ($presetBody.Contains('if (trayApplying)') -and
        $presetBody.Contains('trayApplying = false')) 'tray.presets.guard'
 
 Check ($app.Contains('Loc.T(' + $q + $emptyPresetsRu + $q + ')') -and
-       $settings.Contains($emptyPresetsRu) -and $settings.Contains('(no presets)')) 'tray.presets.emptyLocalized'
+       $settings.Contains($emptyPresetsRu) -and $settings.Contains('(no schemes)')) 'tray.presets.emptyLocalized'
 
 Check ($app.Contains('string emptyText') -and
        $app.Contains('if (string.IsNullOrEmpty(emptyText))')) 'tray.presets.helperSignature'

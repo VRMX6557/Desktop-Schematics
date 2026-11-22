@@ -57,10 +57,6 @@
       <Generator>MSBuild:Compile</Generator>
       <SubType>Designer</SubType>
     </Page>
-    <Page Include="PresetDialog.xaml">
-      <Generator>MSBuild:Compile</Generator>
-      <SubType>Designer</SubType>
-    </Page>
     <Page Include="HotkeyDialog.xaml">
       <Generator>MSBuild:Compile</Generator>
       <SubType>Designer</SubType>
@@ -95,10 +91,6 @@
     <Compile Include="MainWindow.Scheme.cs" />
     <Compile Include="MainWindow.Backup.cs" />
     <Compile Include="MainWindow.Profiles.cs" />
-    <Compile Include="PresetDialog.xaml.cs">
-      <DependentUpon>PresetDialog.xaml</DependentUpon>
-      <SubType>Code</SubType>
-    </Compile>
     <Compile Include="HotkeyDialog.xaml.cs">
       <DependentUpon>HotkeyDialog.xaml</DependentUpon>
       <SubType>Code</SubType>

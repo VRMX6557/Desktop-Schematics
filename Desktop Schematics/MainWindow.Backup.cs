@@ -70,7 +70,7 @@ namespace MonitorPresets
                 Log.Write("backup import dialog: " + dlg.FileName + " replace=" + replaceSettings);
                 LogUi(report);
                 SetStatus(report);
-                RefreshPresets();
+
                 RefreshIconLibrary();
                 RefreshHotkeys();
                 RefreshEvents();

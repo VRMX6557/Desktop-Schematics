@@ -51,7 +51,7 @@ Check ($mgr.Contains('timer.Stop()')) 'mgr.disposeTimerStop'
 Check ($mgr.Contains('notifyWindow.Dispose()')) 'mgr.disposeWindow'
 
 # Unknown-preset message lives in App.xaml.cs (ApplyBinding), not in the manager
-Check ([regex]::IsMatch($appcode, 'Preset not found')) 'mgr.unknownPreset'
+Check ([regex]::IsMatch($appcode, 'Scheme not found')) 'mgr.unknownPreset'
 
 Write-Output ('RESULT=' + $(if ($fail -eq 0) { 'PASS' } else { 'FAIL' }))
 exit $(if ($fail -eq 0) { 0 } else { 1 })

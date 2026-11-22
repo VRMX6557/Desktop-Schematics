@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Text;
+using System.Text.RegularExpressions;
 
 namespace MonitorPresets
 {
@@ -22,7 +23,7 @@ namespace MonitorPresets
             string cfg = CfgPath(s);
             if (!File.Exists(cfg)) return res;
 
-            PresetLayout.ParseCfgFile(cfg, res);
+            ParseCfgFile(cfg, res);
 
             Dictionary<string, string> names = Tools.LoadNames();
             foreach (CfgMonitor cm in res)
@@ -43,7 +44,7 @@ namespace MonitorPresets
                     cm.Primary = mr.primary;
                     if (cm.ShortId.Length == 0) cm.ShortId = mr.shortId;
                     if (cm.Width <= 0 || cm.Height <= 0 || cm.Freq <= 0)
-                        PresetLayout.ParseSummary(mr.summary, cm);
+                        ParseSummary(mr.summary, cm);
                     if (cm.Freq <= 0) cm.Freq = 60;
                 }
                 else if (s.monitors.Count == 0)
@@ -65,7 +66,7 @@ namespace MonitorPresets
                     Name = mr.name, MonitorId = mr.monitorId, ShortId = mr.shortId,
                     Enabled = mr.enabled, Primary = mr.primary, Label = mr.shortId
                 };
-                PresetLayout.ParseSummary(mr.summary, cm2);
+                ParseSummary(mr.summary, cm2);
                 res.Add(cm2);
             }
 
@@ -100,7 +101,7 @@ namespace MonitorPresets
                     if (!files.Contains(f)) files.Add(f);
             string rootCfg = Path.Combine(Tools.Root, "monitors.cfg");
             if (File.Exists(rootCfg)) files.Add(rootCfg);
-            foreach (string f in files) PresetLayout.ParseCfgFile(f, all);
+            foreach (string f in files) ParseCfgFile(f, all);
 
             var res = new List<CfgMonitor>();
             foreach (CfgMonitor cm in all)
@@ -141,6 +142,78 @@ namespace MonitorPresets
             }
             Tools.WriteTextAtomic(CfgPath(s), sb.ToString(), new UTF8Encoding(false));
             Log.Write("scheme cfg rewritten: " + CfgPath(s));
+        }
+ 
+        internal static void ParseCfgFile(string cfg, List<CfgMonitor> res)
+        {
+            if (!File.Exists(cfg)) return;
+            CfgMonitor cur = null;
+            int before = res.Count;
+            foreach (string raw in File.ReadAllLines(cfg))
+            {
+                string line = raw.Trim();
+                if (line.Length == 0 || line.StartsWith(";")) continue;
+                if (line.StartsWith("[") && line.EndsWith("]"))
+                {
+                    if (!line.StartsWith("[Monitor", StringComparison.OrdinalIgnoreCase)) { cur = null; continue; }
+                    cur = new CfgMonitor();
+                    res.Add(cur);
+                    continue;
+                }
+                if (cur == null) continue;
+                int p = line.IndexOf('=');
+                if (p < 0) continue;
+                string k = line.Substring(0, p).Trim().ToLowerInvariant();
+                string v = line.Substring(p + 1).Trim();
+                int n;
+                switch (k)
+                {
+                    case "name": cur.Name = v; break;
+                    case "monitorid": cur.MonitorId = v; break;
+                    case "width": if (int.TryParse(v, out n)) cur.Width = n; break;
+                    case "height": if (int.TryParse(v, out n)) cur.Height = n; break;
+                    case "displayfrequency": if (int.TryParse(v, out n)) cur.Freq = n; break;
+                    case "displayorientation": if (int.TryParse(v, out n)) cur.OrientIndex = Math.Max(0, Math.Min(3, n)); break;
+                    case "positionx": if (int.TryParse(v, out n)) cur.PosX = n; break;
+                    case "positiony": if (int.TryParse(v, out n)) cur.PosY = n; break;
+                }
+            }
+            if (res.Count == before)
+                Log.Write("WARNING: cfg file has no [Monitor*] sections: " + cfg);
+        }
+
+        internal static void ParseSummary(string summary, CfgMonitor cm)
+        {
+            if (string.IsNullOrEmpty(summary)) return;
+            Match res = Regex.Match(summary, @"(\d+)\s*(?:x|×|X)\s*(\d+)");
+            if (res.Success)
+            {
+                int w, h;
+                if (int.TryParse(res.Groups[1].Value, out w)) cm.Width = w;
+                if (int.TryParse(res.Groups[2].Value, out h)) cm.Height = h;
+            }
+            Match pos = Regex.Match(summary, @"(-?\d+)\s*,\s*(-?\d+)");
+            if (pos.Success)
+            {
+                int x, y;
+                if (int.TryParse(pos.Groups[1].Value, out x)) cm.PosX = x;
+                if (int.TryParse(pos.Groups[2].Value, out y)) cm.PosY = y;
+            }
+            Match freq = Regex.Match(summary, @"@\s*(\d+)");
+            if (freq.Success)
+            {
+                int f;
+                if (int.TryParse(freq.Groups[1].Value, out f)) cm.Freq = f;
+            }
+            Match ori = Regex.Match(summary, @"(\d+)\s+Degrees", RegexOptions.IgnoreCase);
+            if (ori.Success)
+            {
+                int o;
+                if (int.TryParse(ori.Groups[1].Value, out o))
+                    cm.OrientIndex = o == 90 ? 1 : o == 180 ? 2 : o == 270 ? 3 : 0;
+            }
+            if (summary.IndexOf("[основной]", StringComparison.OrdinalIgnoreCase) >= 0)
+                cm.Primary = true;
         }
     }
 }

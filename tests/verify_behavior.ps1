@@ -41,8 +41,8 @@ Check ([regex]::IsMatch($app, 'finally[\s\S]{0,400}EndApply\(\)')) 'gate.finally
 $tray = ''
 $ti = $app.IndexOf('void CreateTray()')
 if ($ti -ge 0) { $tray = $app.Substring($ti) }
-Check ($tray.Contains('ApplyPresetInBackground(p, "tray", true')) 'tray.withIcons'
-Check ($tray.Contains('iconLayout')) 'tray.iconLayout'
+Check ($tray.Contains('ApplySchemeInBackground(p, "tray", true')) 'tray.withIcons'
+Check ($app.Contains('legacyFromSchemeIcons')) 'tray.legacyFromSchemeIcons'
 
 # --- 2b. Tray lifecycle: dispose on disable/exit and before recreate ---
 $trayHelper = ''
@@ -104,7 +104,7 @@ Check ($app.Contains('nowTime')) 'history.nowTime'
 Check ($app.Contains('last.Time == nowTime')) 'history.timeInKey'
 
 # --- 7. Empty preset menu is localized ---
-Check ($presets.Contains('TranslateMenu(menu)')) 'menu.translateEmpty'
+Check ($main.Contains('static void TranslateMenu(ContextMenu menu)') -and $main.Contains('TranslateMenu(_hkEmptyMenu)')) 'menu.translateEmpty'
 
 Write-Output ('RESULT=' + $(if ($fail -eq 0) { 'PASS' } else { 'FAIL' }))
 exit $(if ($fail -eq 0) { 0 } else { 1 })

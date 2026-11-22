@@ -25,7 +25,7 @@ namespace MonitorPresets
             InitializeComponent();
 
             presetNames = new List<string>();
-            foreach (Preset p in PresetStore.LoadAll()) presetNames.Add(p.name);
+            foreach (Scheme sc in SchemeStore.LoadAll()) presetNames.Add(sc.name);
             iconNames = IconLayoutStore.List();
             windowNames = WindowLayoutStore.List();
 

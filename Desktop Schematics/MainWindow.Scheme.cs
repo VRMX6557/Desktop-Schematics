@@ -22,6 +22,8 @@ namespace MonitorPresets
 {
     public partial class MainWindow : Window
     {
+        Scheme editingScheme;   // схема, которая редактируется в редакторе
+
         List<MonitorInfo> CaptureAllMonitors()
         {
             var mons = MonitorService.GetMonitors()
@@ -29,7 +31,7 @@ namespace MonitorPresets
 
             // /stab omits some disabled monitors completely. Add them back from the
             // saved configs, but only if Windows still knows that display name.
-            var sel = PresetList.SelectedItem as Scheme;
+            var sel = editingScheme;
             var physical = DisplayDevices.AllNames();
             foreach (CfgMonitor cm in SchemeLayout.KnownMonitors(sel == null ? null : sel.name))
             {
@@ -63,7 +65,7 @@ namespace MonitorPresets
         void MainTabs_SelectionChanged(object sender, SelectionChangedEventArgs e)
         {
             if (MainTabs == null) return;
-            if (MainTabs.SelectedIndex != 2)
+            if (MainTabs.SelectedIndex != 1)
             {
                 suppressNextSchemeAutoRefresh = false;
                 return;
@@ -84,7 +86,7 @@ namespace MonitorPresets
 
         void BtnRefreshScheme_Click(object sender, RoutedEventArgs e)
         {
-            editingPreset = null;   // ручной захват — это уже не редактирование пресета
+            editingScheme = null;   // ручной захват — это уже не редактирование схемы
             suppressNextSchemeAutoRefresh = false;
             showingPresetScheme = false;
             var mons = CaptureAllMonitors();
@@ -971,24 +973,31 @@ namespace MonitorPresets
                 SchemeLayout.SaveConfig(target, snapshot);
             }
             catch (Exception ex) { Warn("Не удалось сохранить схему: " + ex.Message); return; }
-            ShowDetails(editingPreset ?? Selected);
-            PresetList.Items.Refresh();
-            LogUi("Пресет «" + target.name + "» перезаписан схемой редактора.");
+            LogUi("Схема «" + target.name + "» перезаписана схемой редактора.");
         }
 
         void BtnSaveScheme_Click(object sender, RoutedEventArgs e)
         {
             if (editorMonitors.Count == 0) { Warn("Сначала нажмите «Обновить», чтобы загрузить схему."); return; }
-            Scheme target = editingPreset == null && Selected == null ? null : new Scheme { name = (editingPreset ?? Selected).name, created = (editingPreset ?? Selected).created, order = (editingPreset ?? Selected).order, monitors = (editingPreset ?? Selected).monitors };
-            if (target == null) { Warn("Выберите пресет в списке, в который нужно сохранить схему."); return; }
+            var existing = SchemeStore.LoadAll();
+            var dlg = new RenameDialog(editingScheme == null ? "" : editingScheme.name,
+                existing.Select(x => x.name),
+                Loc.T("Имя схемы"), Loc.T("Новое имя схемы:"), Loc.T("Введите имя схемы."),
+                Loc.T("Схема с таким именем уже существует."), Loc.T("Схема"),
+                allowExisting: true, prefix: NameMarks.Scheme) { Owner = this };
+            if (dlg.ShowDialog() != true) return;
+            string name = dlg.Result;
+            Scheme target = existing.FirstOrDefault(x => x.name == name);
+            if (target == null) target = new Scheme { name = name };
             var confirm = System.Windows.MessageBox.Show(this,
-                "Сохранить схему в пресет «" + target.name + "»?\nРасположение мониторов не будет изменено.",
+                "Сохранить схему «" + target.name + "»?\nРасположение мониторов не будет изменено.",
                 "Сохранение схемы", MessageBoxButton.YesNo, MessageBoxImage.Question);
             if (confirm != MessageBoxResult.Yes) return;
 
             SaveScheme(target, SchemeSnapshot());
-            SchemeHint.Text = "Схема сохранена в пресет «" + target.name + "» (не применена)";
-            SetStatus("Схема сохранена в пресет «" + target.name + "». Мониторы не изменены.");
+            editingScheme = target;
+            SchemeHint.Text = "Схема сохранена: " + target.name + " (не применена)";
+            SetStatus("Схема сохранена: " + target.name + ". Мониторы не изменены.");
         }
 
         // ======================= apply scheme =======================

@@ -242,8 +242,8 @@ namespace MonitorPresets
         static readonly Dictionary<string, string> En = new Dictionary<string, string>
         {
             { "Desktop Schematics", "Desktop Schematics" },
-            { "Пресеты", "Presets" },
-            { "(нет пресетов)", "(no presets)" },
+            { "Схемы", "Schemes" },
+            { "(нет схем)", "(no schemes)" },
             { "Схема", "Layout" },
             { "Значки", "Icons" },
             { "Окна", "Windows" },

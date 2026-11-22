@@ -22,7 +22,7 @@ Check ($xamlCs.Contains('bool showingPresetScheme;')) 'persistent.field'
 $tabBody = MethodBody $scheme 'MainTabs_SelectionChanged'
 Check ($tabBody.Contains('if (showingPresetScheme)') -and $tabBody.Contains('RenderScheme();') -and $tabBody.Contains('BuildEditorPanel();')) 'persistent.skipAutoRefreshOnReturn'
 Check (-not ($tabBody -match 'showingPresetScheme\s*=\s*false;')) 'persistent.keepOnLeaving'
-Check ($tabBody.Contains('if (MainTabs.SelectedIndex != 2)') -and $tabBody.Contains('suppressNextSchemeAutoRefresh = false;')) 'suppression.clearOnLeaving'
+Check ($tabBody.Contains('if (MainTabs.SelectedIndex != 1)') -and $tabBody.Contains('suppressNextSchemeAutoRefresh = false;')) 'suppression.clearOnLeaving'
 Check ($tabBody.Contains('if (suppressNextSchemeAutoRefresh)') -and $tabBody.Contains('suppressNextSchemeAutoRefresh = false;')) 'suppression.oneShotConsumed'
 $resetAt = $tabBody.IndexOf('suppressNextSchemeAutoRefresh = false;')
 $returnAt = $tabBody.IndexOf('return;', $resetAt)
@@ -31,11 +31,11 @@ Check ($resetAt -ge 0 -and $returnAt -gt $resetAt -and ($refreshAt -lt 0 -or $re
 $refreshBody = MethodBody $scheme 'BtnRefreshScheme_Click'
 Check ($refreshBody.Contains('suppressNextSchemeAutoRefresh = false;')) 'suppression.manualRefreshClears'
 Check ($refreshBody.Contains('showingPresetScheme = false;')) 'persistent.manualRefreshClears'
-$openBody = MethodBody $presets 'OpenPresetScheme'
-Check ($openBody.Contains('suppressNextSchemeAutoRefresh = true;')) 'suppression.setBeforeTabSwitch'
-Check ($openBody.Contains('showingPresetScheme = true;')) 'persistent.setWhenLoadingPreset'
-Check ($openBody.Contains('MainTabs.SelectedIndex = 2;')) 'suppression.tabSwitchKept'
-Check (-not ($openBody -match 'suppressNextSchemeAutoRefresh\s*=\s*false;')) 'suppression.noImmediateReset'
+# Preset workflow removed in Task 4: schemes are now the only editor source.
+Check (-not $presets.Contains('OpenPresetScheme')) 'workflow.openPresetSchemeRemoved'
+Check (-not ($all -match 'MainTabs\.SelectedIndex\s*=\s*2;')) 'workflow.noOldTabIndex'
+Check ($scheme.Contains('Scheme editingScheme;')) 'workflow.editingSchemeField'
+Check (-not ($scheme.Contains('PresetStore') -or $scheme.Contains('Preset p'))) 'workflow.noPresetInSchemeTab'
 Check (-not $all.Contains('DIAG ')) 'diagnostics.removed'
 
 Write-Output ('SCHEME_PRESET_FAIL=' + $script:fail)

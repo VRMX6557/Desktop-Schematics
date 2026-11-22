@@ -7,7 +7,7 @@ function ReadText([string]$path) {
   return ''
 }
 $helper = ReadText (Join-Path $dir 'PreviewHelper.cs')
-$presets = ReadText (Join-Path $dir 'MainWindow.Presets.cs')
+$presets = ReadText (Join-Path $dir 'MainWindow.Profiles.cs')
 $icons = ReadText (Join-Path $dir 'MainWindow.xaml.cs')
 $windows = ReadText (Join-Path $dir 'MainWindow.Windows.cs')
 $code = $presets + "`n" + $icons + "`n" + $windows

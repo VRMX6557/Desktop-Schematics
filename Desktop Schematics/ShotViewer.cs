@@ -41,7 +41,7 @@ namespace MonitorPresets
             originalCategory = string.Equals(dir, IconLayoutStore.Dir, StringComparison.OrdinalIgnoreCase)
                 ? Loc.T("Значки")
                 : string.Equals(dir, WindowLayoutStore.Dir, StringComparison.OrdinalIgnoreCase)
-                    ? Loc.T("Окна") : Loc.T("Пресеты");
+                    ? Loc.T("Окна") : Loc.T("Схемы");
             originalDisplayName = DisplayOf(originalCategory, presetName);
             Title = Loc.T("Снимок рабочего стола — ") + presetName;
             Background = (Brush)FindResource("WindowBg");

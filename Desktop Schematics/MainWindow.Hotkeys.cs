@@ -111,7 +111,7 @@ namespace MonitorPresets
         {
             if (existing == null && duplicate) return;
             var names = new List<string>();
-            foreach (Preset p in PresetStore.LoadAll()) names.Add(p.name);
+            foreach (Scheme sc in SchemeStore.LoadAll()) names.Add(sc.name);
             var iconNames = IconLayoutStore.List();
             if (names.Count == 0 && iconNames.Count == 0 && BindingProfiles.CountProfiles() == 0)
             {
@@ -182,7 +182,7 @@ namespace MonitorPresets
             var used = new List<string>();
             foreach (HotkeyBinding h in items) used.Add(h.combo);
             var names = new List<string>();
-            foreach (Preset p in PresetStore.LoadAll()) names.Add(p.name);
+            foreach (Scheme sc in SchemeStore.LoadAll()) names.Add(sc.name);
             var iconNames = IconLayoutStore.List();
 
             int added = 0, skipped = 0;

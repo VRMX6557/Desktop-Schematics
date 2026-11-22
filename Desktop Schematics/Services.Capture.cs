@@ -668,43 +668,4 @@ namespace MonitorPresets
         public bool primary = false;
     }
 
-    public class Preset
-    {
-        public string name { get; set; }
-        public string created { get; set; }
-        public bool extendFirst { get; set; }
-        public bool desktopok { get; set; }
-        public int order { get; set; }
-        public List<MonitorRef> monitors { get; set; }
-        // Необязательные поля: имя раскладки значков из отдельной библиотеки
-        // и время последнего сохранения значков (для отображения в деталях).
-        public string iconLayout { get; set; }
-        public string iconsSaved { get; set; }
-
-        // Только для вывода в списках: метка не сохраняется в имя файла.
-        [ScriptIgnore]
-        public string DisplayName
-        {
-            get { return NameMarks.SchemeName(name); }
-        }
-
-        public Preset()
-        {
-            name = ""; created = "";
-            extendFirst = true; desktopok = true;
-            order = -1;
-            iconLayout = ""; iconsSaved = "";
-            monitors = new List<MonitorRef>();
-        }
-
-        public string Info
-        {
-            get
-            {
-                int en = monitors.Count(m => m.enabled);
-                return string.Format(Loc.T("{0} из {1} мониторов") + " {2}", en, monitors.Count,
-                    extendFirst ? "+ extend" : "");
-            }
-        }
-    }
 }

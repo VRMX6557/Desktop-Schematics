@@ -270,7 +270,7 @@ namespace MonitorPresets
 
             try
             {
-                RefreshPresets();
+
                 RefreshIconLibrary();
                 RefreshHotkeys();
                 RefreshEvents();
