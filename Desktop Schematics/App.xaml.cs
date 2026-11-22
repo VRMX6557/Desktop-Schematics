@@ -247,7 +247,8 @@ namespace MonitorPresets
 
         // Общий путь применения привязки: горячие клавиши и системные события
         // вызывают один и тот же метод. preset/icons/windows — уже извлечённые из
-        // привязки имена ("-" = не выбрано, "fromPreset" = значки из пресета).
+        // привязки имена ("-" = не выбрано, "fromPreset" = устаревшее значение:
+        // значки из схемы, оставлено для совместимости со старыми привязками).
         public static bool ApplyBinding(string preset, string icons, string windows, string sourceLabel, Action<string> status)
         {
             string presetName = string.IsNullOrEmpty(preset) ? "-" : preset;
@@ -261,15 +262,13 @@ namespace MonitorPresets
                 if (found == null)
                 {
                     Log.Write("Scheme not found: " + presetName);
-                    if (status != null) status(Loc.T("Пресет не найден") + ": " + presetName);
+                    if (status != null) status(Loc.T("Схема не найдена") + ": " + presetName);
                     return false;
                 }
             }
-            if (iconName == "fromPreset" && found == null)
-            {
-                if (status != null) status(Loc.T("Сначала выберите пресет"));
-                return false;
-            }
+            // Legacy-значение "fromPreset" означает "значки из схемы". У схемы нет
+            // отдельного поля значков, поэтому при отсутствии схемы применяем без иконок.
+            bool legacyFromSchemeIcons = iconName == "fromPreset";
             if (windowName != "-")
             {
                 if (!WindowLayoutStore.List().Contains(windowName))
@@ -278,13 +277,13 @@ namespace MonitorPresets
                     return false;
                 }
             }
-            if (found == null && iconName == "-" && windowName == "-")
+            if (found == null && (iconName == "-" || legacyFromSchemeIcons) && windowName == "-")
             {
-                if (status != null) status(Loc.T("Выберите пресет, значки или окна"));
+                if (status != null) status(Loc.T("Выберите схему, значки или окна"));
                 return false;
             }
             string layout = null;
-            if (iconName != "-" && iconName != "fromPreset")
+            if (iconName != "-" && !legacyFromSchemeIcons)
             {
                 if (!IconLayoutStore.List().Contains(iconName))
                 {
@@ -293,7 +292,7 @@ namespace MonitorPresets
                 }
                 layout = iconName;
             }
-            if (!ApplySchemeInBackground(found, sourceLabel, iconName == "fromPreset", layout, windowName, null))
+            if (!ApplySchemeInBackground(found, sourceLabel, legacyFromSchemeIcons, layout, windowName, null))
             {
                 Log.Write("apply binding skipped (busy): " + sourceLabel);
                 if (status != null) status(Loc.T("Применение уже выполняется, подождите."));
@@ -301,7 +300,7 @@ namespace MonitorPresets
             }
             string msg = sourceLabel;
             if (presetName != "-") msg += " -> " + presetName;
-            if (iconName != "-") msg += " + " + (iconName == "fromPreset" ? Loc.T("Из пресета") : iconName);
+            if (iconName != "-") msg += " + " + (legacyFromSchemeIcons ? Loc.T("Из схемы") : iconName);
             if (windowName != "-") msg += " + " + NameMarks.WindowName(windowName);
             if (status != null) status(msg);
             return true;

@@ -410,10 +410,8 @@ namespace MonitorPresets
             return File.Exists(p) ? File.GetLastWriteTime(p).ToString("yyyy-MM-dd HH:mm") : "";
         }
 
-        // Сохраняем раскладку значков и снимок рабочего стола (все мониторы),
-        // как это делает «Сохранить значки» во вкладке «Пресеты».
-        // Снимок и метаданные лежат рядом с .dok в папке icons, чтобы не
-        // перезаписывать одноимённые файлы predefined-пресетов.
+        // Сохраняем раскладку значков и снимок рабочего стола (все мониторы).
+        // Снимок и метаданные лежат рядом с .dok в папке icons.
         public static bool SaveCurrentWithShot(string name, IntPtr hideWindow)
         {
             Ensure();
@@ -431,14 +429,14 @@ namespace MonitorPresets
             return shotOk;
         }
 
-        public static void SaveFromPreset(string name, Preset pr)
+        // Создать раскладку из уже существующего .dok-файла (дублирование, импорт).
+        public static void Save(string name, string sourceDok)
         {
-            if (pr == null) throw new ArgumentNullException("pr");
-            string src = Tools.PresetFile(pr.name, ".dok");
-            if (!File.Exists(src)) throw new FileNotFoundException("У пресета нет сохранённых значков.", src);
+            if (string.IsNullOrEmpty(sourceDok)) throw new ArgumentNullException("sourceDok");
+            if (!File.Exists(sourceDok)) throw new FileNotFoundException("Источник значков не найден.", sourceDok);
             Ensure();
-            File.Copy(src, PathOf(name), true);
-            Log.Write("icon layout copied from preset: " + pr.name + " -> " + name);
+            File.Copy(sourceDok, PathOf(name), true);
+            Log.Write("icon layout saved: " + sourceDok + " -> " + name);
         }
 
         public static void Load(string name)
@@ -462,13 +460,6 @@ namespace MonitorPresets
                 string to = Path.Combine(Dir, Tools.SafeName(newName) + suffix);
                 if (File.Exists(from) && !File.Exists(to)) File.Move(from, to);
             }
-            // Переносим ссылки во всех пресетах.
-            foreach (Preset pr in PresetStore.LoadAll())
-            {
-                if (!string.Equals(pr.iconLayout, oldName, StringComparison.OrdinalIgnoreCase)) continue;
-                pr.iconLayout = newName;
-                PresetStore.Save(pr);
-            }
             Log.Write("icon layout renamed: " + oldName + " -> " + newName);
         }
 
@@ -480,12 +471,6 @@ namespace MonitorPresets
             {
                 string sidecar = Path.Combine(Dir, Tools.SafeName(name) + suffix);
                 if (File.Exists(sidecar)) File.Delete(sidecar);
-            }
-            foreach (Preset pr in PresetStore.LoadAll())
-            {
-                if (!string.Equals(pr.iconLayout, name, StringComparison.OrdinalIgnoreCase)) continue;
-                pr.iconLayout = "";
-                PresetStore.Save(pr);
             }
             Log.Write("icon layout deleted: " + name);
         }

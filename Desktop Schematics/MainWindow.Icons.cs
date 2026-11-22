@@ -22,13 +22,13 @@ namespace MonitorPresets
 {
     public partial class MainWindow : Window
     {
+        // Сохранить текущие значки и снимок рабочего стола в библиотеку раскладок.
         void BtnIconsSave_Click(object sender, RoutedEventArgs e)
         {
-            Preset p = Selected;
-            if (p == null) { Warn("Выберите пресет."); return; }
-            string dok = Tools.PresetFile(p.name, ".dok");
-            string png = DesktopCapture.PathOf(p.name);
-            string presetName = p.name;
+            string name = AskIconName(SelectedIcon, true);
+            if (name == null) return;
+            string dok = IconLayoutStore.PathOf(name);
+            string png = IconLayoutStore.ShotPathOf(name);
             // Дескриптор окна нужно получить на UI-потоке до ухода в фон.
             IntPtr hwnd = new System.Windows.Interop.WindowInteropHelper(this).Handle;
             BtnIconsSave.IsEnabled = false;
@@ -58,13 +58,12 @@ namespace MonitorPresets
                     if (iconsOk)
                     {
                         LogUi("Значки сохранены в: " + dok);
-                        Preset cur = presets.FirstOrDefault(x => x.name == presetName);
-                        if (cur != null)
-                        {
-                            cur.iconsSaved = DateTime.Now.ToString("yyyy-MM-dd HH:mm");
-                            PresetStore.Save(cur);
-                            ShowDetails(cur);
-                        }
+                        RefreshIconLibrary();
+                        var iconItems = IconList.ItemsSource as IEnumerable<IconItem>;
+                        IconItem saved = iconItems == null ? null
+                            : iconItems.FirstOrDefault(x => string.Equals(x.Name, name, StringComparison.OrdinalIgnoreCase));
+                        if (saved != null) IconList.SelectedItem = saved;
+                        ShowIconDetails(name);
                     }
                     if (shotOk && !shotSkipped)
                     {
@@ -73,23 +72,22 @@ namespace MonitorPresets
                         // покажет старый снимок.
                         currentShotPath = null;
                         currentShotImage = null;
-                        currentShotPreset = null;
-                        RenderPresetPreview(Selected != null && Selected.name == presetName ? Selected : null);
+                        RenderIconPreview();
                     }
-                    if (shotOk && !shotSkipped) SetStatus("Значки и снимок рабочего стола сохранены: " + presetName);
+                    if (shotOk && !shotSkipped) SetStatus("Значки и снимок рабочего стола сохранены: " + name);
                     else if (shotSkipped) SetStatus(Loc.T("Значки сохранены, создание снимка запрещено"));
                     else SetStatus("Снимок стола не удался" + (iconsOk ? " (значки сохранены)" : ""));
                 });
             });
         }
 
-        // Применить значки — прежняя загрузка сохранённой раскладки через DesktopOK.
+        // Применить значки — загрузка выбранной раскладки через DesktopOK.
         void BtnIconsApply_Click(object sender, RoutedEventArgs e)
         {
-            Preset p = Selected;
-            if (p == null) { Warn("Выберите пресет."); return; }
-            string dok = Tools.PresetFile(p.name, ".dok");
-            if (!System.IO.File.Exists(dok)) { Warn("Сначала сохраните значки для этого пресета."); return; }
+            string icon = SelectedIcon;
+            if (string.IsNullOrEmpty(icon)) { Warn("Выберите раскладку значков."); return; }
+            string dok = IconLayoutStore.PathOf(icon);
+            if (!System.IO.File.Exists(dok)) { Warn("У выбранной раскладки нет сохранённых значков."); return; }
             try
             {
                 MonitorService.DesktopOkLoad(dok);
@@ -98,48 +96,18 @@ namespace MonitorPresets
             catch (Exception ex) { Warn("Ошибка загрузки значков: " + ex.Message); }
         }
 
-        // Загрузить значки — импорт выбранной раскладки из библиотеки в выбранный
-        // пресет: заменяем .dok/.png/.shot.txt, но НЕ применяем раскладку к столу.
+        // Загрузить значки — применить выбранную раскладку из библиотеки к столу.
         void BtnIconsLoad_Click(object sender, RoutedEventArgs e)
         {
-            Preset p = Selected;
-            if (p == null) { Warn("Выберите пресет."); return; }
             string icon = SelectedIcon;
             if (string.IsNullOrEmpty(icon)) { Warn("Выберите раскладку значков."); return; }
-
-            string srcDok = IconLayoutStore.PathOf(icon);
-            string srcPng = IconLayoutStore.ShotPathOf(icon);
-            string srcMeta = IconLayoutStore.MetaPathOf(icon);
-            string dstDok = Tools.PresetFile(p.name, ".dok");
-            string dstPng = DesktopCapture.PathOf(p.name);
-            string dstMeta = DesktopCapture.MetaPathOf(p.name);
-
-            if (!System.IO.File.Exists(srcDok)) { Warn("У выбранной раскладки нет сохранённых значков."); return; }
             try
             {
-                System.IO.File.Copy(srcDok, dstDok, true);
-                bool shotCopied = false;
-                if (System.IO.File.Exists(srcPng))
-                {
-                    System.IO.File.Copy(srcPng, dstPng, true);
-                    shotCopied = true;
-                }
-                if (System.IO.File.Exists(srcMeta)) System.IO.File.Copy(srcMeta, dstMeta, true);
-
-                p.iconsSaved = DateTime.Now.ToString("yyyy-MM-dd HH:mm");
-                PresetStore.Save(p);
-
-                // Файл снимка перезаписан — сбрасываем кэш, иначе превью покажет старый кадр.
-                currentShotPath = null;
-                currentShotImage = null;
-                currentShotPreset = null;
-                RenderPresetPreview(p);
-
-                string msg = "Значки импортированы из раскладки «" + icon + "» в пресет «" + p.name + "» (без применения)";
-                LogUi(msg);
-                SetStatus(msg + (shotCopied ? "" : " (снимок раскладки отсутствует)"));
+                IconLayoutStore.Load(icon);
+                LogUi("Раскладка значков загружена: " + icon);
+                SetStatus("Раскладка значков загружена: " + icon);
             }
-            catch (Exception ex) { Warn("Ошибка импорта значков: " + ex.Message); }
+            catch (Exception ex) { Warn("Ошибка загрузки значков: " + ex.Message); }
         }
 
         // ======================= icon layout library =======================
@@ -152,12 +120,6 @@ namespace MonitorPresets
             }
         }
 
-        // В списке имена показываются с меткой, а в файлах лежат без неё.
-        string SelectedPresetName
-        {
-            get { return NameMarks.Strip(NameMarks.Scheme, IconPresetPicker.SelectedItem as string); }
-        }
-
         void RefreshIconLibrary()
         {
             var items = new List<IconItem>();
@@ -166,12 +128,6 @@ namespace MonitorPresets
             IconList.ItemsSource = items;
             if (items.Count > 0) IconList.SelectedIndex = 0;
             else ShowIconDetails(null);
-
-            string cur = SelectedPresetName;
-            IconPresetPicker.ItemsSource = presets.Select(p => NameMarks.SchemeName(p.name)).ToList();
-            if (cur != null && IconPresetPicker.Items.Contains(NameMarks.SchemeName(cur)))
-                IconPresetPicker.SelectedItem = NameMarks.SchemeName(cur);
-            else if (presets.Count > 0) IconPresetPicker.SelectedIndex = 0;
         }
 
         void IconList_SelectionChanged(object sender, SelectionChangedEventArgs e)
@@ -186,12 +142,9 @@ namespace MonitorPresets
                 IconDetails.Text = Loc.T("Выберите раскладку слева.");
                 return;
             }
-            var links = presets.Where(p => string.Equals(p.iconLayout, name, StringComparison.OrdinalIgnoreCase))
-                               .Select(p => p.name).ToList();
             IconDetails.Text = Loc.T("Сохранена: ") + IconLayoutStore.SavedAt(name) +
                 "\n" + Loc.T("Снимок рабочего стола: ") +
-                    (IconLayoutStore.HasShot(name) ? Loc.T("есть") : Loc.T("нет")) +
-                (links.Count > 0 ? "\n" + Loc.T("Привязана к пресетам: ") + string.Join(", ", links.ToArray()) : "");
+                    (IconLayoutStore.HasShot(name) ? Loc.T("есть") : Loc.T("нет"));
         }
 
         string AskIconName(string initial, bool allowExisting)
@@ -267,17 +220,18 @@ namespace MonitorPresets
             });
         }
 
+        // Дублировать выбранную раскладку под новым именем.
         void BtnIconFromPreset_Click(object sender, RoutedEventArgs e)
         {
-            Preset p = presets.FirstOrDefault(x => x.name == SelectedPresetName);
-            if (p == null) { Warn(Loc.T("Выберите пресет.")); return; }
-            string name = AskIconName(string.IsNullOrEmpty(p.iconLayout) ? p.name : p.iconLayout, false);
+            string icon = SelectedIcon;
+            if (string.IsNullOrEmpty(icon)) { Warn(Loc.T("Выберите раскладку значков.")); return; }
+            string name = AskIconName(icon, false);
             if (name == null) return;
             try
             {
-                IconLayoutStore.SaveFromPreset(name, p);
+                IconLayoutStore.Save(name, IconLayoutStore.PathOf(icon));
                 RefreshIconLibrary();
-                LogUi("Раскладка значков скопирована из пресета: " + p.name + " → " + name);
+                LogUi("Раскладка значков скопирована: " + icon + " → " + name);
             }
             catch (Exception ex) { Warn("Ошибка копирования значков: " + ex.Message); }
         }
@@ -310,7 +264,6 @@ namespace MonitorPresets
             try
             {
                 IconLayoutStore.Rename(old, dlg.Result);
-                RefreshPresets();
                 RefreshIconLibrary();
                 LogUi("Раскладка значков переименована: " + old + " → " + dlg.Result);
             }
@@ -319,19 +272,7 @@ namespace MonitorPresets
 
         void BtnIconBind_Click(object sender, RoutedEventArgs e)
         {
-            string name = SelectedIcon;
-            Preset p = presets.FirstOrDefault(x => x.name == SelectedPresetName);
-            if (string.IsNullOrEmpty(name)) { Warn("Выберите раскладку значков."); return; }
-            if (p == null) { Warn(Loc.T("Выберите пресет.")); return; }
-            try
-            {
-                p.iconLayout = name;
-                PresetStore.Save(p);
-                ShowIconDetails(name);
-                LogUi("Раскладка «" + name + "» привязана к пресету «" + p.name + "».");
-                SetStatus("Раскладка значков привязана: " + name);
-            }
-            catch (Exception ex) { Warn("Ошибка привязки: " + ex.Message); }
+            BtnIconLoad_Click(sender, e);
         }
 
         void BtnIconDelete_Click(object sender, RoutedEventArgs e)
@@ -344,7 +285,6 @@ namespace MonitorPresets
             try
             {
                 IconLayoutStore.Delete(name);
-                RefreshPresets();
                 RefreshIconLibrary();
                 LogUi("Раскладка значков удалена: " + name);
             }

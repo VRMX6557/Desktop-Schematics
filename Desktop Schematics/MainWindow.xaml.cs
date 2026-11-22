@@ -241,12 +241,10 @@ namespace MonitorPresets
         void RenderIconPreview()
         {
             if (IconPreviewImage == null) return;
-            string name = SelectedPresetName;
-            Preset p = presets.FirstOrDefault(x => x.name == name);
-            string path = p == null ? null : DesktopCapture.PathOf(p.name);
+            string name = SelectedIcon;
+            string path = string.IsNullOrEmpty(name) ? null : IconLayoutStore.ShotPathOf(name);
             BitmapImage img = PreviewHelper.LoadShot(path, ref currentShotImage);
             currentShotPath = img == null ? null : path;
-            currentShotPreset = img == null ? null : p;
             IconPreviewImage.Source = img;
             IconPreviewHint.Visibility = img == null ? Visibility.Visible : Visibility.Collapsed;
         }
@@ -254,10 +252,7 @@ namespace MonitorPresets
         void IconPreview_Click(object sender, MouseButtonEventArgs e)
         {
             if (string.IsNullOrEmpty(currentShotPath)) return;
-            string name = SelectedPresetName;
-            Preset p = presets.FirstOrDefault(x => x.name == name);
-            var bounds = p == null ? new List<CfgMonitor>() : PresetLayout.Load(p);
-            PreviewHelper.OpenShot(this, currentShotPath, name ?? "Снимок", bounds, shotViewer,
+            PreviewHelper.OpenShot(this, currentShotPath, SelectedIcon ?? "Снимок", new List<CfgMonitor>(), shotViewer,
                 delegate(ShotViewer v) { shotViewer = v; });
         }
 
