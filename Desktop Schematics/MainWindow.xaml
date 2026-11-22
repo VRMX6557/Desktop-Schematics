@@ -313,43 +313,57 @@
                         <ColumnDefinition Width="300"/>
                         <ColumnDefinition Width="*"/>
                     </Grid.ColumnDefinitions>
-                    <Grid.RowDefinitions>
-                        <RowDefinition Height="Auto"/>
-                        <RowDefinition Height="*"/>
-                        <RowDefinition Height="Auto"/>
-                    </Grid.RowDefinitions>
+                    <Grid Grid.Column="0" Margin="0,0,10,8">
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="*"/>
+                            <RowDefinition Height="Auto"/>
+                        </Grid.RowDefinitions>
+                        <ListBox x:Name="ProfilesList" Grid.Row="0"
+                                 SelectionChanged="ProfilesList_SelectionChanged">
+                            <ListBox.ItemTemplate>
+                                <DataTemplate>
+                                    <StackPanel Margin="4">
+                                        <TextBlock Text="{Binding DisplayName}" FontWeight="SemiBold"/>
+                                        <TextBlock Text="{Binding Info}" Foreground="{StaticResource FgDim}"
+                                                   FontSize="11" TextWrapping="Wrap"/>
+                                    </StackPanel>
+                                </DataTemplate>
+                            </ListBox.ItemTemplate>
+                        </ListBox>
+                        <StackPanel Grid.Row="1" Margin="0,8,0,0">
+                            <Border BorderBrush="{StaticResource BorderCol}" BorderThickness="1"
+                                    CornerRadius="3" Padding="4" Margin="0,0,0,6">
+                                <UniformGrid Columns="4" Rows="1">
+                                    <Button x:Name="BtnProfileNew" Content="Создать" Click="BtnProfileNew_Click"
+                                            Margin="2,0" Padding="1,4" FontSize="10"/>
+                                    <Button x:Name="BtnProfileEdit" Content="Изменить" Click="BtnProfileEdit_Click"
+                                            Margin="2,0" Padding="1,4" FontSize="10"/>
+                                    <Button x:Name="BtnProfileDuplicate" Content="Дублировать" Click="BtnProfileDuplicate_Click"
+                                            Margin="2,0" Padding="1,4" FontSize="10"/>
+                                    <Button x:Name="BtnProfileDelete" Content="Удалить" Click="BtnProfileDelete_Click"
+                                            Margin="2,0" Padding="1,4" FontSize="10"/>
+                                </UniformGrid>
+                            </Border>
+                            <Border BorderBrush="{StaticResource Accent}" BorderThickness="1"
+                                    CornerRadius="3" Padding="4">
+                                <DockPanel>
+                                    <StackPanel DockPanel.Dock="Right" Orientation="Horizontal"
+                                                VerticalAlignment="Center" Margin="8,0,0,0">
+                                        <CheckBox x:Name="ApplySchemeCheck" Content="Схема" Margin="0,0,6,0"
+                                                  Checked="ProfileApplyFlag_Changed" Unchecked="ProfileApplyFlag_Changed"/>
+                                        <CheckBox x:Name="ApplyIconsCheck" Content="Значки" Margin="0,0,6,0"
+                                                  Checked="ProfileApplyFlag_Changed" Unchecked="ProfileApplyFlag_Changed"/>
+                                        <CheckBox x:Name="ApplyWindowsCheck" Content="Окна"
+                                                  Checked="ProfileApplyFlag_Changed" Unchecked="ProfileApplyFlag_Changed"/>
+                                    </StackPanel>
+                                    <Button x:Name="BtnProfileApply" Content="Применить" FontWeight="SemiBold"
+                                            HorizontalAlignment="Stretch" Click="BtnProfileApply_Click"/>
+                                </DockPanel>
+                            </Border>
+                        </StackPanel>
+                    </Grid>
 
-                    <StackPanel Grid.Row="0" Orientation="Horizontal" Margin="0,0,0,8">
-                        <Button x:Name="BtnProfileNew" Content="Создать" Click="BtnProfileNew_Click" Margin="0,0,6,0"/>
-                        <Button x:Name="BtnProfileEdit" Content="Изменить" Click="BtnProfileEdit_Click" Margin="0,0,6,0"/>
-                        <Button x:Name="BtnProfileDuplicate" Content="Дублировать" Click="BtnProfileDuplicate_Click" Margin="0,0,6,0"/>
-                        <Button x:Name="BtnProfileDelete" Content="Удалить" Click="BtnProfileDelete_Click"/>
-                    </StackPanel>
-
-                    <ListBox x:Name="ProfilesList" Grid.Row="1" Margin="0,0,10,0"
-                             SelectionChanged="ProfilesList_SelectionChanged">
-                        <ListBox.ItemTemplate>
-                            <DataTemplate>
-                                <StackPanel Margin="4">
-                                    <TextBlock Text="{Binding DisplayName}" FontWeight="SemiBold"/>
-                                    <TextBlock Text="{Binding Info}" Foreground="{StaticResource FgDim}"
-                                               FontSize="11" TextWrapping="Wrap"/>
-                                </StackPanel>
-                            </DataTemplate>
-                        </ListBox.ItemTemplate>
-                    </ListBox>
-
-                    <StackPanel Grid.Row="2" Orientation="Horizontal" Margin="0,8,10,0">
-                        <CheckBox x:Name="ApplySchemeCheck" Content="Схема" Margin="0,0,10,0"
-                                  Checked="ProfileApplyFlag_Changed" Unchecked="ProfileApplyFlag_Changed"/>
-                        <CheckBox x:Name="ApplyIconsCheck" Content="Значки" Margin="0,0,10,0"
-                                  Checked="ProfileApplyFlag_Changed" Unchecked="ProfileApplyFlag_Changed"/>
-                        <CheckBox x:Name="ApplyWindowsCheck" Content="Окна" Margin="0,0,10,0"
-                                  Checked="ProfileApplyFlag_Changed" Unchecked="ProfileApplyFlag_Changed"/>
-                        <Button x:Name="BtnProfileApply" Content="Применить" Click="BtnProfileApply_Click"/>
-                    </StackPanel>
-
-                    <Grid Grid.Column="1" Grid.RowSpan="3">
+                    <Grid Grid.Column="1">
                         <Grid.RowDefinitions>
                             <RowDefinition Height="*"/>
                             <RowDefinition Height="Auto"/>

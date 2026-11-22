@@ -1,8 +1,8 @@
 {
   "README_DesktopSchematics.txt": {
-    "mtime": 1795356402.8177972,
-    "seen": 1795356516.9947002,
-    "ast_hash": "049f3ed68532345ace2e47605f36a2f8",
+    "mtime": 1795356915.3356311,
+    "seen": 1795357073.395156,
+    "ast_hash": "bc0ef81032db26a7f8c12cc33c6d089c",
     "semantic_hash": ""
   },
   "docs/superpowers/plans/2026-11-19-hotkey-dialog-two-choices.md": {
@@ -180,14 +180,14 @@
     "semantic_hash": ""
   },
   "Desktop Schematics/MainWindow.xaml": {
-    "mtime": 1795354278.210399,
-    "seen": 1795355581.6826825,
-    "ast_hash": "dfa134d03bf77e99fa8b5fd11c70ef25",
+    "mtime": 1795356886.6960516,
+    "seen": 1795357073.395156,
+    "ast_hash": "ce68417aad841416827f7633da6eae60",
     "semantic_hash": ""
   },
   "Desktop Schematics/MainWindow.xaml.cs": {
-    "mtime": 1795356419.025772,
-    "seen": 1795356516.9947002,
+    "mtime": 1795356963.41618,
+    "seen": 1795357073.395156,
     "ast_hash": "3c1b306fc4e23dda838e18106fd6ab5c",
     "semantic_hash": ""
   },
@@ -342,9 +342,9 @@
     "semantic_hash": ""
   },
   "Desktop Schematics/AssemblyInfo.cs": {
-    "mtime": 1795356419.024774,
-    "seen": 1795356516.9947002,
-    "ast_hash": "ff8ca654a746a0c065ac3c0b3d0825a0",
+    "mtime": 1795356963.4151635,
+    "seen": 1795357073.395156,
+    "ast_hash": "3f7a619ecd77a194c1abc40b24d53c29",
     "semantic_hash": ""
   },
   "Desktop Schematics/MainWindow.Converters.cs": {
@@ -450,9 +450,9 @@
     "semantic_hash": ""
   },
   "installer/DesktopSchematics.iss": {
-    "mtime": 1795356402.8167999,
-    "seen": 1795356516.9947002,
-    "ast_hash": "1814f4807c037e35c26fef630347c678",
+    "mtime": 1795356915.3356311,
+    "seen": 1795357073.395156,
+    "ast_hash": "214b761d229f0e955557acc380793d5e",
     "semantic_hash": ""
   },
   "Desktop Schematics/ShotViewer.Bounds.cs": {
@@ -504,9 +504,9 @@
     "semantic_hash": ""
   },
   "tests/verify_app_version.ps1": {
-    "mtime": 1795356402.8157878,
-    "seen": 1795356516.9947002,
-    "ast_hash": "f6071a93a5e84d4e4e49464a2bdc630f",
+    "mtime": 1795356915.3345282,
+    "seen": 1795357073.395156,
+    "ast_hash": "ff31afd68579fe78c0037373ff6f770f",
     "semantic_hash": ""
   },
   "tests/verify_backup_package.ps1": {
@@ -618,9 +618,9 @@
     "semantic_hash": ""
   },
   "tests/verify_installer.ps1": {
-    "mtime": 1795356402.8167999,
-    "seen": 1795356516.9947002,
-    "ast_hash": "388f6e64f296bf32de82cc1b82a14044",
+    "mtime": 1795356915.3345282,
+    "seen": 1795357073.395156,
+    "ast_hash": "c5d85334a66f1df072440be42805330f",
     "semantic_hash": ""
   },
   "tests/verify_localization.ps1": {
@@ -792,9 +792,9 @@
     "semantic_hash": ""
   },
   "docs/superpowers/specs/2026-11-21-data-policy-and-release.md": {
-    "mtime": 1795356402.8188305,
-    "seen": 1795356516.9947002,
-    "ast_hash": "6dab6d2b66a3ef21df90ffaaecea945f",
+    "mtime": 1795356915.3366458,
+    "seen": 1795357073.395156,
+    "ast_hash": "5a1b9644fa1003129ba8c655fb699316",
     "semantic_hash": ""
   },
   "tests/presets_before_icon.txt": {
@@ -912,9 +912,9 @@
     "semantic_hash": ""
   },
   "docs/superpowers/HANDOFF.md": {
-    "mtime": 1795356402.819988,
-    "seen": 1795356516.9947002,
-    "ast_hash": "5bafb0f41912dd9005bc2aefa4c69ff0",
+    "mtime": 1795356915.3377023,
+    "seen": 1795357073.395156,
+    "ast_hash": "71deafde694d83de7d9de54c21e0bb06",
     "semantic_hash": ""
   },
   ".github/workflows/verify.yml": {
@@ -966,9 +966,9 @@
     "semantic_hash": ""
   },
   "CHANGELOG.md": {
-    "mtime": 1795356402.8893595,
-    "seen": 1795356516.9947002,
-    "ast_hash": "c958485eba6e8257b93c2157de2137c8",
+    "mtime": 1795356946.7790494,
+    "seen": 1795357073.395156,
+    "ast_hash": "0ba84787e273d62a58b29bf747d370bb",
     "semantic_hash": ""
   },
   "Desktop Schematics/EventTriggers.Process.cs": {
