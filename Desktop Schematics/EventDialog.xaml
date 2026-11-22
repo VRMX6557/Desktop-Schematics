@@ -104,18 +104,26 @@
 
         <!-- Голосовая команда: режим, кодовая фраза и сама команда. -->
         <StackPanel x:Name="VoicePanel" Grid.Row="8" Grid.ColumnSpan="3" Visibility="Collapsed" Margin="0,8,0,8">
-            <StackPanel Orientation="Horizontal" Margin="0,0,0,6">
-                <Label Content="Режим:" Padding="0" VerticalAlignment="Center" Margin="0,0,8,0"/>
-                <ComboBox x:Name="VoiceModeCombo" Width="160" Height="26"/>
-                <StackPanel x:Name="WakeWordPanel" Orientation="Horizontal" Margin="16,0,0,0">
-                    <Label Content="Кодовая фраза:" Padding="0" VerticalAlignment="Center" Margin="0,0,8,0"/>
-                    <TextBox x:Name="WakeWordBox" Width="200" Height="26" VerticalContentAlignment="Center"/>
+            <Grid Margin="0,0,8,6">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="*"/>
+                </Grid.ColumnDefinitions>
+                <Label Grid.Column="0" Content="Режим:" Padding="0" VerticalAlignment="Center" Margin="0,0,8,0"/>
+                <ComboBox Grid.Column="1" x:Name="VoiceModeCombo" Width="160" Height="26"/>
+                <StackPanel Grid.Column="2" x:Name="WakeWordPanel" Orientation="Horizontal" Margin="16,0,0,0">
+                    <TextBox x:Name="WakeWordBox" Height="26" VerticalContentAlignment="Center" HorizontalAlignment="Stretch"/>
                 </StackPanel>
-            </StackPanel>
-            <StackPanel Orientation="Horizontal">
-                <Label Content="Команда:" Padding="0" VerticalAlignment="Center" Margin="0,0,8,0"/>
-                <TextBox x:Name="CommandBox" Width="220" Height="26" VerticalContentAlignment="Center"/>
-            </StackPanel>
+            </Grid>
+            <Grid Margin="0,0,8,0">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="*"/>
+                </Grid.ColumnDefinitions>
+                <Label Grid.Column="0" Content="Команда:" Padding="0" VerticalAlignment="Center" Margin="0,0,8,0"/>
+                <TextBox Grid.Column="1" x:Name="CommandBox" Height="26" VerticalContentAlignment="Center" HorizontalAlignment="Stretch"/>
+            </Grid>
         </StackPanel>
 
         <StackPanel x:Name="DelayPanel" Grid.Row="9" Grid.ColumnSpan="3" Orientation="Horizontal"

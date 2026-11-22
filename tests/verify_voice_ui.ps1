@@ -29,13 +29,25 @@ Check ($dc.Contains('VoicePanel.Visibility = type == "voice" ? Visibility.Visibl
 Check ($dc.Contains('case "voice":')) 'event.buildParamCase'
 Check ($dc.Contains('return CommandBox.Text.Trim();')) 'event.commandInParam'
 $iMode = $dx.IndexOf('x:Name="VoiceModeCombo"')
-$iModeRowStart = $dx.LastIndexOf('<StackPanel Orientation="Horizontal"', $iMode)
-$iModeRowEnd = $dx.IndexOf('</StackPanel>', $iMode)
+$iModeRowStart = $dx.LastIndexOf('<Grid Margin=', $iMode)
+$iModeRowEnd = $dx.IndexOf('</Grid>', $iMode)
 $modeRow = $dx.Substring($iModeRowStart, $iModeRowEnd - $iModeRowStart)
 Check ($modeRow.Contains('x:Name="WakeWordPanel"')) 'event.wakeOnModeRow'
 Check ($modeRow.Contains('x:Name="WakeWordBox"')) 'event.wakeBoxOnModeRow'
 Check ($modeRow.Contains('Width="160"')) 'event.modeComboNarrow'
 Check (!$dx.Substring($iModeRowEnd).Contains('x:Name="WakeWordPanel"')) 'event.noSeparateWakeRow'
+Check (!$dx.Contains('Content="' + $wakeLabel + '"')) 'event.noWakeLabel'
+Check ($modeRow.Contains('Width="*"')) 'event.modeRowStretchColumn'
+$iWake = $dx.IndexOf('x:Name="WakeWordBox"')
+$iWakeStart = $dx.LastIndexOf('<TextBox', $iWake)
+$wakeTag = $dx.Substring($iWakeStart, $dx.IndexOf('/>', $iWake) - $iWakeStart)
+Check ($wakeTag.Contains('HorizontalAlignment="Stretch"')) 'event.wakeBoxStretch'
+Check (!$wakeTag.Contains('Width=')) 'event.wakeBoxNoFixedWidth'
+$iCmd = $dx.IndexOf('x:Name="CommandBox"')
+$iCmdStart = $dx.LastIndexOf('<TextBox', $iCmd)
+$cmdTag = $dx.Substring($iCmdStart, $dx.IndexOf('/>', $iCmd) - $iCmdStart)
+Check ($cmdTag.Contains('HorizontalAlignment="Stretch"')) 'event.commandBoxStretch'
+Check (!$cmdTag.Contains('Width=')) 'event.commandBoxNoFixedWidth'
 Check ($dc.Contains('b.voiceMode = SelectedTag(VoiceModeCombo);')) 'event.saveVoiceMode'
 Check ($dc.Contains('b.wakeWord = WakeWordBox.Text.Trim();')) 'event.saveWakeWord'
 Check ($dc.Contains('case "voice":')) 'event.restoreCase'

@@ -10,7 +10,7 @@ Desktop Schematics — пресеты мониторов, значков и ра
 утилит MultiMonitorTool (NirSoft) и DesktopOK; оба .exe должны лежать рядом с
 приложением (их пути можно задать в presets.settings.json).
 
-Версия релиза: 0.0.9.2b (единый источник — build\version.txt).
+Версия релиза: 0.0.9.3b (единый источник — build\version.txt).
 Запуск: Desktop Schematics.exe. Приложение сворачивается в трей; повторный
 запуск показывает окно уже запущенного экземпляра (именованное событие Windows).
 
@@ -118,11 +118,11 @@ build\set_version.ps1 проставляет числа в AssemblyInfo.cs и Bu
       /p:FrameworkPathOverride="<папка>\refs" /p:TargetFrameworkVersion=v4.8
 
 build\build_task12.ps1 — штатная сборка; build\build_installer.ps1 — Inno
-Setup 6 (ISCC.exe), создаёт installer\Output\DS_0.0.9.2b_setup.exe.
+Setup 6 (ISCC.exe), создаёт installer\Output\DS_0.0.9.3b_setup.exe.
 Установка — в %LOCALAPPDATA%\Desktop Schematics,
 без прав администратора; ярлык на рабочем столе — по желанию. Конфиги ставятся
 из обезличенных шаблонов installer\templates\ с DestName в реальные имена.
-Файл .iss имеет дефолты AppVersion=0.0.9.2 и SetupSuffix=0.0.9.2b,
+Файл .iss имеет дефолты AppVersion=0.0.9.3 и SetupSuffix=0.0.9.3b,
 поэтому собирается и из IDE без ключей /d.
 
 Проверки

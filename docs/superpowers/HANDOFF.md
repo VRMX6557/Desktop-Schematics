@@ -5,23 +5,23 @@
 
 ## Текущее состояние
 
-- HEAD на момент начала работ: `5ad29ca` («Выбор микрофона на одной строке с разрешением записи; релиз 0.0.9.1b»).
+- HEAD на момент начала работ: `d412525` («Правка диалога голосовой команды и релиз 0.0.9.2b»).
   Фактический HEAD смотрите через `git log -1 --oneline`.
 - Дерево Git: изменения подготовлены к коммиту; после коммита должно быть чистое.
-- Версия приложения: **0.0.9.2b**, `DATE=22.11.2026`, `AssemblyVersion`/`AssemblyFileVersion` = `0.0.9.2`.
-- Установщик: `installer\Output\DS_0.0.9.2b_setup.exe`, SHA256
-  `30C4F7FD5CB882B1D55418605B1687A63F655B476E3707A8A53662B6A2A3F872`.
-- Копия на Рабочем столе: `C:\Users\VRMX\Desktop\DS_0.0.9.2b_setup.exe`, `DESKTOP_HASH_MATCH=True`.
-- Приложение задеплоено и запущено: `hash match: True F65B53150D1FC24228D2B2BD301594F8F82C9AED16ED36F370FD1A88065BCFD2`,
-  заголовок «Desktop Schematics v0.0.9.2b».
+- Версия приложения: **0.0.9.3b**, `DATE=22.11.2026`, `AssemblyVersion`/`AssemblyFileVersion` = `0.0.9.3`.
+- Установщик: `installer\Output\DS_0.0.9.3b_setup.exe`, SHA256
+  `A6410B1718D566EF5601C5B4922AF6FD9B6FBD04D3C511EA41ADFF2DA7637CCE`.
+- Копия на Рабочем столе: `C:\Users\VRMX\Desktop\DS_0.0.9.3b_setup.exe`, `DESKTOP_HASH_MATCH=True`.
+- Приложение задеплоено и запущено: `hash match: True BB6606EF6A67837C00A6A5F46194E08F82069EA97B429B98A979C952B4F2FFBA`,
+  заголовок «Desktop Schematics v0.0.9.3b».
 - Голосовые команды: 7-й тип события «Голосовая команда» (режимы wake /
   continuous), сервис на Microsoft Speech Platform 11 с русским
   распознавателем, настройки микрофона в группе «Система», данные в
   `app.voice.json` (не в git, входит в ZIP-бэкап).
-- Граф: 1928 узлов / 4372 связь / 158 сообществ; свежесть проверяется по
+- Граф: 1929 узлов / 4373 связь / 164 сообщества; свежесть проверяется по
   `graphify-out\graph_source_hash.txt` (SHA-256 входного корпуса).
 - Последний полный прогон: `tests\run_verify_all.ps1` → `HARNESS_FAIL=0`, `FILES=13`,
-  `PRESETS_IDENTICAL=True`, `SETUP_NAME=DS_0.0.9.2b_setup.exe`, все `*_FAIL=0`.
+  `PRESETS_IDENTICAL=True`, `SETUP_NAME=DS_0.0.9.3b_setup.exe`, все `*_FAIL=0`.
 - Добавлены C# smoke-тесты `tests\UnitTests\PresetLogic.Tests.csproj` и CI
   `.github\workflows\verify.yml`; лог изменений — `CHANGELOG.md`.
 
@@ -37,10 +37,10 @@
    `1.12.3`). Мелкие правки добавляют четвёртый компонент
    (`0.0.8b → 0.0.8.1b → 0.0.8.4b`, `ASSEMBLY=0.0.8.4`),
    крупные повышают третий (`0.0.9b`, `ASSEMBLY=0.0.9`), а мелкие после него —
-   четвёртый (`0.0.9.2b`, `ASSEMBLY=0.0.9.2`, `SetupSuffix=0.0.9.2b`).
-   Суффикс пишется слитно (`0.0.9.2b`, не `0.0.9.2 beta`);
+   четвёртый (`0.0.9.3b`, `ASSEMBLY=0.0.9.3`, `SetupSuffix=0.0.9.3b`).
+   Суффикс пишется слитно (`0.0.9.3b`, не `0.0.9.3 beta`);
    `AssemblyInformationalVersion` = `VERSION + SUFFIX`.
-5. Имя установщика: `DS_<VERSION><SUFFIX>_setup.exe`, например `DS_0.0.9.2b_setup.exe`;
+5. Имя установщика: `DS_<VERSION><SUFFIX>_setup.exe`, например `DS_0.0.9.3b_setup.exe`;
    префикс `desktopschematics_` больше не используется.
 6. GUI-проверка разрешена пользователем (22.11.2026), но **каждый раз нужно
    отдельное разрешение**: перед проверкой спросить. Без разрешения не проверять
