@@ -43,7 +43,7 @@ Check ($set.Contains($def)) 'model.defaultFalse'
 # 3-6: XAML controls
 Check ($xaml.Contains('x:Name="SettingsForbidScreenshots"') -and $xaml.Contains($forbid)) 'ui.checkbox'
 Check ($xaml.Contains('Checked="SettingsForbidScreenshots_Changed"') -and $xaml.Contains('Unchecked="SettingsForbidScreenshots_Changed"')) 'ui.checkboxHandlers'
-Check ($xaml.Contains('x:Name="ForbidScreenshotsDirty"')) 'ui.dirty'
+Check ($xaml.Contains('x:Name="ForbidScreenshotsApplied"')) 'ui.applied'
 Check ($xaml.Contains('x:Name="BtnDeleteScreenshots"') -and $xaml.Contains($delete)) 'ui.deleteButton'
 
 # 7-11: pending-apply logic
@@ -52,7 +52,7 @@ Check ((MethodBody $scs 'RefreshSettingsUi').Contains('SettingsForbidScreenshots
 $h = MethodBody $scs 'SettingsForbidScreenshots_Changed'
 Check ($h.Contains('selForbidScreenshots = SettingsForbidScreenshots.IsChecked == true;') -and $h.Contains('UpdatePendingMarkers();')) 'logic.handler'
 Check ((MethodBody $scs 'HasPendingChanges').Contains('selForbidScreenshots != baseForbidScreenshots')) 'logic.pending'
-Check ((MethodBody $scs 'UpdatePendingMarkers').Contains('ForbidScreenshotsDirty.Visibility =')) 'logic.pendingMarkers'
+Check ((MethodBody $scs 'UpdatePendingMarkers').Contains('SetItalic(SettingsForbidScreenshots, selForbidScreenshots != baseForbidScreenshots)')) 'logic.pendingItalic'
 $a = MethodBody $scs 'ApplyPendingSettings'
 Check ($a.Contains('AppUiSettings.ForbidScreenshots = selForbidScreenshots;') -and $a.Contains('App.AppliedSettings.Add("screenshots")') -and $a.Contains('baseForbidScreenshots = selForbidScreenshots;')) 'logic.apply'
 

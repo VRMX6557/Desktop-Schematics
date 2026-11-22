@@ -39,6 +39,7 @@ $harnesses = @(
   'verify_ui_options.ps1',
   'verify_compare_menu.ps1',
   'verify_settings_marks_label.ps1',
+  'verify_settings_italic.ps1',
   'verify_shotviewer_localization.ps1',
   'verify_app_version.ps1',
   'verify_version_source.ps1',

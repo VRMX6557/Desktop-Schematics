@@ -152,22 +152,32 @@ namespace MonitorPresets
                 || selForbidScreenshots != baseForbidScreenshots;
         }
 
-        // Пять точек и кнопка применения синхронизированы с состоянием изменений.
+        // Курсивом показываем неприменённое изменение пункта.
+        static void SetItalic(FrameworkElement element, bool italic)
+        {
+            FontStyle style = italic ? FontStyles.Italic : FontStyles.Normal;
+            TextBlock text = element as TextBlock;
+            if (text != null) { text.FontStyle = style; return; }
+            Control control = element as Control;
+            if (control != null) control.FontStyle = style;
+        }
+
+        // Курсив и кнопка применения синхронизированы с состоянием изменений.
         void UpdatePendingMarkers()
         {
-            ThemeDirty.Visibility = selTheme != baseTheme ? Visibility.Visible : Visibility.Collapsed;
-            LangDirty.Visibility = selLang != baseLang ? Visibility.Visible : Visibility.Collapsed;
-            AutostartDirty.Visibility = selAutostart != baseAutostart ? Visibility.Visible : Visibility.Collapsed;
-            MarksDirty.Visibility = selMarks != baseMarks ? Visibility.Visible : Visibility.Collapsed;
-            ShowLogDirty.Visibility = selShowLog != baseShowLog ? Visibility.Visible : Visibility.Collapsed;
-            BackgroundDirty.Visibility = selBackground != baseBackground ? Visibility.Visible : Visibility.Collapsed;
-            ForbidScreenshotsDirty.Visibility = selForbidScreenshots != baseForbidScreenshots ? Visibility.Visible : Visibility.Collapsed;
+            SetItalic(ThemeLabel, selTheme != baseTheme);
+            SetItalic(LangLabel, selLang != baseLang);
+            SetItalic(SettingsAutostart, selAutostart != baseAutostart);
+            SetItalic(SettingsMarks, selMarks != baseMarks);
+            SetItalic(SettingsShowLog, selShowLog != baseShowLog);
+            SetItalic(SettingsBackground, selBackground != baseBackground);
+            SetItalic(SettingsForbidScreenshots, selForbidScreenshots != baseForbidScreenshots);
             BtnSettingsApply.IsEnabled = HasPendingChanges();
             UpdateAppliedMarkers();
         }
 
         // Зелёные точки показывают пункты, применённые последним нажатием «Применить».
-        // Синяя точка (pending) имеет приоритет, пока изменение не применено.
+        // Неприменённые изменения выделяются курсивом (см. UpdatePendingMarkers).
         void UpdateAppliedMarkers()
         {
             ThemeApplied.Visibility = App.AppliedSettings.Contains("theme") ? Visibility.Visible : Visibility.Collapsed;
