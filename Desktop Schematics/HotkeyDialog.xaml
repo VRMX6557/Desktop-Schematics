@@ -34,14 +34,15 @@
         <TextBlock Grid.Row="2" Grid.ColumnSpan="3" Text="Нажмите сочетание, например Ctrl+Alt+1"
                    Foreground="{StaticResource FgDim}" Margin="0,0,0,10"/>
 
-        <Label Grid.Row="3" Grid.Column="0" Content="Режим:" Margin="0,0,6,4" Padding="0"
-               VerticalAlignment="Center"/>
-        <ComboBox x:Name="ModeCombo" Width="140" Height="28" Grid.Row="3" Grid.Column="1"
-                  Grid.ColumnSpan="2" HorizontalAlignment="Left" SelectedIndex="0"
-                  SelectionChanged="ModeCombo_SelectionChanged">
-            <ComboBoxItem Content="Отдельно"/>
-            <ComboBoxItem Content="Профиль"/>
-        </ComboBox>
+        <StackPanel Orientation="Horizontal" Grid.Row="3" Grid.ColumnSpan="3">
+            <Label Content="Режим:" Margin="0,0,6,4" Padding="0" VerticalAlignment="Center"/>
+            <ComboBox x:Name="ModeCombo" Width="140" Height="28" Grid.ColumnSpan="2"
+                      HorizontalAlignment="Left" SelectedIndex="0"
+                      SelectionChanged="ModeCombo_SelectionChanged">
+                <ComboBoxItem Content="Отдельно"/>
+                <ComboBoxItem Content="Профиль"/>
+            </ComboBox>
+        </StackPanel>
 
         <StackPanel x:Name="SeparatePanel" Grid.Row="4" Grid.ColumnSpan="3">
             <Grid>

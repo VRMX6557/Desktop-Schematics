@@ -27,6 +27,11 @@ foreach ($pair in @(@($hx,$hc,'hotkey'), @($ex,$ec,'event'))) {
         $c.Contains('ModeCombo_SelectionChanged')
   Check $ok ('profileUi.modeCombo.' + $tag)
 
+  $modeRow = '(?s)<StackPanel[^>]*Orientation="Horizontal"[^>]*Grid.ColumnSpan="3"[^>]*>.*?Content="' + $mode + ':"' +
+             '.*?x:Name="ModeCombo".*?</StackPanel>'
+  $ok = [regex]::IsMatch($x, $modeRow)
+  Check $ok ('profileUi.modeComboNearLabel.' + $tag)
+
   $ok = $x.Contains('x:Name="ProfileCombo"') -and
         $x.Contains('x:Name="ProfileSchemeCheck"') -and
         $x.Contains('x:Name="ProfileIconsCheck"') -and
