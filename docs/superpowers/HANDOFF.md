@@ -8,16 +8,16 @@
 - HEAD на момент начала работ: `1c5e3f1`. Текущие изменения уходят отдельным
   коммитом — фактический HEAD смотрите через `git log -1 --oneline`.
 - Дерево Git: изменения подготовлены к коммиту; после коммита должно быть чистое.
-- Версия приложения: **0.0.8.1 beta**, `DATE=22.11.2026`, `AssemblyVersion`/`AssemblyFileVersion` = `0.0.8.1`.
-- Установщик: `installer\Output\DS_0.0.8.1-beta_setup.exe`, SHA256
-  `41448F4E90F405D5222ED854D148C4DD1FACFF17CB1DDBA1A362AC7C15264107`.
-- Копия на Рабочем столе: `C:\Users\VRMX\Desktop\DS_0.0.8.1-beta_setup.exe`, `DESKTOP_HASH_MATCH=True`.
-- Приложение задеплоено и запущено: `hash match: True 393181FA9F27C4FF58F6F858D1CF224E6EE50DC91D2EE6D88837CD0D38439410`,
-  заголовок «Desktop Schematics v0.0.8.1 beta».
+- Версия приложения: **0.0.8.2b**, `DATE=22.11.2026`, `AssemblyVersion`/`AssemblyFileVersion` = `0.0.8.2`.
+- Установщик: `installer\Output\DS_0.0.8.2b_setup.exe`, SHA256
+  `9BA0C5921458C9FF72D1A29B84BE4241570F456F4799E226FF36A83F2692A3A2`.
+- Копия на Рабочем столе: `C:\Users\VRMX\Desktop\DS_0.0.8.2b_setup.exe`, `DESKTOP_HASH_MATCH=True`.
+- Приложение задеплоено и запущено: `hash match: True 1C3CABD3000C0E8DF10AC345465A63B421A8D4E04AE063471A2792E95A5BFD66`,
+  заголовок «Desktop Schematics v0.0.8.2b».
 - Граф: 1802 узла / 4120 связей / 149 сообществ; свежесть проверяется по
   `graphify-out\graph_source_hash.txt` (SHA-256 входного корпуса).
 - Последний полный прогон: `tests\run_verify_all.ps1` → `HARNESS_FAIL=0`, `FILES=13`,
-  `PRESETS_IDENTICAL=True`, `SETUP_NAME=DS_0.0.8.1-beta_setup.exe`, все `*_FAIL=0`.
+  `PRESETS_IDENTICAL=True`, `SETUP_NAME=DS_0.0.8.2b_setup.exe`, все `*_FAIL=0`.
 - Добавлены C# smoke-тесты `tests\UnitTests\PresetLogic.Tests.csproj` и CI
   `.github\workflows\verify.yml`; лог изменений — `CHANGELOG.md`.
 
@@ -31,11 +31,12 @@
 4. Приоритет версии меняется только по явной просьбе. Версия содержит **минимум
    три числа через точку**, сами числа не ограничены одной цифрой (`0.0.10`,
    `1.12.3`). Мелкие правки добавляют четвёртый компонент
-   (`0.0.8 beta → 0.0.8.1 beta → 0.0.8.2 beta`, `ASSEMBLY=0.0.8.1`,
-   `SetupSuffix=0.0.8.1-beta`), крупные повышают третий (`0.0.9 beta`). В текущей
-   сессии версия повышена до 0.0.8.1 beta как часть штатного релизного цикла
-   после крупных правок.
-5. Имя установщика: `DS_<VERSION>-<SUFFIX>_setup.exe`, префикс `desktopschematics_` больше не используется.
+   (`0.0.8b → 0.0.8.1b → 0.0.8.2b`, `ASSEMBLY=0.0.8.2`,
+   `SetupSuffix=0.0.8.2b`), крупные повышают третий (`0.0.9b`). Суффикс пишется
+   слитно (`0.0.8.2b`, не `0.0.8.2 beta`); `AssemblyInformationalVersion` =
+   `VERSION + SUFFIX`.
+5. Имя установщика: `DS_<VERSION><SUFFIX>_setup.exe`, например `DS_0.0.8.2b_setup.exe`;
+   префикс `desktopschematics_` больше не используется.
 6. GUI-проверка разрешена пользователем (22.11.2026), но **каждый раз нужно
    отдельное разрешение**: перед проверкой спросить. Без разрешения не проверять
    и не заявлять проверку как пройденную. AX-дерево не раскрывает внутренние

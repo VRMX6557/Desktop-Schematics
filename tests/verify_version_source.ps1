@@ -23,7 +23,7 @@ if ($kv.ContainsKey('ASSEMBLY')) {
   Check ($asm.Contains('AssemblyFileVersion("'+$kv['ASSEMBLY']+'")')) 'version.asm.file'
 }
 if ($kv.ContainsKey('VERSION') -and $kv.ContainsKey('SUFFIX')) {
-  $info=$kv['VERSION']+' '+$kv['SUFFIX']
+  $info=$kv['VERSION']+$kv['SUFFIX']
   Check ($asm.Contains('AssemblyInformationalVersion("'+$info+'")')) 'version.asm.info'
 }
 if ($kv.ContainsKey('DATE')) {

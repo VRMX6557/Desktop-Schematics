@@ -28,12 +28,12 @@ function Patch([string]$path, [string]$pattern, [string]$replacement) {
 $asm = Join-Path $root 'Desktop Schematics\AssemblyInfo.cs'
 Patch $asm 'AssemblyVersion\("[^"]+"\)' ('AssemblyVersion("' + $kv['ASSEMBLY'] + '")')
 Patch $asm 'AssemblyFileVersion\("[^"]+"\)' ('AssemblyFileVersion("' + $kv['ASSEMBLY'] + '")')
-Patch $asm 'AssemblyInformationalVersion\("[^"]+"\)' ('AssemblyInformationalVersion("' + $kv['VERSION'] + ' ' + $kv['SUFFIX'] + '")')
+Patch $asm 'AssemblyInformationalVersion\("[^"]+"\)' ('AssemblyInformationalVersion("' + $kv['VERSION'] + $kv['SUFFIX'] + '")')
 
 $main = Join-Path $root 'Desktop Schematics\MainWindow.xaml.cs'
 Patch $main 'BuildDate = "[^"]+"' ('BuildDate = "' + $kv['DATE'] + '"')
 
-Write-Output ('VERSION=' + $kv['VERSION'] + ' ' + $kv['SUFFIX'])
+Write-Output ('VERSION=' + $kv['VERSION'] + $kv['SUFFIX'])
 Write-Output ('ASSEMBLY=' + $kv['ASSEMBLY'])
 Write-Output ('BUILD_DATE=' + $kv['DATE'])
 Write-Output 'PATCHED=3+1'

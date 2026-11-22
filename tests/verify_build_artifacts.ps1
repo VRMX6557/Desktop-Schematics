@@ -33,7 +33,7 @@ if ((Test-Path -LiteralPath $rootExe) -and (Test-Path -LiteralPath $binExe)) {
 
 if ($kv.ContainsKey('VERSION') -and $kv.ContainsKey('SUFFIX') -and (Test-Path -LiteralPath $rootExe)) {
   $vi = (Get-Item -LiteralPath $rootExe).VersionInfo
-  $wantInfo = $kv['VERSION'] + ' ' + $kv['SUFFIX']
+  $wantInfo = $kv['VERSION'] + $kv['SUFFIX']
   Write-Output ('EXE_PRODUCT=' + $vi.ProductVersion)
   Write-Output ('WANT_PRODUCT=' + $wantInfo)
   Check ($vi.ProductVersion -eq $wantInfo) 'artifact.productVersion'
@@ -50,12 +50,12 @@ if ($kv.ContainsKey('ASSEMBLY')) {
   Check ($asm.Contains('AssemblyFileVersion("' + $kv['ASSEMBLY'] + '")')) 'artifact.asmFile'
 }
 if ($kv.ContainsKey('VERSION') -and $kv.ContainsKey('SUFFIX')) {
-  $info = $kv['VERSION'] + ' ' + $kv['SUFFIX']
+  $info = $kv['VERSION'] + $kv['SUFFIX']
   Check ($asm.Contains('AssemblyInformationalVersion("' + $info + '")')) 'artifact.asmInfo'
 }
 
 if ($kv.ContainsKey('VERSION') -and $kv.ContainsKey('SUFFIX')) {
-  $name = 'DS_' + $kv['VERSION'] + '-' + $kv['SUFFIX'] + '_setup.exe'
+  $name = 'DS_' + $kv['VERSION'] + $kv['SUFFIX'] + '_setup.exe'
   $setup = Join-Path $repo ('installer\Output\' + $name)
   Write-Output ('SETUP_NAME=' + $name)
   Check (Test-Path -LiteralPath $setup) 'artifact.setupExists'

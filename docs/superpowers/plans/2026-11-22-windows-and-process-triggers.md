@@ -92,6 +92,6 @@
 
 ### Task 5: Релиз
 
-- [ ] Version 0.0.8 beta: `build\version.txt`, `build\set_version.ps1`, `.iss`, README, `CHANGELOG.md`, spec data-policy, `verify_app_version.ps1`, `verify_installer.ps1`, HANDOFF.
+- [ ] Version 0.0.8b: `build\version.txt`, `build\set_version.ps1`, `.iss`, README, `CHANGELOG.md`, spec data-policy, `verify_app_version.ps1`, `verify_installer.ps1`, HANDOFF.
 - [ ] Сборка, деплой (`hash match: True`), установщик, пересборка Графа, пересчёт `graph_source_hash.txt`, один коммит.
 - [ ] Повторить список неисправленного из предыдущего аудита.
