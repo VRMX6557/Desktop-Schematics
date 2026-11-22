@@ -32,7 +32,7 @@ namespace MonitorPresets
             Button btn = sender as Button;
             compareMenuWidth = btn != null && btn.ActualWidth > 0 ? btn.ActualWidth : 70;
             var menu = NewCompareMenu(btn);
-            menu.Items.Add(BuildCompareGroup(Loc.T("Пресеты"), PresetShots()));
+            menu.Items.Add(BuildCompareGroup(Loc.T("Схемы"), SchemeShots()));
             menu.Items.Add(BuildCompareGroup(Loc.T("Значки"), IconShots()));
             menu.Items.Add(BuildCompareGroup(Loc.T("Окна"), WindowShots()));
             menu.IsOpen = true;
@@ -74,12 +74,12 @@ namespace MonitorPresets
         }
 
         // Снимки пресетов вкладки «Пресеты».
-        static List<CompareShot> PresetShots()
+        static List<CompareShot> SchemeShots()
         {
             var res = new List<CompareShot>();
             try
             {
-                foreach (Preset p in PresetStore.LoadAll())
+                foreach (Scheme p in SchemeStore.LoadAll())
                 {
                     string path = DesktopCapture.PathOf(p.name);
                     if (File.Exists(path))

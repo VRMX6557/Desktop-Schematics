@@ -360,7 +360,7 @@ namespace MonitorPresets
                     return File.Exists(shot)
                         ? File.GetLastWriteTime(shot).ToString(format, CultureInfo.InvariantCulture) : "";
                 }
-                string presetPath = PresetStore.PathOf(name);
+                string presetPath = SchemeStore.PathOf(name);
                 return File.Exists(presetPath)
                     ? File.GetLastWriteTime(presetPath).ToString(format, CultureInfo.InvariantCulture) : "";
             }

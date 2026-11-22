@@ -203,7 +203,7 @@ namespace MonitorPresets
         {
             if (PreviewCanvas == null) return;
             string path = p == null ? null : DesktopCapture.PathOf(p.name);
-            PreviewHint.Text = PreviewHelper.RenderMonitors(PreviewCanvas, p, path, PreviewLabels,
+            PreviewHint.Text = PreviewHelper.RenderMonitors(PreviewCanvas, p == null ? null : new Scheme { name = p.name, monitors = p.monitors }, path, PreviewLabels,
                 ref currentShotImage, delegate(string key) { return (Brush)FindResource(key); });
             currentShotPath = string.IsNullOrEmpty(path) || !File.Exists(path) ? null : path;
             currentShotPreset = currentShotPath == null ? null : p;
@@ -479,15 +479,14 @@ namespace MonitorPresets
             string presetName = p.name;
 
             // Снимок списка: фоновый поток не должен зависеть от изменений UI.
-            var ap = new Preset { name = p.name, created = p.created, extendFirst = p.extendFirst,
-                desktopok = withIcons,
+            var ap = new Scheme { name = p.name, created = p.created,
                 monitors = p.monitors.Select(m => new MonitorRef
                 {
                     name = m.name, shortId = m.shortId, monitorId = m.monitorId,
                     summary = m.summary, enabled = m.enabled, primary = m.primary
                 }).ToList() };
 
-            if (!App.ApplyPresetInBackground(ap, "button", withIcons, delegate(string result)
+            if (!App.ApplySchemeInBackground(ap, "button", withIcons, delegate(string result)
             {
                 _applying = false;
                 BtnApply.IsEnabled = true;

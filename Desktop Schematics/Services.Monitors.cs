@@ -182,19 +182,19 @@ namespace MonitorPresets
         // Вместо слепых пауз после каждой команды опрашиваем реальное состояние
         // мониторов (/stab) и переходим дальше, как только цель достигнута.
         // Шаги, для которых состояние уже нужное, полностью пропускаются.
-        public static string ApplyPreset(Preset pr)
+        public static string ApplyScheme(Scheme s)
         {
             var steps = new List<string>();
             try
             {
-                List<CfgMonitor> target = PresetLayout.Load(pr);
+                List<CfgMonitor> target = SchemeLayout.Load(s);
                 List<MonitorInfo> snap = GetMonitors();
 
                 // DisplaySwitch /extend нужен, чтобы вывести мониторы из
                 // выключенного состояния: без него Windows 11 24H2 игнорирует
                 // /enable. Если все нужные мониторы уже активны — сброс не нужен.
                 // При расхождении результата всё равно повторяем с /extend.
-                if (pr.extendFirst && !EnabledOk(snap, target, false))
+                if (!EnabledOk(snap, target, false))
                 {
                     Extend();
                     WaitStable(out snap);
@@ -202,7 +202,7 @@ namespace MonitorPresets
                 }
 
                 bool ok = false;
-                int attempts = pr.extendFirst ? 2 : 1;
+                int attempts = 1;
                 for (int attempt = 0; attempt < attempts && !ok; attempt++)
                 {
                     if (attempt == 1)
@@ -212,29 +212,14 @@ namespace MonitorPresets
                         WaitStable(out snap);
                         steps.Add("повтор: DisplaySwitch /extend");
                     }
-                    ok = ApplyConfig(target, pr, steps, ref snap);
+                    ok = ApplyConfig(target, s, steps, ref snap);
                 }
-                if (!ok) steps.Add("ВНИМАНИЕ: состояние не совпало с пресетом");
+                if (!ok) steps.Add("ВНИМАНИЕ: состояние не совпало со схемой");
 
-                if (pr.desktopok)
-                {
-                    string dok = Tools.PresetFile(pr.name, ".dok");
-                    // Если пресет привязан к раскладке из библиотеки — она имеет приоритет.
-                    if (!string.IsNullOrEmpty(pr.iconLayout))
-                    {
-                        string lib = IconLayoutStore.PathOf(pr.iconLayout);
-                        if (File.Exists(lib)) dok = lib;
-                    }
-                    if (File.Exists(dok))
-                    {
-                        DesktopOkLoad(dok);
-                        steps.Add("DesktopOK icons");
-                    }
-                }
             }
             catch (Exception ex)
             {
-                Log.Write("ApplyPreset error: " + ex);
+                Log.Write("ApplyScheme error: " + ex);
                 steps.Add("ОШИБКА: " + ex.Message);
             }
             return string.Join(" → ", steps.ToArray());
@@ -383,7 +368,7 @@ namespace MonitorPresets
         }
 
         // Возвращает true, если итоговое состояние совпало с целевым.
-        static bool ApplyConfig(List<CfgMonitor> target, Preset pr, List<string> steps, ref List<MonitorInfo> snap)
+        static bool ApplyConfig(List<CfgMonitor> target, Scheme s, List<string> steps, ref List<MonitorInfo> snap)
         {
             CfgMonitor primary = target.FirstOrDefault(c => c.Enabled && c.Primary)
                                  ?? target.FirstOrDefault(c => c.Enabled);
@@ -391,7 +376,7 @@ namespace MonitorPresets
             if (!EnabledOk(snap, target, false))
             {
                 string ids = string.Join(" ", target.Where(c => c.Enabled).Select(IdOf)
-                    .Where(s => s.Length > 0).ToArray());
+                    .Where(id => id.Length > 0).ToArray());
                 if (ids.Length > 0)
                 {
                     Enable(ids);
@@ -404,7 +389,7 @@ namespace MonitorPresets
 
             if (!EnabledOk(snap, target, true))
             {
-                string cfg = Tools.PresetFile(pr.name, ".cfg");
+                string cfg = Path.Combine(SchemeStore.Dir(), s.name + ".cfg");
                 if (File.Exists(cfg))
                 {
                     LoadConfig(cfg);
@@ -418,7 +403,7 @@ namespace MonitorPresets
             if (!DisabledOk(snap, target))
             {
                 string ids = string.Join(" ", target.Where(c => !c.Enabled).Select(IdOf)
-                    .Where(s => s.Length > 0).ToArray());
+                    .Where(id => id.Length > 0).ToArray());
                 if (ids.Length > 0)
                 {
                     Disable(ids);

@@ -253,14 +253,14 @@ namespace MonitorPresets
             string presetName = string.IsNullOrEmpty(preset) ? "-" : preset;
             string iconName = string.IsNullOrEmpty(icons) ? "-" : icons;
             string windowName = string.IsNullOrEmpty(windows) ? "-" : windows;
-            Preset found = null;
+            Scheme found = null;
             if (presetName != "-")
             {
-                foreach (Preset pr in PresetStore.LoadAll())
+                foreach (Scheme pr in SchemeStore.LoadAll())
                     if (string.Equals(pr.name, presetName, StringComparison.Ordinal)) { found = pr; break; }
                 if (found == null)
                 {
-                    Log.Write("Preset not found: " + presetName);
+                    Log.Write("Scheme not found: " + presetName);
                     if (status != null) status(Loc.T("Пресет не найден") + ": " + presetName);
                     return false;
                 }
@@ -293,7 +293,7 @@ namespace MonitorPresets
                 }
                 layout = iconName;
             }
-            if (!ApplyPresetInBackground(found, sourceLabel, iconName == "fromPreset", layout, windowName, null))
+            if (!ApplySchemeInBackground(found, sourceLabel, iconName == "fromPreset", layout, windowName, null))
             {
                 Log.Write("apply binding skipped (busy): " + sourceLabel);
                 if (status != null) status(Loc.T("Применение уже выполняется, подождите."));
@@ -331,21 +331,21 @@ namespace MonitorPresets
             EventManager.SetApplying(false);
         }
 
-        public static bool ApplyPresetInBackground(Preset p, string source, bool withIcons, Action<string> onFinished)
+        public static bool ApplySchemeInBackground(Scheme p, string source, bool withIcons, Action<string> onFinished)
         {
-            return ApplyPresetInBackground(p, source, withIcons, null, "-", onFinished);
+            return ApplySchemeInBackground(p, source, withIcons, null, "-", onFinished);
         }
 
-        public static bool ApplyPresetInBackground(Preset p, string source, bool withIcons,
+        public static bool ApplySchemeInBackground(Scheme p, string source, bool withIcons,
                                                    string iconLayout, Action<string> onFinished)
         {
-            return ApplyPresetInBackground(p, source, withIcons, iconLayout, "-", onFinished);
+            return ApplySchemeInBackground(p, source, withIcons, iconLayout, "-", onFinished);
         }
 
         // iconLayout — явная раскладка из библиотеки; загружается после пресета.
         // windowLayout — раскладка окон; "-" означает «окна не трогать».
         // Если пресета нет (p == null), применяются значки и/или окна.
-        public static bool ApplyPresetInBackground(Preset p, string source, bool withIcons,
+        public static bool ApplySchemeInBackground(Scheme p, string source, bool withIcons,
                                                    string iconLayout, string windowLayout, Action<string> onFinished)
         {
             string wl = string.IsNullOrEmpty(windowLayout) ? "-" : windowLayout;
@@ -360,10 +360,10 @@ namespace MonitorPresets
                     if (p != null)
                     {
                         // Снимок на UI-потоке: фон не должен зависеть от изменений интерфейса.
-                        var ap = new Preset
+                        // Геометрия мониторов читается SchemeLayout.Load из .cfg схемы.
+                        var ap = new Scheme
                         {
-                            name = p.name, created = p.created, extendFirst = p.extendFirst,
-                            desktopok = withIcons, iconLayout = p.iconLayout,
+                            name = p.name, created = p.created,
                             monitors = new List<MonitorRef>()
                         };
                         foreach (MonitorRef m in p.monitors)
@@ -372,7 +372,7 @@ namespace MonitorPresets
                                 name = m.name, shortId = m.shortId, monitorId = m.monitorId,
                                 summary = m.summary, enabled = m.enabled, primary = m.primary
                             });
-                        result = MonitorService.ApplyPreset(ap);
+                        result = MonitorService.ApplyScheme(ap);
                     }
                     if (!string.IsNullOrEmpty(iconLayout))
                     {
@@ -578,9 +578,9 @@ namespace MonitorPresets
                     old.Dispose();
                 }
 
-                var presets = PresetStore.LoadAll();
+                var presets = SchemeStore.LoadAll();
                 List<string> presetNames = new List<string>();
-                foreach (Preset presetItem in presets) presetNames.Add(presetItem.name);
+                foreach (Scheme presetItem in presets) presetNames.Add(presetItem.name);
                 int idx = 2;
                 trayMenu.Items.Insert(idx++, MakeLayoutSubmenu(Loc.T("Пресеты"), presetNames, ApplyPresetFromTray, Loc.T("(нет пресетов)")));
                 trayMenu.Items.Insert(idx++, MakeLayoutSubmenu(Loc.T("Значки"),
@@ -641,23 +641,22 @@ namespace MonitorPresets
             return sub;
         }
 
-        // Только значки: p == null заставляет ApplyPresetInBackground пропустить мониторы.
+        // Только значки: p == null заставляет ApplySchemeInBackground пропустить мониторы.
         void ApplyIconLayoutFromTray(string name)
         {
-            ApplyPresetInBackground(null, "tray icons", true, name,
+            ApplySchemeInBackground(null, "tray icons", true, name,
                 delegate(string result) { Log.Write("tray icons applied: " + name + " " + result); });
         }
 
         void ApplyPresetFromTray(string name)
         {
             if (trayApplying) { Log.Write("tray apply уже выполняется"); return; }
-            Preset p = PresetStore.LoadAll().Find(x => x.name == name);
+            Scheme p = SchemeStore.LoadAll().Find(x => x.name == name);
             if (p == null) return;
             trayApplying = true;
             // Как у горячих клавиш и событий: стягиваем значки из пресета
             // и явную раскладку iconLayout, если она к нему привязана.
-            string iconLayout = string.IsNullOrEmpty(p.iconLayout) ? null : p.iconLayout;
-            if (!ApplyPresetInBackground(p, "tray", true, iconLayout,
+            if (!ApplySchemeInBackground(p, "tray", true, null,
                                          delegate(string result) { trayApplying = false; }))
             {
                 trayApplying = false;

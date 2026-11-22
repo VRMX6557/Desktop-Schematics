@@ -85,6 +85,38 @@ namespace MonitorPresets
             return res;
         }
 
+        // Геометрия мониторов из сохранённых config-файлов схем — чтобы показывать
+        // отключённые мониторы, которые /stab не сообщает вовсе.
+        public static List<CfgMonitor> KnownMonitors(string preferredSchemeName = null)
+        {
+            var all = new List<CfgMonitor>();
+            var files = new List<string>();
+            string preferred = string.IsNullOrEmpty(preferredSchemeName) ? null :
+                Path.Combine(SchemeStore.Dir(), Tools.SafeName(preferredSchemeName) + ".cfg");
+            if (preferred != null && File.Exists(preferred)) files.Add(preferred);
+            if (Directory.Exists(SchemeStore.Dir()))
+                foreach (string f in Directory.GetFiles(SchemeStore.Dir(), "*.cfg")
+                        .OrderByDescending(f => File.GetLastWriteTimeUtc(f)))
+                    if (!files.Contains(f)) files.Add(f);
+            string rootCfg = Path.Combine(Tools.Root, "monitors.cfg");
+            if (File.Exists(rootCfg)) files.Add(rootCfg);
+            foreach (string f in files) PresetLayout.ParseCfgFile(f, all);
+
+            var res = new List<CfgMonitor>();
+            foreach (CfgMonitor cm in all)
+            {
+                if (cm.Name.Length == 0) continue;
+                if (res.Any(c => string.Equals(c.Name, cm.Name, StringComparison.OrdinalIgnoreCase))) continue;
+                if (cm.ShortId.Length == 0 && cm.MonitorId.Length > 0)
+                {
+                    string[] parts = cm.MonitorId.Split('\\');
+                    if (parts.Length > 1) cm.ShortId = parts[1];
+                }
+                res.Add(cm);
+            }
+            return res;
+        }
+
         public static void SaveConfig(Scheme s, IEnumerable<EditableMonitor> mons)
         {
             if (s == null) return;

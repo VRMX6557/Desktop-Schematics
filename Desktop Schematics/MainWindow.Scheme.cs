@@ -29,9 +29,9 @@ namespace MonitorPresets
 
             // /stab omits some disabled monitors completely. Add them back from the
             // saved configs, but only if Windows still knows that display name.
-            var sel = PresetList.SelectedItem as Preset;
+            var sel = PresetList.SelectedItem as Scheme;
             var physical = DisplayDevices.AllNames();
-            foreach (CfgMonitor cm in PresetLayout.KnownMonitors(sel == null ? null : sel.name))
+            foreach (CfgMonitor cm in SchemeLayout.KnownMonitors(sel == null ? null : sel.name))
             {
                 if (!physical.Contains(cm.Name)) continue;
                 if (mons.Any(m => string.Equals(m.Name, cm.Name, StringComparison.OrdinalIgnoreCase) ||
@@ -942,7 +942,7 @@ namespace MonitorPresets
             }).ToList();
         }
 
-        void SaveSchemeToPreset(Preset target, List<EditableMonitor> snapshot)
+        void SaveScheme(Scheme target, List<EditableMonitor> snapshot)
         {
             var refs = new List<MonitorRef>();
             foreach (EditableMonitor em in snapshot)
@@ -967,11 +967,11 @@ namespace MonitorPresets
             target.monitors = refs;
             try
             {
-                PresetStore.Save(target);
-                PresetLayout.SaveConfig(target, snapshot);
+                SchemeStore.Save(target);
+                SchemeLayout.SaveConfig(target, snapshot);
             }
             catch (Exception ex) { Warn("Не удалось сохранить схему: " + ex.Message); return; }
-            ShowDetails(target);
+            ShowDetails(editingPreset ?? Selected);
             PresetList.Items.Refresh();
             LogUi("Пресет «" + target.name + "» перезаписан схемой редактора.");
         }
@@ -979,14 +979,14 @@ namespace MonitorPresets
         void BtnSaveScheme_Click(object sender, RoutedEventArgs e)
         {
             if (editorMonitors.Count == 0) { Warn("Сначала нажмите «Обновить», чтобы загрузить схему."); return; }
-            Preset target = editingPreset ?? Selected;
+            Scheme target = editingPreset == null && Selected == null ? null : new Scheme { name = (editingPreset ?? Selected).name, created = (editingPreset ?? Selected).created, order = (editingPreset ?? Selected).order, monitors = (editingPreset ?? Selected).monitors };
             if (target == null) { Warn("Выберите пресет в списке, в который нужно сохранить схему."); return; }
             var confirm = System.Windows.MessageBox.Show(this,
                 "Сохранить схему в пресет «" + target.name + "»?\nРасположение мониторов не будет изменено.",
                 "Сохранение схемы", MessageBoxButton.YesNo, MessageBoxImage.Question);
             if (confirm != MessageBoxResult.Yes) return;
 
-            SaveSchemeToPreset(target, SchemeSnapshot());
+            SaveScheme(target, SchemeSnapshot());
             SchemeHint.Text = "Схема сохранена в пресет «" + target.name + "» (не применена)";
             SetStatus("Схема сохранена в пресет «" + target.name + "». Мониторы не изменены.");
         }

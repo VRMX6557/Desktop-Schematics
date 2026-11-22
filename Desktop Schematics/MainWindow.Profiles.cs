@@ -160,7 +160,8 @@ namespace MonitorPresets
             if (scheme)
             {
                 string s = ProfileStore.SchemeOf(p);
-                Preset pr = PresetStore.LoadAll().FirstOrDefault(x => x.name == s);
+                Scheme pr = SchemeStore.LoadAll().FirstOrDefault(x => x.name == s) == null ? new Scheme { name = s } : SchemeStore.LoadAll().FirstOrDefault(x => x.name == s);
+                if (pr == null) pr = new Scheme { name = s };
                 ProfilePreviewHint.Text = PreviewHelper.RenderMonitors(ProfilePreviewCanvas, pr, path,
                     true, ref profileShotImage, delegate(string key) { return (Brush)FindResource(key); });
                 ProfilePreviewHint.Visibility = Visibility.Visible;
@@ -185,8 +186,8 @@ namespace MonitorPresets
             if (p != null && PreviewSchemeCheck.IsChecked == true)
             {
                 string s = ProfileStore.SchemeOf(p);
-                Preset pr = PresetStore.LoadAll().FirstOrDefault(x => x.name == s);
-                if (pr != null) bounds = PresetLayout.Load(pr);
+                Scheme pr = SchemeStore.LoadAll().FirstOrDefault(x => x.name == s) == null ? new Scheme { name = s } : SchemeStore.LoadAll().FirstOrDefault(x => x.name == s);
+                if (pr != null) bounds = SchemeLayout.Load(pr);
             }
             PreviewHelper.OpenShot(this, path, p == null ? "" : p.name, bounds, profileViewer,
                 delegate(ShotViewer v) { profileViewer = v; });
@@ -229,7 +230,7 @@ namespace MonitorPresets
 
         void EditProfile(ProfileBinding editing)
         {
-            var schemes = PresetStore.LoadAll().Select(x => x.name).ToList();
+            var schemes = SchemeStore.LoadAll().Select(x => x.name).ToList();
             var icons = IconLayoutStore.List();
             var windows = WindowLayoutStore.List();
             var dlg = new ProfileDialog(schemes, icons, windows, editing) { Owner = this };

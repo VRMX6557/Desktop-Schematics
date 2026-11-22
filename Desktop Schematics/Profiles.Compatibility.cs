@@ -48,10 +48,10 @@ namespace MonitorPresets
             string icons = ProfileStore.IconsOf(p);
             string windows = ProfileStore.WindowsOf(p);
 
-            Preset preset = null;
+            Scheme sch = null;
             if (scheme != ProfileStore.None)
-                preset = PresetStore.LoadAll().FirstOrDefault(x => x.name == scheme);
-            List<CfgMonitor> mons = preset == null ? new List<CfgMonitor>() : PresetLayout.Load(preset);
+                sch = SchemeStore.LoadAll().FirstOrDefault(x => x.name == scheme);
+            List<CfgMonitor> mons = sch == null ? new List<CfgMonitor>() : SchemeLayout.Load(sch);
             bool hasScheme = mons.Count > 0;
 
             int sx = 0, sy = 0, sw = 0, sh = 0;

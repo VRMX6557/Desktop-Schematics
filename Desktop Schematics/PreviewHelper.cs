@@ -85,21 +85,21 @@ namespace MonitorPresets
         }
 
         // Рисует прямоугольники мониторов на canvas и возвращает текст подсказки.
-        public static string RenderMonitors(Canvas canvas, Preset preset, string shotPath, bool labels,
+        public static string RenderMonitors(Canvas canvas, Scheme scheme, string shotPath, bool labels,
             ref BitmapImage cache, Func<string, Brush> res)
         {
             canvas.Children.Clear();
-            List<CfgMonitor> items = PresetLayout.Load(preset);
+            List<CfgMonitor> items = SchemeLayout.Load(scheme);
             if (items.Count == 0)
             {
                 canvas.Children.Add(new TextBlock
                 {
-                    Text = preset == null ? "" : "Снимок конфигурации пресета отсутствует",
+                    Text = scheme == null ? "" : "Снимок конфигурации схемы отсутствует",
                     Foreground = res("FgDim"),
                     HorizontalAlignment = HorizontalAlignment.Center,
                     VerticalAlignment = VerticalAlignment.Center
                 });
-                return preset == null ? "" : "нет снимка конфигурации (.cfg)";
+                return scheme == null ? "" : "нет снимка конфигурации (.cfg)";
             }
             int on = items.Count(i => i.Enabled);
             string hint = items.Count + " " + Loc.T("мониторов, включено:") + " " + on;
@@ -112,10 +112,10 @@ namespace MonitorPresets
 
             BitmapImage shotImg = null;
             int sx = (int)minX, sy = (int)minY, sw = (int)Math.Max(1, maxX - minX), sh = (int)Math.Max(1, maxY - minY);
-            if (preset != null && !string.IsNullOrEmpty(shotPath))
+            if (scheme != null && !string.IsNullOrEmpty(shotPath))
             {
                 int mx, my, mw, mh;
-                if (DesktopCapture.LoadMeta(preset.name, out mx, out my, out mw, out mh) && mw > 0 && mh > 0)
+                if (DesktopCapture.LoadMeta(scheme.name, out mx, out my, out mw, out mh) && mw > 0 && mh > 0)
                 {
                     sx = mx;
                     sy = my;

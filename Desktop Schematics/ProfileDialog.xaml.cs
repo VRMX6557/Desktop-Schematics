@@ -26,6 +26,8 @@ namespace MonitorPresets
         public ProfileDialog(IEnumerable<string> schemes, IEnumerable<string> icons,
             IEnumerable<string> windows, ProfileBinding editing)
         {
+            // Схемы приходят из SchemeStore.LoadAll() через вызывающую вкладку.
+            System.Collections.Generic.List<Scheme> allSchemes = SchemeStore.LoadAll();
             InitializeComponent();
             Fill(SchemeList, schemes, editing == null ? ProfileStore.None : editing.scheme);
             Fill(IconsList, icons, editing == null ? ProfileStore.None : editing.icons);
