@@ -163,7 +163,7 @@ namespace MonitorPresets
                 RenderPresetPreview(null);
                 return;
             }
-            var title = new TextBlock { Text = NameMarks.PresetName(p.name), FontSize = 17, FontWeight = FontWeights.SemiBold, Margin = new Thickness(0, 0, 0, 4) };
+            var title = new TextBlock { Text = NameMarks.SchemeName(p.name), FontSize = 17, FontWeight = FontWeights.SemiBold, Margin = new Thickness(0, 0, 0, 4) };
             var sub = new TextBlock { Text = Loc.T("создан: ") + (p.created.Length > 0 ? p.created : "—"), Foreground = (Brush)FindResource("FgDim"), FontSize = 11, Margin = new Thickness(0, 0, 0, 10) };
             DetailsPanel.Children.Add(title);
             DetailsPanel.Children.Add(sub);
@@ -199,217 +199,24 @@ namespace MonitorPresets
             RenderPresetPreview(Selected);
         }
 
-        static Brush BuildMonitorBrush(CfgMonitor cm, BitmapImage shot, int sx, int sy, int sw, int sh)
-        {
-            // Выключенные мониторы заливаются непрозрачным цветом — снимок сквозь них не просвечивает.
-            if (shot == null || !cm.Enabled)
-                return new SolidColorBrush(cm.Enabled
-                    ? Color.FromArgb(0xB3, 0x3E, 0x3E, 0x42)
-                    : Color.FromArgb(0xFF, 0x2A, 0x2A, 0x2E));
-            double vx = (cm.PosX - sx) / (double)sw;
-            double vy = (cm.PosY - sy) / (double)sh;
-            double vw = cm.Width / (double)sw;
-            double vh = cm.Height / (double)sh;
-            vx = Math.Max(0, Math.Min(1, vx)); vy = Math.Max(0, Math.Min(1, vy));
-            // Обрезаем область по границам снимка: иначе WPF рисует прозрачную зону,
-            // и она выглядит серой полосой (монитор выходит за виртуальный экран).
-            vw = Math.Max(0, Math.Min(1 - vx, vw));
-            vh = Math.Max(0, Math.Min(1 - vy, vh));
-            if (vw <= 0 || vh <= 0)
-                return new SolidColorBrush(Color.FromArgb(0xB3, 0x3E, 0x3E, 0x42));
-            return new ImageBrush
-            {
-                ImageSource = shot,
-                Stretch = Stretch.Fill,
-                ViewboxUnits = BrushMappingMode.RelativeToBoundingBox,
-                Viewbox = new Rect(vx, vy, vw, vh)
-            };
-        }
-
         void RenderPresetPreview(Preset p)
         {
-            PreviewCanvas.Children.Clear();
-            LoadPreviewShot(p);
-            List<CfgMonitor> items = PresetLayout.Load(p);
-            if (items.Count == 0)
-            {
-                PreviewHint.Text = p == null ? "" : "нет снимка конфигурации (.cfg)";
-                PreviewCanvas.Children.Add(new TextBlock
-                {
-                    Text = p == null ? "" : "Снимок конфигурации пресета отсутствует",
-                    Foreground = (Brush)FindResource("FgDim"),
-                    HorizontalAlignment = HorizontalAlignment.Center,
-                    VerticalAlignment = VerticalAlignment.Center
-                });
-                return;
-            }
-            int on = items.Count(i => i.Enabled);
-            PreviewHint.Text = items.Count + " " + Loc.T("мониторов, включено:") + " " + on;
-
-            double cw = PreviewCanvas.ActualWidth > 10 ? PreviewCanvas.ActualWidth : 520;
-            double ch = PreviewCanvas.ActualHeight > 10 ? PreviewCanvas.ActualHeight : 180;
-            double minX = items.Min(i => i.PosX), minY = items.Min(i => i.PosY);
-            double maxX = items.Max(i => i.PosX + i.Width), maxY = items.Max(i => i.PosY + i.Height);
-            double scale = Math.Min((cw - 30) / Math.Max(1, maxX - minX), (ch - 30) / Math.Max(1, maxY - minY));
-
-            // Load the saved desktop screenshot once and crop a region per monitor.
-            BitmapImage shotImg = null;
-            int sx = (int)minX, sy = (int)minY, sw = (int)Math.Max(1, maxX - minX), sh = (int)Math.Max(1, maxY - minY);
-            if (p != null && !string.IsNullOrEmpty(currentShotPath) && File.Exists(currentShotPath))
-            {
-                int mx, my, mw, mh;
-                if (DesktopCapture.LoadMeta(p.name, out mx, out my, out mw, out mh) && mw > 0 && mh > 0)
-                {
-                    sx = mx; sy = my; sw = mw; sh = mh;
-                }
-                // Уже загружен и заморожен в LoadPreviewShot — не декодируем второй раз.
-                shotImg = currentShotImage;
-            }
-
-            foreach (CfgMonitor cm in items)
-            {
-                double bw = Math.Max(24, cm.Width * scale), bh = Math.Max(20, cm.Height * scale);
-                var box = new Border
-                {
-                    Width = bw,
-                    Height = bh,
-                    CornerRadius = new CornerRadius(4),
-                    Background = BuildMonitorBrush(cm, shotImg, sx, sy, sw, sh),
-                    BorderBrush = (Brush)FindResource(!cm.Enabled ? "FgDim"
-                        : cm.Primary ? "PrimaryCol" : "BorderCol"),
-                    BorderThickness = new Thickness(cm.Enabled && cm.Primary ? 2 : 1)
-                };
-                var sp = new StackPanel { VerticalAlignment = VerticalAlignment.Center, HorizontalAlignment = HorizontalAlignment.Center };
-                sp.Children.Add(new TextBlock
-                {
-                    Text = cm.Label + (cm.Primary ? "  ★" : ""),
-                    FontWeight = FontWeights.SemiBold,
-                    TextAlignment = TextAlignment.Center,
-                    TextWrapping = TextWrapping.Wrap,
-                    MaxWidth = Math.Max(24, bw - 6)
-                });
-                sp.Children.Add(new TextBlock
-                {
-                    Text = cm.Width + "×" + cm.Height,
-                    Foreground = (Brush)FindResource("FgDim"),
-                    FontSize = 10,
-                    HorizontalAlignment = HorizontalAlignment.Center
-                });
-                sp.Children.Add(new TextBlock
-                {
-                    Text = cm.PosX + ", " + cm.PosY,
-                    Foreground = (Brush)FindResource("Accent"),
-                    FontSize = 10,
-                    HorizontalAlignment = HorizontalAlignment.Center
-                });
-                if (!cm.Enabled) sp.Children.Add(new TextBlock
-                {
-                    Text = "ВЫКЛЮЧЕН",
-                    Foreground = (Brush)FindResource("FgDim"),
-                    FontSize = 10,
-                    HorizontalAlignment = HorizontalAlignment.Center
-                });
-                // Подписи можно отключить — тогда снимок виден целиком, без затемнения.
-                // В обычном режиме подложка легкая, а текст читается за счёт тени.
-                if (shotImg == null || PreviewLabels)
-                {
-                    byte scrimAlpha = shotImg == null ? (byte)0xB3
-                                    : (cm.Enabled ? (byte)0x2E : (byte)0x00);
-                    if (shotImg != null)
-                    {
-                        foreach (UIElement el in sp.Children)
-                        {
-                            TextBlock tb = el as TextBlock;
-                            if (tb != null)
-                                tb.Effect = new DropShadowEffect
-                                {
-                                    Color = Colors.Black,
-                                    ShadowDepth = 1,
-                                    BlurRadius = 2,
-                                    Opacity = 0.95,
-                                    Direction = 90
-                                };
-                        }
-                    }
-                    box.Child = new Border
-                    {
-                        Background = new SolidColorBrush(Color.FromArgb(scrimAlpha, 0x00, 0x00, 0x00)),
-                        CornerRadius = new CornerRadius(2),
-                        Padding = new Thickness(3, 2, 3, 2),
-                        Child = sp
-                    };
-                }
-                Canvas.SetLeft(box, (cm.PosX - minX) * scale + 15);
-                Canvas.SetTop(box, (cm.PosY - minY) * scale + 15);
-                PreviewCanvas.Children.Add(box);
-            }
-        }
-
-        void LoadPreviewShot(Preset p)
-        {
-            if (p == null)
-            {
-                currentShotPath = null;
-                currentShotPreset = null;
-                currentShotImage = null;
-                return;
-            }
-            string path = DesktopCapture.PathOf(p.name);
-            if (!File.Exists(path))
-            {
-                currentShotPath = null;
-                currentShotPreset = null;
-                currentShotImage = null;
-                return;
-            }
-            // Превью перерисовывается на каждом SizeChanged — не открываем и не
-            // декодируем один и тот же файл заново. Инвалидация — в BtnIconsSave_Click
-            // после перезаписи снимка.
-            if (currentShotImage != null &&
-                string.Equals(currentShotPath, path, StringComparison.OrdinalIgnoreCase) &&
-                currentShotPreset != null &&
-                string.Equals(currentShotPreset.name, p.name, StringComparison.OrdinalIgnoreCase))
-            {
-                currentShotPreset = p;
-                return;
-            }
-            try
-            {
-                BitmapImage img;
-                using (var fs = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.Read))
-                {
-                    img = new BitmapImage();
-                    img.BeginInit();
-                    img.CacheOption = BitmapCacheOption.OnLoad;
-                    img.StreamSource = fs;
-                    img.EndInit();
-                }
-                img.Freeze();
-                currentShotImage = img;
-                currentShotPath = path;
-                currentShotPreset = p;
-            }
-            catch (Exception ex) { LogUi("Не удалось загрузить снимок стола: " + ex.ToString()); }
+            if (PreviewCanvas == null) return;
+            string path = p == null ? null : DesktopCapture.PathOf(p.name);
+            PreviewHint.Text = PreviewHelper.RenderMonitors(PreviewCanvas, p, path, PreviewLabels,
+                ref currentShotImage, delegate(string key) { return (Brush)FindResource(key); });
+            currentShotPath = string.IsNullOrEmpty(path) || !File.Exists(path) ? null : path;
+            currentShotPreset = currentShotPath == null ? null : p;
         }
 
         void PreviewShot_Click(object sender, RoutedEventArgs e)
         {
-            if (string.IsNullOrEmpty(currentShotPath) || !File.Exists(currentShotPath)) return;
-            if (shotViewer != null && shotViewer.IsLoaded)
-            {
-                shotViewer.Activate();
-                return;
-            }
+            if (string.IsNullOrEmpty(currentShotPath)) return;
             string name = currentShotPreset != null ? currentShotPreset.name : "Пресет";
-            try
-            {
-                List<CfgMonitor> bounds = currentShotPreset == null
-                    ? new List<CfgMonitor>() : PresetLayout.Load(currentShotPreset);
-                shotViewer = new ShotViewer(currentShotPath, name, bounds) { Owner = this };
-                shotViewer.Closed += delegate { shotViewer = null; };
-                shotViewer.Show();
-            }
-            catch (Exception ex) { LogUi("Не удалось открыть снимок стола: " + ex.Message); }
+            List<CfgMonitor> bounds = currentShotPreset == null
+                ? new List<CfgMonitor>() : PresetLayout.Load(currentShotPreset);
+            PreviewHelper.OpenShot(this, currentShotPath, name, bounds, shotViewer,
+                delegate(ShotViewer v) { shotViewer = v; });
         }
 
         void BtnViewScheme_Click(object sender, RoutedEventArgs e)
@@ -475,7 +282,7 @@ namespace MonitorPresets
                 : "Схема пресета «" + p.name + "» (не применена)");
             suppressNextSchemeAutoRefresh = true;
             showingPresetScheme = true;
-            MainTabs.SelectedIndex = 1;
+            MainTabs.SelectedIndex = 2;
             SetStatus(edit
                 ? "Редактируется пресет «" + p.name + "». «Сохранить» меняет файл пресета; «Применить» — только мониторы."
                 : "Просмотр схемы пресета «" + p.name + "». Текущие мониторы не изменены.");
@@ -497,7 +304,7 @@ namespace MonitorPresets
             Preset p = Selected;
             if (p == null) { Warn("Выберите пресет."); return; }
             var dlg = new RenameDialog(p.name, presets.Where(x => x != p).Select(x => x.name),
-                prefix: NameMarks.Preset) { Owner = this };
+                prefix: NameMarks.Scheme) { Owner = this };
             if (dlg.ShowDialog() != true) return;
             try
             {

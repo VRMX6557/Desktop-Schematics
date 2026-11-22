@@ -22,7 +22,7 @@ Check ($xamlCs.Contains('bool showingPresetScheme;')) 'persistent.field'
 $tabBody = MethodBody $scheme 'MainTabs_SelectionChanged'
 Check ($tabBody.Contains('if (showingPresetScheme)') -and $tabBody.Contains('RenderScheme();') -and $tabBody.Contains('BuildEditorPanel();')) 'persistent.skipAutoRefreshOnReturn'
 Check (-not ($tabBody -match 'showingPresetScheme\s*=\s*false;')) 'persistent.keepOnLeaving'
-Check ($tabBody.Contains('if (MainTabs.SelectedIndex != 1)') -and $tabBody.Contains('suppressNextSchemeAutoRefresh = false;')) 'suppression.clearOnLeaving'
+Check ($tabBody.Contains('if (MainTabs.SelectedIndex != 2)') -and $tabBody.Contains('suppressNextSchemeAutoRefresh = false;')) 'suppression.clearOnLeaving'
 Check ($tabBody.Contains('if (suppressNextSchemeAutoRefresh)') -and $tabBody.Contains('suppressNextSchemeAutoRefresh = false;')) 'suppression.oneShotConsumed'
 $resetAt = $tabBody.IndexOf('suppressNextSchemeAutoRefresh = false;')
 $returnAt = $tabBody.IndexOf('return;', $resetAt)
@@ -34,7 +34,7 @@ Check ($refreshBody.Contains('showingPresetScheme = false;')) 'persistent.manual
 $openBody = MethodBody $presets 'OpenPresetScheme'
 Check ($openBody.Contains('suppressNextSchemeAutoRefresh = true;')) 'suppression.setBeforeTabSwitch'
 Check ($openBody.Contains('showingPresetScheme = true;')) 'persistent.setWhenLoadingPreset'
-Check ($openBody.Contains('MainTabs.SelectedIndex = 1;')) 'suppression.tabSwitchKept'
+Check ($openBody.Contains('MainTabs.SelectedIndex = 2;')) 'suppression.tabSwitchKept'
 Check (-not ($openBody -match 'suppressNextSchemeAutoRefresh\s*=\s*false;')) 'suppression.noImmediateReset'
 Check (-not $all.Contains('DIAG ')) 'diagnostics.removed'
 

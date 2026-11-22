@@ -63,7 +63,8 @@ namespace MonitorPresets
         void MainTabs_SelectionChanged(object sender, SelectionChangedEventArgs e)
         {
             if (MainTabs == null) return;
-            if (MainTabs.SelectedIndex != 1)
+            if (MainTabs.SelectedIndex == 1) RefreshProfiles();
+            if (MainTabs.SelectedIndex != 2)
             {
                 suppressNextSchemeAutoRefresh = false;
                 return;

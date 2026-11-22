@@ -132,6 +132,8 @@ namespace MonitorPresets
             catch (Exception ex) { Log.Write("icon library refresh error: " + ex); }
             try { RefreshWindowLibrary(); }
             catch (Exception ex) { Log.Write("window library refresh error: " + ex); }
+            try { RefreshProfiles(); }
+            catch (Exception ex) { Log.Write("profiles refresh error: " + ex); }
             try { RefreshHotkeys(); }
             catch (Exception ex) { Log.Write("hotkeys refresh error: " + ex); }
             try { RefreshEvents(); }
@@ -241,40 +243,22 @@ namespace MonitorPresets
             if (IconPreviewImage == null) return;
             string name = SelectedPresetName;
             Preset p = presets.FirstOrDefault(x => x.name == name);
-            if (p == null)
-            {
-                IconPreviewImage.Source = null;
-                IconPreviewHint.Visibility = Visibility.Visible;
-                return;
-            }
-            LoadPreviewShot(p);
-            if (currentShotImage == null)
-            {
-                IconPreviewImage.Source = null;
-                IconPreviewHint.Visibility = Visibility.Visible;
-                return;
-            }
-            IconPreviewHint.Visibility = Visibility.Collapsed;
-            IconPreviewImage.Source = currentShotImage;
+            string path = p == null ? null : DesktopCapture.PathOf(p.name);
+            BitmapImage img = PreviewHelper.LoadShot(path, ref currentShotImage);
+            currentShotPath = img == null ? null : path;
+            currentShotPreset = img == null ? null : p;
+            IconPreviewImage.Source = img;
+            IconPreviewHint.Visibility = img == null ? Visibility.Visible : Visibility.Collapsed;
         }
 
         void IconPreview_Click(object sender, MouseButtonEventArgs e)
         {
             if (string.IsNullOrEmpty(currentShotPath)) return;
-            try
-            {
-                string name = SelectedPresetName;
-                Preset p = presets.FirstOrDefault(x => x.name == name);
-                var bounds = p == null ? new List<CfgMonitor>() : PresetLayout.Load(p);
-                if (shotViewer != null && shotViewer.IsLoaded)
-                {
-                    shotViewer.Close();
-                    shotViewer = null;
-                }
-                shotViewer = new ShotViewer(currentShotPath, name ?? "Снимок", bounds) { Owner = this };
-                shotViewer.Show();
-            }
-            catch (Exception ex) { Warn("Ошибка открытия снимка: " + ex.Message); }
+            string name = SelectedPresetName;
+            Preset p = presets.FirstOrDefault(x => x.name == name);
+            var bounds = p == null ? new List<CfgMonitor>() : PresetLayout.Load(p);
+            PreviewHelper.OpenShot(this, currentShotPath, name ?? "Снимок", bounds, shotViewer,
+                delegate(ShotViewer v) { shotViewer = v; });
         }
 
         // ======================= scheme editor =======================

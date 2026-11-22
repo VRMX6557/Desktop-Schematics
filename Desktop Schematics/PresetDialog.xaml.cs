@@ -33,14 +33,14 @@ namespace MonitorPresets
 
             if (editing != null)
             {
-                this.Title = Loc.T("Изменить пресет: ") + NameMarks.PresetName(editing.name);
-                NameBox.Text = NameMarks.PresetName(editing.name);
+                this.Title = Loc.T("Изменить пресет: ") + NameMarks.SchemeName(editing.name);
+                NameBox.Text = NameMarks.SchemeName(editing.name);
                 ExtendFirstBox.IsChecked = editing.extendFirst;
                 DesktopOkBox.IsChecked = editing.desktopok;
             }
             else
             {
-                NameBox.Text = NameMarks.Preset;
+                NameBox.Text = NameMarks.Scheme;
             }
             BuildRows();
             Loaded += delegate { NameBox.Focus(); NameBox.SelectAll(); };
@@ -137,7 +137,7 @@ namespace MonitorPresets
 
         void BtnSave_Click(object sender, RoutedEventArgs e)
         {
-            string name = NameMarks.Strip(NameMarks.Preset, (NameBox.Text ?? "").Trim());
+            string name = NameMarks.Strip(NameMarks.Scheme, (NameBox.Text ?? "").Trim());
             if (name.Length == 0) { Warn("Введите название пресета."); return; }
             if (name.IndexOfAny(System.IO.Path.GetInvalidFileNameChars()) >= 0)
             { Warn("Название содержит недопустимые для имени файла символы."); return; }

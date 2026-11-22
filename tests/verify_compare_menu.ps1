@@ -21,7 +21,7 @@ $sWindows=U @(0x041E,0x043A,0x043D,0x0430)
 
 # Task 1: model, marks and the Windows group
 Check ($sv.Contains('public string DisplayName')) 'compare.displayNameProp'
-Check ($sv.Contains('NameMarks.PresetName(')) 'compare.markPreset'
+Check ($sv.Contains('NameMarks.SchemeName(')) 'compare.markPreset'
 Check ($sv.Contains('NameMarks.IconName(')) 'compare.markIcon'
 Check ($sv.Contains('NameMarks.WindowName(')) 'compare.markWindow'
 Check ($sv.Contains('BuildCompareGroup(Loc.T("' + $sWindows + '"), WindowShots())')) 'compare.groupWindows'

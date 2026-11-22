@@ -38,7 +38,7 @@ namespace MonitorPresets
 
             AddChoice(PresetCombo, EventStore.None, EventStore.None, true);
             foreach (string name in presetNames)
-                AddChoice(PresetCombo, NameMarks.PresetName(name), name, false);
+                AddChoice(PresetCombo, NameMarks.SchemeName(name), name, false);
 
             AddChoice(IconCombo, EventStore.None, EventStore.None, true);
             AddChoice(IconCombo, Loc.T("Из пресета"), EventStore.FromPreset, false);

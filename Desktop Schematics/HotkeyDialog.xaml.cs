@@ -100,7 +100,7 @@ namespace MonitorPresets
             loading = true;
             AddChoice(PresetCombo, HotkeyStore.None, HotkeyStore.None, true, false);
             foreach (string name in presetNames)
-                AddChoice(PresetCombo, NameMarks.PresetName(name), name, false, false);
+                AddChoice(PresetCombo, NameMarks.SchemeName(name), name, false, false);
 
             AddChoice(IconCombo, HotkeyStore.None, HotkeyStore.None, true, false);
             AddChoice(IconCombo, Loc.T("Из пресета"), HotkeyStore.FromPreset, false, true);

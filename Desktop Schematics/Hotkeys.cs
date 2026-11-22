@@ -37,7 +37,7 @@ namespace MonitorPresets
                 var parts = new List<string>();
                 string preset = HotkeyStore.PresetOf(this);
                 string icons = HotkeyStore.IconOf(this);
-                if (preset != HotkeyStore.None) parts.Add(NameMarks.PresetName(preset));
+                if (preset != HotkeyStore.None) parts.Add(NameMarks.SchemeName(preset));
                 if (icons != HotkeyStore.None)
                     parts.Add(NameMarks.IconName(icons == HotkeyStore.FromPreset ? Loc.T("Из пресета") : icons));
                 string windows = HotkeyStore.WindowOf(this);

@@ -306,6 +306,81 @@
                 </Grid>
             </TabItem>
 
+            <!-- ================= Профили ================= -->
+            <TabItem Header="Профили">
+                <Grid Margin="10">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="300"/>
+                        <ColumnDefinition Width="*"/>
+                    </Grid.ColumnDefinitions>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="*"/>
+                        <RowDefinition Height="Auto"/>
+                    </Grid.RowDefinitions>
+
+                    <StackPanel Grid.Row="0" Orientation="Horizontal" Margin="0,0,0,8">
+                        <Button x:Name="BtnProfileNew" Content="Создать" Click="BtnProfileNew_Click" Margin="0,0,6,0"/>
+                        <Button x:Name="BtnProfileEdit" Content="Изменить" Click="BtnProfileEdit_Click" Margin="0,0,6,0"/>
+                        <Button x:Name="BtnProfileDuplicate" Content="Дублировать" Click="BtnProfileDuplicate_Click" Margin="0,0,6,0"/>
+                        <Button x:Name="BtnProfileDelete" Content="Удалить" Click="BtnProfileDelete_Click"/>
+                    </StackPanel>
+
+                    <ListBox x:Name="ProfilesList" Grid.Row="1" Margin="0,0,10,0"
+                             SelectionChanged="ProfilesList_SelectionChanged">
+                        <ListBox.ItemTemplate>
+                            <DataTemplate>
+                                <StackPanel Margin="4">
+                                    <TextBlock Text="{Binding DisplayName}" FontWeight="SemiBold"/>
+                                    <TextBlock Text="{Binding Info}" Foreground="{StaticResource FgDim}"
+                                               FontSize="11" TextWrapping="Wrap"/>
+                                </StackPanel>
+                            </DataTemplate>
+                        </ListBox.ItemTemplate>
+                    </ListBox>
+
+                    <StackPanel Grid.Row="2" Orientation="Horizontal" Margin="0,8,10,0">
+                        <CheckBox x:Name="ApplySchemeCheck" Content="Схема" Margin="0,0,10,0"
+                                  Checked="ProfileApplyFlag_Changed" Unchecked="ProfileApplyFlag_Changed"/>
+                        <CheckBox x:Name="ApplyIconsCheck" Content="Значки" Margin="0,0,10,0"
+                                  Checked="ProfileApplyFlag_Changed" Unchecked="ProfileApplyFlag_Changed"/>
+                        <CheckBox x:Name="ApplyWindowsCheck" Content="Окна" Margin="0,0,10,0"
+                                  Checked="ProfileApplyFlag_Changed" Unchecked="ProfileApplyFlag_Changed"/>
+                        <Button x:Name="BtnProfileApply" Content="Применить" Click="BtnProfileApply_Click"/>
+                    </StackPanel>
+
+                    <Grid Grid.Column="1" Grid.RowSpan="3">
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="*"/>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
+                        </Grid.RowDefinitions>
+                        <Border BorderBrush="{StaticResource BorderCol}" BorderThickness="1"
+                                CornerRadius="3" Background="{StaticResource PanelBg}">
+                            <Grid>
+                                <Canvas x:Name="ProfilePreviewCanvas" MouseLeftButtonUp="ProfilePreview_Click"/>
+                                <Image x:Name="ProfilePreviewImage" Stretch="Uniform" Margin="8"/>
+                                <Border VerticalAlignment="Bottom" HorizontalAlignment="Left"
+                                        Margin="8" Padding="6,3" Background="#99000000"
+                                        CornerRadius="2" IsHitTestVisible="False">
+                                    <TextBlock x:Name="ProfilePreviewHint" Foreground="White" FontSize="11"/>
+                                </Border>
+                            </Grid>
+                        </Border>
+                        <StackPanel Grid.Row="1" Orientation="Horizontal" Margin="0,8,0,4">
+                            <CheckBox x:Name="PreviewSchemeCheck" Content="Схема" IsChecked="True"
+                                      Margin="0,0,12,0" Checked="ProfilePreviewOnly_Changed"/>
+                            <CheckBox x:Name="PreviewIconsCheck" Content="Значки" Margin="0,0,12,0"
+                                      Checked="ProfilePreviewOnly_Changed"/>
+                            <CheckBox x:Name="PreviewWindowsCheck" Content="Окна"
+                                      Checked="ProfilePreviewOnly_Changed"/>
+                        </StackPanel>
+                        <TextBlock x:Name="ProfilePreviewCaption" Grid.Row="2"
+                                   Foreground="{StaticResource FgDim}" TextWrapping="Wrap"/>
+                    </Grid>
+                </Grid>
+            </TabItem>
+
             <!-- ================= Схема (редактор расположения) ================= -->
             <TabItem Header="Схема">
                 <Grid Margin="10">

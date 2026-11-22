@@ -64,10 +64,10 @@ foreach ($m in [regex]::Matches($proj, '<Compile Include="([^"]+)"')) { $all += 
 $expected = @(
  'App.xaml.cs','MainWindow.xaml.cs','MainWindow.Converters.cs','MainWindow.Presets.cs',
  'MainWindow.Hotkeys.cs','MainWindow.Events.cs','MainWindow.Icons.cs',
- 'MainWindow.Windows.cs','MainWindow.Settings.cs','MainWindow.Scheme.cs','MainWindow.Backup.cs',
+ 'MainWindow.Windows.cs','MainWindow.Settings.cs','MainWindow.Scheme.cs','MainWindow.Backup.cs','MainWindow.Profiles.cs',
  'PresetDialog.xaml.cs','HotkeyDialog.xaml.cs',
- 'EventDialog.xaml.cs','WindowPickerDialog.xaml.cs','Services.cs','Services.Capture.cs','Services.Windows.cs','Services.Monitors.cs',
- 'Services.Store.cs','Services.Backup.cs','Services.Voice.cs','Events.cs','Voice.cs','EventTriggers.cs','EventTriggers.Schedule.cs',
+ 'EventDialog.xaml.cs','WindowPickerDialog.xaml.cs','ProfileDialog.xaml.cs','Services.cs','Services.Capture.cs','Services.Windows.cs','Services.Monitors.cs',
+ 'Services.Store.cs','Profiles.cs','PreviewHelper.cs','Profiles.Compatibility.cs','Services.Backup.cs','Services.Voice.cs','Events.cs','Voice.cs','EventTriggers.cs','EventTriggers.Schedule.cs',
  'EventTriggers.Idle.cs','EventTriggers.Power.cs','EventTriggers.Monitor.cs',
  'EventTriggers.Foreground.cs','EventTriggers.Process.cs','EventTriggers.Voice.cs','Settings.cs','AssemblyInfo.cs','Hotkeys.cs',
  'HotkeyManager.cs','RenameDialog.cs','ShotViewer.cs','ShotViewer.Compare.cs','ShotViewer.Bounds.cs','ImportDialog.cs','TrayColors.cs'

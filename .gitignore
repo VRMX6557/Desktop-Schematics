@@ -21,6 +21,7 @@ graphify-out/cache/
 /app.settings.json
 /app.events.json
 /app.ui.settings.json
+/app.profiles.json
 /presets.settings.json
 /icon2.png
 

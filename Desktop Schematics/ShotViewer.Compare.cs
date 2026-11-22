@@ -85,7 +85,7 @@ namespace MonitorPresets
                     if (File.Exists(path))
                         res.Add(new CompareShot(p.name, path)
                         {
-                            DisplayName = NameMarks.PresetName(p.name)
+                            DisplayName = NameMarks.SchemeName(p.name)
                         });
                 }
             }

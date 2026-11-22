@@ -227,55 +227,19 @@ namespace MonitorPresets
             if (WindowPreviewImage == null) return;
             string name = SelectedWindow;
             string path = string.IsNullOrEmpty(name) ? null : WindowLayoutStore.ShotPathOf(name);
-            if (string.IsNullOrEmpty(path) || !File.Exists(path))
-            {
-                WindowPreviewImage.Source = null;
-                WindowPreviewHint.Text = Loc.T("Снимок раскладки не найден");
-                WindowPreviewHint.Visibility = Visibility.Visible;
-                currentWindowShotPath = null;
-                currentWindowShotImage = null;
-                return;
-            }
-            if (currentWindowShotImage != null &&
-                string.Equals(currentWindowShotPath, path, StringComparison.OrdinalIgnoreCase) &&
-                string.Equals(currentWindowShotName, name, StringComparison.OrdinalIgnoreCase))
-            {
-                WindowPreviewImage.Source = currentWindowShotImage;
-                WindowPreviewHint.Visibility = Visibility.Collapsed;
-                return;
-            }
-            try
-            {
-                BitmapImage img;
-                using (var fs = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.Read))
-                {
-                    img = new BitmapImage();
-                    img.BeginInit();
-                    img.CacheOption = BitmapCacheOption.OnLoad;
-                    img.StreamSource = fs;
-                    img.EndInit();
-                }
-                img.Freeze();
-                currentWindowShotImage = img;
-                currentWindowShotPath = path;
-                currentWindowShotName = name;
-                WindowPreviewImage.Source = img;
-                WindowPreviewHint.Visibility = Visibility.Collapsed;
-            }
-            catch (Exception ex) { Log.Write("window layout preview: " + ex.Message); }
+            BitmapImage img = PreviewHelper.LoadShot(path, ref currentWindowShotImage);
+            currentWindowShotPath = img == null ? null : path;
+            currentWindowShotName = img == null ? null : name;
+            WindowPreviewImage.Source = img;
+            WindowPreviewHint.Text = Loc.T("Снимок раскладки не найден");
+            WindowPreviewHint.Visibility = img == null ? Visibility.Visible : Visibility.Collapsed;
         }
 
         void WindowPreview_Click(object sender, MouseButtonEventArgs e)
         {
-            if (string.IsNullOrEmpty(currentWindowShotPath) || !File.Exists(currentWindowShotPath)) return;
-            if (shotViewer != null && shotViewer.IsLoaded) shotViewer.Close();
-            try
-            {
-                shotViewer = new ShotViewer(currentWindowShotPath, currentWindowShotName ?? Loc.T("Окна"),
-                    new List<CfgMonitor>()) { Owner = this };
-                shotViewer.Show();
-            }
-            catch (Exception ex) { Warn(Loc.T("Ошибка открытия снимка: ") + ex.Message); }
+            if (string.IsNullOrEmpty(currentWindowShotPath)) return;
+            PreviewHelper.OpenShot(this, currentWindowShotPath, currentWindowShotName ?? Loc.T("Окна"),
+                new List<CfgMonitor>(), shotViewer, delegate(ShotViewer v) { shotViewer = v; });
         }
     }
 }

@@ -39,7 +39,7 @@ Check ($cond.Contains('return raw')) 'card.badParamRaw'
 $desc = [regex]::Match($src, '(?s)public string Description.*?\n\s*\}').Value
 $iParam  = $desc.IndexOf('ConditionText(type, param)')
 $iDelay  = $desc.IndexOf('parts.Add(delay')
-$iPreset = $desc.IndexOf('parts.Add(NameMarks.PresetName')
+$iPreset = $desc.IndexOf('parts.Add(NameMarks.SchemeName')
 $iIcon   = $desc.IndexOf('parts.Add(NameMarks.IconName')
 Check (($iParam -ge 0) -and ($iParam -lt $iDelay) -and ($iDelay -lt $iPreset) -and ($iPreset -lt $iIcon)) 'card.orderKept'
 

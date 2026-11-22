@@ -155,7 +155,7 @@ namespace MonitorPresets
         // В списке имена показываются с меткой, а в файлах лежат без неё.
         string SelectedPresetName
         {
-            get { return NameMarks.Strip(NameMarks.Preset, IconPresetPicker.SelectedItem as string); }
+            get { return NameMarks.Strip(NameMarks.Scheme, IconPresetPicker.SelectedItem as string); }
         }
 
         void RefreshIconLibrary()
@@ -168,9 +168,9 @@ namespace MonitorPresets
             else ShowIconDetails(null);
 
             string cur = SelectedPresetName;
-            IconPresetPicker.ItemsSource = presets.Select(p => NameMarks.PresetName(p.name)).ToList();
-            if (cur != null && IconPresetPicker.Items.Contains(NameMarks.PresetName(cur)))
-                IconPresetPicker.SelectedItem = NameMarks.PresetName(cur);
+            IconPresetPicker.ItemsSource = presets.Select(p => NameMarks.SchemeName(p.name)).ToList();
+            if (cur != null && IconPresetPicker.Items.Contains(NameMarks.SchemeName(cur)))
+                IconPresetPicker.SelectedItem = NameMarks.SchemeName(cur);
             else if (presets.Count > 0) IconPresetPicker.SelectedIndex = 0;
         }
 

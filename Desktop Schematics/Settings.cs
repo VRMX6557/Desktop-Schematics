@@ -203,11 +203,13 @@ namespace MonitorPresets
 
     // Минимальный словарь интерфейса. Логи и имена файлов остаются на русском —
     // это диагностика и совместимость с уже сохранёнными пресетами.
-    // Метки в интерфейсе: пресет и раскладка значков могут называться одинаково,
-    // поэтому их имена показываются с разными символами. В файлы метки не пишутся.
+    // Метки в интерфейсе: профиль, схема мониторов, значки и окна могут
+    // называться одинаково, поэтому имена показываются разными символами.
+    // В файлы метки не пишутся.
     public static class NameMarks
     {
-        public const string Preset = "\u25A3 ";
+        public const string Profile = "\u25A3 ";
+        public const string Scheme = "\u25A4 ";
         public const string Icon = "\u25C6 ";
         public const string Window = "\u25E7 ";
 
@@ -224,7 +226,9 @@ namespace MonitorPresets
             return text.StartsWith(mark, StringComparison.Ordinal) ? text.Substring(mark.Length) : text;
         }
 
-        public static string PresetName(string name) { return With(Preset, name); }
+        public static string ProfileName(string name) { return With(Profile, name); }
+        public static string SchemeName(string name) { return With(Scheme, name); }
+        public static string PresetName(string name) { return SchemeName(name); }
         public static string IconName(string name) { return With(Icon, name); }
 
         public static string WindowName(string name)

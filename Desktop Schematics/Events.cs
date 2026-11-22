@@ -54,7 +54,7 @@ namespace MonitorPresets
                 if (type != "schedule" && delay > 0) parts.Add(delay + Loc.T(" сек"));
                 string preset = EventStore.PresetOf(this);
                 string icons = EventStore.IconOf(this);
-                if (preset != EventStore.None) parts.Add(NameMarks.PresetName(preset));
+                if (preset != EventStore.None) parts.Add(NameMarks.SchemeName(preset));
                 if (icons != EventStore.None)
                     parts.Add(NameMarks.IconName(icons == EventStore.FromPreset ? Loc.T("Из пресета") : icons));
                 string windows = EventStore.WindowOf(this);

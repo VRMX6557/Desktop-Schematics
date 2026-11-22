@@ -333,7 +333,7 @@ namespace MonitorPresets
                 return NameMarks.IconName(name);
             if (string.Equals(category, Loc.T("Окна"), StringComparison.OrdinalIgnoreCase))
                 return NameMarks.WindowName(name);
-            return NameMarks.PresetName(name);
+            return NameMarks.SchemeName(name);
         }
 
         // Дата последнего изменения пресета, раскладки значков или окон.

@@ -685,7 +685,7 @@ namespace MonitorPresets
         [ScriptIgnore]
         public string DisplayName
         {
-            get { return NameMarks.PresetName(name); }
+            get { return NameMarks.SchemeName(name); }
         }
 
         public Preset()

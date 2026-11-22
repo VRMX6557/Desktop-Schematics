@@ -73,6 +73,10 @@
       <Generator>MSBuild:Compile</Generator>
       <SubType>Designer</SubType>
     </Page>
+    <Page Include="ProfileDialog.xaml">
+      <Generator>MSBuild:Compile</Generator>
+      <SubType>Designer</SubType>
+    </Page>
     <Compile Include="App.xaml.cs">
       <DependentUpon>App.xaml</DependentUpon>
       <SubType>Code</SubType>
@@ -90,6 +94,7 @@
     <Compile Include="MainWindow.Settings.cs" />
     <Compile Include="MainWindow.Scheme.cs" />
     <Compile Include="MainWindow.Backup.cs" />
+    <Compile Include="MainWindow.Profiles.cs" />
     <Compile Include="PresetDialog.xaml.cs">
       <DependentUpon>PresetDialog.xaml</DependentUpon>
       <SubType>Code</SubType>
@@ -106,11 +111,18 @@
       <DependentUpon>WindowPickerDialog.xaml</DependentUpon>
       <SubType>Code</SubType>
     </Compile>
+    <Compile Include="ProfileDialog.xaml.cs">
+      <DependentUpon>ProfileDialog.xaml</DependentUpon>
+      <SubType>Code</SubType>
+    </Compile>
     <Compile Include="Services.cs" />
     <Compile Include="Services.Capture.cs" />
     <Compile Include="Services.Windows.cs" />
     <Compile Include="Services.Monitors.cs" />
     <Compile Include="Services.Store.cs" />
+    <Compile Include="Profiles.cs" />
+    <Compile Include="PreviewHelper.cs" />
+    <Compile Include="Profiles.Compatibility.cs" />
     <Compile Include="Services.Backup.cs" />
     <Compile Include="Services.Voice.cs" />
     <Compile Include="Events.cs" />

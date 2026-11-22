@@ -30,7 +30,7 @@ namespace MonitorPresets
         static readonly string[] DataDirs = { "presets", "windows", "events", "hotkeys" };
         static readonly string[] DataFiles = {
             "app.settings.json", "app.events.json", "app.ui.settings.json",
-            "presets.settings.json", "app.windows.json", "app.voice.json", "icon2.png"
+            "presets.settings.json", "app.windows.json", "app.voice.json", "app.profiles.json", "icon2.png"
         };
 
         // Защита от zip-bomb и слишком كبيرого архива.
