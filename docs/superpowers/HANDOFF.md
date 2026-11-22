@@ -77,7 +77,9 @@ $py = Join-Path (uv tool dir) 'graphifyy\Scripts\python.exe'; & $py graphify-loc
 - Не трогать `presets\` (13 файлов), `app.settings.json`, `app.events.json`;
   не нажимать «Применить» во время проверок.
 - Долгая память недоступна (`MEMORY_UNREACHABLE`, `ECONNREFUSED`). Правила зафиксированы
-  в `AGENTS.md` и этом файле, но **не** в системе памяти — zhī new session не может
+  в `AGENTS.md` и этом файле, но **не** в системе памяти — новая сессия не может
   рассчитывать на mem-напоминания.
 - Старые упоминания `make-review.ps1`, `PROMOTED=True`, харнессов в `%TEMP%` и
   «коммит только по просьбе» в исторических документах устарели.
+- Бэклог идей на будущее (не реализовано): `docs\superpowers\IDEAS.md` — профили,
+  Undo, умное расписание, экспорт/импорт настроек.
