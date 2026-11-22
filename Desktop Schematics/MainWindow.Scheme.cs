@@ -66,6 +66,9 @@ namespace MonitorPresets
         void MainTabs_SelectionChanged(object sender, SelectionChangedEventArgs e)
         {
             if (MainTabs == null) return;
+            // SelectionChanged всплывает от вложенных ComboBox/ListBox — без этой
+            // проверки выбор пункта пикера снова вызывает RefreshSchemePicker.
+            if (e != null && e.OriginalSource != MainTabs) return;
             if (MainTabs.SelectedIndex != 1)
             {
                 suppressNextSchemeAutoRefresh = false;

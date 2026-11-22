@@ -8,11 +8,14 @@
 - HEAD на момент начала работ: `c56f65f` («Поле кодовой фразы растянуто до края поля команды; релиз 0.0.9.4b»).
   Фактический HEAD смотрите через `git log -1 --oneline`.
 - Дерево Git: изменения подготовлены к коммиту; после коммита должно быть чистое.
-- Версия приложения: **0.0.12.1b**, `DATE=22.11.2026`, `AssemblyVersion`/`AssemblyFileVersion` = `0.0.12.1`.
-- Установщик: `installer\Output\DS_0.0.12.1b_setup.exe`, SHA256
-  `B94489EC026F52C17879BD375A08EC5E75C02AC763F936A30C6D15EA627F2E0B`.
-- Приложение задеплоено и запущено: `hash match: True 413BF3D04F6F15914C36E0F438F66F6D01EBBD8EA3CC7D43404F076973D31347`,
-  заголовок «Desktop Schematics v0.0.12.1b».
+- Версия приложения: **0.0.12.2b**, `DATE=22.11.2026`, `AssemblyVersion`/`AssemblyFileVersion` = `0.0.12.2`.
+- Установщик: `installer\Output\DS_0.0.12.2b_setup.exe`, SHA256
+  `A2DEAD9553CE326563FA72D9061F5A3680F0293921EE399C61B627FF39012A4C`.
+- Приложение задеплоено и запущено: `hash match: True 37E10AC601F1439B574E8F6A2239FCACA5EF54338F6DBED52F941CD725B0631C`,
+  заголовок «Desktop Schematics v0.0.12.2b».
+- Исправлен вылет вкладки «Схема»: `MainTabs_SelectionChanged` игнорирует
+  всплывающие `SelectionChanged` от вложенных контролов (`sp.tabGuard`); GUI
+  проверен — вкладка открывается и приложение не падает.
 - Модель данных: «Схемы» (`SchemeStore`), «Значки» (`IconLayoutStore`) и «Окна»
   (`WindowLayoutStore`) — независимые типы; «Профили» (`app.profiles.json`) только
   объединяют их. Тип «Пресет», `PresetStore`, `PresetLayout` и `PresetDialog`
@@ -32,7 +35,7 @@
   `graphify-out\GRAPH_REPORT.md`; свежесть проверяется по
   `graphify-out\graph_source_hash.txt` (SHA-256 входного корпуса).
 - Последний полный прогон: `tests\run_verify_all.ps1` → `HARNESS_FAIL=0`, `FILES=13`,
-  `PRESETS_IDENTICAL=True`, `SETUP_NAME=DS_0.0.12.1b_setup.exe`, все `*_FAIL=0`.
+  `PRESETS_IDENTICAL=True`, `SETUP_NAME=DS_0.0.12.2b_setup.exe`, все `*_FAIL=0`.
 - Добавлены C# smoke-тесты `tests\UnitTests\PresetLogic.Tests.csproj` и CI
   `.github\workflows\verify.yml`; лог изменений — `CHANGELOG.md`.
 
@@ -44,14 +47,14 @@
 3. После крупных изменений и исправлений **сам**: обновляй версию приложения,
    делай коммит и пересобирай Граф. Отдельной просьбы не жди.
 4. Приоритет версии меняется только по явной просьбе. Версия содержит **минимум
-   три числа через точку**, сами числа не ограничены одной цифрой (`0.0.12.1`,
+   три числа через точку**, сами числа не ограничены одной цифрой (`0.0.12.2`,
    `1.12.3`). Мелкие правки добавляют четвёртый компонент
    (`0.0.8b → 0.0.8.1b → 0.0.8.4b`, `ASSEMBLY=0.0.8.4`),
    крупные повышают третий (`0.0.9b`, `ASSEMBLY=0.0.9`), а мелкие после него —
-   четвёртый (`0.0.12.1b`, `ASSEMBLY=0.0.12.1`, `SetupSuffix=0.0.12.1b`).
-   Суффикс пишется слитно (`0.0.12.1b`, не `0.0.12.1 beta`);
+   четвёртый (`0.0.12.2b`, `ASSEMBLY=0.0.12.2`, `SetupSuffix=0.0.12.2b`).
+   Суффикс пишется слитно (`0.0.12.2b`, не `0.0.12.2 beta`);
    `AssemblyInformationalVersion` = `VERSION + SUFFIX`.
-5. Имя установщика: `DS_<VERSION><SUFFIX>_setup.exe`, например `DS_0.0.12.1b_setup.exe`;
+5. Имя установщика: `DS_<VERSION><SUFFIX>_setup.exe`, например `DS_0.0.12.2b_setup.exe`;
    префикс `desktopschematics_` больше не используется.
 6. GUI-проверка разрешена пользователем (22.11.2026), но **каждый раз нужно
    отдельное разрешение**: перед проверкой спросить. Без разрешения не проверять

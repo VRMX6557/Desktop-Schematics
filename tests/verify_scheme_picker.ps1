@@ -21,6 +21,7 @@ $selBody = MethodBody $scheme 'SchemePicker_SelectionChanged'
 $openBody = MethodBody $scheme 'OpenSchemeInEditor'
 $createBody = MethodBody $scheme 'CreateSchemeFromCurrentState'
 $renameBody = MethodBody $scheme 'BtnRenameScheme_Click'
+$tabBody = MethodBody $scheme 'MainTabs_SelectionChanged'
 
 Check (
   $xaml.Contains('x:Name="SchemePicker"') -and
@@ -101,5 +102,9 @@ Check (
 ) 'sp.renameEnabled'
 
 Check ([regex]::Matches($createBody + $renameBody, 'prefix:\s*NameMarks\.Scheme').Count -ge 2) 'sp.nameMarkInDialog'
+
+# A ComboBox selection change bubbles to the TabControl; without this guard
+# MainTabs_SelectionChanged re-enters RefreshSchemePicker and overflows the stack.
+Check ($tabBody -match 'e\.OriginalSource\s*!=\s*MainTabs') 'sp.tabGuard'
 
 Finalize
