@@ -125,6 +125,11 @@ namespace MonitorPresets
                 seed = new EventBinding
                 {
                     type = existing.type,
+                    profileMode = existing.profileMode,
+                    profile = existing.profile,
+                    profileScheme = existing.profileScheme,
+                    profileIcons = existing.profileIcons,
+                    profileWindows = existing.profileWindows,
                     preset = existing.preset,
                     icons = existing.icons,
                     enabled = existing.enabled,

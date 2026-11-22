@@ -111,12 +111,21 @@ namespace MonitorPresets
             foreach (string name in windowNames)
                 AddChoice(WindowCombo, NameMarks.WindowName(name), name, false, false);
 
+            AddChoice(ProfileCombo, ProfileStore.None, ProfileStore.None, true, false);
+            foreach (ProfileBinding profile in ProfileStore.Load())
+                AddChoice(ProfileCombo, NameMarks.ProfileName(profile.name), profile.name, false, false);
+
             if (existing != null)
             {
                 ComboText.Text = existing.combo;
                 SelectByTag(PresetCombo, HotkeyStore.PresetOf(existing));
                 SelectByTag(IconCombo, HotkeyStore.IconOf(existing));
                 SelectByTag(WindowCombo, HotkeyStore.WindowOf(existing));
+                ModeCombo.SelectedIndex = existing.profileMode ? 1 : 0;
+                SelectByTag(ProfileCombo, existing.profile);
+                ProfileSchemeCheck.IsChecked = existing.profileScheme;
+                ProfileIconsCheck.IsChecked = existing.profileIcons;
+                ProfileWindowsCheck.IsChecked = existing.profileWindows;
             }
             else
             {
@@ -241,6 +250,14 @@ namespace MonitorPresets
             return item == null ? HotkeyStore.None : (item.Tag as string ?? HotkeyStore.None);
         }
 
+        void ModeCombo_SelectionChanged(object sender, SelectionChangedEventArgs e)
+        {
+            if (ModeCombo == null || SeparatePanel == null || ProfilePanel == null) return;
+            bool profileMode = ModeCombo.SelectedIndex == 1;
+            SeparatePanel.Visibility = profileMode ? Visibility.Collapsed : Visibility.Visible;
+            ProfilePanel.Visibility = profileMode ? Visibility.Visible : Visibility.Collapsed;
+        }
+
         void PresetCombo_SelectionChanged(object sender, SelectionChangedEventArgs e)
         {
             if (loading) return;
@@ -303,12 +320,18 @@ namespace MonitorPresets
 
         void BtnOk_Click(object sender, RoutedEventArgs e)
         {
+            bool profileMode = ModeCombo.SelectedIndex == 1;
             var b = new HotkeyBinding
             {
                 combo = (ComboText.Text ?? "").Trim(),
                 preset = SelectedTag(PresetCombo),
                 icons = SelectedTag(IconCombo),
-                windows = SelectedTag(WindowCombo)
+                windows = SelectedTag(WindowCombo),
+                profileMode = profileMode,
+                profile = SelectedTag(ProfileCombo),
+                profileScheme = ProfileSchemeCheck.IsChecked == true,
+                profileIcons = ProfileIconsCheck.IsChecked == true,
+                profileWindows = ProfileWindowsCheck.IsChecked == true
             };
 
             var used = new List<string>();
@@ -321,7 +344,18 @@ namespace MonitorPresets
                 used.Add(h.combo);
             }
 
-            string error = HotkeyStore.Validate(b, used, presetNames, iconNames, windowNames);
+            string error;
+            if (profileMode)
+            {
+                string errorText;
+                bool ok = BindingProfiles.Validate(b.profile, b.profileScheme, b.profileIcons,
+                                                   b.profileWindows, out errorText);
+                error = ok ? null : errorText;
+            }
+            else
+            {
+                error = HotkeyStore.Validate(b, used, presetNames, iconNames, windowNames);
+            }
             if (error != null) { SetError(error); return; }
 
             Result = b;

@@ -113,9 +113,9 @@ namespace MonitorPresets
             var names = new List<string>();
             foreach (Preset p in PresetStore.LoadAll()) names.Add(p.name);
             var iconNames = IconLayoutStore.List();
-            if (names.Count == 0 && iconNames.Count == 0)
+            if (names.Count == 0 && iconNames.Count == 0 && BindingProfiles.CountProfiles() == 0)
             {
-                Warn(Loc.T("Пресет не найден"));
+                Warn(Loc.T("Нет ни схем, ни значков, ни профилей"));
                 return;
             }
 

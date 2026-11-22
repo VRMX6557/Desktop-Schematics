@@ -49,6 +49,10 @@ namespace MonitorPresets
             foreach (string name in windowNames)
                 AddChoice(WindowCombo, NameMarks.WindowName(name), name, false);
 
+            AddChoice(ProfileCombo, ProfileStore.None, ProfileStore.None, true);
+            foreach (ProfileBinding profile in ProfileStore.Load())
+                AddChoice(ProfileCombo, NameMarks.ProfileName(profile.name), profile.name, false);
+
             // Расписание: текстовые поля часов и минут по две цифры; диапазоны проверяются при добавлении.
             HourCombo.Text = "00";
             MinuteCombo.Text = "00";
@@ -122,6 +126,14 @@ namespace MonitorPresets
             VoiceModeCombo.SelectionChanged += VoiceModeCombo_SelectionChanged;
 
             SelectByTag(TypeCombo, binding == null ? EventStore.None : binding.type);
+            if (binding != null)
+            {
+                ModeCombo.SelectedIndex = binding.profileMode ? 1 : 0;
+                SelectByTag(ProfileCombo, binding.profile);
+                ProfileSchemeCheck.IsChecked = binding.profileScheme;
+                ProfileIconsCheck.IsChecked = binding.profileIcons;
+                ProfileWindowsCheck.IsChecked = binding.profileWindows;
+            }
             SelectByTag(PresetCombo, EventStore.PresetOf(binding));
             SelectByTag(IconCombo, EventStore.IconOf(binding));
             SelectByTag(WindowCombo, EventStore.WindowOf(binding));
@@ -376,6 +388,14 @@ namespace MonitorPresets
             if (TimeList.SelectedItem != null) TimeList.Items.Remove(TimeList.SelectedItem);
         }
 
+        void ModeCombo_SelectionChanged(object sender, SelectionChangedEventArgs e)
+        {
+            if (ModeCombo == null || SeparatePanel == null || ProfilePanel == null) return;
+            bool profileMode = ModeCombo.SelectedIndex == 1;
+            SeparatePanel.Visibility = profileMode ? Visibility.Collapsed : Visibility.Visible;
+            ProfilePanel.Visibility = profileMode ? Visibility.Visible : Visibility.Collapsed;
+        }
+
         void PresetCombo_SelectionChanged(object sender, SelectionChangedEventArgs e)
         {
             if (loading) return;
@@ -392,9 +412,15 @@ namespace MonitorPresets
         void BtnOk_Click(object sender, RoutedEventArgs e)
         {
             string type = SelectedTag(TypeCombo);
+            bool profileMode = ModeCombo.SelectedIndex == 1;
             var b = new EventBinding
             {
                 type = type,
+                profileMode = profileMode,
+                profile = SelectedTag(ProfileCombo),
+                profileScheme = ProfileSchemeCheck.IsChecked == true,
+                profileIcons = ProfileIconsCheck.IsChecked == true,
+                profileWindows = ProfileWindowsCheck.IsChecked == true,
                 preset = SelectedTag(PresetCombo),
                 icons = SelectedTag(IconCombo),
                 windows = SelectedTag(WindowCombo),
@@ -417,7 +443,18 @@ namespace MonitorPresets
                 }
             }
 
-            string error = EventStore.Validate(b, presetNames, iconNames, windowNames);
+            string error;
+            if (profileMode)
+            {
+                string profileError;
+                bool profileOk = BindingProfiles.Validate(b.profile, b.profileScheme, b.profileIcons,
+                    b.profileWindows, out profileError);
+                error = profileOk ? null : profileError;
+            }
+            else
+            {
+                error = EventStore.Validate(b, presetNames, iconNames, windowNames);
+            }
             if (error != null) { SetError(error); return; }
 
             Binding = b;
