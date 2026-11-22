@@ -1,12 +1,12 @@
 ; Desktop Schematics - Inno Setup script
-; Defaults come from build\version.txt (VERSION=0.0.8.2, SUFFIX=b).
-; build_installer.ps1 overrides them: /dAppVersion=<FileVersion> /dSetupSuffix=0.0.8.2b.
+; Defaults come from build\version.txt (VERSION=0.0.8.3, SUFFIX=b).
+; build_installer.ps1 overrides them: /dAppVersion=<FileVersion> /dSetupSuffix=0.0.8.3b.
 ; The defaults let the script be compiled from the IDE without /d switches.
 #ifndef AppVersion
-  #define AppVersion 0.0.8.2
+  #define AppVersion 0.0.8.3
 #endif
 #ifndef SetupSuffix
-  #define SetupSuffix 0.0.8.2b
+  #define SetupSuffix 0.0.8.3b
 #endif
 
 [Setup]
@@ -25,6 +25,17 @@ OutputDir=installer\Output
 OutputBaseFilename=DS_{#SetupSuffix}_setup
 Compression=lzma2
 SolidCompression=yes
+ShowLanguageDialog=yes
+
+[Languages]
+Name: "english"; MessagesFile: "compiler:Default.isl"
+Name: "russian"; MessagesFile: "compiler:Languages\Russian.isl"
+
+[CustomMessages]
+english.DesktopIcon=Create a desktop shortcut
+russian.DesktopIcon=Создать ярлык на рабочем столе
+english.ProgramFilesError=Installation into Program Files is not allowed: the application writes presets next to the executable. Choose another folder.
+russian.ProgramFilesError=Установка в Program Files невозможна: приложение записывает пресеты рядом с exe. Выберите другую папку.
 
 [Files]
 Source: "Desktop Schematics.exe"; DestDir: "{app}"; Flags: ignoreversion
@@ -49,7 +60,7 @@ Name: "{app}\hotkeys"
 Name: "{app}\events"
 
 [Tasks]
-Name: desktopicon; Description: "Создать ярлык на рабочем столе"; Flags: unchecked
+Name: desktopicon; Description: "{cm:DesktopIcon}"; Flags: unchecked
 
 [Icons]
 Name: "{autoprograms}\Desktop Schematics\Desktop Schematics.lnk"; Filename: "{app}\Desktop Schematics.exe"; IconFilename: "{app}\Desktop Schematics.exe"
@@ -63,7 +74,7 @@ begin
   begin
     if Pos('PROGRAM FILES', Uppercase(WizardDirValue)) > 0 then
     begin
-      MsgBox('Установка в Program Files невозможна: приложение записывает пресеты рядом с exe. Выберите другую папку.', mbError, MB_OK);
+      MsgBox(ExpandConstant('{cm:ProgramFilesError}'), mbError, MB_OK);
       Result := False;
     end;
   end;

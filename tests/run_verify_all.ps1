@@ -44,6 +44,7 @@ $harnesses = @(
   'verify_version_source.ps1',
   'verify_backup_package.ps1',
   'verify_installer.ps1',
+  'verify_installer_language.ps1',
   'verify_scenario_folders.ps1',
   'verify_presets_unchanged.ps1',
   'verify_harness_lib.ps1',
