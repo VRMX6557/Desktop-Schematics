@@ -112,7 +112,9 @@
     <Compile Include="Services.Monitors.cs" />
     <Compile Include="Services.Store.cs" />
     <Compile Include="Services.Backup.cs" />
+    <Compile Include="Services.Voice.cs" />
     <Compile Include="Events.cs" />
+    <Compile Include="Voice.cs" />
     <Compile Include="EventTriggers.cs" />
     <Compile Include="EventTriggers.Schedule.cs" />
     <Compile Include="EventTriggers.Idle.cs" />
@@ -120,6 +122,7 @@
     <Compile Include="EventTriggers.Monitor.cs" />
     <Compile Include="EventTriggers.Foreground.cs" />
     <Compile Include="EventTriggers.Process.cs" />
+    <Compile Include="EventTriggers.Voice.cs" />
     <Compile Include="Settings.cs" />
     <Compile Include="AssemblyInfo.cs" />
     <Compile Include="Hotkeys.cs" />

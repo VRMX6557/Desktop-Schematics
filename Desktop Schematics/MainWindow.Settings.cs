@@ -56,6 +56,19 @@ namespace MonitorPresets
                 SettingsBackground.IsChecked = selBackground;
                 SettingsForbidScreenshots.IsChecked = selForbidScreenshots;
 
+                // Голосовой ввод: первый пункт — системное устройство по умолчанию.
+                VoiceDeviceCombo.Items.Clear();
+                VoiceDeviceCombo.Items.Add(Loc.T("Устройство по умолчанию"));
+                foreach (string device in VoiceTriggerService.ListInputDevices())
+                {
+                    if (string.Equals(device, "Устройство по умолчанию", StringComparison.Ordinal)) continue;
+                    VoiceDeviceCombo.Items.Add(device);
+                }
+                VoiceDeviceCombo.SelectedIndex = selVoiceDevice >= 0 && selVoiceDevice < VoiceDeviceCombo.Items.Count
+                    ? selVoiceDevice : 0;
+                VoiceAllowRecording.IsChecked = selVoiceAllow;
+                VoiceDeviceCombo.IsEnabled = selVoiceAllow;
+
                 Visibility logVisibility = selShowLog ? Visibility.Visible : Visibility.Collapsed;
                 LogLabel.Visibility = logVisibility;
                 LogBox.Visibility = logVisibility;
@@ -141,6 +154,23 @@ namespace MonitorPresets
             UpdatePendingMarkers();
         }
 
+        void VoiceAllowRecording_Changed(object sender, RoutedEventArgs e)
+        {
+            if (_suppress) return;
+            App.AppliedSettings.Clear();
+            selVoiceAllow = VoiceAllowRecording.IsChecked == true;
+            VoiceDeviceCombo.IsEnabled = selVoiceAllow;
+            UpdatePendingMarkers();
+        }
+
+        void VoiceDeviceCombo_SelectionChanged(object sender, SelectionChangedEventArgs e)
+        {
+            if (_suppress) return;
+            App.AppliedSettings.Clear();
+            selVoiceDevice = VoiceDeviceCombo.SelectedIndex;
+            UpdatePendingMarkers();
+        }
+
         bool HasPendingChanges()
         {
             return selTheme != baseTheme
@@ -149,7 +179,9 @@ namespace MonitorPresets
                 || selMarks != baseMarks
                 || selShowLog != baseShowLog
                 || selBackground != baseBackground
-                || selForbidScreenshots != baseForbidScreenshots;
+                || selForbidScreenshots != baseForbidScreenshots
+                || selVoiceAllow != baseVoiceAllow
+                || selVoiceDevice != baseVoiceDevice;
         }
 
         // Курсивом показываем неприменённое изменение пункта.
@@ -172,6 +204,8 @@ namespace MonitorPresets
             SetItalic(SettingsShowLog, selShowLog != baseShowLog);
             SetItalic(SettingsBackground, selBackground != baseBackground);
             SetItalic(SettingsForbidScreenshots, selForbidScreenshots != baseForbidScreenshots);
+            SetItalic(VoiceAllowRecording, selVoiceAllow != baseVoiceAllow);
+            SetItalic(VoiceDeviceCombo, selVoiceDevice != baseVoiceDevice);
             BtnSettingsApply.IsEnabled = HasPendingChanges();
         }
 
@@ -201,6 +235,15 @@ namespace MonitorPresets
             if (selShowLog != baseShowLog) App.AppliedSettings.Add("showlog");
             if (selBackground != baseBackground) App.AppliedSettings.Add("background");
             if (selForbidScreenshots != baseForbidScreenshots) App.AppliedSettings.Add("screenshots");
+            if (selVoiceAllow != baseVoiceAllow || selVoiceDevice != baseVoiceDevice) App.AppliedSettings.Add("voice");
+
+            VoiceSettings voice = VoiceStore.Load();
+            voice.allowRecording = selVoiceAllow;
+            voice.deviceIndex = selVoiceDevice;
+            VoiceStore.Save(voice);
+            VoiceTriggerService.Instance.ApplySettings(voice, EventStore.Load().rules);
+            baseVoiceAllow = selVoiceAllow;
+            baseVoiceDevice = selVoiceDevice;
 
             SetStatus(Loc.T("Настройки применены."));
 

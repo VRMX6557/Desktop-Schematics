@@ -78,11 +78,11 @@ MSBuild.exe "Desktop Schematics\MonitorPresets.csproj" /p:FrameworkPathOverride=
   - Нумерация (правило пользователя 22.11.2026): версия содержит **минимум три
     числа через точку**; сами числа не ограничены одной цифрой (`0.0.10`,
     `1.12.3`). Мелкая правка увеличивает четвёртый компонент —
-    `0.0.8b → 0.0.8.1b → 0.0.8.4b` (`ASSEMBLY=0.0.8.4`,
-    `SetupSuffix=0.0.8.4b`); крупная — третий: `0.0.9b`.
-  - Формат версии с 22.11.2026: `VERSION` и `SUFFIX` пишутся слитно (`0.0.8.4b`),
+    `0.0.8b → 0.0.8.1b → 0.0.8.4b` (`ASSEMBLY=0.0.8.4`),
+    крупная — третий: `0.0.9b` (`ASSEMBLY=0.0.9`, `SetupSuffix=0.0.9b`).
+  - Формат версии с 22.11.2026: `VERSION` и `SUFFIX` пишутся слитно (`0.0.9b`),
     без слова `beta` и пробела; `AssemblyInformationalVersion` = `VERSION + SUFFIX`.
-  - Установщик: `DS_<VERSION><SUFFIX>_setup.exe`, например `DS_0.0.8.4b_setup.exe`
+  - Установщик: `DS_<VERSION><SUFFIX>_setup.exe`, например `DS_0.0.9b_setup.exe`
     (префикс `DS_`, не `desktopschematics_`).
   - Граф: `$py = Join-Path (uv tool dir) 'graphifyy\Scripts\python.exe'`;
     `& $py graphify-local\run.py update '<root>' --force`. Служебные файлы и бэкап
@@ -179,8 +179,8 @@ MSBuild.exe "Desktop Schematics\MonitorPresets.csproj" /p:FrameworkPathOverride=
     `2026-11-21-data-policy-and-release.md`, ожидания `verify_app_version.ps1` и
     `verify_installer.ps1`. Приоритет меняется только по явной просьбе. Мелкие
     правки дают четвёртый компонент (`0.0.8.1b`, `0.0.8.4b`), крупные — третий
-    (`0.0.9b`). Суффикс пишется слитно: `0.0.8.4b`, не `0.0.8.4 beta`.
-22. Имя установщика `DS_<VERSION><SUFFIX>_setup.exe`, например `DS_0.0.8.4b_setup.exe`,
+    (`0.0.9b`). Суффикс пишется слитно: `0.0.9b`, не `0.0.9 beta`.
+22. Имя установщика `DS_<VERSION><SUFFIX>_setup.exe`, например `DS_0.0.9b_setup.exe`,
     префикс `desktopschematics_` больше не используется.
 23. Деплой `build\deploy_restart.ps1` — только после `HARNESS_FAIL=0` и
     `MSBUILD_EXIT=0`; успех = `hash match: True`.

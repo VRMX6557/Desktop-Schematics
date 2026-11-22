@@ -102,6 +102,22 @@
             <ComboBox x:Name="ProcessModeCombo" Width="90" Height="26"/>
         </StackPanel>
 
+        <!-- Голосовая команда: режим, кодовая фраза и сама команда. -->
+        <StackPanel x:Name="VoicePanel" Grid.Row="8" Grid.ColumnSpan="3" Visibility="Collapsed" Margin="0,8,0,8">
+            <StackPanel Orientation="Horizontal" Margin="0,0,0,6">
+                <Label Content="Режим:" Padding="0" VerticalAlignment="Center" Margin="0,0,8,0"/>
+                <ComboBox x:Name="VoiceModeCombo" Width="220" Height="26"/>
+            </StackPanel>
+            <StackPanel x:Name="WakeWordPanel" Orientation="Horizontal" Margin="0,0,0,6">
+                <Label Content="Кодовая фраза:" Padding="0" VerticalAlignment="Center" Margin="0,0,8,0"/>
+                <TextBox x:Name="WakeWordBox" Width="220" Height="26" VerticalContentAlignment="Center"/>
+            </StackPanel>
+            <StackPanel Orientation="Horizontal">
+                <Label Content="Команда:" Padding="0" VerticalAlignment="Center" Margin="0,0,8,0"/>
+                <TextBox x:Name="CommandBox" Width="220" Height="26" VerticalContentAlignment="Center"/>
+            </StackPanel>
+        </StackPanel>
+
         <StackPanel x:Name="DelayPanel" Grid.Row="9" Grid.ColumnSpan="3" Orientation="Horizontal"
                     Visibility="Collapsed" Margin="0,0,0,4">
             <Label x:Name="DelayLabel" Content="Задержка:" Padding="0" VerticalAlignment="Center" Margin="0,0,6,0"/>

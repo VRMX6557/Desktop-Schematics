@@ -1,0 +1,67 @@
+$ErrorActionPreference = 'Stop'
+. (Join-Path $PSScriptRoot 'Verify-Lib.ps1')
+$fail = 0
+$dir = Join-Path (Split-Path -Parent $PSScriptRoot) 'Desktop Schematics'
+$q = [char]34
+$dx = ReadText (Join-Path $dir 'EventDialog.xaml')
+$dc = ReadText (Join-Path $dir 'EventDialog.xaml.cs')
+$mx = ReadText (Join-Path $dir 'MainWindow.xaml')
+$mw = Src 'MainWindow'
+$sc = Src 'MainWindow.Settings.cs'
+$loc = ReadText (Join-Path $dir 'Settings.cs')
+
+$wake = U @(1057,32,1082,1086,1076,1086,1074,1086,1081,32,1092,1088,1072,1079,1086,1081)
+$cont = U @(1041,1077,1079,32,1082,1086,1076,1086,1074,1086,1081,32,1092,1088,1072,1079,1099)
+$wakeLabel = U @(1050,1086,1076,1086,1074,1072,1103,32,1092,1088,1072,1079,1072,58)
+$cmdLabel = U @(1050,1086,1084,1072,1085,1076,1072,58)
+$allow = U @(1056,1072,1079,1088,1077,1096,1080,1090,1100,32,1079,1072,1087,1080,1089,1099,1074,1072,1090,1100,32,1075,1086,1083,1086,1089)
+$defaultDevice = U @(1059,1089,1090,1088,1086,1081,1089,1090,1074,1086,32,1087,1086,32,1091,1084,1086,1083,1095,1072,1085,1080,1102)
+$deviceLabel = U @(1059,1089,1090,1088,1086,1081,1089,1090,1074,1086,58)
+$voiceType = U @(1043,1086,1083,1086,1089,1086,1074,1072,1103,32,1082,1086,1084,1072,1085,1076,1072)
+
+Check ($dx.Contains('x:Name="VoicePanel"')) 'event.voicePanel'
+Check ($dx.Contains('x:Name="VoiceModeCombo"')) 'event.voiceModeCombo'
+Check ($dx.Contains('x:Name="WakeWordBox"')) 'event.wakeWordBox'
+Check ($dx.Contains('x:Name="CommandBox"')) 'event.commandBox'
+Check ($dc.Contains('AddChoice(VoiceModeCombo, Loc.T(' + $q + $wake + $q + '), "wake", false);')) 'event.wakeChoice'
+Check ($dc.Contains('AddChoice(VoiceModeCombo, Loc.T(' + $q + $cont + $q + '), "continuous", false);')) 'event.continuousChoice'
+Check ($dc.Contains('VoicePanel.Visibility = type == "voice" ? Visibility.Visible : Visibility.Collapsed;')) 'event.voiceVisibility'
+Check ($dc.Contains('case "voice":')) 'event.buildParamCase'
+Check ($dc.Contains('return CommandBox.Text.Trim();')) 'event.commandInParam'
+Check ($dc.Contains('b.voiceMode = SelectedTag(VoiceModeCombo);')) 'event.saveVoiceMode'
+Check ($dc.Contains('b.wakeWord = WakeWordBox.Text.Trim();')) 'event.saveWakeWord'
+Check ($dc.Contains('case "voice":')) 'event.restoreCase'
+
+Check ($mx.Contains('x:Name="VoiceAllowRecording"')) 'settings.allowCheckBox'
+Check ($mx.Contains('x:Name="VoiceDeviceCombo"')) 'settings.deviceCombo'
+Check ($mx.Contains('Checked="VoiceAllowRecording_Changed"')) 'settings.allowHandler'
+Check ($mx.Contains('SelectionChanged="VoiceDeviceCombo_SelectionChanged"')) 'settings.deviceHandler'
+$iAllow = $mx.IndexOf('x:Name="VoiceAllowRecording"')
+$iStart = $mx.IndexOf('x:Name="SettingsAutostart"')
+$iLog = $mx.IndexOf('x:Name="SettingsShowLog"')
+Check ($iAllow -gt $iStart -and $iAllow -lt $iLog) 'settings.inSystemGroup'
+
+Check ($mw.Contains('baseVoiceAllow')) 'model.baseVoiceAllow'
+Check ($mw.Contains('baseVoiceDevice')) 'model.baseVoiceDevice'
+Check ($mw.Contains('selVoiceAllow')) 'model.selVoiceAllow'
+Check ($mw.Contains('selVoiceDevice')) 'model.selVoiceDevice'
+Check ($sc.Contains('VoiceDeviceCombo.Items.Add(Loc.T(' + $q + $defaultDevice + $q + '));')) 'settings.defaultDeviceFirst'
+Check ($sc.Contains('VoiceDeviceCombo.IsEnabled = selVoiceAllow;')) 'settings.listFollowsAllow'
+Check ($sc.Contains('VoiceAllowRecording.IsChecked = selVoiceAllow;')) 'settings.allowRestored'
+Check ($sc.Contains('selVoiceAllow != baseVoiceAllow')) 'settings.pendingAllow'
+Check ($sc.Contains('selVoiceDevice != baseVoiceDevice')) 'settings.pendingDevice'
+Check ($sc.Contains('SetItalic(VoiceAllowRecording,')) 'settings.italicAllow'
+Check ($sc.Contains('SetItalic(VoiceDeviceCombo,')) 'settings.italicDevice'
+Check ($sc.Contains('VoiceStore.Save(')) 'settings.voiceSave'
+
+Check ($loc.Contains('En[' + $q + $wake + $q + ']')) 'loc.wake'
+Check ($loc.Contains('En[' + $q + $cont + $q + ']')) 'loc.continuous'
+Check ($loc.Contains('En[' + $q + $wakeLabel + $q + ']')) 'loc.wakeLabel'
+Check ($loc.Contains('En[' + $q + $cmdLabel + $q + ']')) 'loc.commandLabel'
+Check ($loc.Contains('En[' + $q + $allow + $q + ']')) 'loc.allow'
+Check ($loc.Contains('En[' + $q + $defaultDevice + $q + ']')) 'loc.defaultDevice'
+Check ($loc.Contains('En[' + $q + $deviceLabel + $q + ']')) 'loc.deviceLabel'
+Check ($loc.Contains('En[' + $q + $voiceType + $q + ']')) 'loc.voiceType'
+
+Write-Output ('RESULT=' + $(if ($fail -eq 0) { 'PASS' } else { 'FAIL' }))
+exit $(if ($fail -eq 0) { 0 } else { 1 })

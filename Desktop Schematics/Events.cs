@@ -23,6 +23,10 @@ namespace MonitorPresets
         public string param { get; set; }
         // Задержка в секундах; для расписания не используется, но сохраняется в модели.
         public int delay { get; set; }
+        // Режим голосового правила: "wake" (с кодовой фразой) или "continuous".
+        public string voiceMode { get; set; }
+        // Кодовая фраза wake-word; команда хранится в param.
+        public string wakeWord { get; set; }
         // Отключённое правило остаётся в списке, но не регистрируется и не срабатывает.
         public bool enabled { get; set; }
 
@@ -33,6 +37,8 @@ namespace MonitorPresets
             param = "";
             delay = 0;
             windows = "-";
+            voiceMode = "wake";
+            wakeWord = "";
         }
 
         // Только для отображения в карточке: локальное имя типа события,
@@ -103,7 +109,7 @@ namespace MonitorPresets
 
         // Шесть новых типов правил. Старые записи из app.events.json остаются
         // доступны для удаления, но новых типов в списке нет.
-        public static readonly string[] Types = new string[] { "schedule", "idle", "power", "monitor", "foreground", "process" };
+        public static readonly string[] Types = new string[] { "schedule", "idle", "power", "monitor", "foreground", "process", "voice" };
 
         // Старый файл остаётся на диске как резерв; новые правила лежат по одному
         // в events\ev-*.json, история — в одном events\history.json.
@@ -264,6 +270,7 @@ namespace MonitorPresets
                 case "monitor": return Loc.T("Подключение монитора");
                 case "foreground": return Loc.T("Запуск приложения");
                 case "process": return Loc.T("Процесс");
+                case "voice": return Loc.T("Голосовая команда");
                 default: return type ?? "";
             }
         }
@@ -354,6 +361,12 @@ namespace MonitorPresets
                         if (string.IsNullOrEmpty(proc)) return Loc.T("Укажите имя процесса");
                         break;
                     }
+                case "voice":
+                    if (string.IsNullOrEmpty(b.param)) return Loc.T("Укажите голосовую команду");
+                    string voiceMode = string.IsNullOrEmpty(b.voiceMode) ? "wake" : b.voiceMode;
+                    if (voiceMode == "wake" && string.IsNullOrEmpty(b.wakeWord))
+                        return Loc.T("Укажите кодовую фразу");
+                    break;
             }
             return null;
         }
@@ -410,6 +423,7 @@ namespace MonitorPresets
         public static void Init(Action<EventBinding> callback)
         {
             onFired = callback;
+            VoiceTriggerService.Instance.CommandRecognized += OnVoiceCommand;
             lastState = new Dictionary<string, bool>();
             pending = new Dictionary<string, DateTime>();
             applying = false;
@@ -514,6 +528,36 @@ namespace MonitorPresets
             }
         }
 
+        // Голос приходит из потока распознавания, поэтому вызов колбэка
+        // переводится на UI-поток таймера — туда же, где работает обычный опрос.
+        static void OnVoiceCommand(string phrase)
+        {
+            NotifyVoice(phrase);
+        }
+
+        public static void NotifyVoice(string phrase)
+        {
+            if (string.IsNullOrEmpty(phrase)) return;
+            if (applying) { Log.Write("voice command ignored while applying: " + phrase); return; }
+            List<EventBinding> rules = EventStore.Load().rules;
+            foreach (EventBinding b in rules)
+            {
+                if (!EventStore.IsEnabled(b)) continue;
+                if (!(b.type == "voice")) continue;
+                string command = (b.param ?? "").Trim();
+                string wake = (b.wakeWord ?? "").Trim();
+                string spoken = phrase.Trim();
+                if (!string.Equals(command, spoken, StringComparison.OrdinalIgnoreCase) &&
+                    !string.Equals(wake, spoken, StringComparison.OrdinalIgnoreCase)) continue;
+                EventBinding found = b;
+                if (timer != null && timer.Dispatcher != null)
+                    timer.Dispatcher.BeginInvoke(new Action(delegate { Fire(found); }));
+                else Fire(found);
+                return;
+            }
+            Log.Write("voice command has no matching rule: " + phrase);
+        }
+
         static void Fire(EventBinding b)
         {
             if (applying) return;
@@ -530,6 +574,7 @@ namespace MonitorPresets
 
         public static void Dispose()
         {
+            VoiceTriggerService.Instance.CommandRecognized -= OnVoiceCommand;
             if (timer != null) { timer.Stop(); timer.Tick -= Tick; timer = null; }
             if (notifyWindow != null)
             {

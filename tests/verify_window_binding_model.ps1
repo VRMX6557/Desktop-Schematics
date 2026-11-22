@@ -18,7 +18,7 @@ Check ($events.Contains('public string windows { get; set; }')) 'model.eventWind
 Check ($hotkeys.Contains('public string windows { get; set; }')) 'model.hotkeyWindowsField'
 Check ($events.Contains('windows = "-"')) 'model.eventWindowsDefault'
 Check ($hotkeys.Contains('windows = "-"')) 'model.hotkeyWindowsDefault'
-Check ([regex]::IsMatch($events, 'Types\s*=\s*new string\[\]\s*\{\s*"schedule",\s*"idle",\s*"power",\s*"monitor",\s*"foreground",\s*"process"\s*\}')) 'model.typesSix'
+Check ([regex]::IsMatch($events, 'Types\s*=\s*new string\[\]\s*\{\s*"schedule",\s*"idle",\s*"power",\s*"monitor",\s*"foreground",\s*"process",\s*"voice"\s*\}')) 'model.typesSix'
 Check ($events.Contains('public static string WindowOf(EventBinding b)')) 'model.eventWindowOf'
 Check ($hotkeys.Contains('public static string WindowOf(HotkeyBinding b)')) 'model.hotkeyWindowOf'
 Check ($events.Contains('ICollection<string> windowNames')) 'model.eventValidateWindows'

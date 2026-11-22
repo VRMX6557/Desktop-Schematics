@@ -1,0 +1,384 @@
+using System;
+using System.Collections.Generic;
+using System.IO;
+using System.Runtime.InteropServices;
+using System.Text;
+using Microsoft.Speech.AudioFormat;
+using Microsoft.Speech.Recognition;
+
+namespace MonitorPresets
+{
+    // Фоновая служба голосовых команд на Microsoft Speech Platform 11.
+    // Аудио на диск не пишется: поток живёт только в памяти.
+    public class VoiceTriggerService
+    {
+        static readonly VoiceTriggerService singleton = new VoiceTriggerService();
+
+        readonly object sync = new object();
+        SpeechRecognitionEngine engine;
+        bool listening;
+        VoiceSettings settings;
+        List<EventBinding> rules = new List<EventBinding>();
+        string expectedPhrase;
+        bool wakeArmed;
+        DateTime wakeTime;
+        WaveInStream input;
+
+        public static VoiceTriggerService Instance { get { return singleton; } }
+        public bool IsListening { get { lock (sync) return listening; } }
+        public event Action<string> CommandRecognized;
+
+        public static string[] ListInputDevices()
+        {
+            List<string> result = new List<string>();
+            result.Add("Устройство по умолчанию");
+            try
+            {
+                uint count = waveInGetNumDevs();
+                for (uint i = 0; i < count; i++)
+                {
+                    WaveInCaps caps = new WaveInCaps();
+                    if (waveInGetDevCaps(i, ref caps, (uint)Marshal.SizeOf(typeof(WaveInCaps))) == 0)
+                        result.Add(caps.szPname);
+                }
+            }
+            catch (Exception ex) { Log.Write("voice device enumeration error: " + ex.Message); }
+            return result.ToArray();
+        }
+
+        public void ApplySettings(VoiceSettings value, IEnumerable<EventBinding> bindings)
+        {
+            lock (sync)
+            {
+                settings = value ?? new VoiceSettings();
+                rules = new List<EventBinding>();
+                if (bindings != null)
+                    foreach (EventBinding b in bindings)
+                        if (b != null && b.type == "voice" && EventStore.IsEnabled(b)) rules.Add(b);
+                expectedPhrase = "";
+                wakeArmed = false;
+                foreach (EventBinding b in rules)
+                {
+                    if (string.IsNullOrEmpty(b.param)) continue;
+                    if (settings.language == "wake" || !string.IsNullOrEmpty(b.wakeWord))
+                    {
+                        expectedPhrase = b.param;
+                        break;
+                    }
+                    expectedPhrase = b.param;
+                    break;
+                }
+            }
+            if (settings != null && !settings.allowRecording) { Stop(); return; }
+            if (listening) Stop();
+            Start();
+        }
+
+        public void Start()
+        {
+            lock (sync)
+            {
+                if (listening) return;
+                if (settings == null) settings = VoiceStore.Load();
+                if (!settings.allowRecording) return;
+                try
+                {
+                    RecognizerInfo recognizer = null;
+                    foreach (RecognizerInfo info in SpeechRecognitionEngine.InstalledRecognizers())
+                    {
+                        string culture = info.Culture != null ? info.Culture.TwoLetterISOLanguageName : "";
+                        if (string.Equals(culture, "ru", StringComparison.OrdinalIgnoreCase)) { recognizer = info; break; }
+                        if (recognizer == null && string.Equals(culture, "en", StringComparison.OrdinalIgnoreCase)) recognizer = info;
+                    }
+                    if (recognizer == null) { Log.Write("voice recognizer not installed"); return; }
+                    engine = new SpeechRecognitionEngine(recognizer);
+                    ConfigureInput();
+                    BuildGrammar();
+                    engine.SpeechRecognized += OnRecognized;
+                    engine.RecognizeAsync(RecognizeMode.Multiple);
+                    listening = true;
+                    Log.Write("voice service started: " + recognizer.Id);
+                }
+                catch (Exception ex)
+                {
+                    Log.Write("voice start error: " + ex.Message);
+                    Stop();
+                }
+            }
+        }
+
+        public void Stop()
+        {
+            lock (sync)
+            {
+                if (engine != null)
+                {
+                    try { engine.RecognizeAsyncStop(); }
+                    catch (Exception ex) { Log.Write("voice stop error: " + ex.Message); }
+                    engine.SpeechRecognized -= OnRecognized;
+                    engine.Dispose();
+                    engine = null;
+                }
+                if (input != null) { input.Dispose(); input = null; }
+                listening = false;
+                wakeArmed = false;
+            }
+        }
+
+        void ConfigureInput()
+        {
+            try
+            {
+                if (settings.deviceIndex < 1)
+                    engine.SetInputToDefaultAudioDevice();
+                else
+                {
+                    input = new WaveInStream(settings.deviceIndex - 1);
+                    engine.SetInputToAudioStream(input,
+                        new SpeechAudioFormatInfo(16000, AudioBitsPerSample.Sixteen, AudioChannel.Mono));
+                }
+            }
+            catch (Exception ex)
+            {
+                Log.Write("voice input error, using default: " + ex.Message);
+                input = null;
+                engine.SetInputToDefaultAudioDevice();
+            }
+        }
+
+        bool HasWakeRules()
+        {
+            foreach (EventBinding b in rules)
+                if (b.voiceMode == "wake" && !string.IsNullOrEmpty(b.wakeWord)) return true;
+            return false;
+        }
+
+        void BuildGrammar()
+        {
+            if (engine == null) return;
+            engine.UnloadAllGrammars();
+            string phrase = expectedPhrase;
+            if (string.IsNullOrEmpty(phrase)) return;
+            Choices choices = new Choices();
+            choices.Add(phrase);
+            foreach (EventBinding b in rules)
+            {
+                if (!string.IsNullOrEmpty(b.wakeWord)) choices.Add(b.wakeWord.Trim());
+                if (!string.IsNullOrEmpty(b.param)) choices.Add(b.param.Trim());
+            }
+            GrammarBuilder builder = new GrammarBuilder(choices);
+            engine.LoadGrammar(new Grammar(builder));
+        }
+
+        void OnRecognized(object sender, SpeechRecognizedEventArgs e)
+        {
+            if (e.Result == null || e.Result.Confidence < 0.6) return;
+            string text = (e.Result.Text ?? "").Trim();
+            if (text.Length == 0) return;
+            int timeout = settings != null ? settings.timeoutMs : 5000;
+            if (wakeArmed && (DateTime.Now - wakeTime).TotalMilliseconds > timeout)
+            {
+                wakeArmed = false;
+                BuildGrammar();
+                if (engine != null) engine.RequestRecognizerUpdate();
+                Log.Write("voice command window expired");
+                return;
+            }
+            if (!wakeArmed)
+            {
+                bool isWake = false;
+                foreach (EventBinding b in rules)
+                    if (b.voiceMode == "wake" && !string.IsNullOrEmpty(b.wakeWord) &&
+                        string.Equals(b.wakeWord.Trim(), text, StringComparison.OrdinalIgnoreCase)) { isWake = true; break; }
+                if (!isWake && HasWakeRules()) return;
+                wakeArmed = true;
+                wakeTime = DateTime.Now;
+                BuildGrammar();
+                if (engine != null) engine.RequestRecognizerUpdate();
+                Log.Write("voice wake word accepted");
+                return;
+            }
+            Action<string> handler = CommandRecognized;
+            if (handler != null) handler(text);
+            wakeArmed = false;
+            BuildGrammar();
+            if (engine != null) engine.RequestRecognizerUpdate();
+        }
+
+        [DllImport("winmm.dll")]
+        static extern uint waveInGetNumDevs();
+
+        [DllImport("winmm.dll", CharSet = CharSet.Unicode)]
+        static extern uint waveInGetDevCaps(uint deviceId, ref WaveInCaps caps, uint size);
+
+        [StructLayout(LayoutKind.Sequential, CharSet = CharSet.Unicode)]
+        struct WaveInCaps
+        {
+            public ushort wMid;
+            public ushort wPid;
+            public uint vDriverVersion;
+            [MarshalAs(UnmanagedType.ByValTStr, SizeConst = 32)] public string szPname;
+            public uint dwSupport;
+        }
+
+        // Поток микрофона для выбранного устройства; буфер циклический,
+        // данные в память, а не в файл.
+        sealed class WaveInStream : Stream
+        {
+            const int BufferSize = 6400;
+            static readonly WaveInterop.WaveDelegate callback = OnWaveData;
+            readonly Queue<byte> data = new Queue<byte>();
+            IntPtr handle;
+            WaveInterop.WaveHdr header;
+            GCHeader gcHeader;
+            bool recording;
+
+            public WaveInStream(int deviceIndex)
+            {
+                WaveInterop.WaveFormat format = new WaveInterop.WaveFormat();
+                format.wFormatTag = 1;
+                format.nChannels = 1;
+                format.nSamplesPerSec = 16000;
+                format.nAvgBytesPerSec = 32000;
+                format.nBlockAlign = 2;
+                format.wBitsPerSample = 16;
+                uint hr = WaveInterop.waveInOpen(out handle, (uint)deviceIndex, ref format, callback, IntPtr.Zero, 0x00030000);
+                if (hr != 0) throw new InvalidOperationException("waveInOpen failed: " + hr);
+                gcHeader = new GCHeader(BufferSize);
+                GCHeader.SetOwner(this);
+                header = new WaveInterop.WaveHdr();
+                header.lpData = gcHeader.Pointer;
+                header.dwBufferLength = (uint)BufferSize;
+                hr = WaveInterop.waveInPrepareHeader(handle, ref header, (uint)Marshal.SizeOf(typeof(WaveInterop.WaveHdr)));
+                if (hr != 0) throw new InvalidOperationException("waveInPrepareHeader failed: " + hr);
+                hr = WaveInterop.waveInAddBuffer(handle, ref header, (uint)Marshal.SizeOf(typeof(WaveInterop.WaveHdr)));
+                if (hr != 0) throw new InvalidOperationException("waveInAddBuffer failed: " + hr);
+                WaveInterop.waveInStart(handle);
+                recording = true;
+            }
+
+            static void OnWaveData(IntPtr hwi, uint msg, IntPtr instance, IntPtr param1, IntPtr param2)
+            {
+                if (msg != 0x0002) return;
+                WaveInStream self = GCHeader.Owner;
+                if (self == null) return;
+                try
+                {
+                    WaveInterop.WaveHdr hdr = (WaveInterop.WaveHdr)Marshal.PtrToStructure(param1, typeof(WaveInterop.WaveHdr));
+                    int length = (int)hdr.dwBytesRecorded;
+                    if (length > 0)
+                    {
+                        byte[] chunk = new byte[length];
+                        Marshal.Copy(hdr.lpData, chunk, 0, length);
+                        lock (self.data)
+                        {
+                            foreach (byte b in chunk) self.data.Enqueue(b);
+                            System.Threading.Monitor.PulseAll(self.data);
+                        }
+                        WaveInterop.waveInAddBuffer(self.handle, ref hdr, (uint)Marshal.SizeOf(typeof(WaveInterop.WaveHdr)));
+                    }
+                }
+                catch (Exception ex) { Log.Write("voice wave callback error: " + ex.Message); }
+            }
+
+            public override bool CanRead { get { return true; } }
+            public override bool CanSeek { get { return false; } }
+            public override bool CanWrite { get { return false; } }
+            public override long Length { get { return 0; } }
+            public override long Position { get { return 0; } set { } }
+            public override void Flush() { }
+
+            public override int Read(byte[] buffer, int offset, int count)
+            {
+                int written = 0;
+                while (written < count && recording)
+                {
+                    lock (data)
+                    {
+                        while (data.Count == 0 && recording)
+                            System.Threading.Monitor.Wait(data, 50);
+                        while (data.Count > 0 && written < count) buffer[offset + written++] = data.Dequeue();
+                    }
+                    if (data.Count == 0 && !recording) break;
+                }
+                return written;
+            }
+
+            public override long Seek(long offset, SeekOrigin origin) { return 0; }
+            public override void SetLength(long value) { }
+            public override void Write(byte[] buffer, int offset, int count) { }
+
+            protected override void Dispose(bool disposing)
+            {
+                if (recording)
+                {
+                    recording = false;
+                    WaveInterop.waveInStop(handle);
+                    WaveInterop.waveInReset(handle);
+                    WaveInterop.waveInUnprepareHeader(handle, ref header, (uint)Marshal.SizeOf(typeof(WaveInterop.WaveHdr)));
+                    WaveInterop.waveInClose(handle);
+                    handle = IntPtr.Zero;
+                }
+                if (gcHeader != null) { gcHeader.Dispose(); gcHeader = null; }
+                base.Dispose(disposing);
+            }
+
+            sealed class GCHeader : IDisposable
+            {
+                static WaveInStream owner;
+                public static WaveInStream Owner { get { return owner; } }
+                public static void SetOwner(WaveInStream value) { owner = value; }
+                readonly IntPtr pointer;
+                public GCHeader(int size) { pointer = Marshal.AllocHGlobal(size); owner = null; }
+                public IntPtr Pointer { get { return pointer; } }
+                public void Dispose() { if (pointer != IntPtr.Zero) Marshal.FreeHGlobal(pointer); }
+            }
+
+            static class WaveInterop
+            {
+                public delegate void WaveDelegate(IntPtr hwi, uint msg, IntPtr instance, IntPtr param1, IntPtr param2);
+
+                [StructLayout(LayoutKind.Sequential)]
+                public struct WaveFormat
+                {
+                    public ushort wFormatTag;
+                    public ushort nChannels;
+                    public uint nSamplesPerSec;
+                    public uint nAvgBytesPerSec;
+                    public ushort nBlockAlign;
+                    public ushort wBitsPerSample;
+                    public ushort cbSize;
+                }
+
+                [StructLayout(LayoutKind.Sequential)]
+                public struct WaveHdr
+                {
+                    public IntPtr lpData;
+                    public uint dwBufferLength;
+                    public uint dwBytesRecorded;
+                    public IntPtr dwUser;
+                    public uint dwFlags;
+                    public IntPtr lpNext;
+                    public IntPtr reserved;
+                }
+
+                [DllImport("winmm.dll")]
+                public static extern uint waveInOpen(out IntPtr handle, uint deviceId, ref WaveFormat format, WaveDelegate callback, IntPtr instance, uint flags);
+                [DllImport("winmm.dll")]
+                public static extern uint waveInPrepareHeader(IntPtr handle, ref WaveHdr header, uint size);
+                [DllImport("winmm.dll")]
+                public static extern uint waveInUnprepareHeader(IntPtr handle, ref WaveHdr header, uint size);
+                [DllImport("winmm.dll")]
+                public static extern uint waveInAddBuffer(IntPtr handle, ref WaveHdr header, uint size);
+                [DllImport("winmm.dll")]
+                public static extern uint waveInStart(IntPtr handle);
+                [DllImport("winmm.dll")]
+                public static extern uint waveInStop(IntPtr handle);
+                [DllImport("winmm.dll")]
+                public static extern uint waveInReset(IntPtr handle);
+                [DllImport("winmm.dll")]
+                public static extern uint waveInClose(IntPtr handle);
+            }
+        }
+    }
+}

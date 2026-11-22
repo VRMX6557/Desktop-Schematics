@@ -1,6 +1,6 @@
 # Политика данных и релиз
 
-Дата: 2026-11-21 (актуальная версия — 0.0.8.4b)
+Дата: 2026-11-21 (актуальная версия — 0.0.9b)
 
 ## Намерение
 
@@ -15,7 +15,7 @@
 
 В git не попадают: `presets\`, `windows\`, `events\`, `hotkeys\`,
 `app.settings.json`, `app.events.json`, `app.ui.settings.json`,
-`app.windows.json`, `presets.settings.json`, `icon2.png`, архивы `*.zip`,
+`app.windows.json`, `app.voice.json`, `presets.settings.json`, `icon2.png`, архивы `*.zip`,
 `*.mppack`, журналы `*.log`, папки `backup_*`, а также файлы `query`,
 `monitors.cfg`, `DesktopOK.ini`, `MultiMonitorTool.cfg`.
 
@@ -39,14 +39,14 @@
 
 ### 2. Версия
 
-`build\version.txt` — единственный источник: `VERSION=0.0.8.4`, `SUFFIX=b`,
-`DATE=22.11.2026`, `ASSEMBLY=0.0.8.4`. `build\set_version.ps1` переносит
+`build\version.txt` — единственный источник: `VERSION=0.0.9`, `SUFFIX=b`,
+`DATE=22.11.2026`, `ASSEMBLY=0.0.9`. `build\set_version.ps1` переносит
 значения в `AssemblyInfo.cs` (AssemblyVersion, AssemblyFileVersion —
-`0.0.8.4`; InformationalVersion — `0.0.8.4b`) и `BuildDate` в
+`0.0.9`; InformationalVersion — `0.0.9b`) и `BuildDate` в
 `MainWindow.xaml.cs`.
 
 `installer\DesktopSchematics.iss` содержит `#ifndef AppVersion` /
-`#ifndef SetupSuffix` с дефолтами `0.0.8.4` и `0.0.8.4b` (версия 0.0.8.4,
+`#ifndef SetupSuffix` с дефолтами `0.0.9` и `0.0.9b` (версия 0.0.9,
 суффикс b из version.txt), поэтому собирается из IDE без ключей `/d`.
 `build\build_installer.ps1` по-прежнему передаёт значения явно.
 
@@ -55,7 +55,7 @@
 `tests\verify_build_artifacts.ps1` сравнивает SHA-256 корневого `Desktop
 Schematics.exe` и `Desktop Schematics\bin\Desktop Schematics.exe`, сверяет
 ProductVersion/FileVersion с version.txt и проверяет наличие
-`installer\Output\DS_0.0.8.4b_setup.exe`. Это post-build
+`installer\Output\DS_0.0.9b_setup.exe`. Это post-build
 проверка: до сборки она ожидаемо красная (RED), зелёной становится только
 после сборки и копирования setup.
 

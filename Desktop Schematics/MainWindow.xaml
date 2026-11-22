@@ -730,6 +730,15 @@
                                     <CheckBox x:Name="SettingsForbidScreenshots" Content="Запретить создание скриншотов"
                                               Checked="SettingsForbidScreenshots_Changed" Unchecked="SettingsForbidScreenshots_Changed"/>
                                 </StackPanel>
+                                <StackPanel Orientation="Horizontal" Margin="0,2,0,10">
+                                    <CheckBox x:Name="VoiceAllowRecording" Content="Разрешить записывать голос"
+                                              Checked="VoiceAllowRecording_Changed" Unchecked="VoiceAllowRecording_Changed"/>
+                                </StackPanel>
+                                <StackPanel Orientation="Horizontal" Margin="0,0,0,10">
+                                    <TextBlock Text="Устройство:" VerticalAlignment="Center" Margin="0,0,8,0"/>
+                                    <ComboBox x:Name="VoiceDeviceCombo" Width="240"
+                                              SelectionChanged="VoiceDeviceCombo_SelectionChanged"/>
+                                </StackPanel>
                                 <StackPanel Orientation="Horizontal" Margin="0,0,0,0">
                                     <Button x:Name="BtnSettingsOpenFolder" Content="Открыть папку"
                                             HorizontalAlignment="Left" Padding="14,5" Margin="0,0,8,0"

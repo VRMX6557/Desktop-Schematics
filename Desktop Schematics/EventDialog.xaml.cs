@@ -115,6 +115,12 @@ namespace MonitorPresets
             AddChoice(ProcessModeCombo, Loc.T("Закрытие"), "close", false);
             SelectByTag(ProcessModeCombo, "open");
 
+            // Голосовая команда: кодовая фраза (wake) или постоянное прослушивание.
+            AddChoice(VoiceModeCombo, Loc.T("С кодовой фразой"), "wake", false);
+            AddChoice(VoiceModeCombo, Loc.T("Без кодовой фразы"), "continuous", false);
+            SelectByTag(VoiceModeCombo, "wake");
+            VoiceModeCombo.SelectionChanged += VoiceModeCombo_SelectionChanged;
+
             SelectByTag(TypeCombo, binding == null ? EventStore.None : binding.type);
             SelectByTag(PresetCombo, EventStore.PresetOf(binding));
             SelectByTag(IconCombo, EventStore.IconOf(binding));
@@ -180,6 +186,13 @@ namespace MonitorPresets
                         SelectByTag(ProcessModeCombo, mode);
                         break;
                     }
+                    case "voice":
+                    {
+                        CommandBox.Text = param;
+                        WakeWordBox.Text = binding.wakeWord ?? "";
+                        SelectByTag(VoiceModeCombo, string.IsNullOrEmpty(binding.voiceMode) ? "wake" : binding.voiceMode);
+                        break;
+                    }
                 }
                 DelayBox.Text = binding.delay.ToString();
             }
@@ -238,6 +251,9 @@ namespace MonitorPresets
             MonitorPanel.Visibility = type == "monitor" ? Visibility.Visible : Visibility.Collapsed;
             ForegroundPanel.Visibility = type == "foreground" ? Visibility.Visible : Visibility.Collapsed;
             ProcessPanel.Visibility = type == "process" ? Visibility.Visible : Visibility.Collapsed;
+            VoicePanel.Visibility = type == "voice" ? Visibility.Visible : Visibility.Collapsed;
+            WakeWordPanel.Visibility = type == "voice" && SelectedTag(VoiceModeCombo) == "wake"
+                ? Visibility.Visible : Visibility.Collapsed;
 
             // Для расписания и бездействия задержка не используется.
             bool noDelay = type == "schedule" || type == "idle";
@@ -298,6 +314,8 @@ namespace MonitorPresets
                     if (string.IsNullOrEmpty(proc)) return "";
                     return proc + "|" + mode;
                 }
+                case "voice":
+                    return CommandBox.Text.Trim();
             }
             return "";
         }
@@ -306,6 +324,11 @@ namespace MonitorPresets
         {
             UpdateEditorVisibility();
             SetError("");
+        }
+
+        void VoiceModeCombo_SelectionChanged(object sender, SelectionChangedEventArgs e)
+        {
+            UpdateEditorVisibility();
         }
 
         void PowerModeCombo_SelectionChanged(object sender, SelectionChangedEventArgs e)
@@ -377,6 +400,8 @@ namespace MonitorPresets
                 windows = SelectedTag(WindowCombo),
                 enabled = EnabledCheck.IsChecked == true
             };
+            b.voiceMode = SelectedTag(VoiceModeCombo);
+            b.wakeWord = WakeWordBox.Text.Trim();
 
             b.param = BuildParam();
             int d;

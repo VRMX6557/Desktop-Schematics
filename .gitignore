@@ -17,6 +17,7 @@ graphify-out/cache/
 /events/
 /hotkeys/
 /app.windows.json
+/app.voice.json
 /app.settings.json
 /app.events.json
 /app.ui.settings.json

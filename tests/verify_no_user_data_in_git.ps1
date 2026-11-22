@@ -16,7 +16,7 @@ $badPatterns = @(
   '(^|/)windows/',
   '(^|/)events/',
   '(^|/)hotkeys/',
-  '(^|/)(app\.settings\.json|app\.events\.json|app\.ui\.settings\.json|app\.windows\.json|presets\.settings\.json|icon2\.png)$',
+  '(^|/)(app\.settings\.json|app\.events\.json|app\.ui\.settings\.json|app\.windows\.json|app\.voice\.json|presets\.settings\.json|icon2\.png)$',
   '\.(zip|mppack|log)$',
   '(^|/)backup_[^/]*',
   '(^|/)(monitors\.cfg|DesktopOK\.ini|MultiMonitorTool\.cfg|query)$'
@@ -56,7 +56,7 @@ foreach ($n in @('monitors.template.cfg','DesktopOK.template.ini','MultiMonitorT
 
 # .gitignore must contain all required ignore entries.
 $gi = [System.IO.File]::ReadAllText((Join-Path $repo '.gitignore'))
-foreach ($e in @('/*.zip','/*.mppack','/backup_*/','/*.log','/query','/monitors.cfg','/DesktopOK.ini','/MultiMonitorTool.cfg')) {
+foreach ($e in @('/*.zip','/*.mppack','/backup_*/','/*.log','/query','/monitors.cfg','/DesktopOK.ini','/MultiMonitorTool.cfg','/app.voice.json')) {
   Check ($gi.Contains($e)) ('gitignore.' + $e)
 }
 

@@ -32,13 +32,13 @@ Check ($src.Contains('switch (b.type)')) 'dispatch.switch'
 Check ($src.Contains('default: return false;')) 'dispatch.default'
 Check ($src.Contains('using System;')) 'dispatch.usingSystem'
 
-# --- Six cases delegating to six isolated detectors ---
-$cases = @('schedule','idle','power','monitor','foreground','process')
-$classes = @('Schedule','Idle','Power','Monitor','Foreground','Process')
-foreach ($i in 0..5) {
+# --- Seven cases delegating to seven isolated detectors ---
+$cases = @('schedule','idle','power','monitor','foreground','process','voice')
+$classes = @('Schedule','Idle','Power','Monitor','Foreground','Process','Voice')
+foreach ($i in 0..6) {
     Check ($src.Contains('case "' + $cases[$i] + '": return ' + $classes[$i] + 'Trigger.IsTrue(b);')) ('dispatch.case.' + $cases[$i])
 }
-Check (([regex]::Matches($src, 'case "')).Count -eq 6) 'dispatch.caseCount'
+Check (([regex]::Matches($src, 'case "')).Count -eq 7) 'dispatch.caseCount'
 Check (-not $src.Contains('case "device"')) 'dispatch.noDevice'
 
 # --- No heavy P/Invoke or direct MMT/SetupAPI work inside the dispatcher ---
@@ -52,12 +52,12 @@ $proj = ReadText 'MonitorPresets.csproj'
 Check ($proj -ne '') 'csproj.exists'
 $newEntries = @('EventTriggers.cs','EventTriggers.Schedule.cs','EventTriggers.Idle.cs',
                 'EventTriggers.Power.cs','EventTriggers.Monitor.cs',
-                'EventTriggers.Foreground.cs','EventTriggers.Process.cs')
+                'EventTriggers.Foreground.cs','EventTriggers.Process.cs','EventTriggers.Voice.cs','Voice.cs')
 foreach ($e in $newEntries) {
     Check ($proj.Contains('<Compile Include="' + $e + '" />')) ('csproj.compile.' + $e)
 }
 Check (-not $proj.Contains('EventTriggers.Device.cs')) 'csproj.noDeviceCompile'
-Check (([regex]::Matches($proj, '<Compile Include="EventTriggers[^"]*"')).Count -eq 7) 'csproj.compileCount'
+Check (([regex]::Matches($proj, '<Compile Include="EventTriggers[^"]*"')).Count -eq 8) 'csproj.compileCount'
 
 $all = @()
 foreach ($m in [regex]::Matches($proj, '<Compile Include="([^"]+)"')) { $all += $m.Groups[1].Value }
@@ -67,9 +67,9 @@ $expected = @(
  'MainWindow.Windows.cs','MainWindow.Settings.cs','MainWindow.Scheme.cs','MainWindow.Backup.cs',
  'PresetDialog.xaml.cs','HotkeyDialog.xaml.cs',
  'EventDialog.xaml.cs','WindowPickerDialog.xaml.cs','Services.cs','Services.Capture.cs','Services.Windows.cs','Services.Monitors.cs',
- 'Services.Store.cs','Services.Backup.cs','Events.cs','EventTriggers.cs','EventTriggers.Schedule.cs',
+ 'Services.Store.cs','Services.Backup.cs','Services.Voice.cs','Events.cs','Voice.cs','EventTriggers.cs','EventTriggers.Schedule.cs',
  'EventTriggers.Idle.cs','EventTriggers.Power.cs','EventTriggers.Monitor.cs',
- 'EventTriggers.Foreground.cs','EventTriggers.Process.cs','Settings.cs','AssemblyInfo.cs','Hotkeys.cs',
+ 'EventTriggers.Foreground.cs','EventTriggers.Process.cs','EventTriggers.Voice.cs','Settings.cs','AssemblyInfo.cs','Hotkeys.cs',
  'HotkeyManager.cs','RenameDialog.cs','ShotViewer.cs','ShotViewer.Compare.cs','ShotViewer.Bounds.cs','ImportDialog.cs','TrayColors.cs'
 )
 Check (($all -join '|') -eq ($expected -join '|')) 'csproj.compileOrder'
