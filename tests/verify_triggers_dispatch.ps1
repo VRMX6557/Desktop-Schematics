@@ -78,7 +78,8 @@ Check (($all -join '|') -eq ($expected -join '|')) 'csproj.compileOrder'
 $refs = @()
 foreach ($m in [regex]::Matches($proj, '<Reference Include="([^"]+)"')) { $refs += $m.Groups[1].Value }
 $expectedRefs = @('System','System.Core','System.Drawing','System.Web.Extensions',
-                  'System.Windows.Forms','System.Xaml','WindowsBase','PresentationCore','PresentationFramework')
+                  'System.Windows.Forms','System.Xaml','WindowsBase','PresentationCore','PresentationFramework',
+                  'Microsoft.Speech')
 Check (($refs -join '|') -eq ($expectedRefs -join '|')) 'csproj.referencesUnchanged'
 
 Write-Output ('RESULT=' + $(if ($fail -eq 0) { 'PASS' } else { 'FAIL' }))
