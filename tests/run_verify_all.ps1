@@ -39,6 +39,7 @@ $harnesses = @(
   'verify_profiles_preview.ps1',
   'verify_profiles_data.ps1',
   'verify_profiles_ui.ps1',
+  'verify_binding_profiles_model.ps1',
   'verify_windows_capture.ps1',
   'verify_windows_picker.ps1',
   'verify_windows_ui.ps1',

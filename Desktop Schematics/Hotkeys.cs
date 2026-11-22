@@ -19,12 +19,22 @@ namespace MonitorPresets
         public string windows { get; set; }
         // Отключённая привязка остаётся в списке, но не регистрируется и не срабатывает.
         public bool enabled { get; set; }
+        public bool profileMode { get; set; }
+        public string profile { get; set; }
+        public bool profileScheme { get; set; }
+        public bool profileIcons { get; set; }
+        public bool profileWindows { get; set; }
 
         public HotkeyBinding()
         {
             // Старые записи сохранялись без поля enabled — они должны быть активными.
             enabled = true;
             windows = "-";
+            profileMode = false;
+            profile = "-";
+            profileScheme = true;
+            profileIcons = true;
+            profileWindows = true;
         }
 
         // Только для отображения в списке: символы различают пресет и значки,
@@ -34,6 +44,8 @@ namespace MonitorPresets
         {
             get
             {
+                if (profileMode)
+                    return BindingProfiles.Description(profile, profileScheme, profileIcons, profileWindows);
                 var parts = new List<string>();
                 string preset = HotkeyStore.PresetOf(this);
                 string icons = HotkeyStore.IconOf(this);
@@ -239,6 +251,13 @@ namespace MonitorPresets
                 return Loc.T("Неизвестная клавиша");
             }
             if (usedCombos != null && usedCombos.Contains(b.combo)) return Loc.T("Такая комбинация уже есть");
+            if (b.profileMode)
+            {
+                string error;
+                if (!BindingProfiles.Validate(b.profile, b.profileScheme, b.profileIcons,
+                                               b.profileWindows, out error)) return error;
+                return null;
+            }
 
             string preset = PresetOf(b);
             string icons = IconOf(b);

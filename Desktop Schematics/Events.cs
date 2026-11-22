@@ -29,6 +29,11 @@ namespace MonitorPresets
         public string wakeWord { get; set; }
         // Отключённое правило остаётся в списке, но не регистрируется и не срабатывает.
         public bool enabled { get; set; }
+        public bool profileMode { get; set; }
+        public string profile { get; set; }
+        public bool profileScheme { get; set; }
+        public bool profileIcons { get; set; }
+        public bool profileWindows { get; set; }
 
         public EventBinding()
         {
@@ -39,6 +44,11 @@ namespace MonitorPresets
             windows = "-";
             voiceMode = "wake";
             wakeWord = "";
+            profileMode = false;
+            profile = "-";
+            profileScheme = true;
+            profileIcons = true;
+            profileWindows = true;
         }
 
         // Только для отображения в карточке: локальное имя типа события,
@@ -48,6 +58,14 @@ namespace MonitorPresets
         {
             get
             {
+                if (profileMode)
+                {
+                    string profileText = BindingProfiles.Description(profile, profileScheme,
+                                                                     profileIcons, profileWindows);
+                    string profileResult = EventStore.TypeName(type);
+                    if (!string.IsNullOrEmpty(param)) profileResult += " · " + ConditionText(type, param);
+                    return profileResult + "  ·  " + profileText;
+                }
                 string result = EventStore.TypeName(type);
                 var parts = new List<string>();
                 if (!string.IsNullOrEmpty(param)) parts.Add(ConditionText(type, param));
@@ -293,18 +311,27 @@ namespace MonitorPresets
             if (b == null) return Loc.T("Неизвестное событие");
             if (Array.IndexOf(Types, b.type) < 0) return Loc.T("Неизвестное событие");
 
-            string preset = PresetOf(b);
-            string icons = IconOf(b);
-            string windows = WindowOf(b);
-            if (preset == None && icons == None && windows == None)
-                return Loc.T("Выберите пресет, значки или окна");
-            if (preset != None && presetNames != null && !presetNames.Contains(preset))
-                return Loc.T("Пресет не найден");
-            if (icons == FromPreset && preset == None) return Loc.T("Сначала выберите пресет");
-            if (icons != None && icons != FromPreset && iconNames != null && !iconNames.Contains(icons))
-                return Loc.T("Раскладка значков не найдена");
-            if (windows != None && windowNames != null && !windowNames.Contains(windows))
-                return Loc.T("Окна не найдена");
+            if (b.profileMode)
+            {
+                string profileError;
+                if (!BindingProfiles.Validate(b.profile, b.profileScheme, b.profileIcons,
+                                               b.profileWindows, out profileError)) return profileError;
+            }
+            else
+            {
+                string preset = PresetOf(b);
+                string icons = IconOf(b);
+                string windows = WindowOf(b);
+                if (preset == None && icons == None && windows == None)
+                    return Loc.T("Выберите пресет, значки или окна");
+                if (preset != None && presetNames != null && !presetNames.Contains(preset))
+                    return Loc.T("Пресет не найден");
+                if (icons == FromPreset && preset == None) return Loc.T("Сначала выберите пресет");
+                if (icons != None && icons != FromPreset && iconNames != null && !iconNames.Contains(icons))
+                    return Loc.T("Раскладка значков не найдена");
+                if (windows != None && windowNames != null && !windowNames.Contains(windows))
+                    return Loc.T("Окна не найдена");
+            }
             if (b.delay < 0) return Loc.T("Задержка не может быть отрицательной");
             switch (b.type)
             {

@@ -121,6 +121,7 @@
     <Compile Include="Services.Monitors.cs" />
     <Compile Include="Services.Store.cs" />
     <Compile Include="Profiles.cs" />
+    <Compile Include="BindingProfiles.cs" />
     <Compile Include="PreviewHelper.cs" />
     <Compile Include="Profiles.Compatibility.cs" />
     <Compile Include="Services.Backup.cs" />
