@@ -66,6 +66,8 @@ namespace MonitorPresets
     public static class HotkeyStore
     {
         public const string None = "-";
+        // устаревшее значение: значки из схемы. Оставлено для совместимости
+        // со старыми привязками; формат JSON не меняется.
         public const string FromPreset = "fromPreset";
 
         // Старые привязки сохранялись без поля icons — это «значки не трогать».

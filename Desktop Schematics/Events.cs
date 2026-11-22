@@ -123,6 +123,8 @@ namespace MonitorPresets
     public static class EventStore
     {
         public const string None = "-";
+        // устаревшее значение: значки из схемы. Оставлено для совместимости
+        // со старыми привязками; формат JSON не меняется.
         public const string FromPreset = "fromPreset";
 
         // Шесть новых типов правил. Старые записи из app.events.json остаются

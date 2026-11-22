@@ -36,7 +36,6 @@ $boundsPath = Join-Path $app 'ShotViewer.Bounds.cs'
 $projectPath = Join-Path $app 'MonitorPresets.csproj'
 $settings = ReadText $settingsPath
 $viewer = ReadText $viewerPath
-$preset = ReadText (Join-Path $app 'PresetDialog.xaml.cs')
 $rename = ReadText (Join-Path $app 'RenameDialog.cs')
 $import = ReadText (Join-Path $app 'ImportDialog.cs')
 $project = ReadText $projectPath
@@ -137,17 +136,13 @@ foreach ($handler in @('Compare_Click', 'BuildCompareGroup', 'BuildDiff', 'Build
 }
 
 # 7. Dialog hardcodes wrapped with Loc.T.
-Check (HasLoc $preset (U(@(1048,1079,1084,1077,1085,1080,1090,1100,32,1087,1088,1077,1089,1077,1090,58,32)))) 'preset.titleLocalized'
-Check (HasLoc $preset (U(@(1054,1089,1085,1086,1074,1085,1086,1081)))) 'preset.primaryLocalized'
+# PresetDialog was removed with the Preset type; scheme editing lives in the main window.
 Check (HasLoc $rename (U(@(1048,1084,1103,32,1089,1086,1076,1077,1088,1078,1080,1090,32,1085,1077,1076,1086,1087,1091,1089,1090,1080,1084,1099,1077,32,1076,1083,1103,32,1092,1072,1081,1083,1072,32,1089,1080,1084,1074,1086,1083,1099,46)))) 'rename.invalidCharsLocalized'
 Check ($rename.Contains('Loc.T(title ??')) 'rename.defaultsLocalized'
 Check (HasLoc $viewer (U(@(1055,1086,1082,1072,1079,1072,1090,1100,32,1075,1088,1072,1085,1080,1094,1099,32,1084,1086,1085,1080,1090,1086,1088,1086,1074,32,1087,1086,1074,1077,1088,1093,32,1089,1085,1080,1084,1082,1072)))) 'shotviewer.boundsTooltipLocalized'
 Check (HasLoc $import (U(@(1091,1078,1077,32,1089,1091,1097,1077,1089,1090,1074,1091,1077,1090,32,8212,32,1073,1091,1076,1077,1090,32,1089,1086,1079,1076,1072,1085,1072,32,1082,1086,1087,1080,1103)))) 'import.existingLocalized'
 
-# 8. Validator: an enabled monitor must have one enabled primary before saving.
-$primaryMsg = U(@(1042,1099,1073,1077,1088,1080,1090,1077,32,1086,1089,1085,1086,1074,1085,1086,1081,32,1084,1086,1085,1080,1090,1086,1088,32,1089,1088,1077,1076,1080,32,1074,1082,1083,1102,1095,1105,1085,1085,1099,1093,46))
-Check (HasLoc $preset $primaryMsg) 'preset.primaryValidationMessage'
-Check ($preset.Contains('if (hasEnabled && !hasPrimary)')) 'preset.primaryValidationBranch'
+# 8. Preset-specific validator checks removed together with the Preset dialog.
 
 Write-Output ('RESULT=' + $(if ($fail -eq 0) { 'PASS' } else { 'FAIL' }))
 exit $(if ($fail -eq 0) { 0 } else { 1 })
