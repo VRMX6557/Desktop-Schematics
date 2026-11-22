@@ -32,6 +32,9 @@ foreach ($pair in @(@($hx,$hc,'hotkey'), @($ex,$ec,'event'))) {
   $ok = [regex]::IsMatch($x, $modeRow)
   Check $ok ('profileUi.modeComboNearLabel.' + $tag)
 
+  $ok = [regex]::IsMatch($x, '(?s)x:Name="ProfilePanel"[^>]*Margin="0,1[0-9],0,0"')
+  Check $ok ('profileUi.profilePanelGap.' + $tag)
+
   $ok = $x.Contains('x:Name="ProfileCombo"') -and
         $x.Contains('x:Name="ProfileSchemeCheck"') -and
         $x.Contains('x:Name="ProfileIconsCheck"') -and

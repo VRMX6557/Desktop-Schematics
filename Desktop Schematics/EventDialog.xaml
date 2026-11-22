@@ -169,7 +169,7 @@
             </Grid>
         </StackPanel>
 
-        <StackPanel x:Name="ProfilePanel" Grid.Row="12" Grid.ColumnSpan="3" Visibility="Collapsed">
+        <StackPanel x:Name="ProfilePanel" Grid.Row="12" Grid.ColumnSpan="3" Visibility="Collapsed" Margin="0,10,0,0">
             <Label Content="Профиль:" Padding="0" Margin="0,0,0,4"/>
             <ComboBox x:Name="ProfileCombo" Width="230" Height="28" HorizontalAlignment="Left"/>
             <StackPanel Orientation="Horizontal" Margin="0,6,0,0">

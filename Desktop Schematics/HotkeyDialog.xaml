@@ -67,7 +67,7 @@
             </Grid>
         </StackPanel>
 
-        <StackPanel x:Name="ProfilePanel" Grid.Row="5" Grid.ColumnSpan="3" Visibility="Collapsed">
+        <StackPanel x:Name="ProfilePanel" Grid.Row="5" Grid.ColumnSpan="3" Visibility="Collapsed" Margin="0,10,0,0">
             <StackPanel Orientation="Horizontal">
                 <Label Content="Профиль:" Margin="0,0,6,4" Padding="0" VerticalAlignment="Center"/>
                 <ComboBox x:Name="ProfileCombo" Width="230" Height="28"/>
