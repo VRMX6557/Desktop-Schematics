@@ -28,6 +28,14 @@ Check ($dc.Contains('AddChoice(VoiceModeCombo, Loc.T(' + $q + $cont + $q + '), "
 Check ($dc.Contains('VoicePanel.Visibility = type == "voice" ? Visibility.Visible : Visibility.Collapsed;')) 'event.voiceVisibility'
 Check ($dc.Contains('case "voice":')) 'event.buildParamCase'
 Check ($dc.Contains('return CommandBox.Text.Trim();')) 'event.commandInParam'
+$iMode = $dx.IndexOf('x:Name="VoiceModeCombo"')
+$iModeRowStart = $dx.LastIndexOf('<StackPanel Orientation="Horizontal"', $iMode)
+$iModeRowEnd = $dx.IndexOf('</StackPanel>', $iMode)
+$modeRow = $dx.Substring($iModeRowStart, $iModeRowEnd - $iModeRowStart)
+Check ($modeRow.Contains('x:Name="WakeWordPanel"')) 'event.wakeOnModeRow'
+Check ($modeRow.Contains('x:Name="WakeWordBox"')) 'event.wakeBoxOnModeRow'
+Check ($modeRow.Contains('Width="160"')) 'event.modeComboNarrow'
+Check (!$dx.Substring($iModeRowEnd).Contains('x:Name="WakeWordPanel"')) 'event.noSeparateWakeRow'
 Check ($dc.Contains('b.voiceMode = SelectedTag(VoiceModeCombo);')) 'event.saveVoiceMode'
 Check ($dc.Contains('b.wakeWord = WakeWordBox.Text.Trim();')) 'event.saveWakeWord'
 Check ($dc.Contains('case "voice":')) 'event.restoreCase'
