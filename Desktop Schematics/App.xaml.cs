@@ -99,11 +99,30 @@ namespace MonitorPresets
             // Помечаем запуск ДО создания скрытых окон: повторный вызов не должен
             // зарегистрировать WM_HOTKEY второй раз.
             managersStarted = true;
-            List<string> failures = HotkeyManager.Init(delegate(HotkeyBinding b)
+            // В профильном режиме подпись источника имеет вид "Профиль: <имя> (<источник>)";
+            // снятые чекбоксы категорий резолвятся в ProfileStore.None.
+            List<string> failures = HotkeyManager.Init(delegate(HotkeyBinding h)
             {
-                ApplyBinding(HotkeyStore.PresetOf(b), HotkeyStore.IconOf(b),
-                             HotkeyStore.WindowOf(b),
-                             Loc.T("Горячая клавиша") + ": " + b.combo, HotkeyStatus);
+                string schemeName;
+                string iconsName;
+                string windowsName;
+                if (h.profileMode)
+                {
+                    BindingProfiles.Resolve(h.profile, h.profileScheme, h.profileIcons, h.profileWindows,
+                                            out schemeName, out iconsName, out windowsName);
+                }
+                else
+                {
+                    schemeName = HotkeyStore.PresetOf(h);
+                    iconsName = HotkeyStore.IconOf(h);
+                    windowsName = HotkeyStore.WindowOf(h);
+                }
+                string source = Loc.T("Горячая клавиша") + ": " + h.combo;
+                if (h.profileMode)
+                {
+                    source = Loc.T("Профиль") + ": " + h.profile + " (" + source + ")";
+                }
+                ApplyBinding(schemeName, iconsName, windowsName, source, HotkeyStatus);
             });
             App current = Application.Current as App;
             if (current != null) current.CreateTray();
@@ -111,14 +130,33 @@ namespace MonitorPresets
             // Системные события идут через тот же путь применения, что и клавиши.
             try
             {
-                EventManager.Init(delegate(EventBinding b)
+                EventManager.Init(delegate(EventBinding e)
                 {
-                    string type = b.type;
-                    string presetName = EventStore.PresetOf(b);
-                    string icons = EventStore.IconOf(b);
-                    string param = b.param ?? "";
+                    string type = e.type;
+                    string presetName = EventStore.PresetOf(e);
+                    string icons = EventStore.IconOf(e);
+                    string param = e.param ?? "";
+                    string schemeName;
+                    string iconsName;
+                    string windowsName;
+                    if (e.profileMode)
+                    {
+                        BindingProfiles.Resolve(e.profile, e.profileScheme, e.profileIcons, e.profileWindows,
+                                                out schemeName, out iconsName, out windowsName);
+                    }
+                    else
+                    {
+                        schemeName = presetName;
+                        iconsName = icons;
+                        windowsName = EventStore.WindowOf(e);
+                    }
+                    string historyProfileName = e.profileMode ? e.profile : presetName;
                     string label = Loc.T("Событие") + ": " + EventStore.TypeName(type);
-                    bool ok = ApplyBinding(presetName, icons, EventStore.WindowOf(b), label, null);
+                    if (e.profileMode)
+                    {
+                        label = Loc.T("Профиль") + ": " + historyProfileName + " (" + label + ")";
+                    }
+                    bool ok = ApplyBinding(schemeName, iconsName, windowsName, label, null);
                     string result = ok ? Loc.T("Применено") : Loc.T("Не удалось");
                     lock (EventHistorySync)
                     {
@@ -130,7 +168,7 @@ namespace MonitorPresets
                         if (data.history.Count > 0)
                         {
                             EventRecord last = data.history[data.history.Count - 1];
-                            duplicate = last.Type == type && last.Preset == presetName && last.Param == param && last.Result == result;
+                            duplicate = last.Type == type && last.Preset == historyProfileName && last.Param == param && last.Result == result;
                             // + время: повтор в ту же минуту (но на другой секунде) не теряется.
                             if (duplicate) duplicate = last.Time == nowTime;
                         }
@@ -140,14 +178,14 @@ namespace MonitorPresets
                             {
                                 Time = nowTime,
                                 Type = type,
-                                Preset = presetName,
+                                Preset = historyProfileName,
                                 Param = param,
                                 Result = result
                             });
                         }
                         EventStore.Save(data.rules, data.history);
                     }
-                    Log.Write("event fired: " + type + " -> " + presetName);
+                    Log.Write("event fired: " + type + " -> " + historyProfileName);
                     try
                     {
                         MainWindow w = Application.Current.MainWindow as MainWindow;
