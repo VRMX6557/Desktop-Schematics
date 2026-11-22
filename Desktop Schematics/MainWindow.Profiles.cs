@@ -43,7 +43,7 @@ namespace MonitorPresets
 
         void ProfilesList_SelectionChanged(object sender, SelectionChangedEventArgs e)
         {
-            if (_suppress) return;
+            if (_suppress || ProfilesList == null || ApplySchemeCheck == null) return;
             ProfileBinding p = SelectedProfile;
             _suppress = true;
             try
@@ -58,7 +58,7 @@ namespace MonitorPresets
 
         void ProfileApplyFlag_Changed(object sender, RoutedEventArgs e)
         {
-            if (_suppress) return;
+            if (_suppress || ApplySchemeCheck == null) return;
             ProfileBinding p = SelectedProfile;
             if (p == null) return;
             p.applyScheme = ApplySchemeCheck.IsChecked == true;
@@ -70,13 +70,14 @@ namespace MonitorPresets
 
         void ProfilePreviewOnly_Changed(object sender, RoutedEventArgs e)
         {
+            if (PreviewSchemeCheck == null) return;
             ProfilePreviewOnly(sender == PreviewSchemeCheck ? "scheme"
                 : sender == PreviewIconsCheck ? "icons" : "windows");
         }
 
         void ProfilePreviewOnly(string which)
         {
-            if (_suppress) return;
+            if (_suppress || PreviewSchemeCheck == null || PreviewIconsCheck == null || PreviewWindowsCheck == null) return;
             _suppress = true;
             try
             {
@@ -105,7 +106,7 @@ namespace MonitorPresets
 
         string ProfilePreviewPath(ProfileBinding p)
         {
-            if (p == null) return null;
+            if (p == null || PreviewSchemeCheck == null || PreviewIconsCheck == null) return null;
             if (PreviewSchemeCheck.IsChecked == true)
             {
                 string s = ProfileStore.SchemeOf(p);
@@ -122,7 +123,8 @@ namespace MonitorPresets
 
         void RenderProfilePreview()
         {
-            if (ProfilePreviewCanvas == null) return;
+            if (ProfilePreviewCanvas == null || PreviewSchemeCheck == null || PreviewIconsCheck == null
+                || ProfilePreviewHint == null || ProfilePreviewCaption == null || ProfilePreviewImage == null) return;
             ProfileBinding p = SelectedProfile;
             bool scheme = PreviewSchemeCheck.IsChecked == true;
             ProfilePreviewCanvas.Visibility = scheme ? Visibility.Visible : Visibility.Collapsed;

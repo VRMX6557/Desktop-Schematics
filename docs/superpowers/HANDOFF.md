@@ -8,12 +8,12 @@
 - HEAD на момент начала работ: `c56f65f` («Поле кодовой фразы растянуто до края поля команды; релиз 0.0.9.4b»).
   Фактический HEAD смотрите через `git log -1 --oneline`.
 - Дерево Git: изменения подготовлены к коммиту; после коммита должно быть чистое.
-- Версия приложения: **0.0.10b**, `DATE=22.11.2026`, `AssemblyVersion`/`AssemblyFileVersion` = `0.0.10`.
-- Установщик: `installer\Output\DS_0.0.10b_setup.exe`, SHA256
+- Версия приложения: **0.0.10.1b**, `DATE=22.11.2026`, `AssemblyVersion`/`AssemblyFileVersion` = `0.0.10.1`.
+- Установщик: `installer\Output\DS_0.0.10.1b_setup.exe`, SHA256
   `E861C5C30FC1F4B5FD529194AB9E8BBAF980D76A8A842002364EF11539C67E68`.
-- Копия на Рабочем столе: `C:\Users\VRMX\Desktop\DS_0.0.10b_setup.exe`, `DESKTOP_HASH_MATCH=True`.
+- Копия на Рабочем столе: `C:\Users\VRMX\Desktop\DS_0.0.10.1b_setup.exe`, `DESKTOP_HASH_MATCH=True`.
 - Приложение задеплоено и запущено: `hash match: True D7CF3AF9963F8DEF9B42DD10E73CB79399D47C75A5E9EA13B5970D16ECD8CCAF`,
-  заголовок «Desktop Schematics v0.0.10b».
+  заголовок «Desktop Schematics v0.0.10.1b».
 - Голосовые команды: 7-й тип события «Голосовая команда» (режимы wake /
   continuous), сервис на Microsoft Speech Platform 11 с русским
   распознавателем, настройки микрофона в группе «Система», данные в
@@ -25,7 +25,7 @@
 - Граф: 2058 узлов / 4702 связь / 171 сообщество; свежесть проверяется по
   `graphify-out\graph_source_hash.txt` (SHA-256 входного корпуса).
 - Последний полный прогон: `tests\run_verify_all.ps1` → `HARNESS_FAIL=0`, `FILES=13`,
-  `PRESETS_IDENTICAL=True`, `SETUP_NAME=DS_0.0.10b_setup.exe`, все `*_FAIL=0`.
+  `PRESETS_IDENTICAL=True`, `SETUP_NAME=DS_0.0.10.1b_setup.exe`, все `*_FAIL=0`.
 - Добавлены C# smoke-тесты `tests\UnitTests\PresetLogic.Tests.csproj` и CI
   `.github\workflows\verify.yml`; лог изменений — `CHANGELOG.md`.
 
@@ -37,14 +37,14 @@
 3. После крупных изменений и исправлений **сам**: обновляй версию приложения,
    делай коммит и пересобирай Граф. Отдельной просьбы не жди.
 4. Приоритет версии меняется только по явной просьбе. Версия содержит **минимум
-   три числа через точку**, сами числа не ограничены одной цифрой (`0.0.10`,
+   три числа через точку**, сами числа не ограничены одной цифрой (`0.0.10.1`,
    `1.12.3`). Мелкие правки добавляют четвёртый компонент
    (`0.0.8b → 0.0.8.1b → 0.0.8.4b`, `ASSEMBLY=0.0.8.4`),
    крупные повышают третий (`0.0.9b`, `ASSEMBLY=0.0.9`), а мелкие после него —
-   четвёртый (`0.0.10b`, `ASSEMBLY=0.0.10`, `SetupSuffix=0.0.10b`).
-   Суффикс пишется слитно (`0.0.10b`, не `0.0.10 beta`);
+   четвёртый (`0.0.10.1b`, `ASSEMBLY=0.0.10.1`, `SetupSuffix=0.0.10.1b`).
+   Суффикс пишется слитно (`0.0.10.1b`, не `0.0.10.1 beta`);
    `AssemblyInformationalVersion` = `VERSION + SUFFIX`.
-5. Имя установщика: `DS_<VERSION><SUFFIX>_setup.exe`, например `DS_0.0.10b_setup.exe`;
+5. Имя установщика: `DS_<VERSION><SUFFIX>_setup.exe`, например `DS_0.0.10.1b_setup.exe`;
    префикс `desktopschematics_` больше не используется.
 6. GUI-проверка разрешена пользователем (22.11.2026), но **каждый раз нужно
    отдельное разрешение**: перед проверкой спросить. Без разрешения не проверять

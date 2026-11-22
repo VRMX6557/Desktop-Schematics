@@ -1,9 +1,9 @@
 # Graph Report - Desktop Schematics  (2026-11-22)
 
 ## Corpus Check
-- 190 files · ~120,427 words
+- 190 files · ~120,484 words
 - Verdict: corpus is large enough that graph structure adds value.
-- Unclassified: 30 file(s) not represented in the graph (top: .dll 23, .exe 4, (none) 2)
+- Unclassified: 31 file(s) not represented in the graph (top: .dll 23, .exe 5, (none) 2)
 
 ## Summary
 - 2059 nodes · 4708 edges · 166 communities (72 shown, 94 thin omitted)
@@ -11,7 +11,7 @@
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `d91e48fe`
+- Built from commit: `ee15eb2d`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -121,7 +121,7 @@
 10. `Button` - 40 edges
 
 ## Surprising Connections (you probably didn't know these)
-- `0.0.10b — 22.11.2026` --references--> `PreviewHelper`  [INFERRED]
+- `0.0.10.1b — 22.11.2026` --references--> `PreviewHelper`  [INFERRED]
   CHANGELOG.md → Desktop Schematics/PreviewHelper.cs
 - `Не делаем` --references--> `DesktopCapture`  [INFERRED]
   docs/superpowers/specs/2026-11-21-screenshot-settings-design.md → Desktop Schematics/Services.Capture.cs
@@ -184,7 +184,7 @@ Nodes (4): Description, EventStore, HistoryPath, Marker
 
 ### Community 12 - "История изменений"
 Cohesion: 0.12
-Nodes (16): 0.0.10b — 22.11.2026, 0.0.6 beta — 22.11.2026, 0.0.7 beta — 22.11.2026, 0.0.8.1b — 22.11.2026, 0.0.8.2b — 22.11.2026, 0.0.8.3b — 22.11.2026, 0.0.8.4b — 22.11.2026, 0.0.8b — 22.11.2026 (+8 more)
+Nodes (16): 0.0.10.1b — 22.11.2026, 0.0.6 beta — 22.11.2026, 0.0.7 beta — 22.11.2026, 0.0.8.1b — 22.11.2026, 0.0.8.2b — 22.11.2026, 0.0.8.3b — 22.11.2026, 0.0.8.4b — 22.11.2026, 0.0.8b — 22.11.2026 (+8 more)
 
 ### Community 14 - "Loc.T"
 Cohesion: 0.12
