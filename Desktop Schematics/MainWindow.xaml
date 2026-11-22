@@ -331,20 +331,27 @@
                             </ListBox.ContextMenu>
                             <ListBox.ItemTemplate>
                                 <DataTemplate>
-                                    <StackPanel Margin="4">
-                                        <TextBlock Text="{Binding DisplayName}" FontWeight="SemiBold"/>
-                                        <TextBlock Text="{Binding Info}" Foreground="{StaticResource FgDim}"
-                                                   FontSize="11"/>
-                                    </StackPanel>
+                                    <Grid>
+                                        <StackPanel x:Name="ProfileCard" Margin="4">
+                                            <TextBlock Text="{Binding DisplayName}" FontWeight="SemiBold"/>
+                                            <TextBlock Text="{Binding Info}" Foreground="{StaticResource FgDim}"
+                                                       FontSize="11"/>
+                                        </StackPanel>
+                                        <Button x:Name="BtnProfileNew" Content="Создать"
+                                                Click="BtnProfileNew_Click" Visibility="Collapsed"
+                                                HorizontalAlignment="Left" Margin="4" Padding="1,4"
+                                                FontSize="10"/>
+                                    </Grid>
+                                    <DataTemplate.Triggers>
+                                        <DataTrigger Binding="{Binding IsNew}" Value="True">
+                                            <Setter TargetName="ProfileCard" Property="Visibility" Value="Collapsed"/>
+                                            <Setter TargetName="BtnProfileNew" Property="Visibility" Value="Visible"/>
+                                        </DataTrigger>
+                                    </DataTemplate.Triggers>
                                 </DataTemplate>
                             </ListBox.ItemTemplate>
                         </ListBox>
                         <StackPanel Grid.Row="1" Margin="0,8,0,0">
-                            <Border BorderBrush="{StaticResource BorderCol}" BorderThickness="1"
-                                    CornerRadius="3" Padding="4" Margin="0,0,0,6">
-                                <Button x:Name="BtnProfileNew" Content="Создать" Click="BtnProfileNew_Click"
-                                        Padding="1,4" FontSize="10"/>
-                            </Border>
                             <Border BorderBrush="{StaticResource Accent}" BorderThickness="1"
                                     CornerRadius="3" Padding="4">
                                 <DockPanel>

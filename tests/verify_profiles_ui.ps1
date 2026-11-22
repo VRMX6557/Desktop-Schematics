@@ -33,6 +33,13 @@ Check (-not $xaml.Contains('x:Name="BtnProfileDuplicate"')) 'profiles.cardContex
 Check (-not $xaml.Contains('x:Name="BtnProfileDelete"')) 'profiles.cardContextMenu'
 Check ($xaml.Contains('x:Name="BtnProfileNew"')) 'profiles.cardContextMenu'
 Check ($code.Contains('void ProfilesList_PreviewMouseRightButtonUp(')) 'profiles.cardContextMenu'
+$listPos = $xaml.IndexOf('x:Name="ProfilesList"')
+$listEnd = $xaml.IndexOf('</ListBox>', $listPos)
+$newPos = $xaml.IndexOf('x:Name="BtnProfileNew"')
+Check ($newPos -gt $listPos -and $newPos -lt $listEnd) 'profiles.newInsideList'
+Check ([regex]::IsMatch($xaml, '(?s)x:Name="ProfilesList".*?DataTrigger Binding="\{Binding IsNew\}".*?</ListBox>')) 'profiles.newInsideList'
+Check ($code.Contains('IsNew')) 'profiles.newInsideList'
+Check ($code.Contains('it.IsNew')) 'profiles.newInsideList'
 Check ($xaml.Contains('x:Name="ProfilePreviewCanvas"')) 'profiles.previewPanel'
 Check ($xaml.Contains('x:Name="ProfilePreviewImage"')) 'profiles.previewPanel'
 Check ($xaml.Contains('x:Name="PreviewSchemeCheck"')) 'profiles.previewPanel'
