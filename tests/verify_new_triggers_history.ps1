@@ -45,12 +45,12 @@ Check ($record -ne '') 'hist.recordPresent'
 Check ($record.Contains('public string Param { get; set; }')) 'hist.recordParam'
 
 # --- App.xaml.cs: callback extracts param, dedups on it, stores it ---
-$cb = BlockAfter $app 'EventManager.Init(delegate(EventBinding b)'
+$cb = BlockAfter $app 'EventManager.Init(delegate(EventBinding e)'
 Check ($cb -ne '') 'hist.callbackPresent'
-Check ($cb.Contains('string param = b.param ?? "";')) 'hist.paramExtract'
-Check ($cb.Contains('duplicate = last.Type == type && last.Preset == presetName && last.Param == param && last.Result == result;')) 'hist.dedupExact'
+Check ($cb.Contains('string param = e.param ?? "";')) 'hist.paramExtract'
+Check ($cb.Contains('duplicate = last.Type == type && last.Preset == historyProfileName && last.Param == param && last.Result == result;')) 'hist.dedupExact'
 Check ($cb.Contains('last.Type == type')) 'hist.dedupKeepsType'
-Check ($cb.Contains('last.Preset == presetName')) 'hist.dedupKeepsPreset'
+Check ($cb.Contains('last.Preset == historyProfileName')) 'hist.dedupKeepsPreset'
 Check ($cb.Contains('last.Result == result')) 'hist.dedupKeepsResult'
 
 $newRec = BlockAfter $cb 'new EventRecord'
@@ -58,7 +58,7 @@ Check ($newRec -ne '') 'hist.newRecordPresent'
 Check ($newRec.Contains('Param = param')) 'hist.newRecordParam'
 Check ($newRec.Contains('Time = ')) 'hist.newRecordTime'
 Check ($newRec.Contains('Type = type')) 'hist.newRecordType'
-Check ($newRec.Contains('Preset = presetName')) 'hist.newRecordPreset'
+Check ($newRec.Contains('Preset = historyProfileName')) 'hist.newRecordPreset'
 Check ($newRec.Contains('Result = result')) 'hist.newRecordResult'
 
 Write-Output ('RESULT=' + $(if ($fail -eq 0) { 'PASS' } else { 'FAIL' }))

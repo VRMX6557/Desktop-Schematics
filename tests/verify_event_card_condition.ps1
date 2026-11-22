@@ -36,7 +36,7 @@ Check ($cond.Contains('"above:"') -and $cond.Contains('Loc.T("' + $sMore + '")')
 Check ($cond.Contains('"idle"') -and $cond.Contains('Loc.T("' + $sMin + '")')) 'card.idleMin'
 Check ($cond.Contains('return raw')) 'card.badParamRaw'
 
-$desc = [regex]::Match($src, '(?s)public string Description.*?\n\s*\}').Value
+$desc = [regex]::Match($src, '(?s)public string Description.*?parts\.Add\(NameMarks\.IconName[\s\S]*?\n\s*\}').Value
 $iParam  = $desc.IndexOf('ConditionText(type, param)')
 $iDelay  = $desc.IndexOf('parts.Add(delay')
 $iPreset = $desc.IndexOf('parts.Add(NameMarks.SchemeName')

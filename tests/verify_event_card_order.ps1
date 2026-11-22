@@ -18,7 +18,7 @@ function ReadText([string]$n) {
 $src = ReadText 'Events.cs'
 Check ($src.Contains('public string Description')) 'card.descriptionGetter'
 
-$desc = [regex]::Match($src, '(?s)public string Description.*?\n\s*\}').Value
+$desc = [regex]::Match($src, '(?s)public string Description.*?parts\.Add\(NameMarks\.IconName[\s\S]*?\n\s*\}').Value
 $iParam  = $desc.IndexOf('ConditionText(type, param)')
 $iDelay  = $desc.IndexOf('parts.Add(delay')
 $iPreset = $desc.IndexOf('parts.Add(NameMarks.SchemeName')

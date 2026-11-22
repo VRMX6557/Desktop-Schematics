@@ -10,8 +10,8 @@ function Check([bool]$ok, [string]$name) {
 $emptyChoice = U @(1042,1099,1073,1077,1088,1080,1090,1077,32,1087,1088,1077,1089,1077,1090,44,32,1079,1085,1072,1095,1082,1080,32,1080,1083,1080,32,1086,1082,1085,1072)
 
 Check ($app.Contains('public static bool ApplyBinding(string preset, string icons, string windows, string sourceLabel, Action<string> status)')) 'apply.bindingSignature'
-Check ($app.Contains('HotkeyStore.WindowOf(b)')) 'apply.hotkeyWindowOf'
-Check ($app.Contains('EventStore.WindowOf(b)')) 'apply.eventWindowOf'
+Check ($app.Contains('HotkeyStore.WindowOf(h)')) 'apply.hotkeyWindowOf'
+Check ($app.Contains('EventStore.WindowOf(e)')) 'apply.eventWindowOf'
 Check ($app.Contains('string windowName = string.IsNullOrEmpty(windows) ? "-" : windows;')) 'apply.windowName'
 Check ($app.Contains('found == null && iconName == "-" && windowName == "-"')) 'apply.emptyGuard'
 Check ($app.Contains('if (windowName != "-")')) 'apply.windowValidation'
