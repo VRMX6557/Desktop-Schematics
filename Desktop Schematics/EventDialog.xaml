@@ -112,9 +112,12 @@
                 </Grid.ColumnDefinitions>
                 <Label Grid.Column="0" Content="Режим:" Padding="0" VerticalAlignment="Center" Margin="0,0,8,0"/>
                 <ComboBox Grid.Column="1" x:Name="VoiceModeCombo" Width="160" Height="26"/>
-                <StackPanel Grid.Column="2" x:Name="WakeWordPanel" Orientation="Horizontal" Margin="16,0,0,0">
-                    <TextBox x:Name="WakeWordBox" Height="26" VerticalContentAlignment="Center" HorizontalAlignment="Stretch"/>
-                </StackPanel>
+                <Grid x:Name="WakeWordPanel" Grid.Column="2" Margin="16,0,0,0">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                    </Grid.ColumnDefinitions>
+                    <TextBox Grid.Column="0" x:Name="WakeWordBox" Height="26" VerticalContentAlignment="Center" HorizontalAlignment="Stretch"/>
+                </Grid>
             </Grid>
             <Grid Margin="0,0,8,0">
                 <Grid.ColumnDefinitions>

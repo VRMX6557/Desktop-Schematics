@@ -35,7 +35,7 @@ $hc = ReadText 'HotkeyDialog.xaml.cs'
 
 Check ($ex.Contains('Width="600"')) 'event.width600'
 Check ($hx.Contains('Width="600"')) 'hotkey.width600'
-Check ([regex]::Matches($ex, '<ColumnDefinition Width="\*"/>').Count -eq 6) 'event.threeColumns'
+Check ([regex]::Matches($ex, '<ColumnDefinition Width="\*"/>').Count -eq 7) 'event.threeColumns'
 Check ([regex]::Matches($hx, '<ColumnDefinition Width="\*"/>').Count -eq 4) 'hotkey.threeColumns'
 Check (-not $ex.Contains('Grid.ColumnSpan="2"')) 'event.colspan3'
 Check (-not $hx.Contains('Grid.ColumnSpan="2"')) 'hotkey.colspan3'

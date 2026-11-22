@@ -30,24 +30,29 @@ Check ($dc.Contains('case "voice":')) 'event.buildParamCase'
 Check ($dc.Contains('return CommandBox.Text.Trim();')) 'event.commandInParam'
 $iMode = $dx.IndexOf('x:Name="VoiceModeCombo"')
 $iModeRowStart = $dx.LastIndexOf('<Grid Margin=', $iMode)
-$iModeRowEnd = $dx.IndexOf('</Grid>', $iMode)
-$modeRow = $dx.Substring($iModeRowStart, $iModeRowEnd - $iModeRowStart)
-Check ($modeRow.Contains('x:Name="WakeWordPanel"')) 'event.wakeOnModeRow'
-Check ($modeRow.Contains('x:Name="WakeWordBox"')) 'event.wakeBoxOnModeRow'
-Check ($modeRow.Contains('Width="160"')) 'event.modeComboNarrow'
-Check (!$dx.Substring($iModeRowEnd).Contains('x:Name="WakeWordPanel"')) 'event.noSeparateWakeRow'
-Check (!$dx.Contains('Content="' + $wakeLabel + '"')) 'event.noWakeLabel'
-Check ($modeRow.Contains('Width="*"')) 'event.modeRowStretchColumn'
 $iWake = $dx.IndexOf('x:Name="WakeWordBox"')
 $iWakeStart = $dx.LastIndexOf('<TextBox', $iWake)
 $wakeTag = $dx.Substring($iWakeStart, $dx.IndexOf('/>', $iWake) - $iWakeStart)
-Check ($wakeTag.Contains('HorizontalAlignment="Stretch"')) 'event.wakeBoxStretch'
-Check (!$wakeTag.Contains('Width=')) 'event.wakeBoxNoFixedWidth'
 $iCmd = $dx.IndexOf('x:Name="CommandBox"')
 $iCmdStart = $dx.LastIndexOf('<TextBox', $iCmd)
 $cmdTag = $dx.Substring($iCmdStart, $dx.IndexOf('/>', $iCmd) - $iCmdStart)
+$iCmdRowStart = $dx.LastIndexOf('<Grid Margin=', $iCmd)
+$iCmdRowEnd = $dx.IndexOf('</Grid>', $iCmd)
+$modeRow = $dx.Substring($iModeRowStart, $iCmdRowStart - $iModeRowStart)
+$cmdRow = $dx.Substring($iCmdRowStart, $iCmdRowEnd - $iCmdRowStart)
+Check ($modeRow.Contains('x:Name="WakeWordPanel"')) 'event.wakeOnModeRow'
+Check ($modeRow.Contains('x:Name="WakeWordBox"')) 'event.wakeBoxOnModeRow'
+Check ($modeRow.Contains('Width="160"')) 'event.modeComboNarrow'
+Check (!$dx.Substring($iCmdRowStart).Contains('x:Name="WakeWordPanel"')) 'event.noSeparateWakeRow'
+Check (!$dx.Contains('Content="' + $wakeLabel + '"')) 'event.noWakeLabel'
+Check ($modeRow.Contains('Width="*"')) 'event.modeRowStretchColumn'
+Check ($wakeTag.Contains('HorizontalAlignment="Stretch"')) 'event.wakeBoxStretch'
+Check (!$wakeTag.Contains('Width=')) 'event.wakeBoxNoFixedWidth'
 Check ($cmdTag.Contains('HorizontalAlignment="Stretch"')) 'event.commandBoxStretch'
 Check (!$cmdTag.Contains('Width=')) 'event.commandBoxNoFixedWidth'
+Check ($modeRow.Contains('<Grid x:Name="WakeWordPanel"')) 'event.wakePanelIsGrid'
+Check ($wakeTag.Contains('Grid.Column="0"')) 'event.wakeBoxInStretchCell'
+Check ($modeRow.Contains('Margin="0,0,8,6"') -and $cmdRow.Contains('Margin="0,0,8,0"')) 'event.wakeAndCommandRightEdges'
 Check ($dc.Contains('b.voiceMode = SelectedTag(VoiceModeCombo);')) 'event.saveVoiceMode'
 Check ($dc.Contains('b.wakeWord = WakeWordBox.Text.Trim();')) 'event.saveWakeWord'
 Check ($dc.Contains('case "voice":')) 'event.restoreCase'
