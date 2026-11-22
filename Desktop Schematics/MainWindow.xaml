@@ -299,14 +299,24 @@
                                 </ToolTip>
                             </Button.ToolTip>
                         </Button>
-                        <Button x:Name="BtnRefreshScheme" Content="Обновить" Click="BtnRefreshScheme_Click" DockPanel.Dock="Right" Padding="8,4"
+                        <Button x:Name="BtnRefreshScheme" Content="Текущее" Click="BtnRefreshScheme_Click" DockPanel.Dock="Right" Padding="8,4"
                                 Margin="0,0,8,0"/>
                         <Button x:Name="BtnZoomReset" Content="Сбросить" Click="BtnZoomReset_Click" DockPanel.Dock="Right" Padding="8,4"
                                 Margin="0,0,8,0"
                                 ToolTip="Сбросить масштаб схемы на автоматический (вмещение всех мониторов)"/>
                         <TextBlock x:Name="SchemeZoomLabel" Text="Масштаб: 100%" Foreground="{StaticResource FgDim}"
                                    DockPanel.Dock="Right" VerticalAlignment="Center" Margin="0,0,8,0"/>
-                        <TextBlock Text="Схема расположения:" Foreground="{StaticResource FgDim}" VerticalAlignment="Center"/>
+                        <TextBlock Text="Схема расположения:" Foreground="{StaticResource FgDim}" VerticalAlignment="Center"
+                                   DockPanel.Dock="Left" Margin="0,0,4,0"/>
+                        <StackPanel DockPanel.Dock="Left" Orientation="Horizontal">
+                            <ComboBox x:Name="SchemePicker" Width="130" Margin="8,0,8,0" MaxDropDownHeight="320"
+                                      ItemContainerStyle="{StaticResource PresetPickerItemStyle}"
+                                      SelectionChanged="SchemePicker_SelectionChanged"
+                                      ToolTip="Загрузить выбранную схему в редактор, не применяя её к мониторам"/>
+                            <Button x:Name="BtnRenameScheme" Content="Переименовать" Click="BtnRenameScheme_Click"
+                                    IsEnabled="False" Padding="8,4" Margin="0,0,8,0"
+                                    ToolTip="Переименовать выбранную схему вместе с её файлами"/>
+                        </StackPanel>
                     </DockPanel>
 
                     <Border Grid.Row="1" Grid.Column="0" Background="{StaticResource PanelBg}"
