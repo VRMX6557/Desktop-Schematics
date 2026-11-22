@@ -208,10 +208,10 @@ namespace MonitorPresets
         [DllImport("winmm.dll")]
         static extern uint waveInGetNumDevs();
 
-        [DllImport("winmm.dll", CharSet = CharSet.Unicode)]
+        [DllImport("winmm.dll", EntryPoint = "waveInGetDevCapsA", CharSet = CharSet.Ansi)]
         static extern uint waveInGetDevCaps(uint deviceId, ref WaveInCaps caps, uint size);
 
-        [StructLayout(LayoutKind.Sequential, CharSet = CharSet.Unicode)]
+        [StructLayout(LayoutKind.Sequential, CharSet = CharSet.Ansi)]
         struct WaveInCaps
         {
             public ushort wMid;
