@@ -17,6 +17,7 @@ namespace MonitorPresets
 
         readonly List<string> presetNames;
         readonly List<string> iconNames;
+        readonly List<string> windowNames;
         bool loading;
 
         public EventDialog(EventBinding binding)
@@ -26,6 +27,7 @@ namespace MonitorPresets
             presetNames = new List<string>();
             foreach (Preset p in PresetStore.LoadAll()) presetNames.Add(p.name);
             iconNames = IconLayoutStore.List();
+            windowNames = WindowLayoutStore.List();
 
             loading = true;
             foreach (string type in EventStore.Types)
@@ -42,6 +44,10 @@ namespace MonitorPresets
             AddChoice(IconCombo, Loc.T("Из пресета"), EventStore.FromPreset, false);
             foreach (string name in iconNames)
                 AddChoice(IconCombo, NameMarks.IconName(name), name, false);
+
+            AddChoice(WindowCombo, EventStore.None, EventStore.None, true);
+            foreach (string name in windowNames)
+                AddChoice(WindowCombo, NameMarks.WindowName(name), name, false);
 
             // Расписание: текстовые поля часов и минут по две цифры; диапазоны проверяются при добавлении.
             HourCombo.Text = "00";
@@ -93,6 +99,7 @@ namespace MonitorPresets
                         if (string.IsNullOrEmpty(name)) continue;
                         if (!name.EndsWith(".exe", StringComparison.OrdinalIgnoreCase)) name += ".exe";
                         AddChoice(ForegroundCombo, name, name, false);
+                        AddChoice(ProcessCombo, name, name, false);
                     }
                     catch (Exception ex) { Log.Write("event dialog process choice error: " + ex.Message); }
                 }
@@ -103,9 +110,15 @@ namespace MonitorPresets
             AddChoice(ForegroundModeCombo, Loc.T("Закрытие"), "stop", false);
             SelectByTag(ForegroundModeCombo, "start");
 
+            // Новый тип "Процесс": открыто/закрыто вместо запуск/закрытие.
+            AddChoice(ProcessModeCombo, Loc.T("Открытие"), "open", false);
+            AddChoice(ProcessModeCombo, Loc.T("Закрытие"), "close", false);
+            SelectByTag(ProcessModeCombo, "open");
+
             SelectByTag(TypeCombo, binding == null ? EventStore.None : binding.type);
             SelectByTag(PresetCombo, EventStore.PresetOf(binding));
             SelectByTag(IconCombo, EventStore.IconOf(binding));
+            SelectByTag(WindowCombo, EventStore.WindowOf(binding));
             EnabledCheck.IsChecked = binding == null || binding.enabled;
 
             // Восстановить параметр и задержку существующего правила.
@@ -156,6 +169,15 @@ namespace MonitorPresets
                         ForegroundTrigger.ParseParam(param, out proc, out mode);
                         ForegroundCombo.Text = proc;
                         SelectByTag(ForegroundModeCombo, mode);
+                        break;
+                    }
+                    case "process":
+                    {
+                        string proc;
+                        string mode;
+                        ProcessTrigger.ParseParam(param, out proc, out mode);
+                        ProcessCombo.Text = proc;
+                        SelectByTag(ProcessModeCombo, mode);
                         break;
                     }
                 }
@@ -215,6 +237,7 @@ namespace MonitorPresets
             PowerPanel.Visibility = type == "power" ? Visibility.Visible : Visibility.Collapsed;
             MonitorPanel.Visibility = type == "monitor" ? Visibility.Visible : Visibility.Collapsed;
             ForegroundPanel.Visibility = type == "foreground" ? Visibility.Visible : Visibility.Collapsed;
+            ProcessPanel.Visibility = type == "process" ? Visibility.Visible : Visibility.Collapsed;
 
             // Для расписания и бездействия задержка не используется.
             bool noDelay = type == "schedule" || type == "idle";
@@ -264,6 +287,14 @@ namespace MonitorPresets
                     string proc = ForegroundCombo.Text.Trim();
                     string mode = SelectedTag(ForegroundModeCombo);
                     if (mode != "start" && mode != "stop") mode = "start";
+                    if (string.IsNullOrEmpty(proc)) return "";
+                    return proc + "|" + mode;
+                }
+                case "process":
+                {
+                    string proc = ProcessCombo.Text.Trim();
+                    string mode = SelectedTag(ProcessModeCombo);
+                    if (mode != "open" && mode != "close") mode = "open";
                     if (string.IsNullOrEmpty(proc)) return "";
                     return proc + "|" + mode;
                 }
@@ -343,6 +374,7 @@ namespace MonitorPresets
                 type = type,
                 preset = SelectedTag(PresetCombo),
                 icons = SelectedTag(IconCombo),
+                windows = SelectedTag(WindowCombo),
                 enabled = EnabledCheck.IsChecked == true
             };
 
@@ -360,7 +392,7 @@ namespace MonitorPresets
                 }
             }
 
-            string error = EventStore.Validate(b, presetNames, iconNames);
+            string error = EventStore.Validate(b, presetNames, iconNames, windowNames);
             if (error != null) { SetError(error); return; }
 
             Binding = b;

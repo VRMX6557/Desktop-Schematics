@@ -15,6 +15,7 @@ namespace MonitorPresets
 
         readonly List<string> presetNames;
         readonly List<string> iconNames;
+        readonly List<string> windowNames;
         readonly string existingCombo;
         readonly bool duplicateMode;
         bool loading;
@@ -94,6 +95,7 @@ namespace MonitorPresets
             if (presetNamesList != null) presetNames.AddRange(presetNamesList);
             iconNames = new List<string>();
             if (iconNamesList != null) iconNames.AddRange(iconNamesList);
+            windowNames = WindowLayoutStore.List();
 
             loading = true;
             AddChoice(PresetCombo, HotkeyStore.None, HotkeyStore.None, true, false);
@@ -105,16 +107,22 @@ namespace MonitorPresets
             foreach (string name in iconNames)
                 AddChoice(IconCombo, NameMarks.IconName(name), name, false, false);
 
+            AddChoice(WindowCombo, HotkeyStore.None, HotkeyStore.None, true, false);
+            foreach (string name in windowNames)
+                AddChoice(WindowCombo, NameMarks.WindowName(name), name, false, false);
+
             if (existing != null)
             {
                 ComboText.Text = existing.combo;
                 SelectByTag(PresetCombo, HotkeyStore.PresetOf(existing));
                 SelectByTag(IconCombo, HotkeyStore.IconOf(existing));
+                SelectByTag(WindowCombo, HotkeyStore.WindowOf(existing));
             }
             else
             {
                 SelectByTag(PresetCombo, HotkeyStore.None);
                 SelectByTag(IconCombo, HotkeyStore.None);
+                SelectByTag(WindowCombo, HotkeyStore.None);
             }
             loading = false;
 
@@ -299,7 +307,8 @@ namespace MonitorPresets
             {
                 combo = (ComboText.Text ?? "").Trim(),
                 preset = SelectedTag(PresetCombo),
-                icons = SelectedTag(IconCombo)
+                icons = SelectedTag(IconCombo),
+                windows = SelectedTag(WindowCombo)
             };
 
             var used = new List<string>();
@@ -312,7 +321,7 @@ namespace MonitorPresets
                 used.Add(h.combo);
             }
 
-            string error = HotkeyStore.Validate(b, used, presetNames, iconNames);
+            string error = HotkeyStore.Validate(b, used, presetNames, iconNames, windowNames);
             if (error != null) { SetError(error); return; }
 
             Result = b;

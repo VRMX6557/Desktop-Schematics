@@ -115,6 +115,7 @@
     <Compile Include="EventTriggers.Power.cs" />
     <Compile Include="EventTriggers.Monitor.cs" />
     <Compile Include="EventTriggers.Foreground.cs" />
+    <Compile Include="EventTriggers.Process.cs" />
     <Compile Include="Settings.cs" />
     <Compile Include="AssemblyInfo.cs" />
     <Compile Include="Hotkeys.cs" />

@@ -15,6 +15,8 @@ namespace MonitorPresets
         // "-" — значки не менять, "fromPreset" — значки из выбранного пресета,
         // любое другое значение — имя раскладки из библиотеки значков.
         public string icons { get; set; }
+        // Имя раскладки окон из вкладки «Окна»; "-" — окна не трогать.
+        public string windows { get; set; }
         // Отключённая привязка остаётся в списке, но не регистрируется и не срабатывает.
         public bool enabled { get; set; }
 
@@ -22,6 +24,7 @@ namespace MonitorPresets
         {
             // Старые записи сохранялись без поля enabled — они должны быть активными.
             enabled = true;
+            windows = "-";
         }
 
         // Только для отображения в списке: символы различают пресет и значки,
@@ -37,6 +40,8 @@ namespace MonitorPresets
                 if (preset != HotkeyStore.None) parts.Add(NameMarks.PresetName(preset));
                 if (icons != HotkeyStore.None)
                     parts.Add(NameMarks.IconName(icons == HotkeyStore.FromPreset ? Loc.T("Из пресета") : icons));
+                string windows = HotkeyStore.WindowOf(this);
+                if (windows != HotkeyStore.None) parts.Add(NameMarks.WindowName(windows));
                 string result = combo ?? "";
                 if (parts.Count > 0) result += "  ·  " + string.Join("  ·  ", parts.ToArray());
                 return result;
@@ -62,6 +67,12 @@ namespace MonitorPresets
         {
             if (b == null || string.IsNullOrEmpty(b.icons)) return None;
             return b.icons;
+        }
+
+        public static string WindowOf(HotkeyBinding b)
+        {
+            if (b == null || string.IsNullOrEmpty(b.windows)) return None;
+            return b.windows;
         }
 
         public static bool IsEnabled(HotkeyBinding b)
@@ -206,11 +217,18 @@ namespace MonitorPresets
         // null = ошибок нет; иначе готовый текст для пользователя.
         public static string Validate(HotkeyBinding b, ICollection<string> usedCombos, ICollection<string> presetNames)
         {
-            return Validate(b, usedCombos, presetNames, null);
+            return Validate(b, usedCombos, presetNames, null, null);
         }
 
         public static string Validate(HotkeyBinding b, ICollection<string> usedCombos,
                                       ICollection<string> presetNames, ICollection<string> iconNames)
+        {
+            return Validate(b, usedCombos, presetNames, iconNames, null);
+        }
+
+        public static string Validate(HotkeyBinding b, ICollection<string> usedCombos,
+                                      ICollection<string> presetNames, ICollection<string> iconNames,
+                                      ICollection<string> windowNames)
         {
             if (b == null) return Loc.T("Неизвестная клавиша");
             int mods;
@@ -224,12 +242,16 @@ namespace MonitorPresets
 
             string preset = PresetOf(b);
             string icons = IconOf(b);
-            if (preset == None && icons == None) return Loc.T("Выберите пресет или значки");
+            string windows = WindowOf(b);
+            if (preset == None && icons == None && windows == None)
+                return Loc.T("Выберите пресет, значки или окна");
             if (preset != None && presetNames != null && !presetNames.Contains(preset))
                 return Loc.T("Пресет не найден");
             if (icons == FromPreset && preset == None) return Loc.T("Сначала выберите пресет");
             if (icons != None && icons != FromPreset && iconNames != null && !iconNames.Contains(icons))
                 return Loc.T("Раскладка значков не найдена");
+            if (windows != None && windowNames != null && !windowNames.Contains(windows))
+                return Loc.T("Окна не найдена");
             return null;
         }
 

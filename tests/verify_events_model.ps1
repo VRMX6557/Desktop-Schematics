@@ -14,7 +14,7 @@ if (Test-Path -LiteralPath $file) { $code = Get-Content -LiteralPath $file -Raw 
 Check ([regex]::IsMatch($code, 'class EventBinding')) 'model.binding'
 Check ([regex]::IsMatch($code, 'class EventRecord')) 'model.record'
 Check ([regex]::IsMatch($code, 'class EventStore')) 'model.store'
-Check ([regex]::IsMatch($code, 'Types\s*=\s*new string\[\]\s*\{\s*"schedule",\s*"idle",\s*"power",\s*"monitor",\s*"foreground"\s*\}')) 'model.typesFive'
+Check ([regex]::IsMatch($code, 'Types\s*=\s*new string\[\]\s*\{\s*"schedule",\s*"idle",\s*"power",\s*"monitor",\s*"foreground",\s*"process"\s*\}')) 'model.typesSix'
 Check (-not $code.Contains('"device"') -and -not $code.Contains('case "device"')) 'model.noDeviceType'
 Check (-not $code.Contains('display-change') -and -not $code.Contains('process-start') -and -not $code.Contains('"wake"') -and -not $code.Contains('"unlock"') -and -not $code.Contains('device-change')) 'model.noOldTypes'
 Check ([regex]::IsMatch($code, 'app\.events\.json')) 'model.separateFile'

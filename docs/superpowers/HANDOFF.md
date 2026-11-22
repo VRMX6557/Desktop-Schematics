@@ -8,16 +8,16 @@
 - HEAD на момент начала работ: `1c5e3f1`. Текущие изменения уходят отдельным
   коммитом — фактический HEAD смотрите через `git log -1 --oneline`.
 - Дерево Git: изменения подготовлены к коммиту; после коммита должно быть чистое.
-- Версия приложения: **0.0.7 beta**, `DATE=22.11.2026`, `AssemblyVersion`/`AssemblyFileVersion` = `0.0.7.0`.
-- Установщик: `installer\Output\DS_0.0.7-beta_setup.exe`, SHA256
-  `1C167FD71C3150458E29BD1A8F17875CC5A9B7C14B2BD77A6418B8E07FAB9980`.
-- Копия на Рабочем столе: `C:\Users\VRMX\Desktop\DS_0.0.7-beta_setup.exe`, `DESKTOP_HASH_MATCH=True`.
-- Приложение задеплоено и запущено: `hash match: True 6CEA478C8B410932C4B78496E6995C509332AB33F1CEE864B19E6E2AD06A790E`,
-  заголовок «Desktop Schematics - 0.0.7 beta».
-- Граф: 1760 узлов / 4025 связей / 145 сообществ; свежесть проверяется по
+- Версия приложения: **0.0.8 beta**, `DATE=22.11.2026`, `AssemblyVersion`/`AssemblyFileVersion` = `0.0.8.0`.
+- Установщик: `installer\Output\DS_0.0.8-beta_setup.exe`, SHA256
+  `EDCFA950BED07254E4D4C15486FA0B6C152E2CE6B71319ECE101E22F2DE70440`.
+- Копия на Рабочем столе: `C:\Users\VRMX\Desktop\DS_0.0.8-beta_setup.exe`, `DESKTOP_HASH_MATCH=True`.
+- Приложение задеплоено и запущено: `hash match: True AA43C4CFB6ECCFE5D9A7C5F0B0E4E25BBED44EEB9230C720EDB89EEDD363FB87`,
+  заголовок «Desktop Schematics - 0.0.8 beta».
+- Граф: 1802 узла / 4120 связей / 149 сообществ; свежесть проверяется по
   `graphify-out\graph_source_hash.txt` (SHA-256 входного корпуса).
 - Последний полный прогон: `tests\run_verify_all.ps1` → `HARNESS_FAIL=0`, `FILES=13`,
-  `PRESETS_IDENTICAL=True`, `SETUP_NAME=DS_0.0.7-beta_setup.exe`, все `*_FAIL=0`.
+  `PRESETS_IDENTICAL=True`, `SETUP_NAME=DS_0.0.8-beta_setup.exe`, все `*_FAIL=0`.
 - Добавлены C# smoke-тесты `tests\UnitTests\PresetLogic.Tests.csproj` и CI
   `.github\workflows\verify.yml`; лог изменений — `CHANGELOG.md`.
 
@@ -29,7 +29,7 @@
 3. После крупных изменений и исправлений **сам**: обновляй версию приложения,
    делай коммит и пересобирай Граф. Отдельной просьбы не жди.
 4. Приоритет версии меняется только по явной просьбе. В текущей сессии версия
-   повышена до 0.0.7 beta как часть штатного релизного цикла после крупных правок.
+   повышена до 0.0.8 beta как часть штатного релизного цикла после крупных правок.
 5. Имя установщика: `DS_<VERSION>-<SUFFIX>_setup.exe`, префикс `desktopschematics_` больше не используется.
 6. GUI-проверка разрешена пользователем (22.11.2026), но **каждый раз нужно
    отдельное разрешение**: перед проверкой спросить. Без разрешения не проверять

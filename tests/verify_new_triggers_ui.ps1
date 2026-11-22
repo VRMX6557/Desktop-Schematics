@@ -77,7 +77,7 @@ foreach ($n in $names) {
 $panels = @('SchedulePanel','IdlePanel','PowerPanel','MonitorPanel','ForegroundPanel')
 foreach ($n in $panels) {
     Check ([regex]::IsMatch($xaml, 'x:Name="' + $n + '"[^>]*Visibility="Collapsed"')) ('ui.collapsed.' + $n)
-    Check ([regex]::IsMatch($xaml, 'x:Name="' + $n + '"[^>]*Grid.ColumnSpan="2"')) ('ui.colspan2.' + $n)
+    Check ([regex]::IsMatch($xaml, 'x:Name="' + $n + '"[^>]*Grid.ColumnSpan="3"')) ('ui.colspan3.' + $n)
 }
 Check ([regex]::IsMatch($xaml, 'x:Name="PowerPercentBox"[^>]*Visibility="Collapsed"')) 'ui.powerPercent.collapsed'
 Check ([regex]::IsMatch($xaml, 'x:Name="DelayPanel"[^>]*Visibility="Collapsed"')) 'ui.delayPanel.collapsed'
@@ -129,9 +129,9 @@ Check ([regex]::IsMatch($xaml, 'x:Name="DelayPanel"[\s\S]*?Content="' + $presetC
 Check ([regex]::IsMatch($xaml, 'Content="' + $presetCaption + '"[\s\S]*?Content="' + $iconsCaption + '"')) 'ui.presetBeforeIcons'
 Check ([regex]::IsMatch($xaml, 'Content="' + $iconsCaption + '"[\s\S]*?x:Name="IconCombo"[\s\S]*?x:Name="BtnOk"')) 'ui.presetIconsBeforeButtons'
 Check ([regex]::IsMatch($xaml, 'x:Name="PresetCombo"[^>]*Grid.Row="11"[^>]*Margin="0,0,6,0"')) 'ui.presetComboLeft'
-Check ([regex]::IsMatch($xaml, 'x:Name="IconCombo"[^>]*Grid.Row="11"[^>]*Margin="6,0,0,0"')) 'ui.iconComboRight'
+Check ([regex]::IsMatch($xaml, 'x:Name="IconCombo"[^>]*Grid.Row="11"[^>]*Margin="6,0,6,0"')) 'ui.iconComboRight'
 Check ([regex]::IsMatch($xaml, 'Content="' + $presetCaption + '"[^>]*Margin="0,8,6,4"')) 'ui.presetLabelMarginLeft'
-Check ([regex]::IsMatch($xaml, 'Content="' + $iconsCaption + '"[^>]*Margin="6,8,0,4"')) 'ui.iconsLabelMarginRight'
+Check ([regex]::IsMatch($xaml, 'Content="' + $iconsCaption + '"[^>]*Margin="6,8,6,4"')) 'ui.iconsLabelMarginRight'
 Check ([regex]::IsMatch($xaml, 'x:Name="DelayPanel"[^>]*Grid.Row="9"')) 'ui.delayRow'
 
 # --- ComboBox popup: top-left corner touches the button's bottom-left corner ---

@@ -102,6 +102,7 @@ namespace MonitorPresets
             List<string> failures = HotkeyManager.Init(delegate(HotkeyBinding b)
             {
                 ApplyBinding(HotkeyStore.PresetOf(b), HotkeyStore.IconOf(b),
+                             HotkeyStore.WindowOf(b),
                              Loc.T("Горячая клавиша") + ": " + b.combo, HotkeyStatus);
             });
             App current = Application.Current as App;
@@ -117,7 +118,7 @@ namespace MonitorPresets
                     string icons = EventStore.IconOf(b);
                     string param = b.param ?? "";
                     string label = Loc.T("Событие") + ": " + EventStore.TypeName(type);
-                    bool ok = ApplyBinding(presetName, icons, label, null);
+                    bool ok = ApplyBinding(presetName, icons, EventStore.WindowOf(b), label, null);
                     string result = ok ? Loc.T("Применено") : Loc.T("Не удалось");
                     lock (EventHistorySync)
                     {
@@ -191,13 +192,19 @@ namespace MonitorPresets
             HotkeyManager.Dispose();
         }
 
-        // Общий путь применения привязки: горячие клавиши и системные события
-        // вызывают один и тот же метод. preset/icons — уже извлечённые из
-        // привязки имена ("-" = не выбрано, "fromPreset" = значки из пресета).
         public static bool ApplyBinding(string preset, string icons, string sourceLabel, Action<string> status)
+        {
+            return ApplyBinding(preset, icons, "-", sourceLabel, status);
+        }
+
+        // Общий путь применения привязки: горячие клавиши и системные события
+        // вызывают один и тот же метод. preset/icons/windows — уже извлечённые из
+        // привязки имена ("-" = не выбрано, "fromPreset" = значки из пресета).
+        public static bool ApplyBinding(string preset, string icons, string windows, string sourceLabel, Action<string> status)
         {
             string presetName = string.IsNullOrEmpty(preset) ? "-" : preset;
             string iconName = string.IsNullOrEmpty(icons) ? "-" : icons;
+            string windowName = string.IsNullOrEmpty(windows) ? "-" : windows;
             Preset found = null;
             if (presetName != "-")
             {
@@ -215,9 +222,17 @@ namespace MonitorPresets
                 if (status != null) status(Loc.T("Сначала выберите пресет"));
                 return false;
             }
-            if (found == null && iconName == "-")
+            if (windowName != "-")
             {
-                if (status != null) status(Loc.T("Выберите пресет или значки"));
+                if (!WindowLayoutStore.List().Contains(windowName))
+                {
+                    if (status != null) status(Loc.T("Окна не найдена") + ": " + windowName);
+                    return false;
+                }
+            }
+            if (found == null && iconName == "-" && windowName == "-")
+            {
+                if (status != null) status(Loc.T("Выберите пресет, значки или окна"));
                 return false;
             }
             string layout = null;
@@ -230,7 +245,7 @@ namespace MonitorPresets
                 }
                 layout = iconName;
             }
-            if (!ApplyPresetInBackground(found, sourceLabel, iconName == "fromPreset", layout, null))
+            if (!ApplyPresetInBackground(found, sourceLabel, iconName == "fromPreset", layout, windowName, null))
             {
                 Log.Write("apply binding skipped (busy): " + sourceLabel);
                 if (status != null) status(Loc.T("Применение уже выполняется, подождите."));
@@ -239,6 +254,7 @@ namespace MonitorPresets
             string msg = sourceLabel;
             if (presetName != "-") msg += " -> " + presetName;
             if (iconName != "-") msg += " + " + (iconName == "fromPreset" ? Loc.T("Из пресета") : iconName);
+            if (windowName != "-") msg += " + " + NameMarks.WindowName(windowName);
             if (status != null) status(msg);
             return true;
         }
@@ -269,15 +285,23 @@ namespace MonitorPresets
 
         public static bool ApplyPresetInBackground(Preset p, string source, bool withIcons, Action<string> onFinished)
         {
-            return ApplyPresetInBackground(p, source, withIcons, null, onFinished);
+            return ApplyPresetInBackground(p, source, withIcons, null, "-", onFinished);
         }
 
-        // iconLayout — явная раскладка из библиотеки; загружается после пресета.
-        // Если пресета нет (p == null), применяются только значки.
         public static bool ApplyPresetInBackground(Preset p, string source, bool withIcons,
                                                    string iconLayout, Action<string> onFinished)
         {
-            if (p == null && string.IsNullOrEmpty(iconLayout)) return false;
+            return ApplyPresetInBackground(p, source, withIcons, iconLayout, "-", onFinished);
+        }
+
+        // iconLayout — явная раскладка из библиотеки; загружается после пресета.
+        // windowLayout — раскладка окон; "-" означает «окна не трогать».
+        // Если пресета нет (p == null), применяются значки и/или окна.
+        public static bool ApplyPresetInBackground(Preset p, string source, bool withIcons,
+                                                   string iconLayout, string windowLayout, Action<string> onFinished)
+        {
+            string wl = string.IsNullOrEmpty(windowLayout) ? "-" : windowLayout;
+            if (p == null && string.IsNullOrEmpty(iconLayout) && wl == "-") return false;
             if (!TryBeginApply(source)) return false;
             Log.Write("apply from " + source + ": " + (p == null ? iconLayout : p.name));
             Task.Run(delegate
@@ -307,6 +331,17 @@ namespace MonitorPresets
                         IconLayoutStore.Load(iconLayout);
                         if (result.Length > 0) result += " → ";
                         result += "DesktopOK icons: " + iconLayout;
+                    }
+                    if (wl != "-")
+                    {
+                        WindowLayout layout = WindowLayoutStore.Load(wl);
+                        if (layout == null) Log.Write("window layout not found: " + wl);
+                        else
+                        {
+                            int moved = WindowLayoutStore.Restore(layout);
+                            if (result.Length > 0) result += " → ";
+                            result += "Windows: " + wl + " (" + moved + ")";
+                        }
                     }
                 }
                 catch (Exception ex)

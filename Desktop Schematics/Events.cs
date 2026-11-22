@@ -17,6 +17,8 @@ namespace MonitorPresets
         public string type { get; set; }
         public string preset { get; set; }
         public string icons { get; set; }
+        // Имя раскладки окон из вкладки «Окна»; "-" — окна не трогать.
+        public string windows { get; set; }
         // Параметр триггера: время, минуты, режим питания, имя процесса и т.п.
         public string param { get; set; }
         // Задержка в секундах; для расписания не используется, но сохраняется в модели.
@@ -30,6 +32,7 @@ namespace MonitorPresets
             enabled = true;
             param = "";
             delay = 0;
+            windows = "-";
         }
 
         // Только для отображения в карточке: локальное имя типа события,
@@ -48,6 +51,8 @@ namespace MonitorPresets
                 if (preset != EventStore.None) parts.Add(NameMarks.PresetName(preset));
                 if (icons != EventStore.None)
                     parts.Add(NameMarks.IconName(icons == EventStore.FromPreset ? Loc.T("Из пресета") : icons));
+                string windows = EventStore.WindowOf(this);
+                if (windows != EventStore.None) parts.Add(NameMarks.WindowName(windows));
                 if (parts.Count > 0) result += " · " + string.Join(" · ", parts.ToArray());
                 return result;
             }
@@ -98,7 +103,7 @@ namespace MonitorPresets
 
         // Шесть новых типов правил. Старые записи из app.events.json остаются
         // доступны для удаления, но новых типов в списке нет.
-        public static readonly string[] Types = new string[] { "schedule", "idle", "power", "monitor", "foreground" };
+        public static readonly string[] Types = new string[] { "schedule", "idle", "power", "monitor", "foreground", "process" };
 
         // Старый файл остаётся на диске как резерв; новые правила лежат по одному
         // в events\ev-*.json, история — в одном events\history.json.
@@ -235,6 +240,12 @@ namespace MonitorPresets
             return b.icons;
         }
 
+        public static string WindowOf(EventBinding b)
+        {
+            if (b == null || string.IsNullOrEmpty(b.windows)) return None;
+            return b.windows;
+        }
+
         // Для событий действует fail-closed: правила нет или оно выключено — не стреляем.
         public static bool IsEnabled(EventBinding b)
         {
@@ -252,6 +263,7 @@ namespace MonitorPresets
                 case "power": return Loc.T("Питание");
                 case "monitor": return Loc.T("Подключение монитора");
                 case "foreground": return Loc.T("Запуск приложения");
+                case "process": return Loc.T("Процесс");
                 default: return type ?? "";
             }
         }
@@ -259,23 +271,33 @@ namespace MonitorPresets
         // null = ошибок нет; иначе готовый текст для пользователя.
         public static string Validate(EventBinding b, ICollection<string> presetNames)
         {
-            return Validate(b, presetNames, null);
+            return Validate(b, presetNames, null, null);
         }
 
         public static string Validate(EventBinding b, ICollection<string> presetNames,
                                       ICollection<string> iconNames)
+        {
+            return Validate(b, presetNames, iconNames, null);
+        }
+
+        public static string Validate(EventBinding b, ICollection<string> presetNames,
+                                      ICollection<string> iconNames, ICollection<string> windowNames)
         {
             if (b == null) return Loc.T("Неизвестное событие");
             if (Array.IndexOf(Types, b.type) < 0) return Loc.T("Неизвестное событие");
 
             string preset = PresetOf(b);
             string icons = IconOf(b);
-            if (preset == None && icons == None) return Loc.T("Выберите пресет или значки");
+            string windows = WindowOf(b);
+            if (preset == None && icons == None && windows == None)
+                return Loc.T("Выберите пресет, значки или окна");
             if (preset != None && presetNames != null && !presetNames.Contains(preset))
                 return Loc.T("Пресет не найден");
             if (icons == FromPreset && preset == None) return Loc.T("Сначала выберите пресет");
             if (icons != None && icons != FromPreset && iconNames != null && !iconNames.Contains(icons))
                 return Loc.T("Раскладка значков не найдена");
+            if (windows != None && windowNames != null && !windowNames.Contains(windows))
+                return Loc.T("Окна не найдена");
             if (b.delay < 0) return Loc.T("Задержка не может быть отрицательной");
             switch (b.type)
             {
@@ -321,6 +343,14 @@ namespace MonitorPresets
                         string proc;
                         string mode;
                         ForegroundTrigger.ParseParam(b.param ?? "", out proc, out mode);
+                        if (string.IsNullOrEmpty(proc)) return Loc.T("Укажите имя процесса");
+                        break;
+                    }
+                case "process":
+                    {
+                        string proc;
+                        string mode;
+                        ProcessTrigger.ParseParam(b.param ?? "", out proc, out mode);
                         if (string.IsNullOrEmpty(proc)) return Loc.T("Укажите имя процесса");
                         break;
                     }
