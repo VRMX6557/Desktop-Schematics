@@ -733,10 +733,7 @@
                                 <StackPanel Orientation="Horizontal" Margin="0,2,0,10">
                                     <CheckBox x:Name="VoiceAllowRecording" Content="Разрешить записывать голос"
                                               Checked="VoiceAllowRecording_Changed" Unchecked="VoiceAllowRecording_Changed"/>
-                                </StackPanel>
-                                <StackPanel Orientation="Horizontal" Margin="0,0,0,10">
-                                    <TextBlock Text="Устройство:" VerticalAlignment="Center" Margin="0,0,8,0"/>
-                                    <ComboBox x:Name="VoiceDeviceCombo" Width="240"
+                                    <ComboBox x:Name="VoiceDeviceCombo" Width="240" Margin="16,0,0,0"
                                               SelectionChanged="VoiceDeviceCombo_SelectionChanged"/>
                                 </StackPanel>
                                 <StackPanel Orientation="Horizontal" Margin="0,0,0,0">

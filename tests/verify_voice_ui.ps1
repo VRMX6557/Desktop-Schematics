@@ -37,6 +37,12 @@ Check ($mx.Contains('x:Name="VoiceDeviceCombo"')) 'settings.deviceCombo'
 Check ($mx.Contains('Checked="VoiceAllowRecording_Changed"')) 'settings.allowHandler'
 Check ($mx.Contains('SelectionChanged="VoiceDeviceCombo_SelectionChanged"')) 'settings.deviceHandler'
 $iAllow = $mx.IndexOf('x:Name="VoiceAllowRecording"')
+$iAllowRowStart = $mx.LastIndexOf('<StackPanel Orientation="Horizontal"', $iAllow)
+$iAllowRowEnd = $mx.IndexOf('</StackPanel>', $iAllow)
+$allowRow = $mx.Substring($iAllowRowStart, $iAllowRowEnd - $iAllowRowStart)
+Check ($allowRow.Contains('x:Name="VoiceDeviceCombo"')) 'settings.deviceOnAllowRow'
+Check (!$allowRow.Contains('<TextBlock')) 'settings.noDeviceLabelOnRow'
+Check (!$mx.Contains('Text="' + $deviceLabel + '"')) 'settings.noDeviceLabel'
 $iStart = $mx.IndexOf('x:Name="SettingsAutostart"')
 $iLog = $mx.IndexOf('x:Name="SettingsShowLog"')
 Check ($iAllow -gt $iStart -and $iAllow -lt $iLog) 'settings.inSystemGroup'
