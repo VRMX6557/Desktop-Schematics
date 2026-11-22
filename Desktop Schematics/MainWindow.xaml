@@ -339,8 +339,7 @@
                                         </StackPanel>
                                         <Button x:Name="BtnProfileNew" Content="Создать"
                                                 Click="BtnProfileNew_Click" Visibility="Collapsed"
-                                                HorizontalAlignment="Left" Margin="4" Padding="1,4"
-                                                FontSize="10"/>
+                                                HorizontalAlignment="Left" Padding="14,4" Margin="0,0,0,6"/>
                                     </Grid>
                                     <DataTemplate.Triggers>
                                         <DataTrigger Binding="{Binding IsNew}" Value="True">

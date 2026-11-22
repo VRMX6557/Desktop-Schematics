@@ -41,6 +41,11 @@ Check ([regex]::IsMatch($xaml, '(?s)x:Name="ProfilesList".*?DataTrigger Binding=
 Check ($code.Contains('IsNew')) 'profiles.newInsideList'
 Check ($code.Contains('it.IsNew')) 'profiles.newInsideList'
 Check ([regex]::IsMatch($code, 'public bool IsNew\s*\{')) 'profiles.newIsProperty'
+$btnPos = $xaml.IndexOf('x:Name="BtnProfileNew"')
+$btnFrag = $xaml.Substring($btnPos, [Math]::Min(500, $xaml.Length - $btnPos))
+Check ($btnFrag.Contains('Padding="14,4"')) 'profiles.newButtonStyle'
+Check ($btnFrag.Contains('Margin="0,0,0,6"')) 'profiles.newButtonStyle'
+Check (-not $btnFrag.Contains('FontSize="10"')) 'profiles.newButtonStyle'
 Check ($xaml.Contains('x:Name="ProfilePreviewCanvas"')) 'profiles.previewPanel'
 Check ($xaml.Contains('x:Name="ProfilePreviewImage"')) 'profiles.previewPanel'
 Check ($xaml.Contains('x:Name="PreviewSchemeCheck"')) 'profiles.previewPanel'
