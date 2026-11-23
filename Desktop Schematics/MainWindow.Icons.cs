@@ -31,7 +31,6 @@ namespace MonitorPresets
             string png = IconLayoutStore.ShotPathOf(name);
             // Дескриптор окна нужно получить на UI-потоке до ухода в фон.
             IntPtr hwnd = new System.Windows.Interop.WindowInteropHelper(this).Handle;
-            BtnIconSaveCurrent.IsEnabled = false;
             SetStatus("Сохраняю значки и снимок рабочего стола...");
 
             Task.Run(delegate
@@ -53,7 +52,6 @@ namespace MonitorPresets
                 }
                 Dispatcher.Invoke(delegate
                 {
-                    BtnIconSaveCurrent.IsEnabled = true;
                     if (error.Length > 0) Warn(error);
                     if (iconsOk)
                     {
@@ -170,7 +168,6 @@ namespace MonitorPresets
             if (name == null) return;
             // Дескриптор окна нужен на UI-потоке до ухода в фон.
             IntPtr hwnd = new System.Windows.Interop.WindowInteropHelper(this).Handle;
-            BtnIconSaveCurrent.IsEnabled = false;
             SetStatus(Loc.T("Сохраняю значки и снимок рабочего стола..."));
             bool shotSkipped = AppUiSettings.ForbidScreenshots;
             Task.Run(delegate
@@ -189,7 +186,6 @@ namespace MonitorPresets
                 }
                 Dispatcher.Invoke(delegate
                 {
-                    BtnIconSaveCurrent.IsEnabled = true;
                     if (error.Length > 0) Warn(error);
                     if (iconsOk)
                     {
@@ -218,6 +214,29 @@ namespace MonitorPresets
                     }
                 });
             });
+        }
+
+        // Создать раскладку значков — тот же сценарий, что и «Сохранить текущие».
+        void BtnIconNew_Click(object sender, RoutedEventArgs e)
+        {
+            BtnIconSaveCurrent_Click(sender, e);
+        }
+
+        void IconList_PreviewMouseRightButtonUp(object sender, System.Windows.Input.MouseButtonEventArgs e)
+        {
+            if (IconList == null) return;
+            DependencyObject hit = IconList.InputHitTest(e.GetPosition(IconList)) as DependencyObject;
+            while (hit != null)
+            {
+                ListBoxItem item = hit as ListBoxItem;
+                if (item != null)
+                {
+                    int index = IconList.ItemContainerGenerator.IndexFromContainer(item);
+                    if (index >= 0) IconList.SelectedIndex = index;
+                    return;
+                }
+                hit = VisualTreeHelper.GetParent(hit);
+            }
         }
 
         // Дублировать выбранную раскладку под новым именем.

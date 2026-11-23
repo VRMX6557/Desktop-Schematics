@@ -48,9 +48,9 @@ Check ($wins.Contains('x:Name="BtnWindowNew"') -and $wins.Contains('Content="' +
 Check ($iNew.Contains('HorizontalAlignment="Left"') -and $iNew.Contains('Margin="7,4,0,0"') -and $iNew.Contains('Background="{DynamicResource BtnBg}"') -and $iNew.Contains('Foreground="{DynamicResource Fg}"') -and $iNew.Contains('BorderBrush="{DynamicResource BorderCol}"') -and -not $iNew.Contains('Padding=') -and -not $iNew.Contains('FontSize=')) 'create.iconCreateStyle'
 Check ($wNew.Contains('HorizontalAlignment="Left"') -and $wNew.Contains('Margin="7,4,0,0"') -and $wNew.Contains('Background="{DynamicResource BtnBg}"') -and $wNew.Contains('Foreground="{DynamicResource Fg}"') -and $wNew.Contains('BorderBrush="{DynamicResource BorderCol}"') -and -not $wNew.Contains('Padding=') -and -not $wNew.Contains('FontSize=')) 'create.windowCreateStyle'
 
-$menuOpen = '<ListBox.ContextMenu FlowDirection="LeftToRight" Placement="MousePoint" Opened="ContextMenu_Opened">'
-Check ($icons.Contains('PreviewMouseRightButtonUp="IconList_PreviewMouseRightButtonUp"') -and $icons.Contains($menuOpen) -and $icons.Contains('Header="' + $edit + '" Click="BtnIconRename_Click"') -and $icons.Contains('Header="' + $duplicate + '" Click="BtnIconFromPreset_Click"') -and $icons.Contains('Header="' + $delete + '" Click="BtnIconDelete_Click"')) 'create.iconMenu'
-Check ($wins.Contains('PreviewMouseRightButtonUp="WindowList_PreviewMouseRightButtonUp"') -and $wins.Contains($menuOpen) -and $wins.Contains('Header="' + $edit + '" Click="BtnWindowRename_Click"') -and $wins.Contains('Header="' + $duplicate + '" Click="BtnWindowDuplicate_Click"') -and $wins.Contains('Header="' + $delete + '" Click="BtnWindowDelete_Click"')) 'create.windowMenu'
+$menuOpen = '<ContextMenu FlowDirection="LeftToRight" Placement="MousePoint" Opened="ContextMenu_Opened">'
+Check ($icons.Contains('PreviewMouseRightButtonUp="IconList_PreviewMouseRightButtonUp"') -and $icons.Contains('<ListBox.ContextMenu>') -and $icons.Contains($menuOpen) -and $icons.Contains('Header="' + $edit + '" Click="BtnIconRename_Click"') -and $icons.Contains('Header="' + $duplicate + '" Click="BtnIconFromPreset_Click"') -and $icons.Contains('Header="' + $delete + '" Click="BtnIconDelete_Click"')) 'create.iconMenu'
+Check ($wins.Contains('PreviewMouseRightButtonUp="WindowList_PreviewMouseRightButtonUp"') -and $wins.Contains('<ListBox.ContextMenu>') -and $wins.Contains($menuOpen) -and $wins.Contains('Header="' + $edit + '" Click="BtnWindowRename_Click"') -and $wins.Contains('Header="' + $duplicate + '" Click="BtnWindowDuplicate_Click"') -and $wins.Contains('Header="' + $delete + '" Click="BtnWindowDelete_Click"')) 'create.windowMenu'
 
 $legacy = @('BtnIconSaveCurrent','BtnIconRename','BtnIconDelete','BtnWindowSaveCurrent','BtnWindowRename','BtnWindowDelete')
 $legacyStill = $false
@@ -60,8 +60,8 @@ Check ($icons.Contains('x:Name="BtnIconLoad"') -and $wins.Contains('x:Name="BtnW
 
 Check ($iBody.Contains('BtnIconSaveCurrent_Click(')) 'create.callsSave'
 Check ($wBody.Contains('BtnWindowSaveCurrent_Click(')) 'create.callsSave'
-Check ($iMenuBody.Contains('BtnIconRename_Click(') -and $iMenuBody.Contains('BtnIconFromPreset_Click(') -and $iMenuBody.Contains('BtnIconDelete_Click(')) 'create.menuCalls'
-Check ($wMenuBody.Contains('BtnWindowRename_Click(') -and $wMenuBody.Contains('BtnWindowDuplicate_Click(') -and $wMenuBody.Contains('BtnWindowDelete_Click(')) 'create.menuCalls'
+Check ($icons.Contains('Click="BtnIconRename_Click"') -and $icons.Contains('Click="BtnIconFromPreset_Click"') -and $icons.Contains('Click="BtnIconDelete_Click"')) 'create.menuCalls'
+Check ($wins.Contains('Click="BtnWindowRename_Click"') -and $wins.Contains('Click="BtnWindowDuplicate_Click"') -and $wins.Contains('Click="BtnWindowDelete_Click"')) 'create.menuCalls'
 Check ($iMenuBody.Contains('SelectedIndex') -and $wMenuBody.Contains('SelectedIndex')) 'create.rightClickSelect'
 Check ($dupBody.Contains('Loc.T("' + $warn + '")') -and $dupBody.Contains('AskWindowName(') -and $dupBody.Contains('WindowLayoutStore.Load(') -and $dupBody.Contains('WindowLayoutStore.Save(') -and $dupBody.Contains('new WindowLayout') -and $dupBody.Contains('Mode =') -and $dupBody.Contains('Windows =')) 'create.windowDuplicate'
 

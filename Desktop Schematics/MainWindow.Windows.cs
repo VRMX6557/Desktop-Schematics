@@ -122,7 +122,6 @@ namespace MonitorPresets
                 Windows = chosen
             };
             IntPtr hwnd = new System.Windows.Interop.WindowInteropHelper(this).Handle;
-            BtnWindowSaveCurrent.IsEnabled = false;
             SetStatus(Loc.T("Сохраняю раскладку окон и снимок..."));
             Task.Run(delegate
             {
@@ -147,7 +146,6 @@ namespace MonitorPresets
                 }
                 Dispatcher.Invoke(delegate
                 {
-                    BtnWindowSaveCurrent.IsEnabled = true;
                     if (error.Length > 0) Warn(error);
                     if (saved)
                     {
@@ -165,6 +163,47 @@ namespace MonitorPresets
                     else SetStatus(Loc.T("Не удалось сохранить раскладку окон: ") + name);
                 });
             });
+        }
+
+        // Создать раскладку окон — тот же сценарий, что и «Выбрать окна».
+        void BtnWindowNew_Click(object sender, RoutedEventArgs e)
+        {
+            BtnWindowSaveCurrent_Click(sender, e);
+        }
+
+        void WindowList_PreviewMouseRightButtonUp(object sender, System.Windows.Input.MouseButtonEventArgs e)
+        {
+            if (WindowList == null) return;
+            DependencyObject hit = WindowList.InputHitTest(e.GetPosition(WindowList)) as DependencyObject;
+            while (hit != null)
+            {
+                ListBoxItem item = hit as ListBoxItem;
+                if (item != null)
+                {
+                    int index = WindowList.ItemContainerGenerator.IndexFromContainer(item);
+                    if (index >= 0) WindowList.SelectedIndex = index;
+                    return;
+                }
+                hit = VisualTreeHelper.GetParent(hit);
+            }
+        }
+
+        void BtnWindowDuplicate_Click(object sender, RoutedEventArgs e)
+        {
+            string old = SelectedWindow;
+            if (string.IsNullOrEmpty(old)) { Warn(Loc.T("Выберите раскладку окон.")); return; }
+            WindowLayout src = WindowLayoutStore.Load(old);
+            if (src == null) { Warn(Loc.T("Раскладка окон не найдена.")); return; }
+            string name = AskWindowName(old, false);
+            if (name == null) return;
+            var copy = new WindowLayout { Name = name, Mode = src.Mode, Windows = src.Windows };
+            try
+            {
+                WindowLayoutStore.Save(copy);
+                RefreshWindowLibrary();
+                LogUi(Loc.T("Раскладка окон скопирована: ") + old + " -> " + name);
+            }
+            catch (Exception ex) { Warn(Loc.T("Ошибка копирования окон: ") + ex.Message); }
         }
 
         void BtnWindowLoad_Click(object sender, RoutedEventArgs e)

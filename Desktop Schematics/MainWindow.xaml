@@ -372,32 +372,39 @@
                             <RowDefinition Height="*"/>
                             <RowDefinition Height="Auto"/>
                         </Grid.RowDefinitions>
-                        <ListBox x:Name="IconList" Grid.Row="0"
-                                 SelectionChanged="IconList_SelectionChanged">
-                            <ListBox.ItemContainerStyle>
-                                <Style TargetType="ListBoxItem">
-                                    <Setter Property="ToolTip" Value="Выберите раскладку значков для просмотра и загрузки"/>
-                                </Style>
-                            </ListBox.ItemContainerStyle>
-                            <ListBox.ItemTemplate>
-                                <DataTemplate>
-                                    <StackPanel>
-                                        <TextBlock Text="{Binding DisplayName}" FontWeight="SemiBold"/>
-                                        <TextBlock Text="{Binding Saved}" Foreground="{StaticResource FgDim}" FontSize="11"/>
-                                    </StackPanel>
-                                </DataTemplate>
-                            </ListBox.ItemTemplate>
-                        </ListBox>
+                        <Border Grid.Row="0" BorderBrush="{DynamicResource BorderCol}" BorderThickness="1">
+                            <StackPanel Orientation="Vertical">
+                            <ListBox x:Name="IconList"
+                                     VerticalAlignment="Top" Margin="2"
+                                     Background="Transparent" BorderThickness="0"
+                                     SelectionChanged="IconList_SelectionChanged"
+                                     PreviewMouseRightButtonUp="IconList_PreviewMouseRightButtonUp">
+                                <ListBox.ContextMenu>
+                                    <ContextMenu FlowDirection="LeftToRight" Placement="MousePoint" Opened="ContextMenu_Opened">
+                                        <MenuItem Header="Изменить" Click="BtnIconRename_Click"/>
+                                        <MenuItem Header="Дублировать" Click="BtnIconFromPreset_Click"/>
+                                        <MenuItem Header="Удалить" Click="BtnIconDelete_Click"/>
+                                    </ContextMenu>
+                                </ListBox.ContextMenu>
+                                <ListBox.ItemContainerStyle>
+                                    <Style TargetType="ListBoxItem">
+                                        <Setter Property="ToolTip" Value="Выберите раскладку значков для просмотра и загрузки"/>
+                                    </Style>
+                                </ListBox.ItemContainerStyle>
+                                <ListBox.ItemTemplate>
+                                    <DataTemplate>
+                                        <StackPanel>
+                                            <TextBlock Text="{Binding DisplayName}" FontWeight="SemiBold"/>
+                                            <TextBlock Text="{Binding Saved}" Foreground="{StaticResource FgDim}" FontSize="11"/>
+                                        </StackPanel>
+                                    </DataTemplate>
+                                </ListBox.ItemTemplate>
+                            </ListBox>
+                            <Button x:Name="BtnIconNew" Content="Создать" Click="BtnIconNew_Click" HorizontalAlignment="Left" Margin="7,4,0,0" Background="{DynamicResource BtnBg}" Foreground="{DynamicResource Fg}" BorderBrush="{DynamicResource BorderCol}"/>
+                            </StackPanel>
+                        </Border>
 
                         <StackPanel Grid.Row="1" Margin="0,8,0,0">
-                            <Border BorderBrush="{StaticResource BorderCol}" BorderThickness="1" CornerRadius="3"
-                                    Padding="4" Margin="0,0,0,6">
-                                <UniformGrid Columns="3" Rows="1">
-                                    <Button x:Name="BtnIconSaveCurrent" Content="Сохранить текущие" Click="BtnIconSaveCurrent_Click" Margin="2,0" Padding="1,4" FontSize="10"/>
-                                    <Button x:Name="BtnIconRename" Content="Переименовать" Click="BtnIconRename_Click" Margin="2,0" Padding="1,4" FontSize="10"/>
-                                    <Button x:Name="BtnIconDelete" Content="Удалить" Click="BtnIconDelete_Click" Margin="2,0" Padding="1,4" FontSize="10"/>
-                                </UniformGrid>
-                            </Border>
                             <Border BorderBrush="{StaticResource BorderCol}" BorderThickness="1" CornerRadius="3"
                                     Padding="4">
                                 <UniformGrid Columns="1" Rows="1">
@@ -453,35 +460,39 @@
                             <RowDefinition Height="*"/>
                             <RowDefinition Height="Auto"/>
                         </Grid.RowDefinitions>
-                        <ListBox x:Name="WindowList" Grid.Row="0"
-                                 SelectionChanged="WindowList_SelectionChanged">
-                            <ListBox.ItemContainerStyle>
-                                <Style TargetType="ListBoxItem">
-                                    <Setter Property="ToolTip" Value="Выберите раскладку окон для просмотра и загрузки"/>
-                                </Style>
-                            </ListBox.ItemContainerStyle>
-                            <ListBox.ItemTemplate>
-                                <DataTemplate>
-                                    <StackPanel>
-                                        <TextBlock Text="{Binding DisplayName}" FontWeight="SemiBold"/>
-                                        <TextBlock Text="{Binding Saved}" Foreground="{StaticResource FgDim}" FontSize="11"/>
-                                    </StackPanel>
-                                </DataTemplate>
-                            </ListBox.ItemTemplate>
-                        </ListBox>
+                        <Border Grid.Row="0" BorderBrush="{DynamicResource BorderCol}" BorderThickness="1">
+                            <StackPanel Orientation="Vertical">
+                            <ListBox x:Name="WindowList"
+                                     VerticalAlignment="Top" Margin="2"
+                                     Background="Transparent" BorderThickness="0"
+                                     SelectionChanged="WindowList_SelectionChanged"
+                                     PreviewMouseRightButtonUp="WindowList_PreviewMouseRightButtonUp">
+                                <ListBox.ContextMenu>
+                                    <ContextMenu FlowDirection="LeftToRight" Placement="MousePoint" Opened="ContextMenu_Opened">
+                                        <MenuItem Header="Изменить" Click="BtnWindowRename_Click"/>
+                                        <MenuItem Header="Дублировать" Click="BtnWindowDuplicate_Click"/>
+                                        <MenuItem Header="Удалить" Click="BtnWindowDelete_Click"/>
+                                    </ContextMenu>
+                                </ListBox.ContextMenu>
+                                <ListBox.ItemContainerStyle>
+                                    <Style TargetType="ListBoxItem">
+                                        <Setter Property="ToolTip" Value="Выберите раскладку окон для просмотра и загрузки"/>
+                                    </Style>
+                                </ListBox.ItemContainerStyle>
+                                <ListBox.ItemTemplate>
+                                    <DataTemplate>
+                                        <StackPanel>
+                                            <TextBlock Text="{Binding DisplayName}" FontWeight="SemiBold"/>
+                                            <TextBlock Text="{Binding Saved}" Foreground="{StaticResource FgDim}" FontSize="11"/>
+                                        </StackPanel>
+                                    </DataTemplate>
+                                </ListBox.ItemTemplate>
+                            </ListBox>
+                            <Button x:Name="BtnWindowNew" Content="Создать" Click="BtnWindowNew_Click" HorizontalAlignment="Left" Margin="7,4,0,0" Background="{DynamicResource BtnBg}" Foreground="{DynamicResource Fg}" BorderBrush="{DynamicResource BorderCol}"/>
+                            </StackPanel>
+                        </Border>
 
                         <StackPanel Grid.Row="1" Margin="0,8,0,0">
-                            <Border BorderBrush="{StaticResource BorderCol}" BorderThickness="1" CornerRadius="3"
-                                    Padding="4" Margin="0,0,0,6">
-                                <UniformGrid Columns="3" Rows="1">
-                                    <Button x:Name="BtnWindowSaveCurrent" Content="Выбрать окна"
-                                            Click="BtnWindowSaveCurrent_Click" Margin="2,0" Padding="1,4" FontSize="10"/>
-                                    <Button x:Name="BtnWindowRename" Content="Переименовать"
-                                            Click="BtnWindowRename_Click" Margin="2,0" Padding="1,4" FontSize="10"/>
-                                    <Button x:Name="BtnWindowDelete" Content="Удалить"
-                                            Click="BtnWindowDelete_Click" Margin="2,0" Padding="1,4" FontSize="10"/>
-                                </UniformGrid>
-                            </Border>
                             <Border BorderBrush="{StaticResource BorderCol}" BorderThickness="1" CornerRadius="3"
                                     Padding="4">
                                 <Button x:Name="BtnWindowLoad" Content="Применить"
