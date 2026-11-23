@@ -50,8 +50,7 @@ namespace MonitorPresets
 
             TextBlock hint = new TextBlock
             {
-                Text = Loc.T("Отмеченные пресеты будут добавлены (существующие не заменяются).") + "\n" +
-                       Loc.T("Перед импортом создаётся резервная копия."),
+                Text = Loc.T("Перед импортом создаётся резервная копия."),
                 Foreground = (Brush)FindResource("FgDim"),
                 TextWrapping = TextWrapping.Wrap,
                 Margin = new Thickness(0, 0, 0, 10)

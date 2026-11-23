@@ -32,10 +32,10 @@ namespace MonitorPresets
         {
             // Значения по умолчанию не могут быть вызовами Loc.T (C# 5 требует констант),
             // поэтому подставляем и переводим их уже в конструкторе.
-            title = Loc.T(title ?? "Переименовать пресет");
-            nameLabel = Loc.T(nameLabel ?? "Новое имя пресета:");
-            emptyMessage = Loc.T(emptyMessage ?? "Введите имя пресета.");
-            duplicateMessage = Loc.T(duplicateMessage ?? "Пресет с таким именем уже существует.");
+            title = Loc.T(title ?? "Переименовать");
+            nameLabel = Loc.T(nameLabel ?? "Новое имя:");
+            emptyMessage = Loc.T(emptyMessage ?? "Введите имя.");
+            duplicateMessage = Loc.T(duplicateMessage ?? "Такое имя уже существует.");
             messageTitle = Loc.T(messageTitle ?? "Переименовать");
             this.prefix = prefix;
             taken = existingNames ?? new List<string>();
