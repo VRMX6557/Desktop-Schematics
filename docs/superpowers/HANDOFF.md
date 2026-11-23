@@ -8,11 +8,11 @@
 - HEAD на момент начала работ: `c56f65f` («Поле кодовой фразы растянуто до края поля команды; релиз 0.0.9.4b»).
   Фактический HEAD смотрите через `git log -1 --oneline`.
 - Дерево Git: изменения подготовлены к коммиту; после коммита должно быть чистое.
-- Версия приложения: **0.0.12.11b**, `DATE=23.11.2026`, `AssemblyVersion`/`AssemblyFileVersion` = `0.0.12.11`.
-- Установщик: `installer\Output\DS_0.0.12.11b_setup.exe`, SHA256
-  `B9C3BA3A3CEA12588DE6830BDE69BF7D616298DE8201875CF98F3B1EBCE9A4AC`.
-- Приложение задеплоено и запущено: `hash match: True 12AB46E47D72961E278FECD53B66F11493162CA256A3F5C7002D1FF2D5C30E34`,
-  заголовок «Desktop Schematics v0.0.12.11b».
+- Версия приложения: **0.0.13b**, `DATE=23.11.2026`, `AssemblyVersion`/`AssemblyFileVersion` = `0.0.13`.
+- Установщик: `installer\Output\DS_0.0.13b_setup.exe`, SHA256
+  `F3739A6A56672015A513A657955A77E323F5F5C8DB4F2E14E8694B004AEB7153`.
+- Приложение задеплоено и запущено: `hash match: True 602A8AF6B1DCE6FFEADAA6A00168A72E9822E064AD6AD102D17F799F9F9FB9E0`,
+  заголовок «Desktop Schematics v0.0.13b».
 - Исправлен вылет вкладки «Схема»: `MainTabs_SelectionChanged` игнорирует
   всплывающие `SelectionChanged` от вложенных контролов (`sp.tabGuard`); GUI
   проверен — вкладка открывается и приложение не падает.
@@ -21,9 +21,11 @@
   объединяют их. Тип «Пресет», `PresetStore`, `PresetLayout` и `PresetDialog`
   удалены; вкладка «Пресеты»-заглушка удалена полностью, вкладка «Схема»
   переименована в «Схемы».
-  Миграции старых preset-данных нет (восстановление вручную). Формат JSON
-  привязок не менялся; `fromPreset` сохранён как псевдоним «значки из схемы».
-  Харнес совместимости: `tests\verify_independent_types_compat.ps1`.
+  Миграции старых preset-данных нет (восстановление вручную). Поле привязок
+  `preset` переименовано в `scheme`; старый ключ JSON читается нормализацией
+  в пяти точках загрузки, `fromPreset` сохранён как псевдоним «значки из схемы».
+  Харнесы совместимости: `tests\verify_independent_types_compat.ps1`,
+  `tests\verify_scheme_field.ps1`.
 - Голосовые команды: 7-й тип события «Голосовая команда» (режимы wake /
   continuous), сервис на Microsoft Speech Platform 11 с русским
   распознавателем, настройки микрофона в группе «Система», данные в
@@ -36,7 +38,8 @@
   `graphify-out\GRAPH_REPORT.md`; свежесть проверяется по
   `graphify-out\graph_source_hash.txt` (SHA-256 входного корпуса).
 - Последний полный прогон: `tests\run_verify_all.ps1` → `HARNESS_FAIL=0`, `FILES=16`,
-  `PRESETS_IDENTICAL=True`, `SETUP_NAME=DS_0.0.12.11b_setup.exe`, все `*_FAIL=0`.
+  `PRESETS_IDENTICAL=True`, `SETUP_NAME=DS_0.0.13b_setup.exe`, `SCHEME_FIELD_FAIL=0`,
+  все `*_FAIL=0`.
 - Добавлены C# smoke-тесты `tests\UnitTests\PresetLogic.Tests.csproj` и CI
   `.github\workflows\verify.yml`; лог изменений — `CHANGELOG.md`.
 
