@@ -14,6 +14,7 @@ graphify-out/cache/
 # Пользовательские данные: пресеты, значки, окна, сценарии и настройки — не в git
 /presets/
 /windows/
+/schemes/
 /events/
 /hotkeys/
 /app.windows.json

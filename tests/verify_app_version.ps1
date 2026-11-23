@@ -15,6 +15,7 @@ $root=(Join-Path $repo 'Desktop Schematics')
 $ai=Join-Path $root 'AssemblyInfo.cs'
 $mw=((Get-ChildItem -LiteralPath (Join-Path $repo 'Desktop Schematics') -Filter 'MainWindow*.cs' | Sort-Object Name | ForEach-Object { [System.IO.File]::ReadAllText($_.FullName, [System.Text.Encoding]::UTF8) }) -join "`n")
 $csproj=ReadText (Join-Path $root 'MonitorPresets.csproj')
+$about=ReadText (Join-Path $root 'AboutDialog.xaml.cs')
 $st=ReadText (Join-Path $root 'Settings.cs')
 $sVersion=U @(0x0412,0x0435,0x0440,0x0441,0x0438,0x044F)
 $sDate=U @(0x0414,0x0430,0x0442,0x0430,0x20,0x0441,0x0431,0x43E,0x440,0x43A,0x438)
@@ -22,18 +23,18 @@ $sDate=U @(0x0414,0x0430,0x0442,0x0430,0x20,0x0441,0x0431,0x43E,0x440,0x43A,0x43
 Check (Test-Path -LiteralPath $ai) 'version.assemblyInfo'
 if (Test-Path -LiteralPath $ai) {
   $a=ReadText $ai
-  Check ($a.Contains('AssemblyVersion("0.0.12.6")')) 'version.numericAttribute'
-  Check ($a.Contains('AssemblyFileVersion("0.0.12.6")')) 'version.fileAttribute'
-  Check ($a.Contains('AssemblyInformationalVersion("0.0.12.6b")')) 'version.infoAttribute'
+  Check ($a.Contains('AssemblyVersion("0.0.12.7")')) 'version.numericAttribute'
+  Check ($a.Contains('AssemblyFileVersion("0.0.12.7")')) 'version.fileAttribute'
+  Check ($a.Contains('AssemblyInformationalVersion("0.0.12.7b")')) 'version.infoAttribute'
 }
 Check ($csproj.Contains('Compile Include="AssemblyInfo.cs"')) 'version.csprojCompile'
 
 Check ($mw.Contains('static string AppVersion()')) 'version.method'
 Check ($mw -match 'Title\s*=\s*"Desktop Schematics[^"]*"\s*\+\s*AppVersion\(\)') 'version.titleUses'
 Check ($mw.Contains('Title = "Desktop Schematics v" + AppVersion();')) 'version.titleFormat'
-Check ($mw.Contains('Loc.T("' + $sVersion + '") + ": " + AppVersion()')) 'version.aboutUses'
+Check ($about.Contains('Loc.T("' + $sVersion + '") + ": " + version')) 'version.aboutUses'
 Check ($mw.Contains('const string BuildDate = "23.11.2026"')) 'version.buildDate'
-Check ($mw.Contains('Loc.T("' + $sDate + '") + ": " + BuildDate')) 'version.aboutDate'
+Check ($about.Contains('Loc.T("' + $sDate + '") + ": " + buildDate')) 'version.aboutDate'
 Check ($st.Contains('{ "' + $sDate + '", "Build date" }')) 'version.dateLocKept'
 Check ($st.Contains('{ "' + $sVersion + '", "Version" }')) 'version.locKept'
 

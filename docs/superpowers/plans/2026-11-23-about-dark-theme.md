@@ -118,22 +118,22 @@ Expected: `MSBUILD_EXIT=0`, только штатные предупрежден
 - Modify: `build/version.txt`, `CHANGELOG.md`, `README_DesktopSchematics.txt`, `installer/DesktopSchematics.iss`, `tests/verify_app_version.ps1`, `tests/verify_installer.ps1`, `docs/superpowers/HANDOFF.md`, `docs/superpowers/specs/2026-11-21-data-policy-and-release.md`
 - Produces: установщик `DS_0.0.12.7b_setup.exe`, обновлённый Граф, чистый полный прогон, GUI-проверка.
 
-- [ ] **Step 1: Обновить версию**
+- [x] **Step 1: Обновить версию**
 
 Заменить `0.0.12.6` → `0.0.12.7` во всех перечисленных файлах; `DATE=23.11.2026` не менять. В `docs/superpowers/HANDOFF.md` поставить `PENDING_SETUP_SHA256` / `PENDING_EXE_SHA256`. Run: `build\set_version.ps1`. Expected: `VERSION=0.0.12.7b`, `ASSEMBLY=0.0.12.7`.
 
-- [ ] **Step 2: Сборка, деплой, установщик**
+- [x] **Step 2: Сборка, деплой, установщик**
 
 Закрыть процесс Desktop Schematics перед сборкой. `build\build_task12.ps1` → `MSBUILD_EXIT=0`; `build\deploy_restart.ps1` → `hash match: True`; `build\build_installer.ps1` → `DS_0.0.12.7b_setup.exe`. Подставить реальные SHA256 в HANDOFF вместо `PENDING_*`.
 
-- [ ] **Step 3: Граф и полный прогон**
+- [x] **Step 3: Граф и полный прогон**
 
 Пересобрать Граф через uv-tool python; удалить служебные файлы из `graphify-out\` через .NET Delete; записать чистый хеш из `tests\graph_source_hash.ps1` в `graphify-out\graph_source_hash.txt`. Run: `tests\run_verify_all.ps1`. Expected: `HARNESS_FAIL=0`, `FILES=13`, `PRESETS_IDENTICAL=True`, `SETUP_NAME=DS_0.0.12.7b_setup.exe`, `CSHARP_TESTS_FAIL=0`, `BACKUP_V2_FAIL=0`, `graph.fresh` PASS, `artifact.hashMatch` PASS.
 
-- [ ] **Step 4: GUI-проверка**
+- [x] **Step 4: GUI-проверка**
 
 Разрешение пользователя уже получено («GUI разрешаю до и после исправления»). Открыть вкладку «Настройки», нажать «О программе», проверить тёмный фон, 6 строк, порядок «Разработчик» под «Программа», серую/акцентную ссылку VRMX, отсутствие кнопки «ОК», закрытие по Esc и крестиком. «Применить» не нажимать.
 
-- [ ] **Step 5: task-done и коммит**
+- [x] **Step 5: task-done и коммит**
 
 `task-done` для Task 3 с BASE = хеш коммита Task 2. Затем `git commit -m "UI: About dialog dark theme release 0.0.12.7b."` — включить скриншот `docs/superpowers/screenshots/about-dark-theme-link.png`, НЕ включать пользовательские данные.

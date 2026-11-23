@@ -1,8 +1,8 @@
 {
   "README_DesktopSchematics.txt": {
-    "mtime": 1795412566.5407393,
-    "seen": 1795412675.1236134,
-    "ast_hash": "5d5c03f9abff23c8ac639ca84576cc87",
+    "mtime": 1795441522.8042066,
+    "seen": 1795442114.677198,
+    "ast_hash": "39481724a983a8d83bcab8dd961d8582",
     "semantic_hash": ""
   },
   "docs/superpowers/plans/2026-11-19-hotkey-dialog-two-choices.md": {
@@ -186,15 +186,15 @@
     "semantic_hash": ""
   },
   "Desktop Schematics/MainWindow.xaml.cs": {
-    "mtime": 1795412579.9050214,
-    "seen": 1795412675.1236134,
-    "ast_hash": "3a806a852f3a2e4992b7682b17fad2c2",
+    "mtime": 1795441534.7782001,
+    "seen": 1795442114.677198,
+    "ast_hash": "ad8af55de9dd40721dc1058393169218",
     "semantic_hash": ""
   },
   "Desktop Schematics/MonitorPresets.csproj": {
-    "mtime": 1795406461.951742,
-    "seen": 1795407529.199055,
-    "ast_hash": "1b0e2dd9374a99f190654b4e56175ba5",
+    "mtime": 1795441426.0750642,
+    "seen": 1795442114.677198,
+    "ast_hash": "bde2a1bdcb76692fbdb0716a357a2902",
     "semantic_hash": ""
   },
   "Desktop Schematics/RenameDialog.cs": {
@@ -234,9 +234,9 @@
     "semantic_hash": ""
   },
   "Desktop Schematics/Settings.cs": {
-    "mtime": 1795379864.9163084,
-    "seen": 1795380207.001023,
-    "ast_hash": "3cb19339d470dbd7e24094e29b934d00",
+    "mtime": 1795419283.5463388,
+    "seen": 1795442114.677198,
+    "ast_hash": "90c5ce81e2245e3d0074c2871fba0f9e",
     "semantic_hash": ""
   },
   "Desktop Schematics/ShotViewer.cs": {
@@ -330,9 +330,9 @@
     "semantic_hash": ""
   },
   "Desktop Schematics/AssemblyInfo.cs": {
-    "mtime": 1795412579.9038756,
-    "seen": 1795412675.1236134,
-    "ast_hash": "f53510fbd1ccf6857cea31c241c33bae",
+    "mtime": 1795441534.7771955,
+    "seen": 1795442114.677198,
+    "ast_hash": "8b7fdb61231c5ebcfb7fee6716b8ba8e",
     "semantic_hash": ""
   },
   "Desktop Schematics/MainWindow.Converters.cs": {
@@ -432,9 +432,9 @@
     "semantic_hash": ""
   },
   "installer/DesktopSchematics.iss": {
-    "mtime": 1795412566.5407393,
-    "seen": 1795412675.1236134,
-    "ast_hash": "cd21f8c5b2ccc748decba8f922b4775f",
+    "mtime": 1795441522.8042066,
+    "seen": 1795442114.677198,
+    "ast_hash": "0e0ea5a87a2b250b6dd969601b8c6863",
     "semantic_hash": ""
   },
   "Desktop Schematics/ShotViewer.Bounds.cs": {
@@ -486,9 +486,9 @@
     "semantic_hash": ""
   },
   "tests/verify_app_version.ps1": {
-    "mtime": 1795412566.5417387,
-    "seen": 1795412675.1236134,
-    "ast_hash": "96c346ad73b1668771c1fe3c1bcdeabe",
+    "mtime": 1795442264.4255893,
+    "seen": 1795442300.5795798,
+    "ast_hash": "955a3b890f1894bdc49c0d4cce6c0778",
     "semantic_hash": ""
   },
   "tests/verify_backup_package.ps1": {
@@ -600,9 +600,9 @@
     "semantic_hash": ""
   },
   "tests/verify_installer.ps1": {
-    "mtime": 1795412566.5417387,
-    "seen": 1795412675.1236134,
-    "ast_hash": "6a9b863ec04184a3edd231bfaa130234",
+    "mtime": 1795441522.8427575,
+    "seen": 1795442114.677198,
+    "ast_hash": "047b9fd4bbbe918089fbba47681a6d1b",
     "semantic_hash": ""
   },
   "tests/verify_localization.ps1": {
@@ -726,9 +726,9 @@
     "semantic_hash": ""
   },
   "tests/verify_triggers_dispatch.ps1": {
-    "mtime": 1795407069.7138183,
-    "seen": 1795407529.199055,
-    "ast_hash": "868abe094096c57bff47e64f943ff4d2",
+    "mtime": 1795442277.0310447,
+    "seen": 1795442300.5795798,
+    "ast_hash": "d97fb4951559f3372f651fc2bcca0606",
     "semantic_hash": ""
   },
   "tests/verify_ui_options.ps1": {
@@ -774,9 +774,9 @@
     "semantic_hash": ""
   },
   "docs/superpowers/specs/2026-11-21-data-policy-and-release.md": {
-    "mtime": 1795412566.5417387,
-    "seen": 1795412675.1236134,
-    "ast_hash": "048fd63dfa2bba9ca7bd995f1a0fdada",
+    "mtime": 1795441522.8417573,
+    "seen": 1795442114.677198,
+    "ast_hash": "96d3d747903f37aa562cf08efadc2155",
     "semantic_hash": ""
   },
   "tests/presets_before_icon.txt": {
@@ -894,9 +894,9 @@
     "semantic_hash": ""
   },
   "docs/superpowers/HANDOFF.md": {
-    "mtime": 1795412635.4851036,
-    "seen": 1795412675.1236134,
-    "ast_hash": "4738d5468cf499873d8565daf6ec48a7",
+    "mtime": 1795441580.127918,
+    "seen": 1795442114.677198,
+    "ast_hash": "10069b32b3b7bf6274995b8e9cdba5a6",
     "semantic_hash": ""
   },
   ".github/workflows/verify.yml": {
@@ -948,9 +948,9 @@
     "semantic_hash": ""
   },
   "CHANGELOG.md": {
-    "mtime": 1795412566.5407393,
-    "seen": 1795412675.1236134,
-    "ast_hash": "2e3a96a5ffb1e994d815bf4a6ce9aa32",
+    "mtime": 1795441522.8042066,
+    "seen": 1795442114.677198,
+    "ast_hash": "751c0f4e75726a62ac10c78640727b33",
     "semantic_hash": ""
   },
   "Desktop Schematics/EventTriggers.Process.cs": {
@@ -1305,6 +1305,54 @@
     "mtime": 1795410928.3065574,
     "seen": 1795412675.1236134,
     "ast_hash": "2564054234981679942c1a6ddbad5ad8",
+    "semantic_hash": ""
+  },
+  "Desktop Schematics/AboutDialog.xaml": {
+    "mtime": 1795441406.7973027,
+    "seen": 1795442114.677198,
+    "ast_hash": "362b3eb917890892a209b2eb64265863",
+    "semantic_hash": ""
+  },
+  "Desktop Schematics/AboutDialog.xaml.cs": {
+    "mtime": 1795441414.018266,
+    "seen": 1795442114.677198,
+    "ast_hash": "7bb1ad9f868b6ec2a2998fe5adfe7ed2",
+    "semantic_hash": ""
+  },
+  "tests/verify_about_dialog.ps1": {
+    "mtime": 1795441356.1303637,
+    "seen": 1795442114.677198,
+    "ast_hash": "e48d20a1a9a829701dc14bfac52cc32e",
+    "semantic_hash": ""
+  },
+  "docs/superpowers/plans/2026-11-23-about-dark-theme.md": {
+    "mtime": 1795442075.5139387,
+    "seen": 1795442114.677198,
+    "ast_hash": "aa53077526b014a6ebe06a515bdc1013",
+    "semantic_hash": ""
+  },
+  "docs/superpowers/specs/2026-11-23-about-dark-theme-design.md": {
+    "mtime": 1795441246.420724,
+    "seen": 1795442114.677198,
+    "ast_hash": "44d23f2b7c915da39eafc3bff60ea6c4",
+    "semantic_hash": ""
+  },
+  "docs/superpowers/screenshots/about-dark-theme-link.png": {
+    "mtime": 1795420989.8092084,
+    "seen": 1795442114.677198,
+    "ast_hash": "e762840968f5304056f1b727fe43aa5c",
+    "semantic_hash": ""
+  },
+  "docs/superpowers/screenshots/about-dark-theme-mockup.png": {
+    "mtime": 1795419328.051604,
+    "seen": 1795442114.677198,
+    "ast_hash": "00351470552cfe45dbf67727cd5e5b34",
+    "semantic_hash": ""
+  },
+  "docs/superpowers/screenshots/about-dark-theme-no-ok.png": {
+    "mtime": 1795419464.0847812,
+    "seen": 1795442114.677198,
+    "ast_hash": "602bddc6f4fff55925bdeb6a2c23a9c1",
     "semantic_hash": ""
   }
 }
