@@ -183,7 +183,9 @@
                             <RowDefinition Height="*"/>
                             <RowDefinition Height="Auto"/>
                         </Grid.RowDefinitions>
-                        <ListBox x:Name="ProfilesList" Grid.Row="0"
+                        <StackPanel Grid.Row="0" Orientation="Vertical">
+                        <ListBox x:Name="ProfilesList"
+                                 VerticalAlignment="Top" MaxHeight="430"
                                  SelectionChanged="ProfilesList_SelectionChanged"
                                  PreviewMouseRightButtonUp="ProfilesList_PreviewMouseRightButtonUp">
                             <ListBox.ItemContainerStyle>
@@ -201,25 +203,20 @@
                             </ListBox.ContextMenu>
                             <ListBox.ItemTemplate>
                                 <DataTemplate>
-                                    <Grid>
-                                        <StackPanel x:Name="ProfileCard">
-                                            <TextBlock Text="{Binding DisplayName}" FontWeight="SemiBold"/>
-                                            <TextBlock Text="{Binding Info}" Foreground="{StaticResource FgDim}"
-                                                       FontSize="11"/>
-                                        </StackPanel>
-                                        <Button x:Name="BtnProfileNew" Content="Создать"
-                                                Click="BtnProfileNew_Click" Visibility="Collapsed"
-                                                HorizontalAlignment="Left" Padding="14,4" Margin="0,0,0,6"/>
-                                    </Grid>
-                                    <DataTemplate.Triggers>
-                                        <DataTrigger Binding="{Binding IsNew}" Value="True">
-                                            <Setter TargetName="ProfileCard" Property="Visibility" Value="Collapsed"/>
-                                            <Setter TargetName="BtnProfileNew" Property="Visibility" Value="Visible"/>
-                                        </DataTrigger>
-                                    </DataTemplate.Triggers>
+                                    <StackPanel x:Name="ProfileCard">
+                                        <TextBlock Text="{Binding DisplayName}" FontWeight="SemiBold"/>
+                                        <TextBlock Text="{Binding Info}" Foreground="{StaticResource FgDim}"
+                                                   FontSize="11"/>
+                                    </StackPanel>
                                 </DataTemplate>
                             </ListBox.ItemTemplate>
                         </ListBox>
+                        <Button x:Name="BtnProfileNew" Content="Создать"
+                                Click="BtnProfileNew_Click" HorizontalAlignment="Left"
+                                Margin="7,4,0,0" Padding="3,12" FontSize="11"
+                                Background="{DynamicResource BtnBg}" Foreground="{DynamicResource Fg}"
+                                BorderBrush="{DynamicResource BorderCol}"/>
+                        </StackPanel>
                         <StackPanel Grid.Row="1" Margin="0,8,0,0">
                             <Border BorderBrush="{StaticResource Accent}" BorderThickness="1"
                                     CornerRadius="3" Padding="4">

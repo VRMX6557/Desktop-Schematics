@@ -95,7 +95,7 @@ Run: тот же харнес. Expected: `EXIT=1`, те же FAIL.
 <Button x:Name="BtnProfileNew" Content="Создать"
         Click="BtnProfileNew_Click"
         HorizontalAlignment="Left" Margin="7,4,0,0"
-        Padding="3,12" FontSize="11" LineHeight="16"
+        Padding="3,12" FontSize="11"
         Background="{DynamicResource BtnBg}" Foreground="{DynamicResource Fg}"
         BorderBrush="{DynamicResource BorderCol}"/>
 ```

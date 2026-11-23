@@ -14,7 +14,6 @@ namespace MonitorPresets
         class ProfileItem
         {
             public ProfileBinding Profile;
-            public bool IsNew { get; set; }
             public string DisplayName { get { return Profile == null ? "" : NameMarks.ProfileName(Profile.name); } }
             public string Info { get { return Profile == null ? "" : Profile.Description; } }
         }
@@ -29,7 +28,7 @@ namespace MonitorPresets
             {
                 if (ProfilesList == null) return null;
                 ProfileItem it = ProfilesList.SelectedItem as ProfileItem;
-                return it == null || it.IsNew ? null : it.Profile;
+                return it == null ? null : it.Profile;
             }
         }
 
@@ -38,7 +37,6 @@ namespace MonitorPresets
             if (ProfilesList == null) return;
             profiles = ProfileStore.Load();
             List<ProfileItem> items = profiles.Select(p => new ProfileItem { Profile = p }).ToList();
-            items.Add(new ProfileItem { IsNew = true });
             ProfilesList.ItemsSource = items;
             if (profiles.Count > 0) ProfilesList.SelectedIndex = 0;
             else { ProfilesList.SelectedIndex = -1; RenderProfilePreview(); }
