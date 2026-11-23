@@ -205,13 +205,7 @@ namespace MonitorPresets
         void BtnAbout_Click(object sender, RoutedEventArgs e)
         {
             string logPath = Path.Combine(Path.GetTempPath(), "DesktopSchematics.log");
-            string text =
-                Loc.T("Программа") + ": Desktop Schematics\n" +
-                Loc.T("Версия") + ": " + AppVersion() + "\n" +
-                Loc.T("Дата сборки") + ": " + BuildDate + "\n" +
-                Loc.T("Путь программы") + ": " + Tools.Root + "\n" +
-                Loc.T("Путь журнала") + ": " + logPath;
-            MessageBox.Show(this, text, Loc.T("О программе"), MessageBoxButton.OK, MessageBoxImage.Information);
+            new AboutDialog(AppVersion(), BuildDate, Tools.Root, logPath) { Owner = this }.ShowDialog();
         }
 
         void EmptyViewRoot_Click(object sender, RoutedEventArgs e)
