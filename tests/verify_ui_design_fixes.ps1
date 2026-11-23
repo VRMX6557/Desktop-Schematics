@@ -51,6 +51,11 @@ Check ($previewHelper.Contains('Canvas.SetRight(watermark, 8)') -and $previewHel
 $tabProfiles = Slice $main ('Header="' + $profilesTabName + '"') ('Header="' + $schemes + '"')
 Check ($tabProfiles.Contains('<Grid Grid.Column="0" Margin="0,0,10,0">') -and -not $tabProfiles.Contains('Margin="0,0,10,8"')) 'ui.applyAlign'
 
+# 4a. Compact Apply button; checkboxes centered in the remaining space.
+$applyBlock = Slice $tabProfiles '<StackPanel Grid.Row="1"' '</Grid>'
+$applyBtn = TagOf $main 'x:Name="BtnProfileApply"'
+Check ($applyBlock.Contains('<Grid>') -and $applyBlock.Contains('ColumnDefinition Width="100"') -and $applyBlock.Contains('HorizontalAlignment="Center"') -and $applyBtn.Contains('Width="100"') -and -not $applyBtn.Contains('HorizontalAlignment="Stretch"')) 'ui.applyCompact'
+
 # 5. Hotkey dialog: labels and combo boxes share the same left edge.
 $hotSeparate = Slice $hotkey 'x:Name="SeparatePanel"' '</StackPanel>'
 Check ($hotSeparate.Length -gt 0 -and -not $hotSeparate.Contains('Margin="6,0,') -and -not $hotSeparate.Contains('Margin="0,0,6,0"')) 'ui.hotkeyAlign'
