@@ -38,11 +38,11 @@ $profiles = Slice $main 'x:Name="ProfilesList"' '</ListBox>'
 $cardTag = TagOf $main 'x:Name="ProfileCard"'
 Check ($profiles.Contains('<ListBox.ItemContainerStyle>') -and $profiles.Contains('TargetType="ListBoxItem"') -and -not $cardTag.Contains('Margin="4"')) 'ui.profileCardStyle'
 
-# 2. The Create button stays the last item inside the profiles template.
-$iCard = $profiles.IndexOf('x:Name="ProfileCard"')
-$iNew = $profiles.IndexOf('x:Name="BtnProfileNew"')
-$iTplEnd = $profiles.IndexOf('</DataTemplate>')
-Check ($iCard -ge 0 -and $iNew -gt $iCard -and $iTplEnd -gt $iNew -and $profiles.Contains('Content="' + $create + '"')) 'ui.createLast'
+# 2. The Create button is a standalone button right after the profiles list.
+$profBlock = Slice $main 'x:Name="ProfilesList"' '<StackPanel Grid.Row="1"'
+$listEnd = $profBlock.LastIndexOf('</ListBox>')
+$newPos = $profBlock.IndexOf('x:Name="BtnProfileNew"')
+Check ($listEnd -ge 0 -and $newPos -gt $listEnd -and $profBlock.Contains('Content="' + $create + '"')) 'ui.createLast'
 
 # 3. The missing-snapshot watermark moves to the bottom-right of the preview canvas.
 Check ($previewHelper.Contains('Canvas.SetRight(watermark, 8)') -and $previewHelper.Contains('Canvas.SetBottom(watermark, 8)') -and $previewHelper.Contains($watermark)) 'ui.captionBottomRight'

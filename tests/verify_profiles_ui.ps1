@@ -33,19 +33,31 @@ Check (-not $xaml.Contains('x:Name="BtnProfileDuplicate"')) 'profiles.cardContex
 Check (-not $xaml.Contains('x:Name="BtnProfileDelete"')) 'profiles.cardContextMenu'
 Check ($xaml.Contains('x:Name="BtnProfileNew"')) 'profiles.cardContextMenu'
 Check ($code.Contains('void ProfilesList_PreviewMouseRightButtonUp(')) 'profiles.cardContextMenu'
+$framePos = $xaml.IndexOf('<Grid Grid.Column="0" Margin="0,0,10,0">')
+$frameFrag = $xaml.Substring($framePos, [Math]::Min(900, $xaml.Length - $framePos))
+Check ($frameFrag.Contains('BorderBrush="{DynamicResource BorderCol}"') -and $frameFrag.Contains('CornerRadius="3"') -and $frameFrag.Contains('Background="Transparent"') -and $frameFrag.Contains('BorderThickness="0"')) 'profiles.fieldFrame'
 $listPos = $xaml.IndexOf('x:Name="ProfilesList"')
 $listEnd = $xaml.IndexOf('</ListBox>', $listPos)
 $newPos = $xaml.IndexOf('x:Name="BtnProfileNew"')
-Check ($newPos -gt $listPos -and $newPos -lt $listEnd) 'profiles.newInsideList'
-Check ([regex]::IsMatch($xaml, '(?s)x:Name="ProfilesList".*?DataTrigger Binding="\{Binding IsNew\}".*?</ListBox>')) 'profiles.newInsideList'
-Check ($code.Contains('IsNew')) 'profiles.newInsideList'
-Check ($code.Contains('it.IsNew')) 'profiles.newInsideList'
-Check ([regex]::IsMatch($code, 'public bool IsNew\s*\{')) 'profiles.newIsProperty'
+Check ($newPos -gt $listEnd) 'profiles.newOutsideList'
+Check (-not [regex]::IsMatch($xaml, '(?s)x:Name="ProfilesList".*?DataTrigger Binding="\{Binding IsNew\}".*?</ListBox>')) 'profiles.newOutsideList'
+Check (-not $code.Contains('IsNew')) 'profiles.newOutsideList'
+Check (-not $code.Contains('it.IsNew')) 'profiles.newOutsideList'
+Check (-not [regex]::IsMatch($code, 'public bool IsNew\s*\{')) 'profiles.noIsProperty'
 $btnPos = $xaml.IndexOf('x:Name="BtnProfileNew"')
 $btnFrag = $xaml.Substring($btnPos, [Math]::Min(500, $xaml.Length - $btnPos))
-Check ($btnFrag.Contains('Padding="14,4"')) 'profiles.newButtonStyle'
-Check ($btnFrag.Contains('Margin="0,0,0,6"')) 'profiles.newButtonStyle'
-Check (-not $btnFrag.Contains('FontSize="10"')) 'profiles.newButtonStyle'
+Check ($btnFrag.Contains('Margin="7,4,0,0"')) 'profiles.newButtonStyle'
+Check (-not $btnFrag.Contains('Padding="')) 'profiles.newButtonStyle'
+Check (-not $btnFrag.Contains('FontSize=')) 'profiles.newButtonStyle'
+Check ($btnFrag.Contains('DynamicResource')) 'profiles.newButtonStyle'
+Check (-not $btnFrag.Contains('StaticResource')) 'profiles.newButtonStyle'
+Check (-not $btnFrag.Contains('Margin="0,0,0,6"')) 'profiles.newButtonStyle'
+$applyPos = $xaml.IndexOf('x:Name="BtnProfileApply"')
+$applyFrag = $xaml.Substring($applyPos, [Math]::Min(200, $xaml.Length - $applyPos))
+Check (-not $applyFrag.Contains('Padding="') -and -not $applyFrag.Contains('FontSize=')) 'profiles.sameHeight'
+$tabStart = $xaml.IndexOf('<TabItem Header="' + $profileLabel + '">')
+$tabFrag = $xaml.Substring($tabStart, [Math]::Min(2200, $xaml.Length - $tabStart))
+Check ($tabFrag.Contains('<ColumnDefinition Width="330"/>')) 'profiles.columnWidth'
 Check ($xaml.Contains('x:Name="ProfilePreviewCanvas"')) 'profiles.previewPanel'
 Check ($xaml.Contains('x:Name="ProfilePreviewImage"')) 'profiles.previewPanel'
 Check ($xaml.Contains('x:Name="PreviewSchemeCheck"')) 'profiles.previewPanel'

@@ -40,7 +40,7 @@
 - Consumes: существующие `Src`, `Check`, `Finalize`, `Slice`, `U` из `tests/Verify-Lib.ps1`; разметка `Desktop Schematics/MainWindow.xaml` L174-222; `RefreshProfiles()` в `Desktop Schematics/MainWindow.Profiles.cs` L36-45.
 - Produces: `EXIT=1` с ожидаемыми FAIL до реализации; проверки `profiles.*`.
 
-- [ ] **Step 1: Создать харнес**
+- [x] **Step 1: Создать харнес**
 
 Создать `tests/verify_profiles_create_button.ps1` (ASCII, русский через `U()`), который:
 - читает `Src 'MainWindow.xaml'` и `Src 'MainWindow.Profiles.cs'`;
@@ -56,12 +56,12 @@
 - `profiles.dynamicResources`: `$between` содержит `DynamicResource` (не `StaticResource`) для фона/границы/текста;
 - `profiles.handler`: `$code.Contains('BtnProfileNew_Click')` и `$code.Contains('EditProfile(null)')`.
 
-- [ ] **Step 2: RED-прогон**
+- [x] **Step 2: RED-прогон**
 
 Run: `powershell.exe -NoProfile -ExecutionPolicy Bypass -File 'tests\verify_profiles_create_button.ps1'; 'EXIT=' + $LASTEXITCODE`  
 Expected: `EXIT=1`, FAIL все проверки pro кнопку, PASS только `profiles.cardKept`/`profiles.handler` (они уже верны).
 
-- [ ] **Step 3: Коммит**
+- [x] **Step 3: Коммит**
 
 `git add tests/verify_profiles_create_button.ps1 docs/superpowers/specs/... docs/superpowers/plans/... && git commit -m "Test: profiles create button harness (RED)."`  
 Включить spec и план (созданы, но ещё не в git).
@@ -79,11 +79,11 @@ Expected: `EXIT=1`, FAIL все проверки pro кнопку, PASS толь
 - Consumes: проверки `profiles.*` из Task 1; `BtnProfileNew_Click` (L196) и `EditProfile(null)` без изменений.
 - Produces: GREEN-харнес, собираемый exe, неизменный обработчик.
 
-- [ ] **Step 1: PLAIN RED (подтверждение)**
+- [x] **Step 1: PLAIN RED (подтверждение)**
 
 Run: тот же харнес. Expected: `EXIT=1`, те же FAIL.
 
-- [ ] **Step 2: Править XAML**
+- [x] **Step 2: Править XAML**
 
 В `MainWindow.xaml` внутри левой колонки `Grid.Column="0"` (L181-223):
 - обернуть `ListBox x:Name="ProfilesList"` и новую кнопку в `<StackPanel Orientation="Vertical">` в `Grid.Row="0"`;
@@ -102,21 +102,21 @@ Run: тот же харнес. Expected: `EXIT=1`, те же FAIL.
 
 - панель «Применить» (`Grid.Row="1"`) оставить без изменений.
 
-- [ ] **Step 3: Править код**
+- [x] **Step 3: Править код**
 
 В `MainWindow.Profiles.cs` `RefreshProfiles()` удалить строку `items.Add(new ProfileItem { IsNew = true });`. Свойство `SelectedProfile` оставить как есть (проверка `it.IsNew` безвредна, но харнес требует отсутствия `IsNew` только в XAML; при желании убрать `|| it.IsNew` из L32 — это в рамках задачи).
 
-- [ ] **Step 4: GREEN-прогон**
+- [x] **Step 4: GREEN-прогон**
 
 Run: `powershell.exe -NoProfile -ExecutionPolicy Bypass -File 'tests\verify_profiles_create_button.ps1'; 'EXIT=' + $LASTEXITCODE`  
 Expected: 10 PASS, `EXIT=0`.
 
-- [ ] **Step 5: Сборка**
+- [x] **Step 5: Сборка**
 
 Run: `powershell.exe -NoProfile -ExecutionPolicy Bypass -File 'build\build_task12.ps1'`  
 Expected: `MSBUILD_EXIT=0`, только штатные предупреждения.
 
-- [ ] **Step 6: Коммит**
+- [x] **Step 6: Коммит**
 
 `git add 'Desktop Schematics/MainWindow.xaml' 'Desktop Schematics/MainWindow.Profiles.cs' && git commit -m "UI: separate Create button under last profile card."`
 
@@ -132,22 +132,44 @@ Expected: `MSBUILD_EXIT=0`, только штатные предупрежден
 - Consumes: GREEN + собранный exe из Task 2; BASE `89c63cc`.
 - Produces: закоммиченный релиз.
 
-- [ ] **Step 1: Версия**
+- [x] **Step 1: Версия**
 
 Заменить `0.0.12.7` → `0.0.12.8` в перечисленных файлах (не трогать исторические планы/спеки). Обновить текст CHANGELOG под новую фичу. В HANDOFF поставить `PENDING_SETUP_SHA256` / `PENDING_EXE_SHA256`. Run `build\set_version.ps1`; Expected `VERSION=0.0.12.8b`, `ASSEMBLY=0.0.12.8`.
 
-- [ ] **Step 2: Сборка, деплой, установщик**
+- [x] **Step 2: Сборка, деплой, установщик**
 
 Закрыть процесс Desktop Schematics перед сборкой. `build\build_task12.ps1` → `MSBUILD_EXIT=0`; `build\deploy_restart.ps1` → `hash match: True`; `build\build_installer.ps1` → `DS_0.0.12.8b_setup.exe`. Подставить хеши в HANDOFF.
 
-- [ ] **Step 3: Граф и полный прогон**
+- [x] **Step 3: Граф и полный прогон**
 
 Пересобрать Граф через uv-tool python; служебные файлы удалить из `graphify-out\` через .NET Delete; записать чистый 64-hex в `graphify-out\graph_source_hash.txt`. Run `tests\run_verify_all.ps1`. Expected: `HARNESS_FAIL=0`, `FILES=13`, `PRESETS_IDENTICAL=True`, `SETUP_NAME=DS_0.0.12.8b_setup.exe`, `CSHARP_TESTS_FAIL=0`, `BACKUP_V2_FAIL=0`, `graph.fresh` PASS, `artifact.hashMatch` PASS.
 
-- [ ] **Step 4: GUI-проверка**
+- [x] **Step 4: GUI-проверка**
 
 Разрешение пользователя есть. Открыть вкладку «Профили» (OCU `perform_secondary_action` Select), проверить: 3 карточки без пустой строки; компактная кнопка «Создать» сразу под последней карточкой, левый край совпадает с текстом карточек, нет имени/подписи/фона выделения; «Применить» не нажимать. Закрыть/оставить приложение в исходном состоянии.
 
-- [ ] **Step 5: task-done и коммит**
+- [x] **Step 5: task-done и коммит**
 
 `task-done` Task 3 с BASE `89c63cc`. Затем `git commit -m "UI: separate Create button in Profiles tab release 0.0.12.8b."` — включить скриншот макета, не включать пользовательские данные.
+
+---
+
+### Task 4: Ширина колонки 330 и высота кнопки «Создать» (дополнение пользователя)
+
+**Новое требование:** «Ширина колонки "Профили" должна быть той же, что и у колонки "Значки", кнопка "Создать" - высота как у кнопки "Применить"».
+
+- [x] **Step 1: Макет и утверждение**
+
+Однопанельный макет `.superpowers/brainstorm/profiles-width-create-height-mockup.html` → `docs/superpowers/screenshots/profiles-width-create-height-mockup.png`. Пользователь одобрил («Да»).
+
+- [x] **Step 2: Харнесы (RED→GREEN)**
+
+Обновлены `tests/verify_profiles_create_button.ps1` (`profiles.margin`: нет `Padding=`/`FontSize=`) и `tests/verify_profiles_ui.ps1` (`profiles.newButtonStyle`, новый `profiles.sameHeight`, новый `profiles.columnWidth`). RED зафиксирован, после правки XAML — GREEN.
+
+- [x] **Step 3: XAML**
+
+`ColumnDefinition Width="300"` → `Width="330"`; у `BtnProfileNew` удалены `Padding="3,12"` и `FontSize="11"` — кнопка наследует общий стиль `Button` из `Themes/Common.xaml` (`Padding="10,5"`), как и «Применить». Остальное (рамка до «Применить», список прежней высоты, одна панель «Применить») сохранить.
+
+- [ ] **Step 4: Релиз**
+
+Повторить `/t:Rebuild`, deploy, installer, Граф/хеш, полный прогон, GUI (отдельное разрешение), записать новые хеши в HANDOFF/леджер, коммит.

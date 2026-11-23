@@ -24,7 +24,7 @@ Check ($profiles -notmatch 'DataTrigger') 'profiles.noIsNewTrigger'
 Check ($itemTemplate.Contains('ProfileCard') -and $itemTemplate.Contains('DisplayName')) 'profiles.cardKept'
 Check (-not $itemTemplate.Contains('<Button')) 'profiles.noButtonInTemplate'
 Check ($between.Contains('x:Name="BtnProfileNew"') -and $between.Contains('Click="BtnProfileNew_Click"')) 'profiles.outsideList'
-Check ($between.Contains('Margin="7,4,0,0"') -and $between.Contains('Padding="3,12"') -and $between.Contains('FontSize="11"')) 'profiles.margin'
+Check ($between.Contains('Margin="7,4,0,0"') -and -not $between.Contains('Padding="') -and -not $between.Contains('FontSize=')) 'profiles.margin'
 Check ($between.Contains('DynamicResource') -and -not $between.Contains('StaticResource')) 'profiles.dynamicResources'
 Check ($code.Contains('BtnProfileNew_Click') -and $code.Contains('EditProfile(null)')) 'profiles.handler'
 

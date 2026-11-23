@@ -175,7 +175,7 @@
             <TabItem Header="Профили">
                 <Grid Margin="10">
                     <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="300"/>
+                        <ColumnDefinition Width="330"/>
                         <ColumnDefinition Width="*"/>
                     </Grid.ColumnDefinitions>
                     <Grid Grid.Column="0" Margin="0,0,10,0">
@@ -183,9 +183,12 @@
                             <RowDefinition Height="*"/>
                             <RowDefinition Height="Auto"/>
                         </Grid.RowDefinitions>
-                        <StackPanel Grid.Row="0" Orientation="Vertical">
+                        <Border Grid.Row="0" BorderBrush="{DynamicResource BorderCol}"
+                                BorderThickness="1" CornerRadius="3" Margin="2">
+                        <StackPanel Orientation="Vertical">
                         <ListBox x:Name="ProfilesList"
-                                 VerticalAlignment="Top" MaxHeight="430"
+                                 VerticalAlignment="Top" MaxHeight="430" Margin="2"
+                                 Background="Transparent" BorderThickness="0"
                                  SelectionChanged="ProfilesList_SelectionChanged"
                                  PreviewMouseRightButtonUp="ProfilesList_PreviewMouseRightButtonUp">
                             <ListBox.ItemContainerStyle>
@@ -213,10 +216,11 @@
                         </ListBox>
                         <Button x:Name="BtnProfileNew" Content="Создать"
                                 Click="BtnProfileNew_Click" HorizontalAlignment="Left"
-                                Margin="7,4,0,0" Padding="3,12" FontSize="11"
+                                Margin="7,4,0,0" 
                                 Background="{DynamicResource BtnBg}" Foreground="{DynamicResource Fg}"
                                 BorderBrush="{DynamicResource BorderCol}"/>
                         </StackPanel>
+                        </Border>
                         <StackPanel Grid.Row="1" Margin="0,8,0,0">
                             <Border BorderBrush="{StaticResource Accent}" BorderThickness="1"
                                     CornerRadius="3" Padding="4">
