@@ -84,6 +84,8 @@ $harnesses = @(
   'verify_scheme_preset_suppression.ps1',
   'verify_window_picker_separators.ps1',
   'verify_background_checkbox.ps1',
+  'verify_preset_wording.ps1',
+  'verify_preset_wording_cleanup.ps1',
   'verify_cleanup.ps1'
 )
 foreach ($h in $harnesses) {
