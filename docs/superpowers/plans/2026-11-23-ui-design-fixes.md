@@ -43,7 +43,7 @@
 - Consumes: существующие XAML-файлы и утилиты `. "$PSScriptRoot\Verify-Lib.ps1"`, `Src()`, `U()`, `Check()`, `Finalize`.
 - Produces: проверки `ui.*`, которые Task 2 переводит в GREEN.
 
-- [ ] **Step 1: Создать харнес**
+- [x] **Step 1: Создать харнес**
 
 Создать `tests/verify_ui_design_fixes.ps1` с проверками:
   - `ui.profileCardStyle`: `MainWindow.xaml` содержит `x:Name="ProfilesList"` с дочерним `<ListBox.ItemContainerStyle>` и `TargetType="ListBoxItem"`, а `ProfileCard` больше не имеет `Margin="4"`.
@@ -56,15 +56,15 @@
   - `ui.noPresetsTab`: `MainWindow.xaml` не содержит `Header="Пресеты"`; `MainWindow.Presets.cs` удалён; `MonitorPresets.csproj` не содержит `MainWindow.Presets.cs`.
   - `ui.schemesTabRename`: `MainWindow.xaml` содержит `Header="Схемы"` и не содержит `Header="Схема"`; словарь `Settings.cs` уже содержит `{ "Схемы", "Schemes" }`.
 
-- [ ] **Step 2: Зарегистрировать харнес**
+- [x] **Step 2: Зарегистрировать харнес**
 
 Добавить `verify_ui_design_fixes.ps1` в `tests/run_verify_all.ps1` после `verify_scheme_picker.ps1`.
 
-- [ ] **Step 3: Обновить старый харнес вкладок**
+- [x] **Step 3: Обновить старый харнес вкладок**
 
 В `tests/verify_independent_types_ui.ps1` удалить переменные `$pres`, `$stub` и проверки `ui.stubTabLast`, `ui.stubContent`, `ui.stubText`; заменить `ui.tabIndices` на проверку `Профили < Схемы < Настройки` без `$iPres`. Переменную `$schema` заменить с `U(1057,1093,1077,1084,1072)` («Схема») на `U(1057,1093,1077,1084,1099,1099)` («Схемы»). Это нужно, чтобы удаление вкладки «Пресеты» и переименование «Схемы» не сломали полный прогон.
 
-- [ ] **Step 4: RED-прогон**
+- [x] **Step 4: RED-прогон**
 
 Run: `powershell.exe -NoProfile -ExecutionPolicy Bypass -File 'tests\verify_ui_design_fixes.ps1'`  
 Expected: `EXIT=1`, большинство `ui.*` FAIL, кроме тех, что уже выполнены в коде.
