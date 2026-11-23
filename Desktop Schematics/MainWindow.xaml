@@ -178,7 +178,7 @@
                         <ColumnDefinition Width="300"/>
                         <ColumnDefinition Width="*"/>
                     </Grid.ColumnDefinitions>
-                    <Grid Grid.Column="0" Margin="0,0,10,8">
+                    <Grid Grid.Column="0" Margin="0,0,10,0">
                         <Grid.RowDefinitions>
                             <RowDefinition Height="*"/>
                             <RowDefinition Height="Auto"/>
@@ -186,6 +186,11 @@
                         <ListBox x:Name="ProfilesList" Grid.Row="0"
                                  SelectionChanged="ProfilesList_SelectionChanged"
                                  PreviewMouseRightButtonUp="ProfilesList_PreviewMouseRightButtonUp">
+                            <ListBox.ItemContainerStyle>
+                                <Style TargetType="ListBoxItem">
+                                    <Setter Property="ToolTip" Value="Выберите профиль для просмотра и применения"/>
+                                </Style>
+                            </ListBox.ItemContainerStyle>
                             <ListBox.ContextMenu>
                                 <ContextMenu FlowDirection="LeftToRight"
                                              Placement="MousePoint" Opened="ContextMenu_Opened">
@@ -197,7 +202,7 @@
                             <ListBox.ItemTemplate>
                                 <DataTemplate>
                                     <Grid>
-                                        <StackPanel x:Name="ProfileCard" Margin="4">
+                                        <StackPanel x:Name="ProfileCard">
                                             <TextBlock Text="{Binding DisplayName}" FontWeight="SemiBold"/>
                                             <TextBlock Text="{Binding Info}" Foreground="{StaticResource FgDim}"
                                                        FontSize="11"/>
@@ -266,7 +271,7 @@
             </TabItem>
 
             <!-- ================= Схема (редактор расположения) ================= -->
-            <TabItem Header="Схема">
+            <TabItem Header="Схемы">
                 <Grid Margin="10">
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="*"/>
@@ -756,11 +761,6 @@
                                 Click="BtnAbout_Click"/>
                     </DockPanel>
                 </Grid>
-            </TabItem>
-            <!-- ================= Пресеты (заглушка) ================= -->
-            <TabItem Header="Пресеты">
-                <TextBlock Text="Пресеты больше не используются. Данные можно восстановить вручную."
-                           TextWrapping="Wrap" Margin="20" VerticalAlignment="Top"/>
             </TabItem>
         </TabControl>
 

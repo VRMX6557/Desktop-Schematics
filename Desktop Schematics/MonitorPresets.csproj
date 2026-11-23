@@ -82,7 +82,6 @@
       <SubType>Code</SubType>
     </Compile>
     <Compile Include="MainWindow.Converters.cs" />
-    <Compile Include="MainWindow.Presets.cs" />
     <Compile Include="MainWindow.Hotkeys.cs" />
     <Compile Include="MainWindow.Events.cs" />
     <Compile Include="MainWindow.Icons.cs" />

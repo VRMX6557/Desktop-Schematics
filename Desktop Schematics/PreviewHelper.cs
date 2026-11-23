@@ -92,13 +92,14 @@ namespace MonitorPresets
             List<CfgMonitor> items = SchemeLayout.Load(scheme);
             if (items.Count == 0)
             {
-                canvas.Children.Add(new TextBlock
+                var watermark = new TextBlock
                 {
                     Text = scheme == null ? "" : "Снимок конфигурации схемы отсутствует",
-                    Foreground = res("FgDim"),
-                    HorizontalAlignment = HorizontalAlignment.Center,
-                    VerticalAlignment = VerticalAlignment.Center
-                });
+                    Foreground = res("FgDim")
+                };
+                Canvas.SetRight(watermark, 8);
+                Canvas.SetBottom(watermark, 8);
+                canvas.Children.Add(watermark);
                 return scheme == null ? "" : "нет снимка конфигурации (.cfg)";
             }
             int on = items.Count(i => i.Enabled);

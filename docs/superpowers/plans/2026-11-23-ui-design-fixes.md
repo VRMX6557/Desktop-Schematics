@@ -88,31 +88,31 @@ Expected: `EXIT=1`, большинство `ui.*` FAIL, кроме тех, чт�
 - Consumes: проверки из Task 1.
 - Produces: XAML, удовлетворяющий `ui.*`.
 
-- [ ] **Step 1: Карточки профилей**
+- [x] **Step 1: Карточки профилей**
 
 В `ProfilesList` добавить локальный `ItemContainerStyle` с `Setter Property="ToolTip"` (по образцу `IconList`), убрать `Margin="4"` у `StackPanel x:Name="ProfileCard"`. Кнопку `BtnProfileNew` оставить в том же `ItemTemplate` последним элементом.
 
-- [ ] **Step 2: Предпросмотр и блок «Применить»**
+- [x] **Step 2: Предпросмотр и блок «Применить»**
 
 У левой колонки профилей заменить `Margin="0,0,10,8"` на `Margin="0,0,10,0"`. Перенести `ProfilePreviewCaption` из верхнего `StackPanel` в конец внутреннего `Grid` предпросмотра с `VerticalAlignment="Bottom" HorizontalAlignment="Right" Margin="8"`. `ProfilePreviewHint` оставить слева внизу.
 
-- [ ] **Step 3: Выравнивание в «Горячая клавиша»**
+- [x] **Step 3: Выравнивание в «Горячая клавиша»**
 
 В `SeparatePanel` убрать боковые `Margin` у подписей «Схема/Значки/Окна» и у трёх комбобоксов, чтобы левые края совпадали с краями подписей.
 
-- [ ] **Step 4: Выравнивание в «Событие»**
+- [x] **Step 4: Выравнивание в «Событие»**
 
 В `SeparatePanel` выполнить ту же правку. В `ProfilePanel` заменить вертикальную пару «Профиль:» + `ProfileCombo` на горизонтальный `StackPanel` с `VerticalAlignment="Center"`.
 
-- [ ] **Step 5: Переименовать вкладку «Схема» в «Схемы»**
+- [x] **Step 5: Переименовать вкладку «Схема» в «Схемы»**
 
 В `MainWindow.xaml` заменить `TabItem Header="Схема"` на `TabItem Header="Схемы"`. Словарь `Settings.cs` не трогать: пара `{ "Схемы", "Schemes" }` уже есть. Индекс вкладки остаётся 1.
 
-- [ ] **Step 6: Удалить заглушку «Пресеты»**
+- [x] **Step 6: Удалить заглушку «Пресеты»**
 
 Удалить `TabItem Header="Пресеты"` вместе с комментарием над ним из `MainWindow.xaml`; удалить файл `Desktop Schematics/MainWindow.Presets.cs`; удалить строку `<Compile Include="MainWindow.Presets.cs" />` из `MonitorPresets.csproj`. Индексы остальных вкладок не меняются.
 
-- [ ] **Step 7: Коммит**
+- [x] **Step 7: Коммит**
 
 `git commit -m "UI: align cards, rename Schemes tab, drop Presets stub."`
 

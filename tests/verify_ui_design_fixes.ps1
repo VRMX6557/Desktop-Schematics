@@ -23,12 +23,15 @@ $hotkey = Src 'HotkeyDialog.xaml'
 $eventDlg = Src 'EventDialog.xaml'
 $settings = Src 'Settings.cs'
 $csproj = Src 'MonitorPresets.csproj'
+$previewHelper = Src 'PreviewHelper.cs'
 
 $create = U(1057,1086,1079,1076,1072,1090,1100)
 $presets = U(1055,1088,1077,1089,1077,1090,1099)
 $schemaOld = U(1057,1093,1077,1084,1072)
 $schemes = U(1057,1093,1077,1084,1099)
-$profileLabel = U(1055,1088,1086,1092,1083,1080,1100,58)
+$profileLabel = U(1055,1088,1086,1092,1080,1083,1100,58)
+$profilesTabName = U(1055,1088,1086,1092,1080,1083,1080)
+$watermark = U(1057,1085,1080,1084,1086,1082,32,1082,1086,1085,1092,1080,1075,1091,1088,1072,1094,1080,1080,32,1089,1093,1077,1084,1099,32,1086,1090,1089,1091,1090,1089,1090,1074,1091,1077,1090)
 
 # 1. Profile cards: local ItemContainerStyle, no Margin="4" on the card.
 $profiles = Slice $main 'x:Name="ProfilesList"' '</ListBox>'
@@ -41,12 +44,12 @@ $iNew = $profiles.IndexOf('x:Name="BtnProfileNew"')
 $iTplEnd = $profiles.IndexOf('</DataTemplate>')
 Check ($iCard -ge 0 -and $iNew -gt $iCard -and $iTplEnd -gt $iNew -and $profiles.Contains('Content="' + $create + '"')) 'ui.createLast'
 
-# 3. The missing-snapshot caption moves to the bottom-right of the preview.
-$captionTag = TagOf $main 'x:Name="ProfilePreviewCaption"'
-Check ($captionTag.Contains('HorizontalAlignment="Right"') -and $captionTag.Contains('VerticalAlignment="Bottom"')) 'ui.captionBottomRight'
+# 3. The missing-snapshot watermark moves to the bottom-right of the preview canvas.
+Check ($previewHelper.Contains('Canvas.SetRight(watermark, 8)') -and $previewHelper.Contains('Canvas.SetBottom(watermark, 8)') -and $previewHelper.Contains($watermark)) 'ui.captionBottomRight'
 
 # 4. The Apply block is flush with the bottom of the preview.
-Check ($main.Contains('<Grid Grid.Column="0" Margin="0,0,10,0">') -and -not $main.Contains('Margin="0,0,10,8"')) 'ui.applyAlign'
+$tabProfiles = Slice $main ('Header="' + $profilesTabName + '"') ('Header="' + $schemes + '"')
+Check ($tabProfiles.Contains('<Grid Grid.Column="0" Margin="0,0,10,0">') -and -not $tabProfiles.Contains('Margin="0,0,10,8"')) 'ui.applyAlign'
 
 # 5. Hotkey dialog: labels and combo boxes share the same left edge.
 $hotSeparate = Slice $hotkey 'x:Name="SeparatePanel"' '</StackPanel>'
