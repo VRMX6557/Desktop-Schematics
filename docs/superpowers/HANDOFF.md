@@ -1,6 +1,6 @@
 # Передача состояния — Desktop Schematics
 
-Дата: 2026-11-22. Этот файл — краткая справка для новой сессии. Полные правила — в
+Дата: 2026-11-23. Этот файл — краткая справка для новой сессии. Полные правила — в
 `AGENTS.md` в корне проекта; леджер решений — `%TEMP%\opencode\sdd-new-triggers\progress.md`.
 
 ## Текущее состояние
@@ -8,18 +8,19 @@
 - HEAD на момент начала работ: `c56f65f` («Поле кодовой фразы растянуто до края поля команды; релиз 0.0.9.4b»).
   Фактический HEAD смотрите через `git log -1 --oneline`.
 - Дерево Git: изменения подготовлены к коммиту; после коммита должно быть чистое.
-- Версия приложения: **0.0.12.2b**, `DATE=22.11.2026`, `AssemblyVersion`/`AssemblyFileVersion` = `0.0.12.2`.
-- Установщик: `installer\Output\DS_0.0.12.2b_setup.exe`, SHA256
-  `A2DEAD9553CE326563FA72D9061F5A3680F0293921EE399C61B627FF39012A4C`.
-- Приложение задеплоено и запущено: `hash match: True 37E10AC601F1439B574E8F6A2239FCACA5EF54338F6DBED52F941CD725B0631C`,
-  заголовок «Desktop Schematics v0.0.12.2b».
+- Версия приложения: **0.0.12.3b**, `DATE=23.11.2026`, `AssemblyVersion`/`AssemblyFileVersion` = `0.0.12.3`.
+- Установщик: `installer\Output\DS_0.0.12.3b_setup.exe`, SHA256
+  `AADDDF89CFEAD685D2E65E0066121A05F7993B7BD092DF944904BC0F3E1B401A`.
+- Приложение задеплоено и запущено: `hash match: True A06897A3FCC76E26FAD6C2D58E2B46CFD46F24DC10D9D732301CA30E5C7027AB`,
+  заголовок «Desktop Schematics v0.0.12.3b».
 - Исправлен вылет вкладки «Схема»: `MainTabs_SelectionChanged` игнорирует
   всплывающие `SelectionChanged` от вложенных контролов (`sp.tabGuard`); GUI
   проверен — вкладка открывается и приложение не падает.
 - Модель данных: «Схемы» (`SchemeStore`), «Значки» (`IconLayoutStore`) и «Окна»
   (`WindowLayoutStore`) — независимые типы; «Профили» (`app.profiles.json`) только
   объединяют их. Тип «Пресет», `PresetStore`, `PresetLayout` и `PresetDialog`
-  удалены; вкладка «Пресеты» — пустая заглушка последней (после «Настройки»).
+  удалены; вкладка «Пресеты»-заглушка удалена полностью, вкладка «Схема»
+  переименована в «Схемы».
   Миграции старых preset-данных нет (восстановление вручную). Формат JSON
   привязок не менялся; `fromPreset` сохранён как псевдоним «значки из схемы».
   Харнес совместимости: `tests\verify_independent_types_compat.ps1`.
@@ -35,7 +36,7 @@
   `graphify-out\GRAPH_REPORT.md`; свежесть проверяется по
   `graphify-out\graph_source_hash.txt` (SHA-256 входного корпуса).
 - Последний полный прогон: `tests\run_verify_all.ps1` → `HARNESS_FAIL=0`, `FILES=13`,
-  `PRESETS_IDENTICAL=True`, `SETUP_NAME=DS_0.0.12.2b_setup.exe`, все `*_FAIL=0`.
+  `PRESETS_IDENTICAL=True`, `SETUP_NAME=DS_0.0.12.3b_setup.exe`, все `*_FAIL=0`.
 - Добавлены C# smoke-тесты `tests\UnitTests\PresetLogic.Tests.csproj` и CI
   `.github\workflows\verify.yml`; лог изменений — `CHANGELOG.md`.
 

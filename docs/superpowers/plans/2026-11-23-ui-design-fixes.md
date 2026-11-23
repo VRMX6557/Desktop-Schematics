@@ -152,23 +152,23 @@ Expected: `MSBUILD_EXIT=0`, только штатные предупрежден
 - Consumes: зелёный харнес и сборка из Task 3.
 - Produces: установщик `DS_0.0.12.3b_setup.exe`, обновлённый Граф, чистый полный прогон.
 
-- [ ] **Step 1: Поднять версию**
+- [x] **Step 1: Поднять версию**
 
 Заменить `0.0.12.2` → `0.0.12.3` во всех перечисленных файлах, запустить `build\set_version.ps1`. Expected: `VERSION=0.0.12.3b`, `ASSEMBLY=0.0.12.3`.
 
-- [ ] **Step 2: Сборка, деплой, установщик**
+- [x] **Step 2: Сборка, деплой, установщик**
 
 `build\build_task12.ps1` → `MSBUILD_EXIT=0`; `build\deploy_restart.ps1` → `hash match: True`; `build\build_installer.ps1` → `SETUP_EXIT=0`, файл `installer\Output\DS_0.0.12.3b_setup.exe`.
 
-- [ ] **Step 3: Граф**
+- [x] **Step 3: Граф**
 
 Обновить Граф через uv-tool python, удалить служебные файлы через .NET Delete, записать чистый хеш из `tests\graph_source_hash.ps1` в `graphify-out\graph_source_hash.txt`.
 
-- [ ] **Step 4: Полный прогон**
+- [x] **Step 4: Полный прогон**
 
 Run: `powershell.exe -NoProfile -ExecutionPolicy Bypass -File 'tests\run_verify_all.ps1'`  
 Expected: `HARNESS_FAIL=0`, `FILES=13`, `PRESETS_IDENTICAL=True`, `SETUP_NAME=DS_0.0.12.3b_setup.exe`, `CSHARP_TESTS_FAIL=0`, `BACKUP_V2_FAIL=0`, `PASS graph.fresh`.
 
-- [ ] **Step 5: Коммит**
+- [x] **Step 5: Коммит**
 
 `git commit -m "UI design fixes: release 0.0.12.3b, installer DS_0.0.12.3b_setup.exe."`

@@ -14,7 +14,9 @@ function MethodBody([string]$src, [string]$sig) {
 $root = Join-Path $repo 'Desktop Schematics'
 $xamlCs = ReadText (Join-Path $root 'MainWindow.xaml.cs')
 $scheme = ReadText (Join-Path $root 'MainWindow.Scheme.cs')
-$presets = ReadText (Join-Path $root 'MainWindow.Presets.cs')
+$presetsPath = Join-Path $root 'MainWindow.Presets.cs'
+$presets = ''
+if (Test-Path -LiteralPath $presetsPath) { $presets = ReadText $presetsPath }
 $all = $xamlCs + $scheme + $presets
 
 Check ($xamlCs.Contains('bool suppressNextSchemeAutoRefresh;')) 'suppression.field'
@@ -32,6 +34,7 @@ $refreshBody = MethodBody $scheme 'BtnRefreshScheme_Click'
 Check ($refreshBody.Contains('suppressNextSchemeAutoRefresh = false;')) 'suppression.manualRefreshClears'
 Check ($refreshBody.Contains('showingPresetScheme = false;')) 'persistent.manualRefreshClears'
 # Preset workflow removed in Task 4: schemes are now the only editor source.
+Check (-not (Test-Path -LiteralPath $presetsPath)) 'workflow.presetsStubRemoved'
 Check (-not $presets.Contains('OpenPresetScheme')) 'workflow.openPresetSchemeRemoved'
 Check (-not ($all -match 'MainTabs\.SelectedIndex\s*=\s*2;')) 'workflow.noOldTabIndex'
 Check ($scheme.Contains('Scheme editingScheme;')) 'workflow.editingSchemeField'
