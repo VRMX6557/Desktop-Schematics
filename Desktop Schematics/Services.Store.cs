@@ -18,11 +18,13 @@ namespace MonitorPresets
     // комбинировать схему мониторов и значки независимо.
     public static partial class IconLayoutStore
     {
-        public static string Dir { get { return Path.Combine(Tools.PresetsDir, "icons"); } }
+        public static string Dir { get { return Path.Combine(Tools.PresetsDir, "icons_data", "icons"); } }
+        public static string ShotsDir { get { return Path.Combine(Tools.PresetsDir, "icons_data", "icons_screenshots"); } }
 
         static void Ensure()
         {
             if (!Directory.Exists(Dir)) Directory.CreateDirectory(Dir);
+            if (!Directory.Exists(ShotsDir)) Directory.CreateDirectory(ShotsDir);
         }
 
         public static string PathOf(string name)
@@ -32,12 +34,17 @@ namespace MonitorPresets
 
         public static string ShotPathOf(string name)
         {
-            return Path.Combine(Dir, Tools.SafeName(name) + ".png");
+            return Path.Combine(ShotsDir, "Значки - " + Tools.SafeName(name) + ".png");
         }
 
         public static string MetaPathOf(string name)
         {
-            return Path.Combine(Dir, Tools.SafeName(name) + ".shot.txt");
+            return Path.Combine(ShotsDir, "Значки - " + Tools.SafeName(name) + ".shot.txt");
+        }
+
+        static string ShotFileOf(string name, string suffix)
+        {
+            return Path.Combine(ShotsDir, "Значки - " + Tools.SafeName(name) + suffix);
         }
 
         public static bool HasShot(string name)
@@ -62,7 +69,7 @@ namespace MonitorPresets
         }
 
         // Сохраняем раскладку значков и снимок рабочего стола (все мониторы).
-        // Снимок и метаданные лежат рядом с .dok в папке icons.
+        // Описание лежит в icons_data\icons, снимок и метаданные — в icons_data\icons_screenshots.
         public static bool SaveCurrentWithShot(string name, IntPtr hideWindow)
         {
             Ensure();
@@ -107,8 +114,8 @@ namespace MonitorPresets
             File.Move(a, b);
             foreach (string suffix in new[] { ".png", ".shot.txt" })
             {
-                string from = Path.Combine(Dir, Tools.SafeName(oldName) + suffix);
-                string to = Path.Combine(Dir, Tools.SafeName(newName) + suffix);
+                string from = ShotFileOf(oldName, suffix);
+                string to = ShotFileOf(newName, suffix);
                 if (File.Exists(from) && !File.Exists(to)) File.Move(from, to);
             }
             Log.Write("icon layout renamed: " + oldName + " -> " + newName);
@@ -120,7 +127,7 @@ namespace MonitorPresets
             if (File.Exists(p)) File.Delete(p);
             foreach (string suffix in new[] { ".png", ".shot.txt" })
             {
-                string sidecar = Path.Combine(Dir, Tools.SafeName(name) + suffix);
+                string sidecar = ShotFileOf(name, suffix);
                 if (File.Exists(sidecar)) File.Delete(sidecar);
             }
             Log.Write("icon layout deleted: " + name);

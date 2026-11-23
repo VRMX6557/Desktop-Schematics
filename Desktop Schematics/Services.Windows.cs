@@ -12,7 +12,7 @@ namespace MonitorPresets
 {
     // ==================== External window layouts ====================
     // Хранятся отдельно от predefined-пресетов: app.windows.json рядом с
-    // app.events.json и снимки в отдельной папке. presets\ не трогаем.
+    // app.events.json и снимки в отдельной папке. userdata\ не трогаем.
 
     public class WindowEntry
     {
@@ -195,17 +195,18 @@ namespace MonitorPresets
             "Windows.UI.Core.CoreWindow", "NotifyIconOverflowWindow"
         };
 
-        public static string Dir { get { return System.IO.Path.Combine(Tools.Root, "windows"); } }
-        public static string Path { get { return System.IO.Path.Combine(Tools.Root, "app.windows.json"); } }
+        public static string Dir { get { return System.IO.Path.Combine(Tools.PresetsDir, "windows_data", "windows"); } }
+        public static string ShotsDir { get { return System.IO.Path.Combine(Tools.PresetsDir, "windows_data", "windows_screenshots"); } }
+        public static string Path { get { return System.IO.Path.Combine(Dir, "app.windows.json"); } }
 
         public static string ShotPathOf(string name)
         {
-            return System.IO.Path.Combine(Dir, Tools.SafeName(name) + ".png");
+            return System.IO.Path.Combine(ShotsDir, "Окна - " + Tools.SafeName(name) + ".png");
         }
 
         public static string MetaPathOf(string name)
         {
-            return System.IO.Path.Combine(Dir, Tools.SafeName(name) + ".shot.txt");
+            return System.IO.Path.Combine(ShotsDir, "Окна - " + Tools.SafeName(name) + ".shot.txt");
         }
 
         public static bool HasShot(string name)

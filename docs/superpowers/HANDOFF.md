@@ -8,11 +8,15 @@
 - HEAD на момент начала работ: `c56f65f` («Поле кодовой фразы растянуто до края поля команды; релиз 0.0.9.4b»).
   Фактический HEAD смотрите через `git log -1 --oneline`.
 - Дерево Git: изменения подготовлены к коммиту; после коммита должно быть чистое.
-- Версия приложения: **0.0.13.2b**, `DATE=23.11.2026`, `AssemblyVersion`/`AssemblyFileVersion` = `0.0.13.2`.
-- Установщик: `installer\Output\DS_0.0.13.2b_setup.exe`, SHA256
-  `1E7283907CFFFF4077FAB28B9B2459380BB116DA233323742DDFADBA8F0B1629`.
-- Приложение задеплоено и запущено: `hash match: True 7239914374BC242A1B88808616D206ED2801128BE590CBA1538440ABCD81990E`,
-  заголовок «Desktop Schematics v0.0.13.2b».
+- Версия приложения: **0.0.14b**, `DATE=23.11.2026`, `AssemblyVersion`/`AssemblyFileVersion` = `0.0.14`.
+- Установщик: `installer\Output\DS_0.0.14b_setup.exe`, SHA256
+  `CDD7513E25B2C67613B778519065CC9F8866E347A3DDBB62D842B2F8B435872F`.
+- Приложение задеплоено и запущено: `hash match: True 3C682DD2CCF173E4AEEEFD94FB7CFCD16AA6EB1F8D4B9AD5DC270E005574B872`,
+  заголовок «Desktop Schematics v0.0.14b».
+- Пользовательские данные хранятся в `userdata\` (19 файлов): `schemes\`,
+  `screenshots\`, `icons_data\`, `windows_data\`. Старые `presets\`, `windows\` и
+  корневой `app.windows.json` больше не поддерживаются; архивы бэкапа v1 не
+  принимаются. Харнес `tests\verify_userdata_folder.ps1`.
 - Полная GUI-проверка интерфейса: уточнена подпись диалога «Событие», добавлена
   подсказка «Введите кодовую фразу» курсивом, статус «Схема обновлена…»
   сбрасывается при уходе со вкладки «Схемы»; новый харнес
@@ -42,8 +46,8 @@
 - Граф: актуальные числа узлов/связей/сообществ — в
   `graphify-out\GRAPH_REPORT.md`; свежесть проверяется по
   `graphify-out\graph_source_hash.txt` (SHA-256 входного корпуса).
-- Последний полный прогон: `tests\run_verify_all.ps1` → `HARNESS_FAIL=0`, `FILES=16`,
-  `PRESETS_IDENTICAL=True`, `SETUP_NAME=DS_0.0.13.2b_setup.exe`, `SCHEME_FIELD_FAIL=0`,
+- Последний полный прогон: `tests\run_verify_all.ps1` → `HARNESS_FAIL=0`, `FILES=19`,
+  `PRESETS_IDENTICAL=True`, `SETUP_NAME=DS_0.0.14b_setup.exe`, `SCHEME_FIELD_FAIL=0`,
   `STATUS_RESET_FAIL=0`, все `*_FAIL=0`.
 - Добавлены C# smoke-тесты `tests\UnitTests\PresetLogic.Tests.csproj` и CI
   `.github\workflows\verify.yml`; лог изменений — `CHANGELOG.md`.
@@ -102,7 +106,7 @@ $py = Join-Path (uv tool dir) 'graphifyy\Scripts\python.exe'; & $py graphify-loc
   использовать `[System.IO.Directory]::Delete(path,$true)` / `[System.IO.File]::Delete(path)`.
 - Системный `python` — битый Store-stub; использовать `uv run python`.
 - `graphify` есть только в uv-tool: `(uv tool dir)\graphifyy\Scripts\python.exe`.
-- Не трогать `presets\` (13 файлов), `app.settings.json`, `app.events.json`;
+- Не трогать `userdata\` (19 файлов), `app.settings.json`, `app.events.json`;
   не нажимать «Применить» во время проверок.
 - Долгая память недоступна (`MEMORY_UNREACHABLE`, `ECONNREFUSED`). Правила зафиксированы
   в `AGENTS.md` и этом файле, но **не** в системе памяти — новая сессия не может

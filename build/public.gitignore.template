@@ -5,9 +5,7 @@ obj/
 *.suo
 
 # Пользовательские данные и настройки
-/presets/
-/windows/
-/schemes/
+/userdata/
 /events/
 /hotkeys/
 /app.settings.json

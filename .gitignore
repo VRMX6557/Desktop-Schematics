@@ -11,13 +11,10 @@ graphify-out/cache/
 # Кэш байткода Python (локальный обёртчик Графа).
 /graphify-local/__pycache__/
 
-# Пользовательские данные: пресеты, значки, окна, сценарии и настройки — не в git
-/presets/
-/windows/
-/schemes/
+# Пользовательские данные: схемы, значки, окна, сценарии и настройки — не в git
+/userdata/
 /events/
 /hotkeys/
-/app.windows.json
 /app.voice.json
 /app.settings.json
 /app.events.json

@@ -4,7 +4,7 @@
 $ErrorActionPreference = 'Stop'
 $root = Split-Path -Parent $PSScriptRoot
 $include = @('.cs', '.xaml', '.ps1', '.py', '.md', '.json', '.ini', '.cfg', '.iss', '.txt')
-$excludeDirs = @('.git', '.superpowers', 'graphify-out', 'bin', 'obj', 'presets', 'windows', 'events', 'hotkeys', 'Output', '__pycache__')
+$excludeDirs = @('.git', '.superpowers', 'graphify-out', 'bin', 'obj', 'userdata', 'events', 'hotkeys', 'Output', '__pycache__')
 $files = @(Get-ChildItem -LiteralPath $root -Recurse -File -Force | Where-Object {
   $full = $_.FullName
   $skip = $false

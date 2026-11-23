@@ -83,7 +83,7 @@ namespace MonitorPresets
             {
                 if (File.Exists(Path.Combine(dir, "MultiMonitorTool.exe")) ||
                     File.Exists(Path.Combine(dir, "DesktopOK.exe")) ||
-                    Directory.Exists(Path.Combine(dir, "presets")))
+                    Directory.Exists(Path.Combine(dir, "userdata")))
                     return dir;
                 dir = Path.GetDirectoryName(dir.TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar));
             }
@@ -103,17 +103,17 @@ namespace MonitorPresets
 
         public static string Mmt { get { return Find("MultiMonitorTool.exe", "mmt"); } }
         public static string Dok { get { return Find("DesktopOK.exe", "dok"); } }
-        public static string PresetsDir { get { return Path.Combine(Root, "presets"); } }
+        public static string PresetsDir { get { return Path.Combine(Root, "userdata"); } }
         // Сценарии хранятся по одному файлу на объект — как пресеты и значки.
         public static string HotkeysDir { get { return Path.Combine(Root, "hotkeys"); } }
         public static string EventsDir { get { return Path.Combine(Root, "events"); } }
 
-        // Описания пресетов и скриншоты лежат в разных подпапках.
-        public static string PresetFilesDir { get { return Path.Combine(PresetsDir, "presets"); } }
+        // Описания схем и их скриншоты лежат в разных подпапках.
+        public static string PresetFilesDir { get { return Path.Combine(PresetsDir, "schemes"); } }
         public static string ShotsDir { get { return Path.Combine(PresetsDir, "screenshots"); } }
 
         // Снимок и его геометрия (.png / .shot.txt) идут в screenshots,
-        // всё остальное (.preset.json / .cfg / .dok) — в presets.
+        // всё остальное (.preset.json / .cfg / .dok) — в schemes.
         public static string DirForExt(string ext)
         {
             return (string.Equals(ext, ".png", StringComparison.OrdinalIgnoreCase) ||
@@ -126,7 +126,7 @@ namespace MonitorPresets
         public static int DeleteScreenshots()
         {
             int count = 0;
-            string[] dirs = { ShotsDir, IconLayoutStore.Dir, WindowLayoutStore.Dir };
+            string[] dirs = { ShotsDir, IconLayoutStore.ShotsDir, WindowLayoutStore.ShotsDir };
             foreach (string dir in dirs)
             {
                 if (!Directory.Exists(dir)) continue;
@@ -162,44 +162,8 @@ namespace MonitorPresets
             return Path.Combine(ShotsDir, SafeName(name) + ext);
         }
 
-        static Tools()
-        {
-            MigrateLegacyLayout();
-        }
-
-        // Однократная миграция старой «плоской» структуры: файлы из корня presets
-        // переезжают в presets\presets и presets\screenshots. Ничего не удаляем:
-        // если файл с таким именем уже есть в целевой папке, оригинал остаётся на месте.
-        public static void MigrateLegacyLayout()
-        {
-            try
-            {
-                string root = PresetsDir;
-                if (!Directory.Exists(root)) return;
-                Directory.CreateDirectory(PresetFilesDir);
-                Directory.CreateDirectory(ShotsDir);
-                foreach (string f in Directory.GetFiles(root))
-                {
-                    string name = Path.GetFileName(f);
-                    string ext = null;
-                    if (name.EndsWith(".preset.json", StringComparison.OrdinalIgnoreCase)) ext = ".preset.json";
-                    else if (name.EndsWith(".shot.txt", StringComparison.OrdinalIgnoreCase)) ext = ".shot.txt";
-                    else if (name.EndsWith(".cfg", StringComparison.OrdinalIgnoreCase)) ext = ".cfg";
-                    else if (name.EndsWith(".dok", StringComparison.OrdinalIgnoreCase)) ext = ".dok";
-                    else if (name.EndsWith(".png", StringComparison.OrdinalIgnoreCase)) ext = ".png";
-                    if (ext == null) continue;
-                    string dest = Path.Combine(DirForExt(ext), name);
-                    if (string.Equals(f, dest, StringComparison.OrdinalIgnoreCase)) continue;
-                    if (File.Exists(dest)) { Log.Write("migration: target exists, kept original " + f); continue; }
-                    File.Move(f, dest);
-                    Log.Write("migration: " + f + " -> " + dest);
-                }
-            }
-            catch (Exception ex) { Log.Write("migration error: " + ex.Message); }
-        }
-
         // Имя пресета используется как имя файла: вырезаем разделители путей и прочие
-        // недопустимые символы, чтобы импорт не мог выйти за пределы папки presets.
+        // недопустимые символы, чтобы импорт не мог выйти за пределы папки userdata.
         public static string SafeName(string name)
         {
             string s = Path.GetFileName(name ?? "");

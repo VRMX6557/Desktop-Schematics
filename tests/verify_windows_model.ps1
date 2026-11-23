@@ -29,7 +29,7 @@ $csproj = ReadText 'MonitorPresets.csproj'
 Check (Test-Path -LiteralPath (Join-Path $root 'Services.Windows.cs')) 'model.file'
 Check ($win.Contains('class WindowLayoutStore')) 'model.storeClass'
 Check ($win.Contains('app.windows.json')) 'model.jsonName'
-Check ($win.Contains('Path.Combine(Tools.Root, "windows")')) 'model.dir'
+Check ($win.Contains('Path.Combine(Tools.PresetsDir, "windows_data", "windows")')) 'model.dir'
 Check ($win.Contains('public static string Dir')) 'model.dirProperty'
 Check ($win.Contains('public static string Path')) 'model.pathProperty'
 

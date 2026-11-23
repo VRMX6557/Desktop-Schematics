@@ -11,7 +11,7 @@ Desktop Schematics — схемы мониторов, значки, раскла
 MultiMonitorTool (NirSoft) и DesktopOK; оба .exe должны лежать рядом с
 приложением (их пути можно задать в presets.settings.json).
 
-Версия релиза: 0.0.13.2b (единый источник — build\version.txt).
+Версия релиза: 0.0.14b (единый источник — build\version.txt).
 Запуск: Desktop Schematics.exe. Приложение сворачивается в трей; повторный
 запуск показывает окно уже запущенного экземпляра (именованное событие Windows).
 
@@ -99,8 +99,8 @@ MultiMonitorTool (NirSoft) и DesktopOK; оба .exe должны лежать �
 Бэкап ZIP
 ---------
 «Экспорт данных…» собирает manifest.json (версия 2, счётчики и SHA-256
-контрольные суммы), каталоги presets\, windows\, events\, hotkeys\ и корневые
-файлы app.settings.json, app.windows.json, app.voice.json, app.profiles.json,
+контрольные суммы), каталоги userdata\, events\, hotkeys\ и корневые
+файлы app.settings.json, app.voice.json, app.profiles.json,
 presets.settings.json, icon2.png в один .zip. Существующий архив не
 перезаписывается без подтверждения. Перед импортом архив проверяется целиком
 (версия, дата, число записей, распакованный объём, контрольные суммы); при
@@ -110,10 +110,12 @@ presets.settings.json, icon2.png в один .zip. Существующий ар
 
 Реальные пути (относительно папки приложения)
 ---------------------------------------------
-- presets\<имя>.preset.json + .cfg / .dok / .png / .shot.txt — схема
-  и её сайдкары.
-- presets\icons\, presets\screenshots\ — значки и снимки.
-- app.windows.json, windows\ — раскладки окон и их снимки.
+- userdata\schemes\<имя>.preset.json + .cfg / .dok — схема; userdata\screenshots\
+  — снимки схем (.png / .shot.txt).
+- userdata\icons_data\icons\ — раскладки значков (.dok);
+  userdata\icons_data\icons_screenshots\ — их снимки «Значки - <имя>».
+- userdata\windows_data\windows\app.windows.json — раскладки окон;
+  userdata\windows_data\windows_screenshots\ — снимки «Окна - <имя>».
 - app.profiles.json — профили; app.voice.json — голосовые команды.
 - events\, hotkeys\ — правила событий и горячие клавиши (hk-*.json).
 - app.settings.json, app.events.json, app.ui.settings.json,
@@ -135,17 +137,17 @@ build\set_version.ps1 проставляет числа в AssemblyInfo.cs и Bu
       /p:FrameworkPathOverride="<папка>\refs" /p:TargetFrameworkVersion=v4.8
 
 build\build_task12.ps1 — штатная сборка; build\build_installer.ps1 — Inno
-Setup 6 (ISCC.exe), создаёт installer\Output\DS_0.0.13.2b_setup.exe.
+Setup 6 (ISCC.exe), создаёт installer\Output\DS_0.0.14b_setup.exe.
 Установка — в %LOCALAPPDATA%\Desktop Schematics,
 без прав администратора; ярлык на рабочем столе — по желанию. Конфиги ставятся
 из обезличенных шаблонов installer\templates\ с DestName в реальные имена.
-Файл .iss имеет дефолты AppVersion=0.0.13.2 и SetupSuffix=0.0.13.2b,
+Файл .iss имеет дефолты AppVersion=0.0.14 и SetupSuffix=0.0.14b,
 поэтому собирается и из IDE без ключей /d.
 
 Проверки
 --------
 Все харнессы лежат в tests\ (ASCII, русские строки через U()), агрегатор —
 tests\run_verify_all.ps1: HARNESS_FAIL=0 означает успех. Сборка и деплой
-выполняются только после зелёных проверок. presets\ (16 файлов, включая
+выполняются только после зелёных проверок. userdata\ (19 файлов, включая
 вложенные), app.settings.json и app.events.json во время проверок не
 изменяются; кнопка «Применить» не нажимается, мониторы не перестраиваются.

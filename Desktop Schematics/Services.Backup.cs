@@ -13,12 +13,12 @@ namespace MonitorPresets
 {
     // ======================== Backup package (.zip) ========================
     // Экспорт и импорт ВСЕХ пользовательских данных одним архивом:
-    // manifest.json + presets/ + windows/ + events/ + hotkeys/ + корневые JSON и icon2.png.
+    // manifest.json + userdata/ + events/ + hotkeys/ + корневые JSON и icon2.png.
+    // Папки schemes/, icons_data/ и windows_data/ находятся внутри userdata/.
     //
     // Формат v2: в manifest добавлен словарь checksums — SHA-256 каждой записи
-    // (ключ = имя записи с прямыми слешами). Архивы v1 (б checksums) читаются
-    // как раньше. Перед применением архив проверяется целиком: версия, дата,
-    // число записей, распакованный объём и контрольные суммы.
+    // (ключ = имя записи с прямыми слешами). Перед применением архив проверяется
+    // целиком: версия, дата, число записей, распакованный объём и контрольные суммы.
     //
     // Список <Reference> в csproj зафиксирован харнессами, поэтому штатный
     // System.IO.Compression.ZipArchive вызывается через рефлексию.
@@ -27,10 +27,10 @@ namespace MonitorPresets
         const string ManifestFile = "manifest.json";
         const string ManifestVersion = "2";
         const string CopyMark = " (копия ";
-        static readonly string[] DataDirs = { "presets", "windows", "events", "hotkeys" };
+        static readonly string[] DataDirs = { "userdata", "events", "hotkeys" };
         static readonly string[] DataFiles = {
             "app.settings.json", "app.events.json", "app.ui.settings.json",
-            "presets.settings.json", "app.windows.json", "app.voice.json", "app.profiles.json", "icon2.png"
+            "presets.settings.json", "app.voice.json", "app.profiles.json", "icon2.png"
         };
 
         // Защита от zip-bomb и слишком كبيرого архива.
@@ -198,10 +198,10 @@ namespace MonitorPresets
                     object archive = OpenArchive(fs, true);
                     try
                     {
-                        nPresets = AddFolder(archive, DataDirs[0], "presets", checksums);
-                        nWindows = AddFolder(archive, DataDirs[1], "windows", checksums);
-                        nEvents = AddFolder(archive, DataDirs[2], "events", checksums);
-                        nHotkeys = AddFolder(archive, DataDirs[3], "hotkeys", checksums);
+                        nPresets = AddFolder(archive, DataDirs[0], "userdata", checksums);
+                        nEvents = AddFolder(archive, DataDirs[1], "events", checksums);
+                        nHotkeys = AddFolder(archive, DataDirs[2], "hotkeys", checksums);
+                        nWindows = CountFiles(Path.Combine(Tools.Root, "userdata", "windows_data"));
                         foreach (string file in DataFiles)
                         {
                             string path = Path.Combine(Tools.Root, file);
@@ -236,6 +236,15 @@ namespace MonitorPresets
                 throw;
             }
             return report;
+        }
+
+        static int CountFiles(string dir)
+        {
+            try
+            {
+                return Directory.Exists(dir) ? Directory.GetFiles(dir, "*", SearchOption.AllDirectories).Length : 0;
+            }
+            catch { return 0; }
         }
 
         static int AddFolder(object archive, string dataDir, string prefix, Dictionary<string, string> checksums)
@@ -297,9 +306,9 @@ namespace MonitorPresets
 
         static void ValidateArchive(object archive, BackupManifest man)
         {
-            // ver: поддерживаем v1 (для совместимости) и v2.
+            // Поддерживается только текущий формат v2.
             string v = man.version;
-            if (v != "1" && v != "2")
+            if (v != "2")
                 throw new InvalidDataException("Неизвестная версия manifest.json в архиве.");
 
             // created: строгий формат и разумные границы (защита от подмены даты).
@@ -314,10 +323,10 @@ namespace MonitorPresets
                 man.hotkeys < 0 || man.settings < 0)
                 throw new InvalidDataException("Некорректные счётчики в manifest.json.");
 
-            bool verify = v == "2";
-            if (verify && man.checksums == null)
+            bool verify = true;
+            if (man.checksums == null)
                 throw new InvalidDataException("В архиве v2 отсутствует раздел checksums.");
-            Dictionary<string, string> sums = man.checksums ?? new Dictionary<string, string>();
+            Dictionary<string, string> sums = man.checksums;
 
             int count = 0;
             long total = 0;

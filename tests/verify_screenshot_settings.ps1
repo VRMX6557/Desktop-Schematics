@@ -68,7 +68,7 @@ $ib2 = MethodBody $ics 'BtnIconSaveCurrent_Click'
 Check ($ib2.Contains('shotSkipped = AppUiSettings.ForbidScreenshots') -and $ib2.Contains($skip)) 'guard.saveCurrentSkip'
 
 # 16-18: immediate delete
-Check ($sv.Contains('public static int DeleteScreenshots()') -and $sv.Contains('ShotsDir') -and $sv.Contains('IconLayoutStore.Dir') -and $sv.Contains('WindowLayoutStore.Dir')) 'delete.dirs'
+Check ($sv.Contains('public static int DeleteScreenshots()') -and $sv.Contains('ShotsDir') -and $sv.Contains('IconLayoutStore.ShotsDir') -and $sv.Contains('WindowLayoutStore.ShotsDir')) 'delete.dirs'
 $dm = [regex]::Match($sv, '\bpublic static int DeleteScreenshots\([^)]*\)\s*\{([\s\S]*?)\n        \}')
 $db = ''
 if ($dm.Success) { $db = $dm.Groups[1].Value }

@@ -13,7 +13,7 @@ $files = @(
   'app.settings.json', 'app.events.json', 'app.ui.settings.json',
   'presets.settings.json', 'icon2.png'
 )
-$dirs = @('presets\presets', 'presets\screenshots', 'presets\icons', 'windows', 'hotkeys', 'events')
+$dirs = @('userdata\schemes', 'userdata\screenshots', 'userdata\icons_data\icons', 'userdata\icons_data\icons_screenshots', 'userdata\windows_data\windows', 'userdata\windows_data\windows_screenshots', 'hotkeys', 'events')
 $script:fail = 0
 function Check([bool]$ok, [string]$name) {
   if ($ok) { Write-Output ("PASS " + $name) } else { Write-Output ("FAIL " + $name); $script:fail++ }
@@ -40,7 +40,7 @@ foreach ($d in @('hotkeys', 'events')) {
 Check $scenarioEmpty 'install.emptyScenarioDirs'
 Check (-not (Test-Path -LiteralPath (Join-Path $test 'app.windows.json'))) 'install.noWindowsData'
 
-$marker = Join-Path $test 'presets\presets\user.txt'
+$marker = Join-Path $test 'userdata\schemes\user.txt'
 [System.IO.File]::WriteAllText($marker, 'user')
 $cfg = Join-Path $test 'app.ui.settings.json'
 $cfgHash = (Get-FileHash -LiteralPath $cfg -Algorithm SHA256).Hash

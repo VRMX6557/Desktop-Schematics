@@ -43,7 +43,7 @@ if (Test-Path -LiteralPath $gattr) {
 Check (Test-Path -LiteralPath $gitTpl) 'docs.gitignoreTemplate.exists'
 if (Test-Path -LiteralPath $gitTpl) {
   $t = ReadText $gitTpl
-  foreach ($e in @('/presets/', '/app.settings.json', '/installer/Output/*.exe', 'graphify-out/', 'refs/')) {
+  foreach ($e in @('/userdata/', '/app.settings.json', '/installer/Output/*.exe', 'graphify-out/', 'refs/')) {
     Check ($t.Contains($e)) ('docs.gitignoreTemplate.' + $e)
   }
 }
@@ -52,7 +52,7 @@ Check (Test-Path -LiteralPath $runbook) 'docs.runbook.exists'
 if (Test-Path -LiteralPath $runbook) {
   $p = ReadText $runbook
   Check ($p.Contains('(CLOSED)') -and $p.Contains('(OPEN)')) 'docs.runbook.twoPaths'
-  foreach ($e in @('gh repo create', 'git remote add public', 'publish_public.ps1', 'gh release create', 'run_verify_all.ps1', 'build\version.txt', 'presets\', 'git push')) {
+  foreach ($e in @('gh repo create', 'git remote add public', 'publish_public.ps1', 'gh release create', 'run_verify_all.ps1', 'build\version.txt', 'userdata\', 'git push')) {
     Check ($p.Contains($e)) ('docs.runbook.' + $e)
   }
   Check (-not ($p -match 'C:\\Users\\|VRMX')) 'docs.runbook.noLocalPaths'

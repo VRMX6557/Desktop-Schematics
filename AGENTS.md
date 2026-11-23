@@ -40,10 +40,11 @@
   - `Themes\Dark.xaml`, `Themes\Light.xaml` — темы (неявные стили
     Button/TextBlock/CheckBox/TextBox/ListBox). ListView/GridView в темах
     удалены; диалог «Выбор окон» стилизуется локально.
-- `presets\` — 13 файлов пресетов и снимков. **НЕ трогать.**
+- `userdata\` — 19 файлов пользовательских данных: `schemes\` (схемы),
+  `screenshots\` (снимки схем), `icons_data\` (раскладки значков и снимки),
+  `windows_data\` (раскладки окон и снимки). **НЕ трогать.**
 - `app.settings.json`, `app.events.json`, `presets.settings.json` — данные
   приложения. **НЕ трогать напрямую** (только через `Tools.*` API).
-- `app.windows.json`, `windows\` — раскладки окон и их снимки.
 
 ## Сборка
 
@@ -97,10 +98,10 @@ MSBuild.exe "Desktop Schematics\MonitorPresets.csproj" /p:FrameworkPathOverride=
 
 ## Жёсткие запреты
 
-- Не трогать `presets\` (13 файлов), `app.settings.json`, `app.events.json`.
+- Не трогать `userdata\` (19 файлов), `app.settings.json`, `app.events.json`.
 - Не нажимать кнопку «Применить» и не перестраивать мониторы во время проверок.
-- Не включать в коммит пользовательские данные (`presets\`, `app.*.json`,
-  `windows\`, `events\`, `hotkeys\`); коммит после крупных изменений делать
+- Не включать в коммит пользовательские данные (`userdata\`, `app.*.json`,
+  `events\`, `hotkeys\`); коммит после крупных изменений делать
   автоматически по правилу выше.
 - Не менять формат данных пресетов/событий без крайней нужды (старые правила
   должны оставаться совместимыми).
@@ -158,11 +159,11 @@ MSBuild.exe "Desktop Schematics\MonitorPresets.csproj" /p:FrameworkPathOverride=
     применения блокируются общим `Interlocked`-шлагбаумом.
 
 ### Жёсткие запреты
-13. Не трогать `presets\` (13 файлов), `app.settings.json`, `app.events.json`,
+13. Не трогать `userdata\` (19 файлов), `app.settings.json`, `app.events.json`,
     `presets.settings.json` — только через `Tools.*` API.
 14. Не нажимать «Применить» и не перестраивать мониторы во время проверок.
-15. Не включать в коммит пользовательские данные: `presets\`, `app.*.json`,
-    `windows\`, `events\`, `hotkeys\`, `*.zip`, `*.mppack`, `*.log`, `backup_*`.
+15. Не включать в коммит пользовательские данные: `userdata\`, `app.*.json`,
+    `events\`, `hotkeys\`, `*.zip`, `*.mppack`, `*.log`, `backup_*`.
 
 ### Сборка, проверки, релиз
 16. Харнессы — `tests\verify_*.ps1`, агрегатор `tests\run_verify_all.ps1`. Успех:
@@ -214,5 +215,5 @@ MSBuild.exe "Desktop Schematics\MonitorPresets.csproj" /p:FrameworkPathOverride=
     `build\publish_public.ps1` (чистый снимок по allowlist, тег из `build\version.txt`);
     публичный remote не подключать к рабочей копии и не пушить из неё.
 31. Установщик публикуется как ассет GitHub Release, не в git. Опубликованные теги
-    не перезаписываются. `presets\`, `app.*.json`, `windows\`, `events\`, `hotkeys\`,
+    не перезаписываются. `userdata\`, `app.*.json`, `events\`, `hotkeys\`,
     внутренние документы и бинарники третьих лиц в открытый репозиторий не попадают.

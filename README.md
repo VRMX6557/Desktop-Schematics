@@ -58,12 +58,12 @@ MSBuild.exe "Desktop Schematics\MonitorPresets.csproj" /p:Configuration=Debug /p
 powershell.exe -NoProfile -ExecutionPolicy Bypass -File 'tests\run_verify_all.ps1'
 ```
 
-Успех: `HARNESS_FAIL=0` и все `*_FAIL=0`. Пользовательские данные (`presets\`,
+Успех: `HARNESS_FAIL=0` и все `*_FAIL=0`. Пользовательские данные (`userdata\`,
 `app.settings.json`, `app.events.json`) во время проверок не изменяются.
 
 ## Релизы
 
-Публичные версии оформляются тегами `v<версия><суффикс>` (например, `v0.0.13.2b`) и
+Публичные версии оформляются тегами `v<версия><суффикс>` (например, `v0.0.14b`) и
 публикуются как GitHub Releases с установщиком в качестве ассета. Разработка ведётся
 в закрытом репозитории; в открытом репозитории хранится только чистый снимок исходников
 конкретной версии — без истории и пользовательских данных.

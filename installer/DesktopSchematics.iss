@@ -1,12 +1,12 @@
 ; Desktop Schematics - Inno Setup script
-; Defaults come from build\version.txt (VERSION=0.0.13.2, SUFFIX=b).
-; build_installer.ps1 overrides them: /dAppVersion=<FileVersion> /dSetupSuffix=0.0.13.2b.
+; Defaults come from build\version.txt (VERSION=0.0.14, SUFFIX=b).
+; build_installer.ps1 overrides them: /dAppVersion=<FileVersion> /dSetupSuffix=0.0.14b.
 ; The defaults let the script be compiled from the IDE without /d switches.
 #ifndef AppVersion
-  #define AppVersion 0.0.13.2
+  #define AppVersion 0.0.14
 #endif
 #ifndef SetupSuffix
-  #define SetupSuffix 0.0.13.2b
+  #define SetupSuffix 0.0.14b
 #endif
 
 [Setup]
@@ -34,8 +34,8 @@ Name: "russian"; MessagesFile: "compiler:Languages\Russian.isl"
 [CustomMessages]
 english.DesktopIcon=Create a desktop shortcut
 russian.DesktopIcon=Создать ярлык на рабочем столе
-english.ProgramFilesError=Installation into Program Files is not allowed: the application writes presets next to the executable. Choose another folder.
-russian.ProgramFilesError=Установка в Program Files невозможна: приложение записывает пресеты рядом с exe. Выберите другую папку.
+english.ProgramFilesError=Installation into Program Files is not allowed: the application writes user data next to the executable. Choose another folder.
+russian.ProgramFilesError=Установка в Program Files невозможна: приложение записывает пользовательские данные рядом с exe. Выберите другую папку.
 
 [Files]
 Source: "Desktop Schematics.exe"; DestDir: "{app}"; Flags: ignoreversion
@@ -52,10 +52,12 @@ Source: "installer\templates\presets.settings.template.json"; DestDir: "{app}"; 
 Source: "installer\templates\icon2.template.png"; DestDir: "{app}"; DestName: "icon2.png"; Flags: ignoreversion uninsneveruninstall
 
 [Dirs]
-Name: "{app}\presets\presets"
-Name: "{app}\presets\screenshots"
-Name: "{app}\presets\icons"
-Name: "{app}\windows"
+Name: "{app}\userdata\schemes"
+Name: "{app}\userdata\screenshots"
+Name: "{app}\userdata\icons_data\icons"
+Name: "{app}\userdata\icons_data\icons_screenshots"
+Name: "{app}\userdata\windows_data\windows"
+Name: "{app}\userdata\windows_data\windows_screenshots"
 Name: "{app}\hotkeys"
 Name: "{app}\events"
 

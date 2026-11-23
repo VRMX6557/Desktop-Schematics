@@ -12,7 +12,7 @@ $tracked = @(git -C $repo ls-files)
 Write-Output ('TRACKED=' + $tracked.Count)
 
 $badPatterns = @(
-  '(^|/)presets/',
+  '(^|/)userdata/',
   '(^|/)windows/',
   '(^|/)events/',
   '(^|/)hotkeys/',

@@ -16,7 +16,7 @@
 - Полноценное описание публичного проекта: `README.md`, лицензия, короткое описание
   репозитория и темы на странице GitHub.
 - Воспроизводимая команда публикации с тегом `v<VERSION><SUFFIX>` из
-  `build\version.txt` (сейчас `v0.0.13.2b`).
+  `build\version.txt` (сейчас `v0.0.14b`).
 - Установщик распространяется как ассет GitHub Release, а не через git.
 
 ## Не-цели
@@ -30,7 +30,7 @@
 
 - Попадание в публичный репозиторий удалённых из индекса пользовательских данных,
   которые всё ещё есть в истории приватного репозитория (`app.settings.json`,
-  `app.events.json`, `presets\`, `events\`, `hotkeys\`, `windows\`, `monitors.cfg`,
+  `app.events.json`, `userdata\`, `events\`, `hotkeys\`, `monitors.cfg`,
   `DesktopOK.ini`, `MultiMonitorTool.cfg`, `query`).
 - Попадание абсолютных путей локальной машины (`C:\Users\VRMX`, `%TEMP%\opencode\...`,
   `graphify-out\.graphify_*`) в публичные файлы.
@@ -43,7 +43,7 @@
 - tools-gate блокирует `Remove-Item -Recurse` и `git log --format=...`; удаление —
   через `[System.IO.Directory]::Delete(path, $true)` / `[System.IO.File]::Delete(path)`.
 - Системный `python` битый; для скриптов — `uv run python`.
-- Не трогать `presets\`, `app.settings.json`, `app.events.json`; не нажимать «Применить».
+- Не трогать `userdata\`, `app.settings.json`, `app.events.json`; не нажимать «Применить».
 - `gh` CLI в среде отсутствует: создание репозитория и Release — ручной шаг по инструкции.
 - Режим работы: inline, TDD RED→GREEN, без подагентов.
 

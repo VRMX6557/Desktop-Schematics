@@ -22,13 +22,14 @@ if (-not (Test-Path -LiteralPath $bin)) {
 $test = Join-Path $env:TEMP 'backup_func_test'
 if (Test-Path -LiteralPath $test) { Remove-Item -LiteralPath $test -Recurse -Force }
 New-Item -ItemType Directory -Path $test -Force | Out-Null
-foreach ($d in @('presets','windows','events','hotkeys')) { New-Item -ItemType Directory -Path (Join-Path $test $d) -Force | Out-Null }
+foreach ($d in @('userdata','events','hotkeys')) { New-Item -ItemType Directory -Path (Join-Path $test $d) -Force | Out-Null }
+foreach ($d in @('userdata\schemes','userdata\icons_data\icons','userdata\windows_data\windows')) { New-Item -ItemType Directory -Path (Join-Path $test $d) -Force | Out-Null }
 New-Item -ItemType File -Path (Join-Path $test 'MultiMonitorTool.exe') -Force | Out-Null
-Set-Content -LiteralPath (Join-Path $test 'presets\a.preset.json') -Value '{"name":"a"}' -Encoding ASCII
-Set-Content -LiteralPath (Join-Path $test 'presets\b.cfg') -Value 'cfg' -Encoding ASCII
+Set-Content -LiteralPath (Join-Path $test 'userdata\schemes\a.preset.json') -Value '{"name":"a"}' -Encoding ASCII
+Set-Content -LiteralPath (Join-Path $test 'userdata\schemes\b.cfg') -Value 'cfg' -Encoding ASCII
 Set-Content -LiteralPath (Join-Path $test 'events\rule.json') -Value '{}' -Encoding ASCII
 Set-Content -LiteralPath (Join-Path $test 'hotkeys\keys.json') -Value '[]' -Encoding ASCII
-Set-Content -LiteralPath (Join-Path $test 'windows\lay.json') -Value '{}' -Encoding ASCII
+Set-Content -LiteralPath (Join-Path $test 'userdata\windows_data\windows\lay.json') -Value '{}' -Encoding ASCII
 Set-Content -LiteralPath (Join-Path $test 'app.settings.json') -Value '{}' -Encoding ASCII
 Copy-Item -LiteralPath $bin -Destination (Join-Path $test 'Desktop Schematics.exe') -Force
 Check $true 'runtime.isolatedRoot'
@@ -81,7 +82,7 @@ $out = & $probeExe $zip import 2>&1
 Write-Output ('IMPORT_POPULATED_OUTPUT=' + ($out -join ' | '))
 Check ($LASTEXITCODE -eq 0) 'runtime.importPopulatedExit'
 
-$inner = Join-Path $test 'presets\presets'
+$inner = Join-Path $test 'userdata\schemes'
 $innerFiles = @(Get-ChildItem -LiteralPath $inner -File -ErrorAction SilentlyContinue | ForEach-Object { $_.Name } | Sort-Object)
 Write-Output ('INNER_FILES=' + ($innerFiles -join ', '))
 Check ($innerFiles -contains 'a.preset.json') 'runtime.originalsIntact'
@@ -89,7 +90,7 @@ $backups = @(Get-ChildItem -LiteralPath (Split-Path $test -Parent) -Directory -F
 Write-Output ('BACKUP_FOLDERS=' + $backups.Count)
 Check ($backups.Count -ge 1) 'runtime.backupCreated'
 
-foreach ($d in @('presets','windows','events','hotkeys')) {
+foreach ($d in @('userdata','events','hotkeys')) {
   Remove-Item -LiteralPath (Join-Path $test $d) -Recurse -Force
   New-Item -ItemType Directory -Path (Join-Path $test $d) -Force | Out-Null
 }
@@ -104,7 +105,7 @@ $entries = @($za.Entries | ForEach-Object { $_.FullName } | Sort-Object)
 $za.Dispose()
 Write-Output ('ZIP_ENTRIES=' + ($entries -join ', '))
 Check ($entries -contains 'manifest.json') 'runtime.zipManifest'
-Check (@($entries | Where-Object { $_ -like 'presets/*' }).Count -ge 1) 'runtime.zipPresets'
+Check (@($entries | Where-Object { $_ -like 'userdata/*' }).Count -ge 1) 'runtime.zipPresets'
 Write-Output ('ARCHIVE_BYTES=' + (Get-Item -LiteralPath $zip).Length)
 
 Write-Output ('RESULT=' + $(if ($fail -eq 0) { 'PASS' } else { 'FAIL' }))

@@ -33,8 +33,8 @@ Check ($src.Contains('DisableDirPage=no')) 'installer.dirPage'
 Check ($src.Contains('PrivilegesRequired=lowest')) 'installer.privileges'
 Check ($src.Contains('SetupIconFile=Desktop Schematics\appicon.ico')) 'installer.setupIcon'
 Check ($src.Contains('uninsneveruninstall')) 'installer.configFlags'
-Check ($src.Contains('#ifndef AppVersion') -and $src.Contains('#define AppVersion 0.0.13.2')) 'installer.versionDefault'
-Check ($src.Contains('#ifndef SetupSuffix') -and $src.Contains('#define SetupSuffix 0.0.13.2b')) 'installer.suffixDefault'
+Check ($src.Contains('#ifndef AppVersion') -and $src.Contains('#define AppVersion 0.0.14')) 'installer.versionDefault'
+Check ($src.Contains('#ifndef SetupSuffix') -and $src.Contains('#define SetupSuffix 0.0.14b')) 'installer.suffixDefault'
 Check ($src.Contains('Source: "installer\templates\monitors.template.cfg"; DestDir: "{app}"; DestName: "monitors.cfg"')) 'installer.monitorsTemplate'
 Check ($src.Contains('Source: "installer\templates\DesktopOK.template.ini"; DestDir: "{app}"; DestName: "DesktopOK.ini"')) 'installer.desktopOkTemplate'
 Check ($src.Contains('Source: "installer\templates\MultiMonitorTool.template.cfg"; DestDir: "{app}"; DestName: "MultiMonitorTool.cfg"')) 'installer.mmtTemplate'
@@ -44,12 +44,12 @@ Check ($uiTemplate.Contains('"background":"true"')) 'installer.backgroundSetting
 $bad=$false
 foreach ($line in ($src -split "`r?`n")) {
   if ($line -match '^\s*Source:') {
-    if ($line -match 'presets\\|windows\\|app\.windows\.json') { $bad=$true }
+    if ($line -match 'userdata\\') { $bad=$true }
   }
 }
 Check (-not $bad) 'installer.noUserData'
 
-Check ($src.Contains('{app}\presets\presets') -and $src.Contains('{app}\presets\screenshots') -and $src.Contains('{app}\presets\icons') -and $src.Contains('{app}\windows')) 'installer.emptyDirs'
+Check ($src.Contains('{app}\userdata\schemes') -and $src.Contains('{app}\userdata\screenshots') -and $src.Contains('{app}\userdata\icons_data\icons') -and $src.Contains('{app}\userdata\icons_data\icons_screenshots') -and $src.Contains('{app}\userdata\windows_data\windows') -and $src.Contains('{app}\userdata\windows_data\windows_screenshots')) 'installer.emptyDirs'
 Check ($src.Contains('desktopicon') -and $src.Contains('unchecked')) 'installer.tasksUnchecked'
 Check ($src.Contains('RegDeleteValue') -and $src.Contains('MonitorPresetsApp')) 'installer.uninstallRegistry'
 Check (-not $src.Contains('RegWrite')) 'installer.noRegistryWrite'
@@ -57,7 +57,7 @@ Check ($src.Contains('NextButtonClick') -and $src.Contains('wpSelectDir') -and $
 Check (Test-Path -LiteralPath $setup) 'installer.setupExe'
 Check (-not (Test-Path -LiteralPath $oldSetup)) 'installer.noOldSetupName'
 Write-Output ("SETUP_NAME=DS_" + $suffix + "_setup.exe")
-Check ($suffix -eq '0.0.13.2b') 'installer.suffixFormat'
+Check ($suffix -eq '0.0.14b') 'installer.suffixFormat'
 
 Write-Output ("RESULT=" + $(if ($script:fail -eq 0) { 'PASS' } else { 'FAIL' }))
 Write-Output ("FAIL=" + $script:fail)

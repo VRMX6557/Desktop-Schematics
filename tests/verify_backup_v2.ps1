@@ -37,7 +37,7 @@ if (-not (Test-Path -LiteralPath $svcPath)) { Finalize }
 $svc = ReadText $svcPath
 $mw = ReadText $mwPath
 
-# ---------- 1. Manifest version 2 + checksums + v1 compatibility ----------
+# ---------- 1. Manifest version 2 + checksums (v1 rejected) ----------
 Check ($svc.Contains('const string ManifestVersion = "2";')) 'manifest.version2'
 Check ($svc.Contains('class BackupManifest')) 'manifest.dto'
 Check ($svc.Contains('Dictionary<string, string> checksums')) 'manifest.checksumsField'
@@ -47,7 +47,7 @@ Check ($svc.Contains('ToHex')) 'manifest.hex'
 Check ($svc.Contains('checksums[')) 'manifest.checksumsWritten'
 Check ($svc.Contains('TryParseExact')) 'manifest.createdParsed'
 Check ($svc.Contains('InvalidDataException')) 'manifest.invalidData'
-Check ($svc.Contains('"1"')) 'manifest.v1Accepted'
+Check ($svc.Contains('v != "2"') -and -not $svc.Contains('"1"')) 'manifest.v1Rejected'
 Check ($svc.Contains('"app.voice.json"')) 'dataFiles.voiceIncluded'
 
 # ---------- 2. Limits + checksum verification on import ----------
@@ -142,7 +142,10 @@ class Probe {
     function NewRoot([string]$name) {
       $r = Join-Path $tmpBase $name
       New-Item -ItemType Directory -Path $r -Force | Out-Null
-      foreach ($d in @('presets', 'windows', 'events', 'hotkeys')) {
+      foreach ($d in @('events', 'hotkeys')) {
+        New-Item -ItemType Directory -Path (Join-Path $r $d) -Force | Out-Null
+      }
+      foreach ($d in @('userdata\schemes', 'userdata\screenshots', 'userdata\icons_data\icons', 'userdata\icons_data\icons_screenshots', 'userdata\windows_data\windows', 'userdata\windows_data\windows_screenshots')) {
         New-Item -ItemType Directory -Path (Join-Path $r $d) -Force | Out-Null
       }
       Copy-Item -LiteralPath $binPath -Destination (Join-Path $r 'Desktop Schematics.exe') -Force
@@ -158,7 +161,7 @@ class Probe {
     }
 
     $rootA = NewRoot 'rootA'
-    Set-Content -LiteralPath (Join-Path $rootA 'presets\a.json') -Value '{"name":"a"}' -Encoding ASCII
+    Set-Content -LiteralPath (Join-Path $rootA 'userdata\schemes\a.json') -Value '{"name":"a"}' -Encoding ASCII
     Set-Content -LiteralPath (Join-Path $rootA 'app.settings.json') -Value '{"theme":"dark"}' -Encoding ASCII
     $zip = Join-Path $tmpBase 'package.zip'
     & (Join-Path $rootA 'Probe.exe') export $zip false | Out-Null
@@ -193,7 +196,7 @@ class Probe {
       # --- rollback: corrupted entry must fail and leave existing data intact ---
       $extract = Join-Path $tmpBase 'extract'
       [System.IO.Compression.ZipFile]::ExtractToDirectory($zip, $extract)
-      Set-Content -LiteralPath (Join-Path $extract 'presets\a.json') -Value '{"name":"CORRUPT"}' -Encoding ASCII
+      Set-Content -LiteralPath (Join-Path $extract 'userdata\schemes\a.json') -Value '{"name":"CORRUPT"}' -Encoding ASCII
       $badZip = Join-Path $tmpBase 'corrupt.zip'
       $zb = [System.IO.Compression.ZipFile]::Open($badZip, [System.IO.Compression.ZipArchiveMode]::Create)
       foreach ($f in (Get-ChildItem -LiteralPath $extract -Recurse -File)) {
@@ -208,27 +211,26 @@ class Probe {
 
       $rootB = NewRoot 'rootB'
       $seedB = '{"name":"ORIG"}'
-      Set-Content -LiteralPath (Join-Path $rootB 'presets\a.json') -Value $seedB -Encoding ASCII
-      $beforeB = FileHash (Join-Path $rootB 'presets\a.json')
+      Set-Content -LiteralPath (Join-Path $rootB 'userdata\schemes\a.json') -Value $seedB -Encoding ASCII
+      $beforeB = FileHash (Join-Path $rootB 'userdata\schemes\a.json')
       & (Join-Path $rootB 'Probe.exe') import $badZip false | Out-Null
       Check ($LASTEXITCODE -ne 0) 'func.rollback.corruptRejected'
-      Check ((FileHash (Join-Path $rootB 'presets\a.json')) -eq $beforeB) 'func.rollback.dataIntact'
+      Check ((FileHash (Join-Path $rootB 'userdata\schemes\a.json')) -eq $beforeB) 'func.rollback.dataIntact'
 
       # --- collision: existing file wins, a copy is created ---
       $rootC = NewRoot 'rootC'
-      Set-Content -LiteralPath (Join-Path $rootC 'presets\a.json') -Value $seedB -Encoding ASCII
+      Set-Content -LiteralPath (Join-Path $rootC 'userdata\schemes\a.json') -Value $seedB -Encoding ASCII
       & (Join-Path $rootC 'Probe.exe') import $zip false | Out-Null
       Check ($LASTEXITCODE -eq 0) 'func.collision.importExit'
-      Check ((FileHash (Join-Path $rootC 'presets\a.json')) -eq $beforeB) 'func.collision.originalIntact'
+      Check ((FileHash (Join-Path $rootC 'userdata\schemes\a.json')) -eq $beforeB) 'func.collision.originalIntact'
       $copyName = 'a' + $copyMark + '1).json'
-      Check (Test-Path -LiteralPath (Join-Path $rootC ('presets\' + $copyName))) 'func.collision.copyCreated'
+      Check (Test-Path -LiteralPath (Join-Path $rootC ('userdata\schemes\' + $copyName))) 'func.collision.copyCreated'
 
-      # --- v1 archive is still readable ---
+      # --- v1 archive is rejected ---
       $v1Dir = Join-Path $tmpBase 'v1'
       [System.IO.Compression.ZipFile]::ExtractToDirectory($zip, $v1Dir)
       $m1 = (Get-Content -LiteralPath (Join-Path $v1Dir 'manifest.json') -Raw | ConvertFrom-Json)
       $m1 | Add-Member -MemberType NoteProperty -Name version -Value '1' -Force
-      $m1 | Add-Member -MemberType NoteProperty -Name checksums -Value $null -Force
       $m1 | ConvertTo-Json -Compress | Set-Content -LiteralPath (Join-Path $v1Dir 'manifest.json') -Encoding ASCII
       $v1Zip = Join-Path $tmpBase 'v1.zip'
       $zv = [System.IO.Compression.ZipFile]::Open($v1Zip, [System.IO.Compression.ZipArchiveMode]::Create)
@@ -243,8 +245,8 @@ class Probe {
       $zv.Dispose()
       $rootD = NewRoot 'rootD'
       & (Join-Path $rootD 'Probe.exe') import $v1Zip false | Out-Null
-      Check ($LASTEXITCODE -eq 0) 'func.v1.importExit'
-      Check (Test-Path -LiteralPath (Join-Path $rootD 'presets\a.json')) 'func.v1.entryImported'
+      Check ($LASTEXITCODE -ne 0) 'func.v1.rejected'
+      Check (-not (Test-Path -LiteralPath (Join-Path $rootD 'userdata\schemes\a.json'))) 'func.v1.notImported'
 
       # --- replace settings resets caches ---
       $rootE = NewRoot 'rootE'

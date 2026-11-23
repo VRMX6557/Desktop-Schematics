@@ -22,13 +22,13 @@
 
 1. Прочитать `docs\superpowers\HANDOFF.md` и `AGENTS.md` — актуальные правила и версию.
 2. Проверить, что дерево Git не содержит пользовательских данных. Запрещено трогать
-   `presets\`, `app.settings.json`, `app.events.json`, `windows\`, `events\`, `hotkeys\`;
+   `userdata\`, `app.settings.json`, `app.events.json`, `events\`, `hotkeys\`;
    кнопку «Применить» не нажимать, мониторы не перестраивать.
 3. Если код приложения менялся — повысить версию по правилам `AGENTS.md`:
    `build\version.txt` → `build\set_version.ps1` → `.iss`, README, spec
    `docs\superpowers\specs\2026-11-21-data-policy-and-release.md`, ожидания
    `tests\verify_app_version.ps1` и `tests\verify_installer.ps1`. Мелкая правка —
-   четвёртый компонент (`0.0.13.2b → 0.0.13.3b`), крупная — третий (`0.0.14b`).
+   четвёртый компонент (`0.0.14b → 0.0.13.3b`), крупная — третий (`0.0.14b`).
    Суффикс пишется слитно. Если менялась только процедура публикации или документация —
    версию не повышать.
 4. Прогнать полный набор проверок:
@@ -48,7 +48,7 @@
    ```
 
 7. Сделать коммит **только исходников и документации**; в коммит не должны попадать
-   `presets\`, `app.*.json`, `windows\`, `events\`, `hotkeys\`, `*.zip`, `*.mppack`,
+   `userdata\`, `app.*.json`, `events\`, `hotkeys\`, `*.zip`, `*.mppack`,
    `*.log`, `backup_*`, новые установщики `installer\Output\*.exe`.
 
 ## 2. Закрытая публикация (CLOSED)
@@ -56,7 +56,7 @@
 1. Выполнить раздел 1.
 2. При необходимости задеплоить: `build\deploy_restart.ps1` — только после
    `HARNESS_FAIL=0` и `MSBUILD_EXIT=0`; успех = `hash match: True`.
-3. Поставить тег в приватном репозитории, например `v0.0.13.2b-private`, если нужно
+3. Поставить тег в приватном репозитории, например `v0.0.14b-private`, если нужно
    зафиксировать именно эту сборку. Тег остаётся только в приватном remote.
 4. Обновить `CHANGELOG.md` и `docs\superpowers\HANDOFF.md` (версия, дата, что сделано).
 5. **Не выполнять** `publish_public.ps1`, `git push` в публичный remote и
@@ -101,7 +101,7 @@
    ```
 
    Скрипт выполнит `git push` в remote `public` на ветку `main` и выложит тег.
-   `/presets/`, `app.*.json`, `events\`, `hotkeys\`, `windows\`, `AGENTS.md`,
+   `/userdata/`, `app.*.json`, `events\`, `hotkeys\`, `AGENTS.md`,
    `docs\superpowers\`, `graphify-out\`, `installer\Output\`, `refs\*.dll` и `*.exe`
    в снимок **не попадают**.
 6. Создать GitHub Release с установщиком как ассетом:
@@ -119,7 +119,7 @@
 
 - Не добавлять публичный remote к рабочей копии до подготовленного снимка и не пушить
   из неё: история содержит пользовательские данные.
-- Не публиковать `presets\`, `app.*.json`, `events\`, `hotkeys\`, `windows\`,
+- Не публиковать `userdata\`, `app.*.json`, `events\`, `hotkeys\`,
   `monitors.cfg`, `DesktopOK.ini`, `MultiMonitorTool.cfg`, `query`, скриншоты и
   внутренние документы (`AGENTS.md`, `HANDOFF.md`, `docs\superpowers\plans\*`,
   `docs\superpowers\specs\*`).
