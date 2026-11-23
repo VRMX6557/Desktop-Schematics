@@ -24,16 +24,16 @@
 - Modify: `tests/verify_ui_design_fixes.ps1`
 - Test: `tests/verify_ui_design_fixes.ps1`
 
-- [ ] **Step 1: Добавить проверку `ui.applyCompact`**
+- [x] **Step 1: Добавить проверку `ui.applyCompact`**
 
 Проверять в блоке «Применить» вкладки «Профили»: `<Grid>` с `ColumnDefinition Width="100"`, `HorizontalAlignment="Center"` у чекбоксов; у тега `BtnProfileApply` — `Width="100"` и отсутствие `HorizontalAlignment="Stretch"`.
 
-- [ ] **Step 2: Запустить харнес и убедиться в RED**
+- [x] **Step 2: Запустить харнес и убедиться в RED**
 
 Run: `powershell.exe -NoProfile -ExecutionPolicy Bypass -File 'tests\verify_ui_design_fixes.ps1'`
 Expected: `FAIL ui.applyCompact`, EXIT=1.
 
-- [ ] **Step 3: Закоммитить RED**
+- [x] **Step 3: Закоммитить RED**
 
 `git commit -m "Test: compact Profiles Apply harness (RED)."`
 
@@ -42,23 +42,23 @@ Expected: `FAIL ui.applyCompact`, EXIT=1.
 **Files:**
 - Modify: `Desktop Schematics/MainWindow.xaml`
 
-- [ ] **Step 1: Заменить `DockPanel` на `Grid` в панели «Применить»**
+- [x] **Step 1: Заменить `DockPanel` на `Grid` в панели «Применить»**
 
 Колонки `Width="100"` и `Width="*"`; кнопка `Grid.Column="0" Width="100" HorizontalAlignment="Left"`; стек чекбоксов `Grid.Column="1" HorizontalAlignment="Center"` без `DockPanel.Dock="Right"` и старого `Margin="8,0,0,0"`.
 
-- [ ] **Step 2: Запустить харнес и убедиться в GREEN**
+- [x] **Step 2: Запустить харнес и убедиться в GREEN**
 
 Run: `powershell.exe -NoProfile -ExecutionPolicy Bypass -File 'tests\verify_ui_design_fixes.ps1'`
 Expected: все PASS, EXIT=0.
 
-- [ ] **Step 3: Собрать и закоммитить**
+- [x] **Step 3: Собрать и закоммитить**
 
 `build\build_task12.ps1` → `MSBUILD_EXIT=0`; `git commit -m "UI: Compact Profiles Apply button with centered checkboxes."`
 
 ### Task 3: Релиз 0.0.12.11b
 
-- [ ] **Step 1: Обновить версию во всех файлах** через `build\set_version.ps1` и правки (.iss, README, spec 2026-11-21, HANDOFF, CHANGELOG, verifiers).
-- [ ] **Step 2: Rebuild, deploy, installer**.
-- [ ] **Step 3: Пересобрать Граф, записать хеш, прогнать `tests\run_verify_all.ps1`**.
-- [ ] **Step 4: GUI-проверка по отдельному разрешению; «Применить» не нажимать**.
-- [ ] **Step 5: Финальный коммит с одобренным макетом `profiles-apply-width-mockup.png`**.
+- [x] **Step 1: Обновить версию во всех файлах** через `build\set_version.ps1` и правки (.iss, README, spec 2026-11-21, HANDOFF, CHANGELOG, verifiers).
+- [x] **Step 2: Rebuild, deploy, installer**.
+- [x] **Step 3: Пересобрать Граф, записать хеш, прогнать `tests\run_verify_all.ps1`**.
+- [x] **Step 4: GUI-проверка по отдельному разрешению; «Применить» не нажимать**.
+- [x] **Step 5: Финальный коммит с одобренным макетом `profiles-apply-width-mockup.png`**.

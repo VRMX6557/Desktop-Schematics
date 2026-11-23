@@ -8,11 +8,11 @@
 - HEAD на момент начала работ: `c56f65f` («Поле кодовой фразы растянуто до края поля команды; релиз 0.0.9.4b»).
   Фактический HEAD смотрите через `git log -1 --oneline`.
 - Дерево Git: изменения подготовлены к коммиту; после коммита должно быть чистое.
-- Версия приложения: **0.0.12.10b**, `DATE=23.11.2026`, `AssemblyVersion`/`AssemblyFileVersion` = `0.0.12.10`.
-- Установщик: `installer\Output\DS_0.0.12.10b_setup.exe`, SHA256
-  `17D44A5791710C175924C6E715A7CC0F4D2F3FA19107E80A2B5E8D04A9DE19A6`.
-- Приложение задеплоено и запущено: `hash match: True DF85B598CD6200AB598E13834162550317B1770F31425A41E12F3F5530703A25`,
-  заголовок «Desktop Schematics v0.0.12.10b».
+- Версия приложения: **0.0.12.11b**, `DATE=23.11.2026`, `AssemblyVersion`/`AssemblyFileVersion` = `0.0.12.11`.
+- Установщик: `installer\Output\DS_0.0.12.11b_setup.exe`, SHA256
+  `B9C3BA3A3CEA12588DE6830BDE69BF7D616298DE8201875CF98F3B1EBCE9A4AC`.
+- Приложение задеплоено и запущено: `hash match: True 12AB46E47D72961E278FECD53B66F11493162CA256A3F5C7002D1FF2D5C30E34`,
+  заголовок «Desktop Schematics v0.0.12.11b».
 - Исправлен вылет вкладки «Схема»: `MainTabs_SelectionChanged` игнорирует
   всплывающие `SelectionChanged` от вложенных контролов (`sp.tabGuard`); GUI
   проверен — вкладка открывается и приложение не падает.
@@ -36,7 +36,7 @@
   `graphify-out\GRAPH_REPORT.md`; свежесть проверяется по
   `graphify-out\graph_source_hash.txt` (SHA-256 входного корпуса).
 - Последний полный прогон: `tests\run_verify_all.ps1` → `HARNESS_FAIL=0`, `FILES=16`,
-  `PRESETS_IDENTICAL=True`, `SETUP_NAME=DS_0.0.12.10b_setup.exe`, все `*_FAIL=0`.
+  `PRESETS_IDENTICAL=True`, `SETUP_NAME=DS_0.0.12.11b_setup.exe`, все `*_FAIL=0`.
 - Добавлены C# smoke-тесты `tests\UnitTests\PresetLogic.Tests.csproj` и CI
   `.github\workflows\verify.yml`; лог изменений — `CHANGELOG.md`.
 
