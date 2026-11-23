@@ -90,6 +90,15 @@ namespace MonitorPresets
             return start;
         }
 
+        // Старые привязки хранили имя схемы под ключом "preset". Перед каждой
+        // десериализацией приводим JSON к новому ключу "scheme"; вызов идемпотентен.
+        public static string NormalizeBindingJson(string json)
+        {
+            if (string.IsNullOrEmpty(json)) return json;
+            if (json.Contains("\"scheme\"")) return json;
+            return Regex.Replace(json, "(?<!\\\\)\"preset\"\\s*:", "\"scheme\":");
+        }
+
         static readonly Dictionary<string, string> ToolCache = new Dictionary<string, string>();
 
         public static string Mmt { get { return Find("MultiMonitorTool.exe", "mmt"); } }

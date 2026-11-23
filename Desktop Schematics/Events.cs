@@ -187,7 +187,7 @@ namespace MonitorPresets
                     try
                     {
                         string json = File.ReadAllText(file).TrimStart('\uFEFF');
-                        var rule = js.Deserialize<EventBinding>(json);
+                        var rule = js.Deserialize<EventBinding>(Tools.NormalizeBindingJson(json));
                         if (rule != null) result.rules.Add(rule);
                     }
                     catch (Exception ex) { Log.Write("events rule " + file + ": " + ex.Message); }
@@ -222,7 +222,7 @@ namespace MonitorPresets
             {
                 if (!File.Exists(LegacyPath)) return null;
                 string json = File.ReadAllText(LegacyPath).TrimStart('\uFEFF');
-                var result = new JavaScriptSerializer().Deserialize<EventFile>(json);
+                var result = new JavaScriptSerializer().Deserialize<EventFile>(Tools.NormalizeBindingJson(json));
                 return result;
             }
             catch (Exception ex) { Log.Write("events legacy load: " + ex.Message); return null; }

@@ -119,7 +119,7 @@ namespace MonitorPresets
                     string legacy = AppSettings.Hotkeys;
                     if (!string.IsNullOrEmpty(legacy))
                     {
-                        var old = js.Deserialize<List<HotkeyBinding>>(legacy);
+                        var old = js.Deserialize<List<HotkeyBinding>>(Tools.NormalizeBindingJson(legacy));
                         if (old != null) result.AddRange(old);
                     }
                     Save(result);
@@ -131,7 +131,7 @@ namespace MonitorPresets
                     try
                     {
                         string json = File.ReadAllText(file).TrimStart('\uFEFF');
-                        var b = js.Deserialize<HotkeyBinding>(json);
+                        var b = js.Deserialize<HotkeyBinding>(Tools.NormalizeBindingJson(json));
                         if (b != null) result.Add(b);
                     }
                     catch (Exception ex) { Log.Write("hotkeys file " + file + ": " + ex.Message); }
@@ -291,7 +291,7 @@ namespace MonitorPresets
             {
                 string text = File.ReadAllText(path);
                 var js = new JavaScriptSerializer();
-                var arr = js.Deserialize<List<HotkeyBinding>>(text);
+                var arr = js.Deserialize<List<HotkeyBinding>>(Tools.NormalizeBindingJson(text));
                 if (arr == null) throw new InvalidOperationException(Loc.T("Файл привязок пуст"));
                 return arr;
             }
