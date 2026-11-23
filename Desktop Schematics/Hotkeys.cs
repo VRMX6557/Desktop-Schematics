@@ -51,7 +51,7 @@ namespace MonitorPresets
                 string icons = HotkeyStore.IconOf(this);
                 if (preset != HotkeyStore.None) parts.Add(NameMarks.SchemeName(preset));
                 if (icons != HotkeyStore.None)
-                    parts.Add(NameMarks.IconName(icons == HotkeyStore.FromPreset ? Loc.T("Из пресета") : icons));
+                    parts.Add(NameMarks.IconName(icons == HotkeyStore.FromPreset ? Loc.T("Значки") : icons));
                 string windows = HotkeyStore.WindowOf(this);
                 if (windows != HotkeyStore.None) parts.Add(NameMarks.WindowName(windows));
                 string result = combo ?? "";
@@ -265,10 +265,7 @@ namespace MonitorPresets
             string icons = IconOf(b);
             string windows = WindowOf(b);
             if (preset == None && icons == None && windows == None)
-                return Loc.T("Выберите пресет, значки или окна");
-            if (preset != None && presetNames != null && !presetNames.Contains(preset))
-                return Loc.T("Пресет не найден");
-            if (icons == FromPreset && preset == None) return Loc.T("Сначала выберите пресет");
+                return Loc.T("Выберите схему, значки или окна");
             if (icons != None && icons != FromPreset && iconNames != null && !iconNames.Contains(icons))
                 return Loc.T("Раскладка значков не найдена");
             if (windows != None && windowNames != null && !windowNames.Contains(windows))

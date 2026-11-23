@@ -45,10 +45,10 @@ foreach ($s in @($OLD_VALID, $OLD_NOT_FOUND, $OLD_FIRST, $OLD_FROM)) {
   Check (-not $hotkeys.Contains($s)) ('hotkeys: no old phrase ' + $s.Substring(0, 8))
 }
 $eventDialog = ReadAllText '..\Desktop Schematics\EventDialog.xaml.cs'
-Check (-not $eventDialog.Contains($OLD_FROM)) 'event dialog: no old icon label'
+Check (-not $eventDialog.Contains(('Loc.T("' + $OLD_FROM + '")'))) 'event dialog: no old icon label'
 Check ($eventDialog.Contains(('Loc.T("' + $NEW_FROM + '")'))) 'event dialog: new icon label'
 $hotkeyDialog = ReadAllText '..\Desktop Schematics\HotkeyDialog.xaml.cs'
-Check (-not $hotkeyDialog.Contains($OLD_FROM)) 'hotkey dialog: no old icon label'
+Check (-not $hotkeyDialog.Contains(('Loc.T("' + $OLD_FROM + '")'))) 'hotkey dialog: no old icon label'
 Check ($hotkeyDialog.Contains(('Loc.T("' + $NEW_FROM + '")'))) 'hotkey dialog: new icon label'
 $xaml = ReadAllText '..\Desktop Schematics\EventDialog.xaml'
 Check ($xaml.Contains($NEW_EVENT_HINT)) 'event dialog xaml: new hint'

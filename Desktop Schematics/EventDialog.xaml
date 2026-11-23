@@ -37,7 +37,7 @@
         <Label Grid.Row="0" Grid.ColumnSpan="3" Content="Тип события:" Margin="0,0,0,2" Padding="0"/>
         <ComboBox x:Name="TypeCombo" Grid.Row="1" Grid.ColumnSpan="3" Height="28" Margin="0,0,0,10"
                   SelectionChanged="TypeCombo_SelectionChanged"/>
-        <TextBlock Grid.Row="2" Grid.ColumnSpan="3" Text="При выбранном событии будет применён пресет и/или значки."
+        <TextBlock Grid.Row="2" Grid.ColumnSpan="3" Text="При выбранном событии будет применена раскладка значков."
                    Foreground="{StaticResource FgDim}" Margin="0,0,0,10" TextWrapping="Wrap"/>
 
         <!-- Типизированные редакторы параметров: в строке виден только один. -->

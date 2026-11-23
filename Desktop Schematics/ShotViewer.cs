@@ -193,7 +193,7 @@ namespace MonitorPresets
             if (monitors == null || monitors.Count == 0)
             {
                 boundsCheck.IsEnabled = false;
-                boundsCheck.ToolTip = Loc.T("Для этого пресета нет данных о мониторах (.cfg)");
+                boundsCheck.ToolTip = Loc.T("Для этой схемы нет данных о мониторах (.cfg)");
             }
             Grid.SetColumn(boundsCheck, 2);
             bar.Children.Add(boundsCheck);
@@ -232,7 +232,7 @@ namespace MonitorPresets
                 Content = Loc.T("Сравнить…"),
                 Margin = new Thickness(0, 0, 8, 0),
                 Padding = new Thickness(10, 4, 10, 4),
-                ToolTip = Loc.T("Выбрать снимок пресета, раскладки значков или окон для сравнения")
+                ToolTip = Loc.T("Выбрать снимок раскладки значков или окон для сравнения")
             };
             compareBtn.Click += Compare_Click;
             Grid.SetColumn(compareBtn, 5);

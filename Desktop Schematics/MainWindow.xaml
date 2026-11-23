@@ -339,10 +339,10 @@
                     <StackPanel Grid.Row="2" Grid.Column="0" Orientation="Horizontal" Margin="0,4,10,4">
                         <Button x:Name="BtnApplyScheme" Content="Применить" Click="BtnApplyScheme_Click"
                                 FontWeight="SemiBold" Margin="0,0,6,0"
-                                ToolTip="Применить схему из редактора к мониторам, не сохраняя её в пресет"/>
+                                ToolTip="Применить схему из редактора к мониторам"/>
                         <Button x:Name="BtnSaveScheme" Content="Сохранить" Click="BtnSaveScheme_Click"
                                 Margin="0,0,10,0"
-                                ToolTip="Сохранить схему в текущий пресет, не меняя расположение мониторов"/>
+                                ToolTip="Сохранить схему, не меняя расположение мониторов"/>
                         <CheckBox x:Name="SnapToggle" Content="Прилипание" IsChecked="True"
                                   VerticalAlignment="Center" Margin="0,0,10,0"
                                   ToolTip="При отпускании монитор точно выравнивает края и центры по соседям; зазоры и наложения недопустимы всегда"/>

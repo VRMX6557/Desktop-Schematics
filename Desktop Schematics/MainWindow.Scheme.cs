@@ -1204,7 +1204,7 @@ namespace MonitorPresets
         {
             if (editorMonitors.Count == 0) { Warn("Сначала нажмите «Обновить», чтобы захватить мониторы."); return; }
             var confirm = System.Windows.MessageBox.Show(this,
-                "Применить схему расположения? Позиции, ориентация и частота будут выставлены как в редакторе.\nПресет НЕ будет изменён — для этого используйте «Сохранить».",
+                "Применить схему расположения? Позиции, ориентация и частота будут выставлены как в редакторе.",
                 "Подтверждение", MessageBoxButton.YesNo, MessageBoxImage.Question);
             if (confirm != MessageBoxResult.Yes) return;
 
@@ -1274,8 +1274,8 @@ namespace MonitorPresets
                     _applyingScheme = false;
                     if (ok)
                     {
-                        SetStatus("Схема применена и проверена по текущему состоянию мониторов. Пресет не изменён.");
-                        LogUi("Схема применена (проверено); пресет не изменён.");
+                        SetStatus("Схема применена и проверена по текущему состоянию мониторов.");
+                        LogUi("Схема применена (проверено).");
                     }
                     else
                     {

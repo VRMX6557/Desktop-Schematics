@@ -74,7 +74,7 @@ namespace MonitorPresets
                 string icons = EventStore.IconOf(this);
                 if (preset != EventStore.None) parts.Add(NameMarks.SchemeName(preset));
                 if (icons != EventStore.None)
-                    parts.Add(NameMarks.IconName(icons == EventStore.FromPreset ? Loc.T("Из пресета") : icons));
+                    parts.Add(NameMarks.IconName(icons == EventStore.FromPreset ? Loc.T("Значки") : icons));
                 string windows = EventStore.WindowOf(this);
                 if (windows != EventStore.None) parts.Add(NameMarks.WindowName(windows));
                 if (parts.Count > 0) result += " · " + string.Join(" · ", parts.ToArray());
@@ -325,10 +325,7 @@ namespace MonitorPresets
                 string icons = IconOf(b);
                 string windows = WindowOf(b);
                 if (preset == None && icons == None && windows == None)
-                    return Loc.T("Выберите пресет, значки или окна");
-                if (preset != None && presetNames != null && !presetNames.Contains(preset))
-                    return Loc.T("Пресет не найден");
-                if (icons == FromPreset && preset == None) return Loc.T("Сначала выберите пресет");
+                    return Loc.T("Выберите схему, значки или окна");
                 if (icons != None && icons != FromPreset && iconNames != null && !iconNames.Contains(icons))
                     return Loc.T("Раскладка значков не найдена");
                 if (windows != None && windowNames != null && !windowNames.Contains(windows))

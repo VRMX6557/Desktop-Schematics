@@ -103,7 +103,7 @@ namespace MonitorPresets
                 AddChoice(PresetCombo, NameMarks.SchemeName(name), name, false, false);
 
             AddChoice(IconCombo, HotkeyStore.None, HotkeyStore.None, true, false);
-            AddChoice(IconCombo, Loc.T("Из пресета"), HotkeyStore.FromPreset, false, true);
+            AddChoice(IconCombo, Loc.T("Значки"), HotkeyStore.FromPreset, false, true);
             foreach (string name in iconNames)
                 AddChoice(IconCombo, NameMarks.IconName(name), name, false, false);
 
