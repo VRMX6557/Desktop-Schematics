@@ -1,6 +1,6 @@
 # Привязка зума схемы к курсору: Implementation Plan
 
-> **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
+> **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [x]`) syntax for tracking.
 
 **Goal:** При колесе мыши во вкладке «Схема» точка под курсором остаётся на месте; шаг зума нормализуется по `Delta`; при загрузке другой схемы вид сбрасывается.
 
@@ -39,7 +39,7 @@
 - Consumes: `Src`, `U`, `Check` из `tests/Verify-Lib.ps1`; локальная функция `MethodBody($src, $sig)` по образцу `tests/verify_scheme_picker.ps1`.
 - Produces: три проверки `zoom.anchor`, `zoom.wheelDelta`, `zoom.resetOnLoad`, падающие до правки кода.
 
-- [ ] **Step 1: Создать харнес с проверками**
+- [x] **Step 1: Создать харнес с проверками**
 
 ```powershell
 $scheme = Src 'MainWindow.Scheme.cs'
@@ -54,12 +54,12 @@ Check (...) 'zoom.resetOnLoad'   # в $open: schemeZoomFactor = 1.0, schemePanX 
 
 Точные подстроки: `const double SchemeZoomPadding = 20`, `oldScale = CurrentScale()`, `oldScale <= 0.000001`, `newScale`, `Math.Pow(1.12`, `e.Delta / 120.0`, `-2`, `2`, `schemeZoomFactor = 1.0`, `schemePanX = 0`, `schemePanY = 0`.
 
-- [ ] **Step 2: Запустить и убедиться в RED**
+- [x] **Step 2: Запустить и убедиться в RED**
 
 Run: `powershell.exe -NoProfile -ExecutionPolicy Bypass -File 'tests\verify_scheme_zoom_anchor.ps1'`
 Expected: `FAIL zoom.anchor`, `FAIL zoom.wheelDelta`, `FAIL zoom.resetOnLoad`; EXIT=1.
 
-- [ ] **Step 3: Закоммитить RED**
+- [x] **Step 3: Закоммитить RED**
 
 `git add -- tests\verify_scheme_zoom_anchor.ps1`; `git commit -m "Test: cursor-anchored scheme zoom harness (RED)."`
 
@@ -72,44 +72,44 @@ Expected: `FAIL zoom.anchor`, `FAIL zoom.wheelDelta`, `FAIL zoom.resetOnLoad`; E
 - Consumes: `CurrentScale()`, `RenderScheme()`, `EditorMonitors` (существующие члены класса).
 - Produces: `const double SchemeZoomPadding`, обновлённые `SchemeCanvas_MouseWheel`, `OpenSchemeInEditor`, `CurrentScale`, `RenderScheme`.
 
-- [ ] **Step 1: Ввести константу и использовать её**
+- [x] **Step 1: Ввести константу и использовать её**
 
 За рядом с `schemeZoomFactor` добавить `const double SchemeZoomPadding = 20;`. В `CurrentScale()` заменить `cw - 40` / `ch - 40` на `cw - SchemeZoomPadding * 2` / `ch - SchemeZoomPadding * 2`; в `RenderScheme()` заменить `+ 20` в `left`/`top` на `+ SchemeZoomPadding`.
 
-- [ ] **Step 2: Переписать `SchemeCanvas_MouseWheel`**
+- [x] **Step 2: Переписать `SchemeCanvas_MouseWheel`**
 
 Сохранить проверку `editorMonitors.Count == 0`. Последовательно: `double oldScale = CurrentScale(); if (oldScale <= 0.000001) return;`; `Point p = e.GetPosition(SchemeCanvas);`; `double wx = (p.X - SchemeZoomPadding - schemePanX) / oldScale;` (аналогично `wy` с `p.Y`, `schemePanY`); `double k = Math.Pow(1.12, Math.Max(-2.0, Math.Min(2.0, e.Delta / 120.0)));`; `schemeZoomFactor = Math.Max(0.15, Math.Min(8.0, schemeZoomFactor * k));`; `double newScale = CurrentScale();`; `schemePanX = p.X - SchemeZoomPadding - wx * newScale;` (аналогично Y); `UpdateZoomLabel(); RenderScheme(); e.Handled = true;`.
 
-- [ ] **Step 3: Сброс вида при загрузке схемы**
+- [x] **Step 3: Сброс вида при загрузке схемы**
 
 В `OpenSchemeInEditor(Scheme s, bool edit)` перед `RenderScheme()` (L238) добавить `schemeZoomFactor = 1.0; schemePanX = 0; schemePanY = 0;`. В `BtnRefreshScheme_Click` сброс НЕ добавлять.
 
-- [ ] **Step 4: Прогнать харнесы**
+- [x] **Step 4: Прогнать харнесы**
 
 Run: `powershell.exe -NoProfile -ExecutionPolicy Bypass -File 'tests\verify_scheme_zoom_anchor.ps1'`; Expected: три PASS, EXIT=0. Затем прогнать `tests\verify_scheme_picker.ps1`, `tests\verify_scheme_field.ps1`, `tests\verify_scheme_contact.ps1`, `tests\verify_scheme_preset_suppression.ps1`, `tests\verify_independent_types_scheme.ps1` (все EXIT=0).
 
-- [ ] **Step 5: Собрать и закоммитить**
+- [x] **Step 5: Собрать и закоммитить**
 
 Run: `powershell.exe -NoProfile -ExecutionPolicy Bypass -File 'build\build_task12.ps1'`; Expected `MSBUILD_EXIT=0`. `git add -- 'Desktop Schematics\MainWindow.Scheme.cs'`; `git commit -m "UI: Anchor scheme zoom under cursor and reset view on scheme load."`
 
 ### Task 3: Релиз `0.0.13.1b`
 
-- [ ] **Step 1: Версия во всех файлах**
+- [x] **Step 1: Версия во всех файлах**
 
 `build\version.txt`: `VERSION=0.0.13.1`, `SUFFIX=b`, `DATE=23.11.2026`, `ASSEMBLY=0.0.13.1`. Запустить `build\set_version.ps1`; заменить `0.0.13b` → `0.0.13.1b` и `0.0.13` → `0.0.13.1` в `README_DesktopSchematics.txt`, `installer\DesktopSchematics.iss`, `docs/superpowers/specs/2026-11-21-data-policy-and-release.md`, `docs/superpowers/HANDOFF.md`, `tests/verify_app_version.ps1`, `tests/verify_installer.ps1`; добавить секцию в `CHANGELOG.md`.
 
-- [ ] **Step 2: Rebuild, deploy, installer**
+- [x] **Step 2: Rebuild, deploy, installer**
 
 Закрыть процесс приложения; Rebuild через `$fw=[System.Runtime.InteropServices.RuntimeEnvironment]::GetRuntimeDirectory(); $msbuild=Join-Path $fw 'MSBuild.exe'; & $msbuild 'Desktop Schematics\MonitorPresets.csproj' /t:Rebuild /p:Configuration=Debug /p:Platform=AnyCPU /v:minimal /nologo` → `REBUILD_EXIT=0`. Затем `build\deploy_restart.ps1` (`hash match: True`) и `build\build_installer.ps1` (`DS_0.0.13.1b_setup.exe`).
 
-- [ ] **Step 3: Граф и полный прогон**
+- [x] **Step 3: Граф и полный прогон**
 
 Пересобрать Граф uv-tool python, удалить служебные файлы через .NET Delete, записать `graph_source_hash.txt`; `tests\run_verify_all.ps1` → `HARNESS_FAIL=0`, `FILES=16`, `PRESETS_IDENTICAL=True`, `graph.fresh PASS`, `artifact.hashMatch PASS`, `RESULT=PASS`.
 
-- [ ] **Step 4: GUI-проверка**
+- [x] **Step 4: GUI-проверка**
 
 Проверить во вкладке «Схема»: колесо сохраняет точку под курсором, «Текущее» не сбрасывает вид, выбор другой схемы сбрасывает масштаб и панорамирование. «Применить» вкладки «Профили» не нажимать.
 
-- [ ] **Step 5: Финальный коммит**
+- [x] **Step 5: Финальный коммит**
 
 Обновить леджер `.superpowers\sdd\2026-11-23-cursor-anchored-scheme-zoom\progress.md`; `git status --short` — добавить только свои файлы; `git diff --cached --check`; `git commit -m "UI: Cursor-anchored scheme zoom, release 0.0.13.1b."`
