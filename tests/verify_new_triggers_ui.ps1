@@ -128,10 +128,10 @@ Check (-not $xaml.Contains('Content="' + (U @(0x0412,0x0440,0x0435,0x043C,0x044F
 Check ([regex]::IsMatch($xaml, 'x:Name="DelayPanel"[\s\S]*?Content="' + $presetCaption + '"')) 'ui.presetAfterEditors'
 Check ([regex]::IsMatch($xaml, 'Content="' + $presetCaption + '"[\s\S]*?Content="' + $iconsCaption + '"')) 'ui.presetBeforeIcons'
 Check ([regex]::IsMatch($xaml, 'Content="' + $iconsCaption + '"[\s\S]*?x:Name="IconCombo"[\s\S]*?x:Name="BtnOk"')) 'ui.presetIconsBeforeButtons'
-Check ([regex]::IsMatch($xaml, 'x:Name="PresetCombo"[^>]*Grid.Row="1"[^>]*Margin="0,0,6,0"')) 'ui.presetComboLeft'
-Check ([regex]::IsMatch($xaml, 'x:Name="IconCombo"[^>]*Grid.Row="1"[^>]*Margin="6,0,6,0"')) 'ui.iconComboRight'
+Check ([regex]::IsMatch($xaml, 'x:Name="PresetCombo"[^>]*Grid.Row="1"') -and -not [regex]::IsMatch($xaml, 'x:Name="PresetCombo"[^>]*Margin="6,0,')) 'ui.presetComboLeft'
+Check ([regex]::IsMatch($xaml, 'x:Name="IconCombo"[^>]*Grid.Row="1"') -and -not [regex]::IsMatch($xaml, 'x:Name="IconCombo"[^>]*Margin="6,0,')) 'ui.iconComboRight'
 Check ([regex]::IsMatch($xaml, 'Content="' + $presetCaption + '"[^>]*Margin="0,0,6,4"')) 'ui.presetLabelMarginLeft'
-Check ([regex]::IsMatch($xaml, 'Content="' + $iconsCaption + '"[^>]*Margin="6,0,6,4"')) 'ui.iconsLabelMarginRight'
+Check ([regex]::IsMatch($xaml, 'Content="' + $iconsCaption + '"[^>]*Margin="0,0,6,4"')) 'ui.iconsLabelMarginRight'
 Check ([regex]::IsMatch($xaml, 'x:Name="DelayPanel"[^>]*Grid.Row="9"')) 'ui.delayRow'
 
 # --- ComboBox popup: top-left corner touches the button's bottom-left corner ---

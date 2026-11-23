@@ -62,7 +62,7 @@ Check (([regex]::Matches($proj, '<Compile Include="EventTriggers[^"]*"')).Count 
 $all = @()
 foreach ($m in [regex]::Matches($proj, '<Compile Include="([^"]+)"')) { $all += $m.Groups[1].Value }
 $expected = @(
- 'App.xaml.cs','MainWindow.xaml.cs','MainWindow.Converters.cs','MainWindow.Presets.cs',
+ 'App.xaml.cs','MainWindow.xaml.cs','MainWindow.Converters.cs',
  'MainWindow.Hotkeys.cs','MainWindow.Events.cs','MainWindow.Icons.cs',
  'MainWindow.Windows.cs','MainWindow.Settings.cs','MainWindow.Scheme.cs','MainWindow.Backup.cs','MainWindow.Profiles.cs',
  'HotkeyDialog.xaml.cs',

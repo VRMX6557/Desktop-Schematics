@@ -127,17 +127,17 @@ Expected: `EXIT=1`, большинство `ui.*` FAIL, кроме тех, чт�
 - Consumes: XAML из Task 2.
 - Produces: зелёный харнес и `MSBUILD_EXIT=0`.
 
-- [ ] **Step 1: GREEN-прогон**
+- [x] **Step 1: GREEN-прогон**
 
 Run: `powershell.exe -NoProfile -ExecutionPolicy Bypass -File 'tests\verify_ui_design_fixes.ps1'`  
 Expected: все `ui.*` PASS, `EXIT=0`.
 
-- [ ] **Step 2: Сборка**
+- [x] **Step 2: Сборка**
 
 Run: `powershell.exe -NoProfile -ExecutionPolicy Bypass -File 'build\build_task12.ps1'`  
 Expected: `MSBUILD_EXIT=0`, только штатные предупреждения MSB3644/MSB3270/CS0414.
 
-- [ ] **Step 3: Коммит**
+- [x] **Step 3: Коммит**
 
 `git commit -m "Verify: UI design fixes green."` (если изменились только проверки/Scripts)
 
