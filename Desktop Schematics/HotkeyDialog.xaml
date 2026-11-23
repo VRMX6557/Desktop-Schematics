@@ -44,7 +44,7 @@
             </ComboBox>
         </StackPanel>
 
-        <StackPanel x:Name="SeparatePanel" Grid.Row="4" Grid.ColumnSpan="3" Margin="0,8,0,0">
+        <StackPanel x:Name="SeparatePanel" Grid.Row="4" Grid.ColumnSpan="3" Margin="0,4,0,0">
             <Grid>
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="150"/>

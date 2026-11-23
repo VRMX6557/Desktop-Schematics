@@ -1,6 +1,6 @@
 # Политика данных и релиз
 
-Дата: 2026-11-23 (актуальная версия — 0.0.12.4b)
+Дата: 2026-11-23 (актуальная версия — 0.0.12.6b)
 
 ## Намерение
 
@@ -39,14 +39,14 @@
 
 ### 2. Версия
 
-`build\version.txt` — единственный источник: `VERSION=0.0.12.4`, `SUFFIX=b`,
-`DATE=23.11.2026`, `ASSEMBLY=0.0.12.4`. `build\set_version.ps1` переносит
+`build\version.txt` — единственный источник: `VERSION=0.0.12.6`, `SUFFIX=b`,
+`DATE=23.11.2026`, `ASSEMBLY=0.0.12.6`. `build\set_version.ps1` переносит
 значения в `AssemblyInfo.cs` (AssemblyVersion, AssemblyFileVersion —
-`0.0.12.4`; InformationalVersion — `0.0.12.4b`) и `BuildDate` в
+`0.0.12.6`; InformationalVersion — `0.0.12.6b`) и `BuildDate` в
 `MainWindow.xaml.cs`.
 
 `installer\DesktopSchematics.iss` содержит `#ifndef AppVersion` /
-`#ifndef SetupSuffix` с дефолтами `0.0.12.4` и `0.0.12.4b` (версия 0.0.12.4,
+`#ifndef SetupSuffix` с дефолтами `0.0.12.6` и `0.0.12.6b` (версия 0.0.12.6,
 суффикс b из version.txt), поэтому собирается из IDE без ключей `/d`.
 `build\build_installer.ps1` по-прежнему передаёт значения явно.
 
@@ -55,7 +55,7 @@
 `tests\verify_build_artifacts.ps1` сравнивает SHA-256 корневого `Desktop
 Schematics.exe` и `Desktop Schematics\bin\Desktop Schematics.exe`, сверяет
 ProductVersion/FileVersion с version.txt и проверяет наличие
-`installer\Output\DS_0.0.12.4b_setup.exe`. Это post-build
+`installer\Output\DS_0.0.12.6b_setup.exe`. Это post-build
 проверка: до сборки она ожидаемо красная (RED), зелёной становится только
 после сборки и копирования setup.
 

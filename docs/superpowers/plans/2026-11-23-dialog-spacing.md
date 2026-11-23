@@ -2,7 +2,7 @@
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:executing-plans (inline) to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
-**Goal:** Сжать зазор между списками «Схема / Значки / Окна» до 12 px, сузить диалоги «Горячая клавиша» и «Событие» до 518 px с симметричными полями 22 px и добавить вертикальный отступ 8 px под строкой «Режим».
+**Goal:** Сжать зазор между списками «Схема / Значки / Окна» до 12 px, сузить диалоги «Горячая клавиша» и «Событие» до 518 px с симметричными полями 22 px и сделать вертикальный отступ под строкой «Режим» равным нижнему отступу подписей — 4 px.
 
 **Architecture:** Правки только в XAML двух диалогов и в PowerShell-харнесах. Внутренний `Grid` `SeparatePanel` переходит с трёх равных звёздочных колонок на фиксированные `150 / 12 / 150 / 12 / 150`; подписи и комбобоксы занимают колонки 0, 2 и 4. Ширина `Window` меняется с 600 на 518.
 
@@ -16,7 +16,7 @@
 - Ответы и UI — только на русском; `.ps1` — ASCII-only, русские строки через `U()`, без `Format-Table`.
 - Не трогать `presets\`, `app.*.json`, `windows\`, `events\`, `hotkeys\`; формат данных не менять.
 - GUI-проверка только после отдельного разрешения пользователя.
-- Релиз: `0.0.12.5b`, `ASSEMBLY=0.0.12.5`, установщик `DS_0.0.12.5b_setup.exe`.
+- Релиз: `0.0.12.6b`, `ASSEMBLY=0.0.12.6`, установщик `DS_0.0.12.6b_setup.exe`.
 - Граф пересчитывать последним после всех правок `.cs`/`.ps1`/`.md`/`.iss`/`.txt`.
 - Долгая память `mem` недоступна: правила в `AGENTS.md`.
 
@@ -25,7 +25,7 @@
 - Ширина окна 518 px должна сохранить симметрию полей: `2×22 + 3×150 + 2×12 = 518` — проверки `ui.hotkeySpacing` и `ui.eventSpacing`.
 - Комбобоксы обязаны оставаться прижатыми к левому краю своих колонок (`HorizontalAlignment="Left"`) — существующие проверки `ui.hotkeyComboLeft` и `ui.eventComboLeft` должны остаться зелёными.
 - Старый харнес закрепляет `Width="600"`; после сужения окна он упадёт — правка `verify_window_dialogs.ps1` в Task 1.
-- Вертикальный отступ 8 px должен появиться в обоих диалогах одинаково — проверки `ui.hotkeyVerticalGap` и `ui.eventVerticalGap` в Task 2.
+- Вертикальный отступ 4 px должен появиться в обоих диалогах одинаково и равняться нижнему отступу подписей — проверки `ui.hotkeyVerticalGap` и `ui.eventVerticalGap` в Task 2.
 - Другие редакторы события («Монитор», «Процесс», голосовая команда) имеют фиксированную ширину до 320 px и должны помещаться в 518 px — GUI-проверка по заданным типам события после сборки.
 
 ---
@@ -85,15 +85,15 @@ Expected: `EXIT=1`, FAIL `ui.hotkeySpacing`, `ui.eventSpacing`; остальны
 
 - [x] **Step 3: RED-проверки вертикального отступа**
 
-В `tests/verify_ui_design_fixes.ps1` добавить проверки `ui.hotkeyVerticalGap` и `ui.eventVerticalGap`: opening tag `x:Name="SeparatePanel"` содержит `Margin="0,8,0,0"`.  
+В `tests/verify_ui_design_fixes.ps1` проверить `ui.hotkeyVerticalGap` и `ui.eventVerticalGap`: opening tag `x:Name="SeparatePanel"` содержит `Margin="0,4,0,0"`.  
 Run: `powershell.exe -NoProfile -ExecutionPolicy Bypass -File 'tests\verify_ui_design_fixes.ps1'`  
-Expected: `EXIT=1`, FAIL только две новые проверки; остальные 13 PASS.
+Expected: `EXIT=1`, FAIL только две проверки, пока в XAML остаётся `0,8,0,0`; остальные 13 PASS.
 
-Ruling: пользователь утвердил 8 px по макету `dialog-vertical-gap-v1.png`; это дополняет текущий план, не отменяя сделанные правки зазоров.
+Ruling: пользователь сначала утвердил 8 px по макету `dialog-vertical-gap-v1.png`, затем уточнил: верхний отступ подписей должен равняться их нижнему отступу до комбобоксов (`Margin="0,0,6,4"` у `Label`), то есть 4 px. Значение 8 px заменено на 4 px по макету `dialog-vertical-gap-4px.png`/скриншоту `dialog-vertical-gap-4px.png`; горизонтальный зазор 12 px и ширина 518 px не меняются.
 
 - [x] **Step 4: Добавить вертикальный отступ**
 
-В обоих диалогах у `StackPanel x:Name="SeparatePanel"` добавить `Margin="0,8,0,0"`.
+В обоих диалогах у `StackPanel x:Name="SeparatePanel"` заменить `Margin="0,8,0,0"` на `Margin="0,4,0,0"`.
 
 - [x] **Step 5: GREEN-прогон**
 
@@ -107,32 +107,32 @@ Expected: `MSBUILD_EXIT=0`, только штатные предупрежден
 
 - [x] **Step 7: Коммит**
 
-`git commit -m "UI: tighten dialog spacing to 12px, width 518, vertical gap 8px."`
+`git commit -m "UI: tighten dialog spacing to 12px, width 518, vertical gap 4px."`
 
 ---
 
-### Task 3: Релиз 0.0.12.5b
+### Task 3: Релиз 0.0.12.6b
 
 **Files:**
 - Modify: `build/version.txt`, `build/set_version.ps1` (через вызов), `installer/DesktopSchematics.iss`, `README_DesktopSchematics.txt`, `CHANGELOG.md`, `docs/superpowers/HANDOFF.md`, `docs/superpowers/specs/2026-11-21-data-policy-and-release.md`, `tests/verify_app_version.ps1`, `tests/verify_installer.ps1`
 
 **Interfaces:**
 - Consumes: зелёный харнес и сборка из Task 2.
-- Produces: установщик `DS_0.0.12.5b_setup.exe`, обновлённый Граф, чистый полный прогон.
+- Produces: установщик `DS_0.0.12.6b_setup.exe`, обновлённый Граф, чистый полный прогон.
 
-- [ ] **Step 1: Поднять версию**
+- [x] **Step 1: Поднять версию**
 
-Заменить `0.0.12.4` → `0.0.12.5` во всех перечисленных файлах, дата релиза `23.11.2026`, запустить `build\set_version.ps1`. Expected: `VERSION=0.0.12.5b`, `ASSEMBLY=0.0.12.5`.
+Заменить `0.0.12.5` → `0.0.12.6` во всех перечисленных файлах (четвёртый компонент), дата релиза `23.11.2026`, запустить `build\set_version.ps1`. Expected: `VERSION=0.0.12.6b`, `ASSEMBLY=0.0.12.6`. Ранее собранные артефакты `0.0.12.5b` не коммитить — они содержат отступ 8 px.
 
-- [ ] **Step 2: Сборка, деплой, установщик**
+- [x] **Step 2: Сборка, деплой, установщик**
 
-`build\build_task12.ps1` → `MSBUILD_EXIT=0`; `build\deploy_restart.ps1` → `hash match: True`; `build\build_installer.ps1` → `DS_0.0.12.5b_setup.exe`. Подставить реальные SHA256 в `HANDOFF.md` вместо старых.
+`build\build_task12.ps1` → `MSBUILD_EXIT=0`; `build\deploy_restart.ps1` → `hash match: True`; `build\build_installer.ps1` → `DS_0.0.12.6b_setup.exe`. Подставить реальные SHA256 в `HANDOFF.md` вместо старых.
 
-- [ ] **Step 3: Граф и полный прогон**
+- [x] **Step 3: Граф и полный прогон**
 
 Пересобрать Граф через uv-tool python, удалить служебные файлы через .NET Delete, записать новый хеш в `graphify-out\graph_source_hash.txt`. Затем `tests\run_verify_all.ps1`.  
-Expected: `HARNESS_FAIL=0`, `FILES=13`, `PRESETS_IDENTICAL=True`, `SETUP_NAME=DS_0.0.12.5b_setup.exe`, `CSHARP_TESTS_FAIL=0`, `BACKUP_V2_FAIL=0`, `graph.fresh` PASS, `artifact.hashMatch` PASS.
+Expected: `HARNESS_FAIL=0`, `FILES=13`, `PRESETS_IDENTICAL=True`, `SETUP_NAME=DS_0.0.12.6b_setup.exe`, `CSHARP_TESTS_FAIL=0`, `BACKUP_V2_FAIL=0`, `graph.fresh` PASS, `artifact.hashMatch` PASS.
 
-- [ ] **Step 4: GUI-проверка и коммит**
+- [x] **Step 4: GUI-проверка и коммит**
 
-После отдельного разрешения пользователя открыть оба диалога и подтвердить зазор 12 px и симметричные поля. Затем `git commit -m "UI: dialog spacing release 0.0.12.5b."`
+После отдельного разрешения пользователя открыть оба диалога и подтвердить зазор 12 px, симметричные поля и верхний отступ 4 px, равный нижнему. Затем `git commit -m "UI: dialog spacing release 0.0.12.6b."`
