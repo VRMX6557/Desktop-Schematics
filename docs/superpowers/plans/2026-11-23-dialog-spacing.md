@@ -2,7 +2,7 @@
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:executing-plans (inline) to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
-**Goal:** Сжать зазор между списками «Схема / Значки / Окна» до 12 px и сузить диалоги «Горячая клавиша» и «Событие» до 518 px с симметричными полями 22 px.
+**Goal:** Сжать зазор между списками «Схема / Значки / Окна» до 12 px, сузить диалоги «Горячая клавиша» и «Событие» до 518 px с симметричными полями 22 px и добавить вертикальный отступ 8 px под строкой «Режим».
 
 **Architecture:** Правки только в XAML двух диалогов и в PowerShell-харнесах. Внутренний `Grid` `SeparatePanel` переходит с трёх равных звёздочных колонок на фиксированные `150 / 12 / 150 / 12 / 150`; подписи и комбобоксы занимают колонки 0, 2 и 4. Ширина `Window` меняется с 600 на 518.
 
@@ -25,6 +25,7 @@
 - Ширина окна 518 px должна сохранить симметрию полей: `2×22 + 3×150 + 2×12 = 518` — проверки `ui.hotkeySpacing` и `ui.eventSpacing`.
 - Комбобоксы обязаны оставаться прижатыми к левому краю своих колонок (`HorizontalAlignment="Left"`) — существующие проверки `ui.hotkeyComboLeft` и `ui.eventComboLeft` должны остаться зелёными.
 - Старый харнес закрепляет `Width="600"`; после сужения окна он упадёт — правка `verify_window_dialogs.ps1` в Task 1.
+- Вертикальный отступ 8 px должен появиться в обоих диалогах одинаково — проверки `ui.hotkeyVerticalGap` и `ui.eventVerticalGap` в Task 2.
 - Другие редакторы события («Монитор», «Процесс», голосовая команда) имеют фиксированную ширину до 320 px и должны помещаться в 518 px — GUI-проверка по заданным типам события после сборки.
 
 ---
@@ -66,34 +67,47 @@ Expected: `EXIT=1`, FAIL `ui.hotkeySpacing`, `ui.eventSpacing`; остальны
 ### Task 2: XAML и GREEN
 
 **Files:**
-- Modify: `Desktop Schematics/HotkeyDialog.xaml:6,48-67`
-- Modify: `Desktop Schematics/EventDialog.xaml:6,152-171`
+- Modify: `Desktop Schematics/HotkeyDialog.xaml:6,47,48-67`
+- Modify: `Desktop Schematics/EventDialog.xaml:6,151,152-171`
+- Modify: `tests/verify_ui_design_fixes.ps1` (vertical-gap checks)
 
 **Interfaces:**
 - Consumes: проверки из Task 1.
-- Produces: XAML, удовлетворяющий `ui.hotkeySpacing` и `ui.eventSpacing`, при сохранении `ui.hotkeyComboLeft` / `ui.eventComboLeft`.
+- Produces: XAML, удовлетворяющий `ui.hotkeySpacing`, `ui.eventSpacing`, `ui.hotkeyVerticalGap`, `ui.eventVerticalGap`, при сохранении `ui.hotkeyComboLeft` / `ui.eventComboLeft`.
 
-- [ ] **Step 1: Сузить окна**
+- [x] **Step 1: Сузить окна**
 
 В обоих файлах заменить `Width="600" SizeToContent="Height"` на `Width="518" SizeToContent="Height"`.
 
-- [ ] **Step 2: Перестроить колонки SeparatePanel**
+- [x] **Step 2: Перестроить колонки SeparatePanel**
 
 В обоих файлах заменить три `<ColumnDefinition Width="*"/>` во внутреннем `Grid` `SeparatePanel` на последовательность `150 / 12 / 150 / 12 / 150`. У трёх `Label` и трёх `ComboBox` выставить `Grid.Column="0"`, `"2"`, `"4"` соответственно. `Width="150"` и `HorizontalAlignment="Left"` у комбобоксов сохранить.
 
-- [ ] **Step 3: GREEN-прогон**
+- [x] **Step 3: RED-проверки вертикального отступа**
+
+В `tests/verify_ui_design_fixes.ps1` добавить проверки `ui.hotkeyVerticalGap` и `ui.eventVerticalGap`: opening tag `x:Name="SeparatePanel"` содержит `Margin="0,8,0,0"`.  
+Run: `powershell.exe -NoProfile -ExecutionPolicy Bypass -File 'tests\verify_ui_design_fixes.ps1'`  
+Expected: `EXIT=1`, FAIL только две новые проверки; остальные 13 PASS.
+
+Ruling: пользователь утвердил 8 px по макету `dialog-vertical-gap-v1.png`; это дополняет текущий план, не отменяя сделанные правки зазоров.
+
+- [x] **Step 4: Добавить вертикальный отступ**
+
+В обоих диалогах у `StackPanel x:Name="SeparatePanel"` добавить `Margin="0,8,0,0"`.
+
+- [x] **Step 5: GREEN-прогон**
 
 Run: `powershell.exe -NoProfile -ExecutionPolicy Bypass -File 'tests\verify_ui_design_fixes.ps1'`  
-Expected: 13 проверок PASS, `EXIT=0`.
+Expected: 15 проверок PASS, `EXIT=0`.
 
-- [ ] **Step 4: Сборка**
+- [x] **Step 6: Сборка**
 
 Run: `powershell.exe -NoProfile -ExecutionPolicy Bypass -File 'build\build_task12.ps1'`  
 Expected: `MSBUILD_EXIT=0`, только штатные предупреждения.
 
-- [ ] **Step 5: Коммит**
+- [x] **Step 7: Коммит**
 
-`git commit -m "UI: tighten dialog spacing to 12px, width 518."`
+`git commit -m "UI: tighten dialog spacing to 12px, width 518, vertical gap 8px."`
 
 ---
 

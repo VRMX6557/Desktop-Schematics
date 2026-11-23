@@ -108,4 +108,12 @@ function CheckSpacing([string]$text, [string]$name) {
 CheckSpacing $hotkey 'ui.hotkeySpacing'
 CheckSpacing $eventDlg 'ui.eventSpacing'
 
+# 14/15. Vertical gap under the Mode row: 8px in both dialogs.
+function CheckVerticalGap([string]$text, [string]$name) {
+  $tag = TagOf $text 'x:Name="SeparatePanel"'
+  Check ($tag.Contains('Margin="0,8,0,0"')) $name
+}
+CheckVerticalGap $hotkey 'ui.hotkeyVerticalGap'
+CheckVerticalGap $eventDlg 'ui.eventVerticalGap'
+
 Finalize

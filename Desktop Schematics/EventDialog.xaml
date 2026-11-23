@@ -3,7 +3,7 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         Title="Событие"
         Icon="appicon.ico"
-        Width="600" SizeToContent="Height"
+        Width="518" SizeToContent="Height"
         WindowStartupLocation="CenterOwner"
         ResizeMode="NoResize"
         Background="{StaticResource WindowBg}"
@@ -148,25 +148,27 @@
             </ComboBox>
         </StackPanel>
 
-        <StackPanel x:Name="SeparatePanel" Grid.Row="11" Grid.ColumnSpan="3">
+        <StackPanel x:Name="SeparatePanel" Grid.Row="11" Grid.ColumnSpan="3" Margin="0,8,0,0">
             <Grid>
                 <Grid.RowDefinitions>
                     <RowDefinition Height="Auto"/>
                     <RowDefinition Height="Auto"/>
                 </Grid.RowDefinitions>
                 <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="*"/>
-                    <ColumnDefinition Width="*"/>
-                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="150"/>
+                    <ColumnDefinition Width="12"/>
+                    <ColumnDefinition Width="150"/>
+                    <ColumnDefinition Width="12"/>
+                    <ColumnDefinition Width="150"/>
                 </Grid.ColumnDefinitions>
                 <Label Grid.Column="0" Content="Схема:" Margin="0,0,6,4" Padding="0"/>
-                <Label Grid.Column="1" Content="Значки:" Margin="0,0,6,4" Padding="0"/>
-                <Label Grid.Column="2" Content="Окна:" Margin="0,0,6,4" Padding="0"/>
+                <Label Grid.Column="2" Content="Значки:" Margin="0,0,6,4" Padding="0"/>
+                <Label Grid.Column="4" Content="Окна:" Margin="0,0,6,4" Padding="0"/>
                 <ComboBox x:Name="PresetCombo" Width="150" Height="28" Grid.Row="1" Grid.Column="0"
                           HorizontalAlignment="Left" SelectionChanged="PresetCombo_SelectionChanged"/>
-                <ComboBox x:Name="IconCombo" Width="150" Height="28" Grid.Row="1" Grid.Column="1"
+                <ComboBox x:Name="IconCombo" Width="150" Height="28" Grid.Row="1" Grid.Column="2"
                           HorizontalAlignment="Left"/>
-                <ComboBox x:Name="WindowCombo" Width="150" Height="28" Grid.Row="1" Grid.Column="2"
+                <ComboBox x:Name="WindowCombo" Width="150" Height="28" Grid.Row="1" Grid.Column="4"
                           HorizontalAlignment="Left"/>
             </Grid>
         </StackPanel>
