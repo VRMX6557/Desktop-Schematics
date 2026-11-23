@@ -87,4 +87,25 @@ function CheckCombosLeft([string]$text, [string]$name) {
 CheckCombosLeft $hotkey 'ui.hotkeyComboLeft'
 CheckCombosLeft $eventDlg 'ui.eventComboLeft'
 
+# 12/13. Fixed 150/12/150/12/150 columns inside a 518px dialog.
+function CheckSpacing([string]$text, [string]$name) {
+  $part = Slice $text 'x:Name="SeparatePanel"' 'x:Name="ProfilePanel"'
+  $ok = $part.Length -gt 0 -and $text.Contains('Width="518" SizeToContent="Height"')
+  $ok = $ok -and ([regex]::Matches($part, '<ColumnDefinition Width="150"/>').Count -eq 3)
+  $ok = $ok -and ([regex]::Matches($part, '<ColumnDefinition Width="12"/>').Count -eq 2)
+  foreach ($col in @('0', '2', '4')) {
+    $ok = $ok -and ([regex]::Matches($part, '<Label[^>]*Grid.Column="' + $col + '"').Count -eq 1)
+  }
+  $ok = $ok -and ([regex]::Matches($part, '<Label[^>]*Grid.Column="1"').Count -eq 0)
+  $ok = $ok -and ([regex]::Matches($part, '<Label[^>]*Grid.Column="3"').Count -eq 0)
+  $combos = @(@('PresetCombo', '0'), @('IconCombo', '2'), @('WindowCombo', '4'))
+  foreach ($pair in $combos) {
+    $tag = TagOf $part ('x:Name="' + $pair[0] + '"')
+    $ok = $ok -and $tag.Contains('Grid.Column="' + $pair[1] + '"')
+  }
+  Check $ok $name
+}
+CheckSpacing $hotkey 'ui.hotkeySpacing'
+CheckSpacing $eventDlg 'ui.eventSpacing'
+
 Finalize
