@@ -1,0 +1,34 @@
+# Публичный репозиторий: только исходники и документация.
+bin/
+obj/
+*.user
+*.suo
+
+# Пользовательские данные и настройки
+/presets/
+/windows/
+/schemes/
+/events/
+/hotkeys/
+/app.settings.json
+/app.events.json
+/app.ui.settings.json
+/app.windows.json
+/app.voice.json
+/app.profiles.json
+/presets.settings.json
+/icon2.png
+/*.zip
+/*.mppack
+/*.log
+/backup_*/
+/query
+/monitors.cfg
+/DesktopOK.ini
+/MultiMonitorTool.cfg
+
+# Сборки и справочные сборки (не распространяем)
+/installer/Output/*.exe
+refs/
+graphify-out/
+graphify-local/

@@ -88,6 +88,7 @@ $harnesses = @(
   'verify_preset_wording.ps1',
   'verify_preset_wording_cleanup.ps1',
   'verify_scheme_field.ps1',
+  'verify_public_docs.ps1',
   'verify_cleanup.ps1'
 )
 foreach ($h in $harnesses) {

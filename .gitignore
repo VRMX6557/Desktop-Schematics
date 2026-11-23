@@ -35,3 +35,6 @@ graphify-out/cache/
 /monitors.cfg
 /DesktopOK.ini
 /MultiMonitorTool.cfg
+
+# Новые сборки установщика — артефакты, не коммитим (старые файлы уже в индексе)
+/installer/Output/*.exe
