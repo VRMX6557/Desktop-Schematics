@@ -57,7 +57,7 @@ Check ($warnIdx -ge 0 -and $dlgIdx -gt $warnIdx) 'main.unknownGuardBeforeDialog'
 # --- Duplicate seed: must copy param and delay too ---
 $seed = BlockAfter $edit 'seed = new EventBinding'
 Check ($seed.Contains('type = existing.type')) 'main.seedType'
-Check ($seed.Contains('preset = existing.preset')) 'main.seedPreset'
+Check ($seed.Contains('scheme = existing.scheme')) 'main.seedPreset'
 Check ($seed.Contains('icons = existing.icons')) 'main.seedIcons'
 Check ($seed.Contains('enabled = existing.enabled')) 'main.seedEnabled'
 Check ($seed.Contains('param = existing.param')) 'main.seedParam'

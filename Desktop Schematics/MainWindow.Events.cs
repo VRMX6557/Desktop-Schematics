@@ -130,7 +130,7 @@ namespace MonitorPresets
                     profileScheme = existing.profileScheme,
                     profileIcons = existing.profileIcons,
                     profileWindows = existing.profileWindows,
-                    preset = existing.preset,
+                    scheme = existing.scheme,
                     icons = existing.icons,
                     enabled = existing.enabled,
                     param = existing.param,

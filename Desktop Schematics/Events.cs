@@ -15,7 +15,7 @@ namespace MonitorPresets
     public class EventBinding
     {
         public string type { get; set; }
-        public string preset { get; set; }
+        public string scheme { get; set; }
         public string icons { get; set; }
         // Имя раскладки окон из вкладки «Окна»; "-" — окна не трогать.
         public string windows { get; set; }
@@ -256,8 +256,8 @@ namespace MonitorPresets
         // Старые записи без preset/icons — «ничего не выбирать»; "" тоже считается пустым.
         public static string PresetOf(EventBinding b)
         {
-            if (b == null || string.IsNullOrEmpty(b.preset)) return None;
-            return b.preset;
+            if (b == null || string.IsNullOrEmpty(b.scheme)) return None;
+            return b.scheme;
         }
 
         public static string IconOf(EventBinding b)
@@ -437,7 +437,7 @@ namespace MonitorPresets
         // меняет ключ, поэтому состояние переснимается без ложного выстрела.
         static string KeyOf(EventBinding b)
         {
-            return (b.type ?? "") + "|" + (b.param ?? "") + "|" + (b.preset ?? "") + "|" + (b.icons ?? "");
+            return (b.type ?? "") + "|" + (b.param ?? "") + "|" + (b.scheme ?? "") + "|" + (b.icons ?? "");
         }
 
         // Опрос мониторов и устройств дорог, поэтому он привязан к WM-уведомлениям.

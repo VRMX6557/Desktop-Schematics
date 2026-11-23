@@ -421,7 +421,7 @@ namespace MonitorPresets
                 profileScheme = ProfileSchemeCheck.IsChecked == true,
                 profileIcons = ProfileIconsCheck.IsChecked == true,
                 profileWindows = ProfileWindowsCheck.IsChecked == true,
-                preset = SelectedTag(PresetCombo),
+                scheme = SelectedTag(PresetCombo),
                 icons = SelectedTag(IconCombo),
                 windows = SelectedTag(WindowCombo),
                 enabled = EnabledCheck.IsChecked == true

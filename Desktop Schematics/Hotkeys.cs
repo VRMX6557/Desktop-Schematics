@@ -11,7 +11,7 @@ namespace MonitorPresets
     public class HotkeyBinding
     {
         public string combo { get; set; }
-        public string preset { get; set; }
+        public string scheme { get; set; }
         // "-" — значки не менять, "fromPreset" — значки из выбранного пресета,
         // любое другое значение — имя раскладки из библиотеки значков.
         public string icons { get; set; }
@@ -73,8 +73,8 @@ namespace MonitorPresets
         // Старые привязки сохранялись без поля icons — это «значки не трогать».
         public static string PresetOf(HotkeyBinding b)
         {
-            if (b == null || string.IsNullOrEmpty(b.preset)) return None;
-            return b.preset;
+            if (b == null || string.IsNullOrEmpty(b.scheme)) return None;
+            return b.scheme;
         }
 
         public static string IconOf(HotkeyBinding b)

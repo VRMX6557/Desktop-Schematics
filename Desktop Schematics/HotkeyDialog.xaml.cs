@@ -324,7 +324,7 @@ namespace MonitorPresets
             var b = new HotkeyBinding
             {
                 combo = (ComboText.Text ?? "").Trim(),
-                preset = SelectedTag(PresetCombo),
+                scheme = SelectedTag(PresetCombo),
                 icons = SelectedTag(IconCombo),
                 windows = SelectedTag(WindowCombo),
                 profileMode = profileMode,

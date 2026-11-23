@@ -71,7 +71,7 @@ Check ($mgr.Contains('heavyDirty')) 'manager.heavyDirty'
 
 # --- key + heavy classification ---
 Check ($mgr.Contains('KeyOf')) 'manager.keyOf'
-Check ($mgr.Contains('(b.type ?? "") + "|" + (b.param ?? "") + "|" + (b.preset ?? "") + "|" + (b.icons ?? "")')) 'manager.keyFormat'
+Check ($mgr.Contains('(b.type ?? "") + "|" + (b.param ?? "") + "|" + (b.scheme ?? "") + "|" + (b.icons ?? "")')) 'manager.keyFormat'
 Check ($mgr.Contains('b.type == "monitor"')) 'manager.heavyKinds'
 Check (-not $mgr.Contains('b.type == "device"')) 'manager.noDeviceHeavy'
 

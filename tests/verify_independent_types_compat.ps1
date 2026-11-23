@@ -25,14 +25,14 @@ Check (
 
 Check (
   $hotkeys.Contains('public string combo') -and
-  $hotkeys.Contains('public string preset') -and
+  $hotkeys.Contains('public string scheme') -and
   $hotkeys.Contains('public string icons') -and
   $hotkeys.Contains('public string windows') -and
   $hotkeys.Contains('public bool profileMode') -and
   $hotkeys.Contains('public string profile') -and
   $hotkeys.Contains('public bool profileScheme') -and
   $events.Contains('public string type') -and
-  $events.Contains('public string preset') -and
+  $events.Contains('public string scheme') -and
   $events.Contains('public string icons') -and
   $events.Contains('public string windows') -and
   $events.Contains('public string param') -and
