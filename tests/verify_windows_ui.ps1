@@ -29,10 +29,9 @@ $code = ((Get-ChildItem -LiteralPath (Join-Path $repo 'Desktop Schematics') -Fil
 
 Check ($xaml.Contains('Header="' + $tabWindows + '"')) 'ui.tabWindows'
 Check ($xaml.Contains('x:Name="WindowList"')) 'ui.windowList'
-Check ($xaml.Contains('x:Name="BtnWindowSaveCurrent"')) 'ui.btnSave'
+Check ($xaml.Contains('x:Name="BtnWindowNew"')) 'ui.btnNew'
 Check ($xaml.Contains('x:Name="BtnWindowLoad"') -and $xaml.Contains('x:Name="BtnWindowLoad" Content="' + $apply + '"')) 'ui.btnLoadLabel'
-Check ($xaml.Contains('x:Name="BtnWindowRename"')) 'ui.btnRename'
-Check ($xaml.Contains('x:Name="BtnWindowDelete"')) 'ui.btnDelete'
+Check (-not $xaml.Contains('x:Name="BtnWindowSaveCurrent"') -and -not $xaml.Contains('x:Name="BtnWindowRename"') -and -not $xaml.Contains('x:Name="BtnWindowDelete"')) 'ui.noLegacyButtons'
 Check ($xaml.Contains('x:Name="WindowPreviewImage"')) 'ui.previewImage'
 Check ($xaml.Contains('x:Name="WindowPreviewHint"')) 'ui.previewHint'
 
