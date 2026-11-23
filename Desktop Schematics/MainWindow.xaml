@@ -184,10 +184,10 @@
                             <RowDefinition Height="Auto"/>
                         </Grid.RowDefinitions>
                         <Border Grid.Row="0" BorderBrush="{DynamicResource BorderCol}"
-                                BorderThickness="1" CornerRadius="3" Margin="2">
+                                BorderThickness="1">
                         <StackPanel Orientation="Vertical">
                         <ListBox x:Name="ProfilesList"
-                                 VerticalAlignment="Top" MaxHeight="430" Margin="2"
+                                 VerticalAlignment="Top" MaxHeight="430"
                                  Background="Transparent" BorderThickness="0"
                                  SelectionChanged="ProfilesList_SelectionChanged"
                                  PreviewMouseRightButtonUp="ProfilesList_PreviewMouseRightButtonUp">

@@ -170,6 +170,29 @@ Expected: `MSBUILD_EXIT=0`, только штатные предупрежден
 
 `ColumnDefinition Width="300"` → `Width="330"`; у `BtnProfileNew` удалены `Padding="3,12"` и `FontSize="11"` — кнопка наследует общий стиль `Button` из `Themes/Common.xaml` (`Padding="10,5"`), как и «Применить». Остальное (рамка до «Применить», список прежней высоты, одна панель «Применить») сохранить.
 
-- [ ] **Step 4: Релиз**
+- [x] **Step 4: Релиз**
 
 Повторить `/t:Rebuild`, deploy, installer, Граф/хеш, полный прогон, GUI (отдельное разрешение), записать новые хеши в HANDOFF/леджер, коммит.
+
+---
+
+### Task 5: Профили как Значки (прямые углы, плотные отступы)
+
+- [x] **Step 1: Макет**
+
+Пользователь указал «Наоборот, сделай "Профили" как "Значки"» и одобрил («Да»).
+Макет `docs/superpowers/screenshots/icons-round-profiles-indent-mockup.png` — после:
+у «Профилей» прямые углы и содержимое вплотную к рамке, как у «Значек».
+
+- [x] **Step 2: RED→GREEN**
+
+`tests/verify_profiles_ui.ps1`, проверка `profiles.fieldFrame`: ожидает отсутствие
+`CornerRadius=` и `Margin="2"` при сохранении `BorderBrush="{DynamicResource BorderCol}"`,
+`Background="Transparent"`, `BorderThickness="0"`. RED зафиксирован, после правки XAML — GREEN.
+
+- [x] **Step 3: XAML**
+
+У внешнего `Border` удалены `CornerRadius="3"` и `Margin="2"`; у `ListBox ProfilesList`
+удалён `Margin="2"`. Остальное без изменений.
+
+- [x] **Step 4: Релиз** — `/t:Rebuild`, deploy, installer, Граф, полный прогон, GUI, хеши, коммит.

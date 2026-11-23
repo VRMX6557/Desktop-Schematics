@@ -35,7 +35,7 @@ Check ($xaml.Contains('x:Name="BtnProfileNew"')) 'profiles.cardContextMenu'
 Check ($code.Contains('void ProfilesList_PreviewMouseRightButtonUp(')) 'profiles.cardContextMenu'
 $framePos = $xaml.IndexOf('<Grid Grid.Column="0" Margin="0,0,10,0">')
 $frameFrag = $xaml.Substring($framePos, [Math]::Min(900, $xaml.Length - $framePos))
-Check ($frameFrag.Contains('BorderBrush="{DynamicResource BorderCol}"') -and $frameFrag.Contains('CornerRadius="3"') -and $frameFrag.Contains('Background="Transparent"') -and $frameFrag.Contains('BorderThickness="0"')) 'profiles.fieldFrame'
+Check ($frameFrag.Contains('BorderBrush="{DynamicResource BorderCol}"') -and -not $frameFrag.Contains('CornerRadius=') -and -not $frameFrag.Contains('Margin="2"') -and $frameFrag.Contains('Background="Transparent"') -and $frameFrag.Contains('BorderThickness="0"')) 'profiles.fieldFrame'
 $listPos = $xaml.IndexOf('x:Name="ProfilesList"')
 $listEnd = $xaml.IndexOf('</ListBox>', $listPos)
 $newPos = $xaml.IndexOf('x:Name="BtnProfileNew"')

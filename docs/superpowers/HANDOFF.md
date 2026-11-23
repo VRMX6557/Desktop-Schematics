@@ -10,8 +10,8 @@
 - Дерево Git: изменения подготовлены к коммиту; после коммита должно быть чистое.
 - Версия приложения: **0.0.12.8b**, `DATE=23.11.2026`, `AssemblyVersion`/`AssemblyFileVersion` = `0.0.12.8`.
 - Установщик: `installer\Output\DS_0.0.12.8b_setup.exe`, SHA256
-  `864B6784008939BAED468DDCCF8FA9089489AB72A3767B3EDAE3725864431147`.
-- Приложение задеплоено и запущено: `hash match: True 21BDCCF46A7BEDB89C13CF77F0363FD512B7E7751235EB8E7FA9A0AC4EED6B33`,
+  `3C6A5F5E5A540C80B4A869A3C378B45F6543D41C43E8A322C10E63FC6733FAAA`.
+- Приложение задеплоено и запущено: `hash match: True 8FE35F1F4B6D4D48DC9F6738D63AF8991D52817BF41EA5732A283C55E57DCA3A`,
   заголовок «Desktop Schematics v0.0.12.8b».
 - Исправлен вылет вкладки «Схема»: `MainTabs_SelectionChanged` игнорирует
   всплывающие `SelectionChanged` от вложенных контролов (`sp.tabGuard`); GUI

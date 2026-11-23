@@ -180,9 +180,9 @@
     "semantic_hash": ""
   },
   "Desktop Schematics/MainWindow.xaml": {
-    "mtime": 1795448791.1819403,
-    "seen": 1795448933.8814263,
-    "ast_hash": "f60f6f234ec5eb018d45e9116a2748f4",
+    "mtime": 1795449538.955805,
+    "seen": 1795449663.4409704,
+    "ast_hash": "83e4ae6fa3663668907d66d8cbed3bf9",
     "semantic_hash": ""
   },
   "Desktop Schematics/MainWindow.xaml.cs": {
@@ -894,9 +894,9 @@
     "semantic_hash": ""
   },
   "docs/superpowers/HANDOFF.md": {
-    "mtime": 1795448901.032339,
-    "seen": 1795448933.8814263,
-    "ast_hash": "887c36ce22e9f18d761bd61132f62525",
+    "mtime": 1795449622.8720884,
+    "seen": 1795449663.4420972,
+    "ast_hash": "4d8148fbc7ef43fa8c35a1fdd085e955",
     "semantic_hash": ""
   },
   ".github/workflows/verify.yml": {
@@ -1128,9 +1128,9 @@
     "semantic_hash": ""
   },
   "tests/verify_profiles_ui.ps1": {
-    "mtime": 1795448760.6089838,
-    "seen": 1795448933.8814263,
-    "ast_hash": "6e13c1a10332b5bceca72a59802b4de3",
+    "mtime": 1795449516.3728845,
+    "seen": 1795449663.4420972,
+    "ast_hash": "6e37fcbd1b56cc36b6ed381ffc7f0162",
     "semantic_hash": ""
   },
   "docs/superpowers/plans/2026-11-22-profiles.md": {
@@ -1362,15 +1362,15 @@
     "semantic_hash": ""
   },
   "docs/superpowers/plans/2026-11-23-profiles-create-button.md": {
-    "mtime": 1795448834.2299786,
-    "seen": 1795448933.8814263,
-    "ast_hash": "b39dbab4b54e11340613b078c51165b5",
+    "mtime": 1795449872.6806417,
+    "seen": 1795449903.8953989,
+    "ast_hash": "bf76e068c89e0916bd9923149a5147e5",
     "semantic_hash": ""
   },
   "docs/superpowers/specs/2026-11-23-profiles-create-button-design.md": {
-    "mtime": 1795448852.9650798,
-    "seen": 1795448933.8814263,
-    "ast_hash": "7317c34399a797f80d9c7c4c4cb352af",
+    "mtime": 1795449558.9301107,
+    "seen": 1795449663.4420972,
+    "ast_hash": "047e5f5eda7c2e347edb8ac26a808ec8",
     "semantic_hash": ""
   },
   "docs/superpowers/screenshots/profiles-create-button-mockup.png": {
@@ -1401,6 +1401,18 @@
     "mtime": 1795448679.9230998,
     "seen": 1795448933.8814263,
     "ast_hash": "dd55b7e5cd7081816d4f1322dd9de539",
+    "semantic_hash": ""
+  },
+  "docs/superpowers/screenshots/icons-round-profiles-indent-mockup.png": {
+    "mtime": 1795449489.537958,
+    "seen": 1795449663.4420972,
+    "ast_hash": "e60d3fd4d593ca04156242966ed98c67",
+    "semantic_hash": ""
+  },
+  "docs/prototypes/prototype_preset_wording.html": {
+    "mtime": 1795449825.1208787,
+    "seen": 1795449903.8953989,
+    "ast_hash": "c8bbdbfcd86325883ad14d3744885c02",
     "semantic_hash": ""
   }
 }
