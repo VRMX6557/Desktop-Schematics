@@ -521,6 +521,7 @@ namespace MonitorPresets
             // Вкладка «Настройки» (Task 2).
             { "Настройки", "Settings" },
             { "Программа", "Program" },
+            { "Разработчик", "Developer" },
             { "Метки ▣/◆/◧", "Marks ▣/◆/◧" },
             { "Открыть папку", "Open folder" },
             { "Открыть журнал", "Open log" },
