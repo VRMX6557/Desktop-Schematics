@@ -73,4 +73,18 @@ Check (-not $main.Contains('Header="' + $presets + '"') -and -not (Test-Path -Li
 # 9. The Schemas tab is renamed; the localization pair already exists.
 Check ($main.Contains('Header="' + $schemes + '"') -and -not $main.Contains('Header="' + $schemaOld + '"') -and $settings.Contains('{ "' + $schemes + '", "Schemes" }')) 'ui.schemesTabRename'
 
+# 10/11. With an explicit Width, Stretch centers the combo in its Grid cell.
+# The three combo boxes must be explicitly left-aligned to match their labels.
+function CheckCombosLeft([string]$text, [string]$name) {
+  $part = Slice $text 'x:Name="SeparatePanel"' '</StackPanel>'
+  $ok = $part.Length -gt 0
+  foreach ($combo in @('PresetCombo', 'IconCombo', 'WindowCombo')) {
+    $tag = TagOf $part ('x:Name="' + $combo + '"')
+    $ok = $ok -and $tag.Contains('HorizontalAlignment="Left"')
+  }
+  Check $ok $name
+}
+CheckCombosLeft $hotkey 'ui.hotkeyComboLeft'
+CheckCombosLeft $eventDlg 'ui.eventComboLeft'
+
 Finalize

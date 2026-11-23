@@ -59,9 +59,11 @@
                 <Label Grid.Row="0" Grid.Column="1" Content="Значки:" Margin="0,0,6,4" Padding="0"/>
                 <Label Grid.Row="0" Grid.Column="2" Content="Окна:" Margin="0,0,6,4" Padding="0"/>
                 <ComboBox x:Name="PresetCombo" Width="150" Grid.Row="1" Grid.Column="0" Height="28"
-                          SelectionChanged="PresetCombo_SelectionChanged"/>
-                <ComboBox x:Name="IconCombo" Width="150" Grid.Row="1" Grid.Column="1" Height="28"/>
-                <ComboBox x:Name="WindowCombo" Width="150" Grid.Row="1" Grid.Column="2" Height="28"/>
+                          HorizontalAlignment="Left" SelectionChanged="PresetCombo_SelectionChanged"/>
+                <ComboBox x:Name="IconCombo" Width="150" Grid.Row="1" Grid.Column="1" Height="28"
+                          HorizontalAlignment="Left"/>
+                <ComboBox x:Name="WindowCombo" Width="150" Grid.Row="1" Grid.Column="2" Height="28"
+                          HorizontalAlignment="Left"/>
             </Grid>
         </StackPanel>
 
