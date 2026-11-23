@@ -57,6 +57,10 @@ $legacyStill = $false
 foreach ($n in $legacy) { if ($icons.Contains('x:Name="' + $n + '"') -or $wins.Contains('x:Name="' + $n + '"')) { $legacyStill = $true } }
 Check (-not $legacyStill -and -not $code.Contains('BtnIconSaveCurrent.IsEnabled') -and -not $code.Contains('BtnWindowSaveCurrent.IsEnabled')) 'create.noLegacyButtons'
 Check ($icons.Contains('x:Name="BtnIconLoad"') -and $wins.Contains('x:Name="BtnWindowLoad"')) 'create.loadersKept'
+$applyLabel = U @(0x041F,0x0440,0x0438,0x043C,0x0435,0x043D,0x0438,0x0442,0x044C)
+$hintApply = U @(0x043D,0x0430,0x0436,0x043C,0x0438,0x0442,0x0435,0x0020,0x00AB,0x041F,0x0440,0x0438,0x043C,0x0435,0x043D,0x0438,0x0442,0x044C,0x00BB)
+Check ($icons.Contains('x:Name="BtnIconLoad" Content="' + $applyLabel + '"')) 'create.iconLoadLabel'
+Check ($icons.Contains($hintApply)) 'create.iconHintLabel'
 
 Check ($iBody.Contains('BtnIconSaveCurrent_Click(')) 'create.callsSave'
 Check ($wBody.Contains('BtnWindowSaveCurrent_Click(')) 'create.callsSave'
