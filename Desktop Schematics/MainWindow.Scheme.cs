@@ -235,6 +235,9 @@ namespace MonitorPresets
                 em.Enabled = cm.Enabled;
                 editorMonitors.Add(em);
             }
+            schemeZoomFactor = 1.0;
+            schemePanX = 0;
+            schemePanY = 0;
             RenderScheme();
             BuildEditorPanel();
             UpdateZoomLabel();
@@ -597,6 +600,7 @@ namespace MonitorPresets
         }
 
         // Пользовательский масштаб схемы колесом мыши: 1.0 = автоматическое вписывание.
+        const double SchemeZoomPadding = 20;
         double schemeZoomFactor = 1.0;
 
         // Сдвиг просмотра: прибавляется к экранным координатам мониторов и не меняет
@@ -615,7 +619,7 @@ namespace MonitorPresets
             double maxX = editorMonitors.Max(m => m.X + m.Info.Width);
             double maxY = editorMonitors.Max(m => m.Y + m.Info.Height);
             double w = Math.Max(1, maxX - minX), h = Math.Max(1, maxY - minY);
-            double fit = Math.Max(0.0001, Math.Min((cw - 40) / w, (ch - 40) / h));
+            double fit = Math.Max(0.0001, Math.Min((cw - SchemeZoomPadding * 2) / w, (ch - SchemeZoomPadding * 2) / h));
             return Math.Max(0.00001, fit * schemeZoomFactor);
         }
 
@@ -627,8 +631,16 @@ namespace MonitorPresets
         void SchemeCanvas_MouseWheel(object sender, MouseWheelEventArgs e)
         {
             if (editorMonitors.Count == 0) return;
-            double k = e.Delta > 0 ? 1.12 : 1.0 / 1.12;
+            double oldScale = CurrentScale();
+            if (oldScale <= 0.000001) return;
+            Point p = e.GetPosition(SchemeCanvas);
+            double wx = (p.X - SchemeZoomPadding - schemePanX) / oldScale;
+            double wy = (p.Y - SchemeZoomPadding - schemePanY) / oldScale;
+            double k = Math.Pow(1.12, Math.Max(-2.0, Math.Min(2.0, e.Delta / 120.0)));
             schemeZoomFactor = Math.Max(0.15, Math.Min(8.0, schemeZoomFactor * k));
+            double newScale = CurrentScale();
+            schemePanX = p.X - SchemeZoomPadding - wx * newScale;
+            schemePanY = p.Y - SchemeZoomPadding - wy * newScale;
             UpdateZoomLabel();
             RenderScheme();
             e.Handled = true;
@@ -776,8 +788,8 @@ namespace MonitorPresets
                 });
                 border.Child = sp;
 
-                double left = (em.X - minX) * scale + 20 + schemePanX;
-                double top = (em.Y - minY) * scale + 20 + schemePanY;
+                double left = (em.X - minX) * scale + SchemeZoomPadding + schemePanX;
+                double top = (em.Y - minY) * scale + SchemeZoomPadding + schemePanY;
                 Canvas.SetLeft(border, left);
                 Canvas.SetTop(border, top);
                 border.MouseLeftButtonDown += SchemeBorder_MouseLeftButtonDown;
