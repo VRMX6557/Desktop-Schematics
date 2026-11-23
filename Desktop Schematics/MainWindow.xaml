@@ -386,7 +386,7 @@
                                 <ListBox.ContextMenu>
                                     <ContextMenu FlowDirection="LeftToRight" Placement="MousePoint" Opened="ContextMenu_Opened">
                                         <MenuItem Header="Изменить" Click="BtnIconRename_Click"/>
-                                        <MenuItem Header="Дублировать" Click="BtnIconFromPreset_Click"/>
+                                        <MenuItem Header="Дублировать" Click="BtnIconDuplicate_Click"/>
                                         <MenuItem Header="Удалить" Click="BtnIconDelete_Click"/>
                                     </ContextMenu>
                                 </ListBox.ContextMenu>

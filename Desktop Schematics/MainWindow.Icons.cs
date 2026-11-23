@@ -240,7 +240,7 @@ namespace MonitorPresets
         }
 
         // Дублировать выбранную раскладку под новым именем.
-        void BtnIconFromPreset_Click(object sender, RoutedEventArgs e)
+        void BtnIconDuplicate_Click(object sender, RoutedEventArgs e)
         {
             string icon = SelectedIcon;
             if (string.IsNullOrEmpty(icon)) { Warn(Loc.T("Выберите раскладку значков.")); return; }

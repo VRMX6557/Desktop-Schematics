@@ -33,7 +33,7 @@
 - Modify: `tests/verify_windows_ui.ps1:32-35`
 
 **Interfaces:**
-- Consumes: текущие имена обработчиков `BtnIconSaveCurrent_Click`, `BtnIconFromPreset_Click`, `BtnIconRename_Click`, `BtnIconDelete_Click`, `BtnWindowSaveCurrent_Click`, `BtnWindowRename_Click`, `BtnWindowDelete_Click` из `MainWindow.Icons.cs` / `MainWindow.Windows.cs`.
+- Consumes: текущие имена обработчиков `BtnIconSaveCurrent_Click`, `BtnIconDuplicate_Click`, `BtnIconRename_Click`, `BtnIconDelete_Click`, `BtnWindowSaveCurrent_Click`, `BtnWindowRename_Click`, `BtnWindowDelete_Click` из `MainWindow.Icons.cs` / `MainWindow.Windows.cs`.
 - Produces: имена новых элементов `BtnIconNew`, `BtnWindowNew`, `BtnWindowDuplicate_Click`, `IconList_PreviewMouseRightButtonUp`, `WindowList_PreviewMouseRightButtonUp`.
 
 - [x] **Step 1: Создать харнес `tests/verify_create_buttons.ps1` (ASCII only)**
@@ -44,7 +44,7 @@
 Ожидаемые проверки (имена в кавычках — точные):
 - `create.iconNew`: `$icons.Contains('x:Name="BtnIconNew"')` и `Click="BtnIconNew_Click"`; то же для windows → `create.windowNew`.
 - `create.iconCreateStyle`: фрагмент 400 символов от `x:Name="BtnIconNew"` содержит `Margin="7,4,0,0"`, `DynamicResource`, не содержит `Padding=` и `FontSize=`.
-- `create.iconMenu`: `$icons` содержит `PreviewMouseRightButtonUp="IconList_PreviewMouseRightButtonUp"`, `ListBox.ContextMenu`, `Click="BtnIconRename_Click"`, `Click="BtnIconFromPreset_Click"`, `Click="BtnIconDelete_Click"`, `ContextMenu_Opened`; menu headers через `U()` («Изменить», «Дублировать», «Удалить»).
+- `create.iconMenu`: `$icons` содержит `PreviewMouseRightButtonUp="IconList_PreviewMouseRightButtonUp"`, `ListBox.ContextMenu`, `Click="BtnIconRename_Click"`, `Click="BtnIconDuplicate_Click"`, `Click="BtnIconDelete_Click"`, `ContextMenu_Opened`; menu headers через `U()` («Изменить», «Дублировать», «Удалить»).
 - `create.windowMenu`: то же для `WindowList_PreviewMouseRightButtonUp`, `BtnWindowRename_Click`, `BtnWindowDuplicate_Click`, `BtnWindowDelete_Click`.
 - `create.noLegacyButtons`: ни в `$icons`, ни в `$windows` нет `x:Name="BtnIconSaveCurrent"`, `x:Name="BtnIconRename"`, `x:Name="BtnIconDelete"`, `x:Name="BtnWindowSaveCurrent"`, `x:Name="BtnWindowRename"`, `x:Name="BtnWindowDelete"`; `$code` не содержит `.IsEnabled` в строках с этими именами.
 - `create.loadersKept`: `$icons` содержит `x:Name="BtnIconLoad"`; `$windows` содержит `x:Name="BtnWindowLoad"`.
@@ -76,7 +76,7 @@ Run: `powershell.exe -NoProfile -ExecutionPolicy Bypass -File 'tests\verify_wind
 
 - [x] **Step 1: Переделать левую колонку «Значков»**
 
-В `Grid Grid.Column="0" Grid.RowSpan="2"` заменить `ListBox x:Name="IconList" Grid.Row="0" SelectionChanged="IconList_SelectionChanged"` на `<Border Grid.Row="0" BorderBrush="{DynamicResource BorderCol}" BorderThickness="1">` + `<StackPanel Orientation="Vertical">`, внутри: `<ListBox x:Name="IconList" VerticalAlignment="Top" Margin="2" Background="Transparent" BorderThickness="0" SelectionChanged="IconList_SelectionChanged" PreviewMouseRightButtonUp="IconList_PreviewMouseRightButtonUp">` (без изменения высоты списка) с `<ListBox.ContextMenu FlowDirection="LeftToRight" Placement="MousePoint" Opened="ContextMenu_Opened">` и MenuItems «Изменить» → `BtnIconRename_Click`, «Дублировать» → `BtnIconFromPreset_Click`, «Удалить» → `BtnIconDelete_Click`; существующие ItemContainerStyle/ItemTemplate перенести без изменений. После `</ListBox>` добавить `<Button x:Name="BtnIconNew" Content="Создать" Click="BtnIconNew_Click" HorizontalAlignment="Left" Margin="7,4,0,0" Background="{DynamicResource BtnBg}" Foreground="{DynamicResource Fg}" BorderBrush="{DynamicResource BorderCol}"/>`; закрыть StackPanel/Border.
+В `Grid Grid.Column="0" Grid.RowSpan="2"` заменить `ListBox x:Name="IconList" Grid.Row="0" SelectionChanged="IconList_SelectionChanged"` на `<Border Grid.Row="0" BorderBrush="{DynamicResource BorderCol}" BorderThickness="1">` + `<StackPanel Orientation="Vertical">`, внутри: `<ListBox x:Name="IconList" VerticalAlignment="Top" Margin="2" Background="Transparent" BorderThickness="0" SelectionChanged="IconList_SelectionChanged" PreviewMouseRightButtonUp="IconList_PreviewMouseRightButtonUp">` (без изменения высоты списка) с `<ListBox.ContextMenu FlowDirection="LeftToRight" Placement="MousePoint" Opened="ContextMenu_Opened">` и MenuItems «Изменить» → `BtnIconRename_Click`, «Дублировать» → `BtnIconDuplicate_Click`, «Удалить» → `BtnIconDelete_Click`; существующие ItemContainerStyle/ItemTemplate перенести без изменений. После `</ListBox>` добавить `<Button x:Name="BtnIconNew" Content="Создать" Click="BtnIconNew_Click" HorizontalAlignment="Left" Margin="7,4,0,0" Background="{DynamicResource BtnBg}" Foreground="{DynamicResource Fg}" BorderBrush="{DynamicResource BorderCol}"/>`; закрыть StackPanel/Border.
 
 - [x] **Step 2: Убрать старые кнопки в «Значках»**
 

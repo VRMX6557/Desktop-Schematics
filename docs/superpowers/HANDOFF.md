@@ -8,11 +8,16 @@
 - HEAD на момент начала работ: `c56f65f` («Поле кодовой фразы растянуто до края поля команды; релиз 0.0.9.4b»).
   Фактический HEAD смотрите через `git log -1 --oneline`.
 - Дерево Git: изменения подготовлены к коммиту; после коммита должно быть чистое.
-- Версия приложения: **0.0.13.1b**, `DATE=23.11.2026`, `AssemblyVersion`/`AssemblyFileVersion` = `0.0.13.1`.
-- Установщик: `installer\Output\DS_0.0.13.1b_setup.exe`, SHA256
-  `0B98233379764C089959D192874AFEA02 3003ABAC61AA748DC364E9E28487E6C`.
-- Приложение задеплоено и запущено: `hash match: True 7E399A53E8EB70DB52AC63DA9795C48792CE768A353BAB8C7C1B3239C1CB9B78`,
-  заголовок «Desktop Schematics v0.0.13.1b».
+- Версия приложения: **0.0.13.2b**, `DATE=23.11.2026`, `AssemblyVersion`/`AssemblyFileVersion` = `0.0.13.2`.
+- Установщик: `installer\Output\DS_0.0.13.2b_setup.exe`, SHA256
+  `1E7283907CFFFF4077FAB28B9B2459380BB116DA233323742DDFADBA8F0B1629`.
+- Приложение задеплоено и запущено: `hash match: True 7239914374BC242A1B88808616D206ED2801128BE590CBA1538440ABCD81990E`,
+  заголовок «Desktop Schematics v0.0.13.2b».
+- Полная GUI-проверка интерфейса: уточнена подпись диалога «Событие», добавлена
+  подсказка «Введите кодовую фразу» курсивом, статус «Схема обновлена…»
+  сбрасывается при уходе со вкладки «Схемы»; новый харнес
+  `tests\verify_status_reset.ps1`. Задача с `IsDefault` в комбобоксе пропущена
+  по решению пользователя.
 - Исправлен вылет вкладки «Схема»: `MainTabs_SelectionChanged` игнорирует
   всплывающие `SelectionChanged` от вложенных контролов (`sp.tabGuard`); GUI
   проверен — вкладка открывается и приложение не падает.
@@ -38,8 +43,8 @@
   `graphify-out\GRAPH_REPORT.md`; свежесть проверяется по
   `graphify-out\graph_source_hash.txt` (SHA-256 входного корпуса).
 - Последний полный прогон: `tests\run_verify_all.ps1` → `HARNESS_FAIL=0`, `FILES=16`,
-  `PRESETS_IDENTICAL=True`, `SETUP_NAME=DS_0.0.13.1b_setup.exe`, `SCHEME_FIELD_FAIL=0`,
-  все `*_FAIL=0`.
+  `PRESETS_IDENTICAL=True`, `SETUP_NAME=DS_0.0.13.2b_setup.exe`, `SCHEME_FIELD_FAIL=0`,
+  `STATUS_RESET_FAIL=0`, все `*_FAIL=0`.
 - Добавлены C# smoke-тесты `tests\UnitTests\PresetLogic.Tests.csproj` и CI
   `.github\workflows\verify.yml`; лог изменений — `CHANGELOG.md`.
 

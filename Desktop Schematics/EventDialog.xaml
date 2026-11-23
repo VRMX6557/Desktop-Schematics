@@ -37,7 +37,7 @@
         <Label Grid.Row="0" Grid.ColumnSpan="3" Content="Тип события:" Margin="0,0,0,2" Padding="0"/>
         <ComboBox x:Name="TypeCombo" Grid.Row="1" Grid.ColumnSpan="3" Height="28" Margin="0,0,0,10"
                   SelectionChanged="TypeCombo_SelectionChanged"/>
-        <TextBlock Grid.Row="2" Grid.ColumnSpan="3" Text="При выбранном событии будет применена раскладка значков."
+        <TextBlock Grid.Row="2" Grid.ColumnSpan="3" Text="Выберите, что применять при срабатывании события."
                    Foreground="{StaticResource FgDim}" Margin="0,0,0,10" TextWrapping="Wrap"/>
 
         <!-- Типизированные редакторы параметров: в строке виден только один. -->
@@ -119,7 +119,11 @@
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="*"/>
                     </Grid.ColumnDefinitions>
-                    <TextBox Grid.Column="0" x:Name="WakeWordBox" Height="26" VerticalContentAlignment="Center" HorizontalAlignment="Stretch"/>
+                    <TextBox Grid.Column="0" x:Name="WakeWordBox" Height="26" VerticalContentAlignment="Center" HorizontalAlignment="Stretch"
+                             TextChanged="WakeWordBox_TextChanged" GotFocus="WakeWordBox_GotFocus" LostFocus="WakeWordBox_LostFocus"/>
+                    <TextBlock Grid.Column="0" x:Name="WakeWordHint" Text="Введите кодовую фразу"
+                               IsHitTestVisible="False" VerticalAlignment="Center" HorizontalAlignment="Left"
+                               Foreground="{DynamicResource FgDim}" FontStyle="Italic" Margin="4,0,0,0" Padding="0"/>
                 </Grid>
             </Grid>
             <Grid Margin="0,0,8,0">

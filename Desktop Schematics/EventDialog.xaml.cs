@@ -124,6 +124,7 @@ namespace MonitorPresets
             AddChoice(VoiceModeCombo, Loc.T("Без кодовой фразы"), "continuous", false);
             SelectByTag(VoiceModeCombo, "wake");
             VoiceModeCombo.SelectionChanged += VoiceModeCombo_SelectionChanged;
+            UpdateWakeHint();
 
             SelectByTag(TypeCombo, binding == null ? EventStore.None : binding.type);
             if (binding != null)
@@ -342,6 +343,19 @@ namespace MonitorPresets
         {
             UpdateEditorVisibility();
         }
+
+        // Серый watermark виден, пока поле кодовой фразы пусто. При фокусе он скрывается,
+        // чтобы не мешать вводу. Сам текст в WakeWordBox не пишется — в данные попадает
+        // только введённое значение.
+        void UpdateWakeHint()
+        {
+            WakeWordHint.Visibility = string.IsNullOrEmpty(WakeWordBox.Text)
+                ? Visibility.Visible : Visibility.Collapsed;
+        }
+
+        void WakeWordBox_TextChanged(object sender, TextChangedEventArgs e) { UpdateWakeHint(); }
+        void WakeWordBox_GotFocus(object sender, RoutedEventArgs e) { WakeWordHint.Visibility = Visibility.Collapsed; }
+        void WakeWordBox_LostFocus(object sender, RoutedEventArgs e) { UpdateWakeHint(); }
 
         void PowerModeCombo_SelectionChanged(object sender, SelectionChangedEventArgs e)
         {

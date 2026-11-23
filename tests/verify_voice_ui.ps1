@@ -18,6 +18,7 @@ $allow = U @(1056,1072,1079,1088,1077,1096,1080,1090,1100,32,1079,1072,1087,1080
 $defaultDevice = U @(1059,1089,1090,1088,1086,1081,1089,1090,1074,1086,32,1087,1086,32,1091,1084,1086,1083,1095,1072,1085,1080,1102)
 $deviceLabel = U @(1059,1089,1090,1088,1086,1081,1089,1090,1074,1086,58)
 $voiceType = U @(1043,1086,1083,1086,1089,1086,1074,1072,1103,32,1082,1086,1084,1072,1085,1076,1072)
+$wakeHint = U @(1042,1074,1077,1076,1080,1090,1077,32,1082,1086,1076,1086,1074,1091,1102,32,1092,1088,1072,1079,1091)
 
 Check ($dx.Contains('x:Name="VoicePanel"')) 'event.voicePanel'
 Check ($dx.Contains('x:Name="VoiceModeCombo"')) 'event.voiceModeCombo'
@@ -33,6 +34,9 @@ $iModeRowStart = $dx.LastIndexOf('<Grid Margin=', $iMode)
 $iWake = $dx.IndexOf('x:Name="WakeWordBox"')
 $iWakeStart = $dx.LastIndexOf('<TextBox', $iWake)
 $wakeTag = $dx.Substring($iWakeStart, $dx.IndexOf('/>', $iWake) - $iWakeStart)
+$iHint = $dx.IndexOf('x:Name="WakeWordHint"')
+$iHintStart = $dx.LastIndexOf('<TextBlock', $iHint)
+$hintTag = $dx.Substring($iHintStart, $dx.IndexOf('/>', $iHint) - $iHintStart)
 $iCmd = $dx.IndexOf('x:Name="CommandBox"')
 $iCmdStart = $dx.LastIndexOf('<TextBox', $iCmd)
 $cmdTag = $dx.Substring($iCmdStart, $dx.IndexOf('/>', $iCmd) - $iCmdStart)
@@ -56,6 +60,16 @@ Check ($modeRow.Contains('Margin="0,0,8,6"') -and $cmdRow.Contains('Margin="0,0,
 Check ($dc.Contains('b.voiceMode = SelectedTag(VoiceModeCombo);')) 'event.saveVoiceMode'
 Check ($dc.Contains('b.wakeWord = WakeWordBox.Text.Trim();')) 'event.saveWakeWord'
 Check ($dc.Contains('case "voice":')) 'event.restoreCase'
+
+# Подсказка внутри поля кодовой фразы: серый watermark, который не пишется в данные.
+Check ($dx.Contains('x:Name="WakeWordHint"')) 'event.wakeHint'
+Check ($dx.Contains('Text="' + $wakeHint + '"')) 'event.wakeHintText'
+Check ($hintTag.Contains('FontStyle="Italic"')) 'event.wakeHintItalic'
+Check ($wakeTag.Contains('TextChanged="WakeWordBox_TextChanged"')) 'event.wakeHintTextChanged'
+Check ($wakeTag.Contains('GotFocus="WakeWordBox_GotFocus"')) 'event.wakeHintGotFocus'
+Check ($wakeTag.Contains('LostFocus="WakeWordBox_LostFocus"')) 'event.wakeHintLostFocus'
+Check ($dc.Contains('WakeWordHint.Visibility = string.IsNullOrEmpty(WakeWordBox.Text)')) 'event.wakeHintLogic'
+Check (!$dc.Contains('WakeWordBox.Text = ' + $q + $wakeHint + $q)) 'event.wakeHintNotStored'
 
 Check ($mx.Contains('x:Name="VoiceAllowRecording"')) 'settings.allowCheckBox'
 Check ($mx.Contains('x:Name="VoiceDeviceCombo"')) 'settings.deviceCombo'

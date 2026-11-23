@@ -81,6 +81,7 @@ $harnesses = @(
   'verify_tray_layouts.ps1',
   'verify_screenshot_settings.ps1',
   'verify_scheme_contact.ps1',
+  'verify_status_reset.ps1',
   'verify_scheme_preset_suppression.ps1',
   'verify_window_picker_separators.ps1',
   'verify_background_checkbox.ps1',

@@ -72,6 +72,7 @@ namespace MonitorPresets
             if (MainTabs.SelectedIndex != 1)
             {
                 suppressNextSchemeAutoRefresh = false;
+                SetStatus("Готово.");
                 return;
             }
             RefreshSchemePicker();
