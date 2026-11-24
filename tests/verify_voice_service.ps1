@@ -34,6 +34,6 @@ Check ($src.Contains('timeoutMs')) 'service.timeout'
 Check ($src.Contains('CommandRecognized')) 'service.event'
 Check ($events.Contains('NotifyVoice')) 'events.notifyVoice'
 Check ($events.Contains('CommandRecognized +=')) 'events.subscribe'
-Check ($events.Contains('type == "voice"')) 'events.voiceType'
+Check ($events.Contains('b.type != "voice"')) 'events.voiceType'
 Check ($events.Contains('applying')) 'events.applyingGuard'
 Finalize

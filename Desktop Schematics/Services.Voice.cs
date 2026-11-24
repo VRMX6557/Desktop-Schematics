@@ -19,9 +19,9 @@ namespace MonitorPresets
         bool listening;
         VoiceSettings settings;
         List<EventBinding> rules = new List<EventBinding>();
-        string expectedPhrase;
         bool wakeArmed;
         DateTime wakeTime;
+        System.Threading.Timer wakeTimer;
         WaveInStream input;
 
         public static VoiceTriggerService Instance { get { return singleton; } }
@@ -89,19 +89,7 @@ namespace MonitorPresets
                 if (bindings != null)
                     foreach (EventBinding b in bindings)
                         if (b != null && b.type == "voice" && EventStore.IsEnabled(b)) rules.Add(b);
-                expectedPhrase = "";
                 wakeArmed = false;
-                foreach (EventBinding b in rules)
-                {
-                    if (string.IsNullOrEmpty(b.param)) continue;
-                    if (settings.language == "wake" || !string.IsNullOrEmpty(b.wakeWord))
-                    {
-                        expectedPhrase = b.param;
-                        break;
-                    }
-                    expectedPhrase = b.param;
-                    break;
-                }
             }
             if (settings != null && !settings.allowRecording) { Stop(); return; }
             if (listening) Stop();
@@ -128,6 +116,8 @@ namespace MonitorPresets
                     engine = new SpeechRecognitionEngine(recognizer);
                     ConfigureInput();
                     BuildGrammar();
+                    wakeTimer = new System.Threading.Timer(OnWakeTimeout, null,
+                        System.Threading.Timeout.Infinite, System.Threading.Timeout.Infinite);
                     engine.SpeechRecognized += OnRecognized;
                     engine.RecognizeAsync(RecognizeMode.Multiple);
                     listening = true;
@@ -153,6 +143,7 @@ namespace MonitorPresets
                     engine.Dispose();
                     engine = null;
                 }
+                if (wakeTimer != null) { wakeTimer.Dispose(); wakeTimer = null; }
                 if (input != null) { input.Dispose(); input = null; }
                 listening = false;
                 wakeArmed = false;
@@ -180,28 +171,27 @@ namespace MonitorPresets
             }
         }
 
-        bool HasWakeRules()
-        {
-            foreach (EventBinding b in rules)
-                if (b.voiceMode == "wake" && !string.IsNullOrEmpty(b.wakeWord)) return true;
-            return false;
-        }
-
         void BuildGrammar()
         {
             if (engine == null) return;
             engine.UnloadAllGrammars();
-            string phrase = expectedPhrase;
-            if (string.IsNullOrEmpty(phrase)) return;
-            Choices choices = new Choices();
-            choices.Add(phrase);
-            foreach (EventBinding b in rules)
-            {
-                if (!string.IsNullOrEmpty(b.wakeWord)) choices.Add(b.wakeWord.Trim());
-                if (!string.IsNullOrEmpty(b.param)) choices.Add(b.param.Trim());
-            }
-            GrammarBuilder builder = new GrammarBuilder(choices);
+            List<string> phrases = CollectVoicePhrases(rules, !wakeArmed);
+            if (phrases.Count == 0) return;
+            GrammarBuilder builder = new GrammarBuilder(new Choices(phrases.ToArray()));
             engine.LoadGrammar(new Grammar(builder));
+        }
+
+        void OnWakeTimeout(object state)
+        {
+            lock (sync)
+            {
+                if (!wakeArmed) return;
+                wakeArmed = false;
+                wakeTime = DateTime.MinValue;
+                BuildGrammar();
+                if (engine != null) engine.RequestRecognizerUpdate();
+                Log.Write("voice command window expired by timer");
+            }
         }
 
         void OnRecognized(object sender, SpeechRecognizedEventArgs e)
@@ -209,34 +199,61 @@ namespace MonitorPresets
             if (e.Result == null || e.Result.Confidence < 0.6) return;
             string text = (e.Result.Text ?? "").Trim();
             if (text.Length == 0) return;
-            int timeout = settings != null ? settings.timeoutMs : 5000;
-            if (wakeArmed && (DateTime.Now - wakeTime).TotalMilliseconds > timeout)
+            lock (sync)
             {
-                wakeArmed = false;
-                BuildGrammar();
-                if (engine != null) engine.RequestRecognizerUpdate();
-                Log.Write("voice command window expired");
-                return;
+                int timeout = settings != null ? settings.timeoutMs : 5000;
+                if (wakeArmed && (DateTime.Now - wakeTime).TotalMilliseconds > timeout)
+                {
+                    wakeArmed = false;
+                    wakeTime = DateTime.MinValue;
+                    if (wakeTimer != null)
+                        wakeTimer.Change(System.Threading.Timeout.Infinite, System.Threading.Timeout.Infinite);
+                    BuildGrammar();
+                    if (engine != null) engine.RequestRecognizerUpdate();
+                    Log.Write("voice command window expired");
+                }
+                if (!wakeArmed)
+                {
+                    bool isWake = false;
+                    bool hasWake = false;
+                    foreach (EventBinding b in rules)
+                    {
+                        if (b.voiceMode != "wake" || string.IsNullOrEmpty(b.wakeWord)) continue;
+                        hasWake = true;
+                        if (string.Equals(b.wakeWord.Trim(), text, StringComparison.OrdinalIgnoreCase)) isWake = true;
+                    }
+                    if (isWake)
+                    {
+                        wakeArmed = true;
+                        wakeTime = DateTime.Now;
+                        BuildGrammar();
+                        if (engine != null) engine.RequestRecognizerUpdate();
+                        if (wakeTimer != null)
+                        {
+                            int due = timeout < 0 ? System.Threading.Timeout.Infinite : timeout;
+                            wakeTimer.Change(due, System.Threading.Timeout.Infinite);
+                        }
+                        Log.Write("voice wake word accepted");
+                        return;
+                    }
+                    if (hasWake && !IsContinuousCommand(rules, text))
+                    {
+                        Log.Write("voice command requires wake word: " + text);
+                        return;
+                    }
+                }
+                Action<string> handler = CommandRecognized;
+                if (handler != null) handler(text);
+                if (wakeArmed)
+                {
+                    wakeArmed = false;
+                    wakeTime = DateTime.MinValue;
+                    if (wakeTimer != null)
+                        wakeTimer.Change(System.Threading.Timeout.Infinite, System.Threading.Timeout.Infinite);
+                    BuildGrammar();
+                    if (engine != null) engine.RequestRecognizerUpdate();
+                }
             }
-            if (!wakeArmed)
-            {
-                bool isWake = false;
-                foreach (EventBinding b in rules)
-                    if (b.voiceMode == "wake" && !string.IsNullOrEmpty(b.wakeWord) &&
-                        string.Equals(b.wakeWord.Trim(), text, StringComparison.OrdinalIgnoreCase)) { isWake = true; break; }
-                if (!isWake && HasWakeRules()) return;
-                wakeArmed = true;
-                wakeTime = DateTime.Now;
-                BuildGrammar();
-                if (engine != null) engine.RequestRecognizerUpdate();
-                Log.Write("voice wake word accepted");
-                return;
-            }
-            Action<string> handler = CommandRecognized;
-            if (handler != null) handler(text);
-            wakeArmed = false;
-            BuildGrammar();
-            if (engine != null) engine.RequestRecognizerUpdate();
         }
 
         [DllImport("winmm.dll")]
