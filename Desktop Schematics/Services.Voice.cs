@@ -46,6 +46,40 @@ namespace MonitorPresets
             return result.ToArray();
         }
 
+        // Чистый подбор фраз: только активные voice-привязки, без диска и UI.
+        public static List<string> CollectVoicePhrases(IEnumerable<EventBinding> bindings, bool includeWakeWords)
+        {
+            List<string> result = new List<string>();
+            HashSet<string> seen = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+            if (bindings == null) return result;
+            foreach (EventBinding b in bindings)
+            {
+                if (b == null || b.type != "voice" || !EventStore.IsEnabled(b)) continue;
+                string command = (b.param ?? "").Trim();
+                if (command.Length > 0 && seen.Add(command)) result.Add(command);
+                if (!includeWakeWords) continue;
+                string wake = (b.wakeWord ?? "").Trim();
+                if (wake.Length > 0 && seen.Add(wake)) result.Add(wake);
+            }
+            return result;
+        }
+
+        public static bool IsContinuousCommand(IEnumerable<EventBinding> bindings, string phrase)
+        {
+            if (bindings == null || string.IsNullOrEmpty(phrase)) return false;
+            string spoken = phrase.Trim();
+            if (spoken.Length == 0) return false;
+            foreach (EventBinding b in bindings)
+            {
+                if (b == null || b.type != "voice" || !EventStore.IsEnabled(b)) continue;
+                if (string.Equals(b.voiceMode, "wake", StringComparison.OrdinalIgnoreCase)) continue;
+                string command = (b.param ?? "").Trim();
+                if (command.Length == 0) continue;
+                if (string.Equals(command, spoken, StringComparison.OrdinalIgnoreCase)) return true;
+            }
+            return false;
+        }
+
         public void ApplySettings(VoiceSettings value, IEnumerable<EventBinding> bindings)
         {
             lock (sync)

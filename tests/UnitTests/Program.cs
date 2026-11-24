@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Diagnostics;
 using MonitorPresets;
 
@@ -12,6 +13,14 @@ internal static class Program
     {
         if (ok) Console.WriteLine("PASS " + name);
         else { Console.WriteLine("FAIL " + name); failures++; }
+    }
+
+    static EventBinding Voice(string mode, string wake, string command)
+    {
+        EventBinding b = new EventBinding();
+        b.type = "voice"; b.enabled = true;
+        b.voiceMode = mode; b.wakeWord = wake; b.param = command;
+        return b;
     }
 
     static int Main()
@@ -34,6 +43,28 @@ internal static class Program
         bool delayed = D.WaitUntil(delegate { return sw.ElapsedMilliseconds >= 60; }, 1000, 10);
         sw.Stop();
         Check(delayed && sw.ElapsedMilliseconds < 500, "waitUntil.eventualSuccess");
+
+        EventBinding[] bindings = new EventBinding[] {
+            Voice("wake", "wakeword", "cmd one"),
+            Voice("continuous", "", "cmd two")
+        };
+        List<string> commands = VoiceTriggerService.CollectVoicePhrases(bindings, false);
+        Check(commands.Count == 2, "voicePhrases.commandsOnly");
+        Check(commands.Contains("cmd one") && commands.Contains("cmd two"), "voicePhrases.allCommands");
+        Check(!commands.Contains("wakeword"), "voicePhrases.noWake");
+        List<string> all = VoiceTriggerService.CollectVoicePhrases(bindings, true);
+        Check(all.Count == 3 && all.Contains("wakeword"), "voicePhrases.withWake");
+        EventBinding[] dup = new EventBinding[] { Voice("continuous", "", "cmd one"), Voice("wake", "", "CMD ONE") };
+        Check(VoiceTriggerService.CollectVoicePhrases(dup, false).Count == 1, "voicePhrases.caseInsensitiveDedup");
+        EventBinding off = Voice("continuous", "", "off cmd"); off.enabled = false;
+        EventBinding empty = Voice("continuous", "", "   ");
+        EventBinding[] filtered = new EventBinding[] { off, empty, Voice("continuous", "", "ok cmd") };
+        List<string> filteredPhrases = VoiceTriggerService.CollectVoicePhrases(filtered, false);
+        Check(filteredPhrases.Count == 1 && filteredPhrases.Contains("ok cmd"), "voicePhrases.disabledSkipped");
+        Check(filteredPhrases.Count == 1, "voicePhrases.emptySkipped");
+        Check(VoiceTriggerService.IsContinuousCommand(bindings, "cmd two"), "voiceContinuous.yes");
+        Check(!VoiceTriggerService.IsContinuousCommand(bindings, "cmd one"), "voiceContinuous.no");
+        Check(!VoiceTriggerService.IsContinuousCommand(bindings, "wakeword"), "voiceContinuous.wakeIsNotCommand");
 
         Console.WriteLine("CSHARP_TESTS_FAIL=" + failures);
         return failures;
