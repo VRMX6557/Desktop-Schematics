@@ -105,7 +105,7 @@ namespace MonitorPresets
             int on = items.Count(i => i.Enabled);
             string hint = items.Count + " " + Loc.T("мониторов, включено:") + " " + on;
 
-            double cw = canvas.ActualWidth > 10 ? canvas.ActualWidth : 520;
+            double cw = canvas.ActualWidth > 10 ? canvas.ActualWidth : (canvas.Width > 10 ? canvas.Width : 520);
             double ch = canvas.ActualHeight > 10 ? canvas.ActualHeight : 180;
             double minX = items.Min(i => i.PosX), minY = items.Min(i => i.PosY);
             double maxX = items.Max(i => i.PosX + i.Width), maxY = items.Max(i => i.PosY + i.Height);
