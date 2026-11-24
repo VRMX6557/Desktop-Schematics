@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>Поворот монитора на схеме — до/после</title>
+<style>
+  body { margin:0; background:#1e1f22; color:#e8e8ea; font-family:Segoe UI, sans-serif; }
+  .wrap { padding:24px; }
+  h1 { font-size:20px; margin:0 0 4px; }
+  p.lead { color:#9a9ba0; margin:0 0 20px; font-size:13px; }
+  .row { display:flex; gap:20px; }
+  .card { width:520px; background:#26272b; border:1px solid #3e3e42; border-radius:8px; padding:14px; }
+  .card.bad { border-color:#8a4b3c; }
+  .card.good { border-color:#3f7d57; }
+  h2 { font-size:15px; margin:0 0 10px; }
+  .bad h2 { color:#e08c72; }
+  .good h2 { color:#79c99a; }
+  .canvas { position:relative; width:490px; height:250px; background:#202125; border:1px solid #3e3e42; border-radius:4px; overflow:hidden; }
+  .mon { position:absolute; border:2px solid #5a5b61; border-radius:4px; background:#3e3e42b3; box-sizing:border-box;
+         display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; }
+  .mon.primary { border-color:#6fae7a; }
+  .mon.sel { border-color:#5b8ed6; background:#3e3e42e6; }
+  .mon .name { font-weight:600; font-size:12px; }
+  .mon .sub { color:#9a9ba0; font-size:10px; margin-top:4px; }
+  .note { margin-top:10px; font-size:12px; color:#b9bac0; }
+  .pill { display:inline-block; padding:3px 8px; border-radius:10px; background:#33343a; color:#cfd0d6; font-size:11px; }
+  .pill.warn { background:#4a322b; color:#e8a98f; }
+  .legend { margin-top:16px; font-size:12px; color:#9a9ba0; }
+  .mark { position:absolute; width:0; height:0; border-style:solid; }
+  .mark.top { border-width:0 6px 8px 6px; border-color:transparent transparent #c8c8cc transparent; top:3px; left:50%; transform:translateX(-50%); }
+  .mark.right { border-width:6px 0 6px 8px; border-color:transparent transparent transparent #c8c8cc; right:3px; top:50%; transform:translateY(-50%); }
+  .mark.bottom { border-width:8px 6px 0 6px; border-color:#c8c8cc transparent transparent transparent; bottom:3px; left:50%; transform:translateX(-50%); }
+  .mark.left { border-width:6px 8px 6px 0; border-color:transparent #c8c8cc transparent transparent; left:3px; top:50%; transform:translateY(-50%); }
+  .orient-row { display:flex; gap:24px; margin-top:14px; }
+  .orient-item { display:flex; align-items:center; gap:8px; font-size:12px; color:#b9bac0; }
+  .mini { position:relative; border:2px solid #5a5b61; border-radius:3px; background:#3e3e42b3; }
+  .mini.land { width:48px; height:34px; }
+  .mini.port { width:34px; height:48px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Макет «до / после» — поворот монитора на схеме</h1>
+  <p class="lead">Монитор RTK0012, не применённое изменение «Поворот: 90°» в редакторе схемы</p>
+  <div class="row">
+    <div class="card bad">
+      <h2>ДО (сейчас)</h2>
+      <div class="canvas">
+        <div class="mon primary" style="left:20px;top:80px;width:170px;height:72px;">
+          <div class="name">Основной</div><div class="sub">2560x1080</div>
+        </div>
+        <div class="mon sel" style="left:210px;top:62px;width:170px;height:96px;">
+          <div class="name">RTK0012</div><div class="sub">1920x1080, 0°</div>
+        </div>
+      </div>
+      <div class="note">Прямоугольник остаётся альбомным: <span class="pill warn">192 × 108</span></div>
+    </div>
+    <div class="card good">
+      <h2>ПОСЛЕ (исправление)</h2>
+      <div class="canvas">
+        <div class="mon primary" style="left:20px;top:80px;width:170px;height:72px;">
+          <div class="name">Основной</div><div class="sub">2560x1080</div>
+        </div>
+        <div class="mon sel" style="left:250px;top:20px;width:96px;height:170px;">
+          <div class="name">RTK0012</div><div class="sub">1080x1920</div>
+          <div class="mark right"></div>
+        </div>
+      </div>
+      <div class="note">Прямоугольник портретный: <span class="pill">108 × 192</span>; серый указатель — верхний край монитора, данные не меняются</div>
+    </div>
+  </div>
+  <div class="orient-row">
+    <div class="orient-item"><div class="mini land"><div class="mark top"></div></div><span>0° — верх</span></div>
+    <div class="orient-item"><div class="mini port"><div class="mark right"></div></div><span>90° — справа</span></div>
+    <div class="orient-item"><div class="mini land"><div class="mark bottom"></div></div><span>180° — снизу</span></div>
+    <div class="orient-item"><div class="mini port"><div class="mark left"></div></div><span>270° — слева</span></div>
+  </div>
+  <div class="legend">Размеры на макете масштабированы для наглядности; данные схемы и конфиг мониторов не меняются.</div>
+</div>
+</body>
+</html>

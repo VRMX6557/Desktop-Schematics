@@ -431,7 +431,7 @@ namespace MonitorPresets
                 cbo.Items.Add("180°");
                 cbo.Items.Add("270°");
                 cbo.SelectedIndex = Math.Max(0, Math.Min(3, em.OrientIndex));
-                cbo.SelectionChanged += delegate { emLocal.OrientIndex = cbo.SelectedIndex; };
+                cbo.SelectionChanged += delegate { emLocal.OrientIndex = cbo.SelectedIndex; RenderScheme(); };
                 left.Children.Add(cbo);
 
                 left.Children.Add(new TextBlock { Text = "Частота (Гц):", Foreground = (Brush)FindResource("FgDim"), FontSize = 11, Margin = new Thickness(0, 0, 0, 2) });
@@ -611,14 +611,24 @@ namespace MonitorPresets
         Point panStart;
         double panStartX, panStartY;
 
+        // Размер монитора на схеме с учётом редактируемого поворота. Для 90° и 270°
+        // оси меняются местами; данные монитора при этом не изменяются.
+        static Size SchemeSizeOf(EditableMonitor em)
+        {
+            if (em == null || em.Info == null) return new Size(0, 0);
+            if (em.OrientIndex == 1 || em.OrientIndex == 3)
+                return new Size(em.Info.Height, em.Info.Width);
+            return new Size(em.Info.Width, em.Info.Height);
+        }
+
         double CurrentScale()
         {
             double cw = SchemeCanvas.ActualWidth > 10 ? SchemeCanvas.ActualWidth : 600;
             double ch = SchemeCanvas.ActualHeight > 10 ? SchemeCanvas.ActualHeight : 320;
             double minX = editorMonitors.Min(m => m.X);
             double minY = editorMonitors.Min(m => m.Y);
-            double maxX = editorMonitors.Max(m => m.X + m.Info.Width);
-            double maxY = editorMonitors.Max(m => m.Y + m.Info.Height);
+            double maxX = editorMonitors.Max(m => m.X + SchemeSizeOf(m).Width);
+            double maxY = editorMonitors.Max(m => m.Y + SchemeSizeOf(m).Height);
             double w = Math.Max(1, maxX - minX), h = Math.Max(1, maxY - minY);
             double fit = Math.Max(0.0001, Math.Min((cw - SchemeZoomPadding * 2) / w, (ch - SchemeZoomPadding * 2) / h));
             return Math.Max(0.00001, fit * schemeZoomFactor);
@@ -725,10 +735,11 @@ namespace MonitorPresets
             foreach (EditableMonitor em in editorMonitors)
             {
                 bool on = em.Enabled;
+                Size emSize = SchemeSizeOf(em);
                 var border = new Border
                 {
-                    Width = Math.Max(30, em.Info.Width * scale),
-                    Height = Math.Max(24, em.Info.Height * scale),
+                    Width = Math.Max(30, emSize.Width * scale),
+                    Height = Math.Max(24, emSize.Height * scale),
                     CornerRadius = new CornerRadius(4),
                     Background = on
                         ? (Brush)new SolidColorBrush(Color.FromArgb(0xB3, 0x3E, 0x3E, 0x42))
@@ -752,7 +763,7 @@ namespace MonitorPresets
                     FontWeight = FontWeights.SemiBold,
                     TextAlignment = TextAlignment.Center,
                     TextWrapping = TextWrapping.Wrap,
-                    MaxWidth = Math.Max(30, em.Info.Width * scale) - 8
+                    MaxWidth = Math.Max(30, emSize.Width * scale) - 8
                 };
                 nameWrap.Children.Add(nameLine);
                 if (em.Primary)
@@ -768,7 +779,7 @@ namespace MonitorPresets
                 sp.Children.Add(nameWrap);
                 sp.Children.Add(new TextBlock
                 {
-                    Text = em.Info.Width + "x" + em.Info.Height + ", " + em.DpiScale + "%",
+                    Text = emSize.Width + "x" + emSize.Height + ", " + em.DpiScale + "%",
                     Foreground = (Brush)FindResource("FgDim"),
                     FontSize = 10,
                     HorizontalAlignment = HorizontalAlignment.Center
@@ -787,7 +798,56 @@ namespace MonitorPresets
                     FontSize = 10,
                     HorizontalAlignment = HorizontalAlignment.Center
                 });
-                border.Child = sp;
+                // Серый уголок внутри рамки вершиной показывает верхний край монитора.
+                var mark = new System.Windows.Shapes.Path
+                {
+                    Stroke = new SolidColorBrush(Colors.Gray),
+                    StrokeThickness = 2,
+                    StrokeStartLineCap = PenLineCap.Round,
+                    StrokeEndLineCap = PenLineCap.Round,
+                    StrokeLineJoin = PenLineJoin.Round,
+                    Width = 12,
+                    Height = 12,
+                    Stretch = Stretch.None,
+                    Margin = new Thickness(3),
+                    IsHitTestVisible = false
+                };
+                string markData = null;
+                if (em.OrientIndex == 0)
+                {
+                    markData = "M0,6 L6,0 L12,6";
+                    mark.HorizontalAlignment = HorizontalAlignment.Center;
+                    mark.VerticalAlignment = VerticalAlignment.Top;
+                }
+                else if (em.OrientIndex == 1)
+                {
+                    markData = "M6,0 L12,6 L6,12";
+                    mark.HorizontalAlignment = HorizontalAlignment.Right;
+                    mark.VerticalAlignment = VerticalAlignment.Center;
+                }
+                else if (em.OrientIndex == 2)
+                {
+                    markData = "M0,6 L6,12 L12,6";
+                    mark.HorizontalAlignment = HorizontalAlignment.Center;
+                    mark.VerticalAlignment = VerticalAlignment.Bottom;
+                }
+                else if (em.OrientIndex == 3)
+                {
+                    markData = "M6,0 L0,6 L6,12";
+                    mark.HorizontalAlignment = HorizontalAlignment.Left;
+                    mark.VerticalAlignment = VerticalAlignment.Center;
+                }
+                if (markData == null)
+                {
+                    markData = "M6,0 L0,6 L6,12";
+                    mark.HorizontalAlignment = HorizontalAlignment.Left;
+                    mark.VerticalAlignment = VerticalAlignment.Center;
+                }
+                mark.Data = Geometry.Parse(markData);
+                var overlay = new Grid();
+                overlay.Children.Add(sp);
+                overlay.Children.Add(mark);
+                border.Child = overlay;
 
                 double left = (em.X - minX) * scale + SchemeZoomPadding + schemePanX;
                 double top = (em.Y - minY) * scale + SchemeZoomPadding + schemePanY;

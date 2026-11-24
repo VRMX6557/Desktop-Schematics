@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>Указатель поворота — уголок вершиной к краю</title>
+<style>
+  body { margin:0; background:#1e1f22; color:#e8e8ea; font-family:Segoe UI, sans-serif; }
+  .wrap { padding:24px; }
+  h1 { font-size:20px; margin:0 0 4px; }
+  p.lead { color:#9a9ba0; margin:0 0 20px; font-size:13px; }
+  .row { display:flex; gap:20px; }
+  .card { width:520px; background:#26272b; border:1px solid #3e3e42; border-radius:8px; padding:14px; }
+  .card.old { border-color:#8a4b3c; }
+  .card.new { border-color:#3f7d57; }
+  h2 { font-size:15px; margin:0 0 10px; }
+  .old h2 { color:#e08c72; }
+  .new h2 { color:#79c99a; }
+  .canvas { position:relative; width:490px; height:250px; background:#202125; border:1px solid #3e3e42; border-radius:4px; overflow:hidden; }
+  .mon { position:absolute; border:2px solid #5a5b61; border-radius:4px; background:#3e3e42b3; box-sizing:border-box;
+         display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; }
+  .mon.sel { border-color:#5b8ed6; background:#3e3e42e6; }
+  .mon .name { font-weight:600; font-size:12px; }
+  .mon .sub { color:#9a9ba0; font-size:10px; margin-top:4px; }
+  .note { margin-top:10px; font-size:12px; color:#b9bac0; }
+  .pill { display:inline-block; padding:3px 8px; border-radius:10px; background:#33343a; color:#cfd0d6; font-size:11px; }
+  .pill.warn { background:#4a322b; color:#e8a98f; }
+  .mark { position:absolute; width:12px; height:12px; overflow:visible; }
+  .mark polyline { fill:none; stroke:#c8c8cc; stroke-width:2; stroke-linecap:round; stroke-linejoin:round; }
+  .mark.top { top:3px; left:50%; transform:translateX(-50%); }
+  .mark.right { right:3px; top:50%; transform:translateY(-50%); }
+  .mark.bottom { bottom:3px; left:50%; transform:translateX(-50%); }
+  .mark.left { left:3px; top:50%; transform:translateY(-50%); }
+  .orient-row { display:flex; gap:24px; margin-top:14px; }
+  .orient-item { display:flex; align-items:center; gap:8px; font-size:12px; color:#b9bac0; }
+  .mini { position:relative; border:2px solid #5a5b61; border-radius:3px; background:#3e3e42b3; }
+  .mini.land { width:48px; height:34px; }
+  .mini.port { width:34px; height:48px; }
+  .legend { margin-top:16px; font-size:12px; color:#9a9ba0; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Указатель края: треугольник → уголок вершиной к краю</h1>
+  <p class="lead">Монитор RTK0012, не применённое изменение «Поворот: 90°» в редакторе схемы</p>
+  <div class="row">
+    <div class="card old">
+      <h2>ДО (сейчас)</h2>
+      <div class="canvas">
+        <div class="mon sel" style="left:250px;top:20px;width:96px;height:170px;">
+          <div class="name">RTK0012</div><div class="sub">1080x1920</div>
+          <div class="mark right" style="width:0;height:0;"><div style="position:absolute;right:0;top:2px;width:0;height:0;border-style:solid;border-width:6px 0 6px 8px;border-color:transparent transparent transparent #c8c8cc;"></div></div>
+        </div>
+      </div>
+      <div class="note">Серый треугольник у правого края: <span class="pill warn">треугольник</span></div>
+    </div>
+    <div class="card new">
+      <h2>ПОСЛЕ (уголок к краю)</h2>
+      <div class="canvas">
+        <div class="mon sel" style="left:250px;top:20px;width:96px;height:170px;">
+          <div class="name">RTK0012</div><div class="sub">1080x1920</div>
+          <svg class="mark right" viewBox="0 0 12 12"><polyline points="6,0 12,6 6,12" /></svg>
+        </div>
+      </div>
+      <div class="note">Вершина уголка смотрит в правый край: <span class="pill">›</span>; данные не меняются</div>
+    </div>
+  </div>
+  <div class="orient-row">
+    <div class="orient-item"><div class="mini land"><svg class="mark top" viewBox="0 0 12 12"><polyline points="0,6 6,0 12,6" /></svg></div><span>0° — верх (⌃)</span></div>
+    <div class="orient-item"><div class="mini port"><svg class="mark right" viewBox="0 0 12 12"><polyline points="6,0 12,6 6,12" /></svg></div><span>90° — право (›)</span></div>
+    <div class="orient-item"><div class="mini land"><svg class="mark bottom" viewBox="0 0 12 12"><polyline points="0,6 6,12 12,6" /></svg></div><span>180° — низ (⌄)</span></div>
+    <div class="orient-item"><div class="mini port"><svg class="mark left" viewBox="0 0 12 12"><polyline points="6,0 0,6 6,12" /></svg></div><span>270° — лево (‹)</span></div>
+  </div>
+  <div class="legend">Уголок рисуется внутри рамки, вершиной к нужному краю. Поворот по-прежнему не пишется в данные монитора.</div>
+</div>
+</body>
+</html>

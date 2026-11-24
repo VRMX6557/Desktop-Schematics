@@ -444,12 +444,21 @@ namespace MonitorPresets
                 if (id.Length == 0) continue;
                 int freq = em.Freq > 0 ? em.Freq : (mi.Freq > 0 ? mi.Freq : 60);
                 int orient = Math.Max(0, Math.Min(3, em.OrientIndex));
+                int width = mi.Width > 0 ? mi.Width : 1920;
+                int height = mi.Height > 0 ? mi.Height : 1080;
+                // Windows describes a rotated mode by its visible surface size:
+                // 90/270 degrees need the axes swapped in /SetMonitors as well.
+                // The saved monitor data stays untouched.
+                if (orient == 1 || orient == 3)
+                {
+                    int t = width; width = height; height = t;
+                }
                 var g = new StringBuilder();
                 g.Append("\"Name=").Append(id);
                 g.Append(" Primary=").Append(em.Primary ? "1" : "0");
                 g.Append(" BitsPerPixel=32");
-                g.Append(" Width=").Append(mi.Width > 0 ? mi.Width : 1920);
-                g.Append(" Height=").Append(mi.Height > 0 ? mi.Height : 1080);
+                g.Append(" Width=").Append(width);
+                g.Append(" Height=").Append(height);
                 g.Append(" DisplayFlags=0");
                 g.Append(" DisplayFrequency=").Append(freq);
                 g.Append(" DisplayOrientation=").Append(orient);
@@ -501,6 +510,13 @@ namespace MonitorPresets
                         if (wantFreq > 0 && mi.Freq > 0 && Math.Abs(mi.Freq - wantFreq) > 1)
                         {
                             Log.Write("verify mismatch " + em.Info.ShortId + "/" + em.Info.Name + ": want " + wantFreq + " Hz got " + mi.Freq + " Hz");
+                            return false;
+                        }
+                        int wantOrient = Math.Max(0, Math.Min(3, em.OrientIndex));
+                        int gotOrient;
+                        if (!int.TryParse(mi.OrientIndex, out gotOrient) || gotOrient != wantOrient)
+                        {
+                            Log.Write("verify mismatch " + em.Info.ShortId + "/" + em.Info.Name + ": want orientation " + wantOrient + " got " + mi.OrientIndex);
                             return false;
                         }
                     }

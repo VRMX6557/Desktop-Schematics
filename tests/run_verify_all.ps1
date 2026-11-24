@@ -82,6 +82,8 @@ $harnesses = @(
   'verify_screenshot_settings.ps1',
   'verify_scheme_contact.ps1',
   'verify_scheme_drag_pan.ps1',
+  'verify_scheme_orientation.ps1',
+  'verify_monitor_orientation_apply.ps1',
   'verify_userdata_folder.ps1',
   'verify_status_reset.ps1',
   'verify_scheme_preset_suppression.ps1',

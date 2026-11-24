@@ -8,14 +8,18 @@
 - HEAD на момент начала работ: `c56f65f` («Поле кодовой фразы растянуто до края поля команды; релиз 0.0.9.4b»).
   Фактический HEAD смотрите через `git log -1 --oneline`.
 - Дерево Git: изменения подготовлены к коммиту; после коммита должно быть чистое.
-- Версия приложения: **0.0.14.1b**, `DATE=24.11.2026`, `AssemblyVersion`/`AssemblyFileVersion` = `0.0.14.1`.
-- Исправлено съезжание монитора с курсора при перетаскивании после зума/панорамы
-  (`SchemeBorder_MouseMove()` учитывает `schemePanX/Y` и `SchemeZoomPadding`);
-  харнес `tests\verify_scheme_drag_pan.ps1`. GUI не проверялся.
-- Установщик: `installer\Output\DS_0.0.14.1b_setup.exe`, SHA256
-  `6743EF3C27570C4958474FA9691BAA3CB3C6730E1285A27A0CAA2FEEB9C5FAEC`.
-- Приложение задеплоено и запущено: `hash match: True 8B8D78185825CBC7AF22301E2EA561E8651B6100C2F0D8FC1908B6748D3E6F6E`,
-  заголовок «Desktop Schematics v0.0.14.1b».
+- Версия приложения: **0.0.14.2b**, `DATE=24.11.2026`, `AssemblyVersion`/`AssemblyFileVersion` = `0.0.14.2`.
+- Вкладка «Схемы»: поворот монитора отображается эффективными размерами, серый
+  уголок-вершина указывает на верхний край; выбор в редакторе сразу перерисовывает
+  схему. Применение 90°/270° исправлено: в `/SetMonitors` передаются переставленные
+  `Width/Height`, `LayoutOk` проверяет ориентацию. GUI-проверка с реальным
+  применением 90°/270° прошла, мониторы возвращены в 180°; «Применить» нажимал
+  пользователь. Харнесы `tests\verify_scheme_orientation.ps1` и
+  `tests\verify_monitor_orientation_apply.ps1`.
+- Установщик: `installer\Output\DS_0.0.14.2b_setup.exe`, SHA256
+  `AF52D4D9F27014DA9BF694A5610C0D9C87896FB3B96739A3DEF53742AA600EBE`.
+- Приложение задеплоено и запущено: `hash match: True 2F009E1D3B5A04A9B3652F9DA0017FD4418384D21760A8C176E5062BFC764D54`,
+  заголовок «Desktop Schematics v0.0.14.2b».
 - Пользовательские данные хранятся в `userdata\` (19 файлов): `schemes\`,
   `screenshots\`, `icons_data\`, `windows_data\`. Старые `presets\`, `windows\` и
   корневой `app.windows.json` больше не поддерживаются; архивы бэкапа v1 не
@@ -50,7 +54,7 @@
   `graphify-out\GRAPH_REPORT.md`; свежесть проверяется по
   `graphify-out\graph_source_hash.txt` (SHA-256 входного корпуса).
 - Последний полный прогон: `tests\run_verify_all.ps1` → `HARNESS_FAIL=0`, `FILES=19`,
-  `PRESETS_IDENTICAL=True`, `SETUP_NAME=DS_0.0.14.1b_setup.exe`, `SCHEME_FIELD_FAIL=0`,
+  `PRESETS_IDENTICAL=True`, `SETUP_NAME=DS_0.0.14.2b_setup.exe`, `SCHEME_FIELD_FAIL=0`,
   `STATUS_RESET_FAIL=0`, все `*_FAIL=0`.
 - Добавлены C# smoke-тесты `tests\UnitTests\PresetLogic.Tests.csproj` и CI
   `.github\workflows\verify.yml`; лог изменений — `CHANGELOG.md`.

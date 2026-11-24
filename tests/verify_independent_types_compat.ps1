@@ -43,8 +43,8 @@ Check (
 ) 'compat.bindingsShape'
 
 Check (
-  $version.Contains('0.0.14.1') -and
-  $version.Contains('ASSEMBLY=0.0.14.1')
+  $version.Contains('0.0.14.2') -and
+  $version.Contains('ASSEMBLY=0.0.14.2')
 ) 'compat.releaseVersion'
 
 Finalize
