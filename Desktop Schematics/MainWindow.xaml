@@ -246,26 +246,28 @@
                     </Grid>
 
                     <Grid Grid.Column="1">
-                        <Border BorderBrush="{StaticResource BorderCol}" BorderThickness="1"
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="*"/>
+                        </Grid.RowDefinitions>
+                        <StackPanel x:Name="PreviewOnlyPanel" Grid.Row="0" Orientation="Horizontal"
+                                    Margin="0,0,0,6" VerticalAlignment="Center">
+                            <CheckBox x:Name="PreviewSchemeCheck" Content="Схема" IsChecked="True"
+                                      Margin="0,0,12,0" Checked="ProfilePreviewOnly_Changed"/>
+                            <CheckBox x:Name="PreviewIconsCheck" Content="Значки" Margin="0,0,12,0"
+                                      Checked="ProfilePreviewOnly_Changed"/>
+                            <CheckBox x:Name="PreviewWindowsCheck" Content="Окна"
+                                      Checked="ProfilePreviewOnly_Changed"/>
+                            <TextBlock x:Name="ProfilePreviewCaption" Foreground="{StaticResource Fg}" FontSize="11"
+                                       Margin="12,0,0,0" VerticalAlignment="Center"/>
+                        </StackPanel>
+                        <Border Grid.Row="1" BorderBrush="{StaticResource BorderCol}" BorderThickness="1"
                                 CornerRadius="3" Background="{StaticResource PanelBg}">
                             <Grid>
-                                <Canvas x:Name="ProfilePreviewCanvas" MouseLeftButtonUp="ProfilePreview_Click"/>
-                                <Image x:Name="ProfilePreviewImage" Stretch="Uniform" Margin="8"/>
-                                <StackPanel VerticalAlignment="Top" HorizontalAlignment="Left"
-                                            Margin="8" Panel.ZIndex="1" Orientation="Vertical">
-                                    <Border Padding="6,4">
-                                        <StackPanel Orientation="Horizontal">
-                                            <CheckBox x:Name="PreviewSchemeCheck" Content="Схема" IsChecked="True"
-                                                      Margin="0,0,12,0" Checked="ProfilePreviewOnly_Changed"/>
-                                            <CheckBox x:Name="PreviewIconsCheck" Content="Значки" Margin="0,0,12,0"
-                                                      Checked="ProfilePreviewOnly_Changed"/>
-                                            <CheckBox x:Name="PreviewWindowsCheck" Content="Окна"
-                                                      Checked="ProfilePreviewOnly_Changed"/>
-                                        </StackPanel>
-                                    </Border>
-                                    <TextBlock x:Name="ProfilePreviewCaption" Foreground="{StaticResource Fg}" FontSize="11"
-                                               Margin="6,4,0,0"/>
-                                </StackPanel>
+                                <Canvas x:Name="ProfilePreviewCanvas" Cursor="Hand"
+                                        MouseLeftButtonUp="ProfilePreview_Click"/>
+                                <Image x:Name="ProfilePreviewImage" Stretch="Uniform" Margin="8"
+                                       IsHitTestVisible="False"/>
                                 <TextBlock x:Name="ProfilePreviewHint" VerticalAlignment="Bottom"
                                            HorizontalAlignment="Left" Margin="8" Foreground="{StaticResource Fg}"
                                            FontSize="11" IsHitTestVisible="False"/>

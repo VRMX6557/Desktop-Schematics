@@ -83,7 +83,6 @@ namespace MonitorPresets
             p.applyIcons = ApplyIconsCheck.IsChecked == true;
             p.applyWindows = ApplyWindowsCheck.IsChecked == true;
             ProfileStore.Save(profiles);
-            RenderProfilePreview();
         }
 
         void ProfilePreviewOnly_Changed(object sender, RoutedEventArgs e)
@@ -122,21 +121,26 @@ namespace MonitorPresets
             RenderProfilePreview();
         }
 
+        // Предпросмотр читает сохранённые имена напрямую: Apply-флаги влияют
+        // только на применение и не должны скрывать уже сохранённый снимок.
+        string ProfilePreviewName(ProfileBinding p)
+        {
+            if (p == null) return ProfileStore.None;
+            if (PreviewSchemeCheck.IsChecked == true)
+                return string.IsNullOrEmpty(p.scheme) ? ProfileStore.None : p.scheme;
+            if (PreviewIconsCheck.IsChecked == true)
+                return string.IsNullOrEmpty(p.icons) ? ProfileStore.None : p.icons;
+            return string.IsNullOrEmpty(p.windows) ? ProfileStore.None : p.windows;
+        }
+
         string ProfilePreviewPath(ProfileBinding p)
         {
             if (p == null || PreviewSchemeCheck == null || PreviewIconsCheck == null) return null;
-            if (PreviewSchemeCheck.IsChecked == true)
-            {
-                string s = ProfileStore.SchemeOf(p);
-                return s == ProfileStore.None ? null : DesktopCapture.PathOf(s);
-            }
-            if (PreviewIconsCheck.IsChecked == true)
-            {
-                string s = ProfileStore.IconsOf(p);
-                return s == ProfileStore.None ? null : IconLayoutStore.ShotPathOf(s);
-            }
-            string w = ProfileStore.WindowsOf(p);
-            return w == ProfileStore.None ? null : WindowLayoutStore.ShotPathOf(w);
+            string s = ProfilePreviewName(p);
+            if (s == ProfileStore.None) return null;
+            if (PreviewSchemeCheck.IsChecked == true) return DesktopCapture.PathOf(s);
+            if (PreviewIconsCheck.IsChecked == true) return IconLayoutStore.ShotPathOf(s);
+            return WindowLayoutStore.ShotPathOf(s);
         }
 
         void RenderProfilePreview()
@@ -157,7 +161,7 @@ namespace MonitorPresets
             string path = ProfilePreviewPath(p);
             if (scheme)
             {
-                string s = ProfileStore.SchemeOf(p);
+                string s = ProfilePreviewName(p);
                 Scheme pr = SchemeStore.LoadAll().FirstOrDefault(x => x.name == s) == null ? new Scheme { name = s } : SchemeStore.LoadAll().FirstOrDefault(x => x.name == s);
                 if (pr == null) pr = new Scheme { name = s };
                 ProfilePreviewHint.Text = PreviewHelper.RenderMonitors(ProfilePreviewCanvas, pr, path,
@@ -183,7 +187,7 @@ namespace MonitorPresets
             var bounds = new List<CfgMonitor>();
             if (p != null && PreviewSchemeCheck.IsChecked == true)
             {
-                string s = ProfileStore.SchemeOf(p);
+                string s = ProfilePreviewName(p);
                 Scheme pr = SchemeStore.LoadAll().FirstOrDefault(x => x.name == s) == null ? new Scheme { name = s } : SchemeStore.LoadAll().FirstOrDefault(x => x.name == s);
                 if (pr != null) bounds = SchemeLayout.Load(pr);
             }

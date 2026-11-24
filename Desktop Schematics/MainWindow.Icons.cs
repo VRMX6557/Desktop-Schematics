@@ -131,6 +131,7 @@ namespace MonitorPresets
         void IconList_SelectionChanged(object sender, SelectionChangedEventArgs e)
         {
             ShowIconDetails(SelectedIcon);
+            RenderIconPreview();
         }
 
         void ShowIconDetails(string name)
@@ -195,6 +196,10 @@ namespace MonitorPresets
                             : iconItems.FirstOrDefault(x => string.Equals(x.Name, name, StringComparison.OrdinalIgnoreCase));
                         if (saved != null) IconList.SelectedItem = saved;
                         LogUi(Loc.T("Раскладка значков сохранена: ") + name);
+                        // Снимок перезаписан: сбросить кэш, иначе preview покажет старый файл.
+                        currentShotPath = null;
+                        currentShotImage = null;
+                        RenderIconPreview();
                         ShowIconDetails(name);
                     }
                     if (shotSkipped && iconsOk)
