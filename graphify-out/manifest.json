@@ -1932,9 +1932,9 @@
     "semantic_hash": ""
   },
   "tests/verify_public_publish.ps1": {
-    "mtime": 1795541850.8213055,
-    "seen": 1795542029.9921172,
-    "ast_hash": "5bcf3da4611bfa34cbe6ff1a48877962",
+    "mtime": 1795546215.0640206,
+    "seen": 1795546284.6157124,
+    "ast_hash": "9f52a59e1ec360497320cb42536f87de",
     "semantic_hash": ""
   },
   "compare_screen_after.png": {

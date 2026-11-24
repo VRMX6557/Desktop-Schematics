@@ -94,7 +94,8 @@ foreach ($h in @(
   'verify_no_user_data_in_git.ps1', 'verify_build_artifacts.ps1',
   'verify_backup_runtime.ps1', 'verify_csharp_unit.ps1',
   'verify_userdata_folder.ps1', 'verify_public_docs.ps1',
-  'verify_public_publish.ps1'
+  'verify_public_publish.ps1', 'verify_installer.ps1',
+  'verify_presets_unchanged.ps1'
 )) {
   $aggText = [regex]::Replace($aggText, '(?m)^[ \t]*''' + [regex]::Escape($h) + ''',?\r?\n', '')
 }
