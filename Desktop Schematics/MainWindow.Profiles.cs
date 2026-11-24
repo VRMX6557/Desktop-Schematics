@@ -21,6 +21,7 @@ namespace MonitorPresets
         List<ProfileBinding> profiles = new List<ProfileBinding>();
         BitmapImage profileShotImage;
         ShotViewer profileViewer;
+        bool previewResizing;
 
         public ProfileBinding SelectedProfile
         {
@@ -177,6 +178,16 @@ namespace MonitorPresets
                 ProfilePreviewCaption.Text = (PreviewIconsCheck.IsChecked == true ? "Значки: " : "Окна: ")
                     + NameMarks.IconName(img == null ? "−" : Path.GetFileNameWithoutExtension(path));
             }
+        }
+
+        // Первая отрисовка профилей происходит до измерения ScrollViewer, поэтому
+        // масштаб считается по запасной ширине. После измерения перерисовываем вид.
+        void ProfilePreviewScroll_SizeChanged(object sender, SizeChangedEventArgs e)
+        {
+            if (previewResizing) return;
+            previewResizing = true;
+            try { RenderProfilePreview(); }
+            finally { previewResizing = false; }
         }
 
         void ProfilePreview_Click(object sender, System.Windows.Input.MouseButtonEventArgs e)

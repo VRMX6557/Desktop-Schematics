@@ -263,7 +263,7 @@
                         </StackPanel>
                         <Border Grid.Row="1" BorderBrush="{StaticResource BorderCol}" BorderThickness="1"
                                 CornerRadius="3" Background="{StaticResource PanelBg}">
-                            <ScrollViewer x:Name="ProfilePreviewScroll" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                            <ScrollViewer x:Name="ProfilePreviewScroll" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" SizeChanged="ProfilePreviewScroll_SizeChanged">
                                 <Grid Width="{Binding ActualWidth, ElementName=ProfilePreviewScroll}">
                                     <Canvas x:Name="ProfilePreviewCanvas" Cursor="Hand"
                                             MouseLeftButtonUp="ProfilePreview_Click"/>
