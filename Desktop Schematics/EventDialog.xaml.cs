@@ -213,6 +213,8 @@ namespace MonitorPresets
             loading = false;
             UpdateEditorVisibility();
             Localizer.Apply(this);
+            VoiceTriggerService.Instance.DictationFinished += VoiceDictationFinished;
+            Closing += delegate { VoiceTriggerService.Instance.DictationFinished -= VoiceDictationFinished; };
         }
 
         static void AddChoice(ComboBox combo, string text, string tag, bool dim)
@@ -356,6 +358,64 @@ namespace MonitorPresets
         void WakeWordBox_TextChanged(object sender, TextChangedEventArgs e) { UpdateWakeHint(); }
         void WakeWordBox_GotFocus(object sender, RoutedEventArgs e) { WakeWordHint.Visibility = Visibility.Collapsed; }
         void WakeWordBox_LostFocus(object sender, RoutedEventArgs e) { UpdateWakeHint(); }
+
+        // Голосовой ввод в текстовые поля: повторное нажатие отменяет запись.
+        void WakeWordMicButton_Click(object sender, RoutedEventArgs e)
+        {
+            ToggleDictation(WakeWordBox, WakeWordMicButton);
+        }
+
+        void CommandMicButton_Click(object sender, RoutedEventArgs e)
+        {
+            ToggleDictation(CommandBox, CommandMicButton);
+        }
+
+        void ToggleDictation(TextBox target, Button button)
+        {
+            VoiceTriggerService voice = VoiceTriggerService.Instance;
+            if (voice.IsDictating)
+            {
+                voice.CancelDictation();
+                ResetMicButtons();
+                return;
+            }
+            SetMicRecording(button);
+            if (!voice.CapturePhrase(delegate(string phrase)
+            {
+                Dispatcher.BeginInvoke(new Action(delegate
+                {
+                    target.Text = phrase;
+                    UpdateWakeHint();
+                    ResetMicButtons();
+                }));
+            }))
+                ResetMicButtons();
+        }
+
+        void SetMicRecording(Button active)
+        {
+            WakeWordMicButton.Content = active == WakeWordMicButton ? "⏹" : "🎤";
+            CommandMicButton.Content = active == CommandMicButton ? "⏹" : "🎤";
+            WakeWordMicButton.ToolTip = active == WakeWordMicButton ? "Остановить запись" : "Записать голосом";
+            CommandMicButton.ToolTip = active == CommandMicButton ? "Остановить запись" : "Записать голосом";
+            WakeWordMicButton.IsEnabled = active == WakeWordMicButton;
+            CommandMicButton.IsEnabled = active == CommandMicButton;
+        }
+
+        void ResetMicButtons()
+        {
+            WakeWordMicButton.Content = "🎤";
+            CommandMicButton.Content = "🎤";
+            WakeWordMicButton.ToolTip = "Записать голосом";
+            CommandMicButton.ToolTip = "Записать голосом";
+            WakeWordMicButton.IsEnabled = true;
+            CommandMicButton.IsEnabled = true;
+        }
+
+        void VoiceDictationFinished()
+        {
+            Dispatcher.BeginInvoke(new Action(ResetMicButtons));
+        }
 
         void PowerModeCombo_SelectionChanged(object sender, SelectionChangedEventArgs e)
         {

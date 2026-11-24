@@ -9,6 +9,7 @@ $harnesses = @(
   'verify_voice_model.ps1',
   'verify_voice_service.ps1',
   'verify_voice_ui.ps1',
+  'verify_voice_mic_buttons.ps1',
   'verify_voice_integration.ps1',
   'verify_voice_commands_fix.ps1',
   'verify_window_binding_model.ps1',
