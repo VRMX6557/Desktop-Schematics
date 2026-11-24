@@ -44,6 +44,10 @@ Check ($sv.Contains('WindowLayoutStore.Load(name)') -and $sv.Contains('SavedAt')
 Check ($sv.Contains('ToolTip = Loc.T(')) 'compare.tooltipLocalized'
 Check ($st.Contains('window layout screenshot to compare')) 'compare.tooltipKeyEn'
 
+# Все схемы в меню сравнения: схемы без снимка показываются недоступными,
+# жёсткая ширина, равная ширине кнопки, убрана (иначе имена обрезаются).
+Check (!$sv.Contains('Width = compareMenuWidth')) 'compare.noFixedWidth'
+Check ($sv.Contains('IsEnabled = File.Exists(path)')) 'compare.allSchemesListed'
 Write-Output ("RESULT=" + $(if ($script:fail -eq 0) { 'PASS' } else { 'FAIL' }))
 Write-Output ("FAIL=" + $script:fail)
 Finalize

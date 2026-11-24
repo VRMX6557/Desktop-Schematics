@@ -18,11 +18,13 @@ namespace MonitorPresets
             public string DisplayName { get; set; }
             public string Path { get; set; }
             public string Category { get; set; }
+            public bool IsEnabled { get; set; }
             public CompareShot(string name, string path)
             {
                 Name = name;
                 DisplayName = name;
                 Path = path;
+                IsEnabled = true;
             }
         }
 
@@ -30,7 +32,6 @@ namespace MonitorPresets
         {
             if (original == null) return;
             Button btn = sender as Button;
-            compareMenuWidth = btn != null && btn.ActualWidth > 0 ? btn.ActualWidth : 70;
             var menu = NewCompareMenu(btn);
             menu.Items.Add(BuildCompareGroup(Loc.T("Схемы"), SchemeShots()));
             menu.Items.Add(BuildCompareGroup(Loc.T("Значки"), IconShots()));
@@ -43,22 +44,20 @@ namespace MonitorPresets
             return new ContextMenu
             {
                 PlacementTarget = target,
-                Placement = System.Windows.Controls.Primitives.PlacementMode.Bottom,
-                Width = compareMenuWidth
+                Placement = System.Windows.Controls.Primitives.PlacementMode.Bottom
             };
         }
 
         // Вложенное подменю открывается при наведении на пункт «Пресеты» / «Значки» / «Окна».
         MenuItem BuildCompareGroup(string header, List<CompareShot> shots)
         {
-            var group = new MenuItem { Header = header, Width = compareMenuWidth };
+            var group = new MenuItem { Header = header };
             if (shots.Count == 0)
             {
                 group.Items.Add(new MenuItem
                 {
                     Header = Loc.T("Нет сохранённых снимков"),
-                    IsEnabled = false,
-                    Width = compareMenuWidth
+                    IsEnabled = false
                 });
                 return group;
             }
@@ -66,7 +65,8 @@ namespace MonitorPresets
             {
                 s.Category = header;
                 string label = string.IsNullOrEmpty(s.DisplayName) ? s.Name : s.DisplayName;
-                var item = new MenuItem { Header = label, Tag = s, Width = compareMenuWidth };
+                var item = new MenuItem { Header = label, Tag = s };
+                item.IsEnabled = s.IsEnabled;
                 item.Click += CompareShot_Click;
                 group.Items.Add(item);
             }
@@ -82,11 +82,11 @@ namespace MonitorPresets
                 foreach (Scheme p in SchemeStore.LoadAll())
                 {
                     string path = DesktopCapture.PathOf(p.name);
-                    if (File.Exists(path))
-                        res.Add(new CompareShot(p.name, path)
-                        {
-                            DisplayName = NameMarks.SchemeName(p.name)
-                        });
+                    res.Add(new CompareShot(p.name, path)
+                    {
+                        DisplayName = NameMarks.SchemeName(p.name),
+                        IsEnabled = File.Exists(path)
+                    });
                 }
             }
             catch (Exception ex) { Log.Write("compare preset list: " + ex); }
@@ -102,11 +102,11 @@ namespace MonitorPresets
                 foreach (string name in IconLayoutStore.List())
                 {
                     string path = IconLayoutStore.ShotPathOf(name);
-                    if (File.Exists(path))
-                        res.Add(new CompareShot(name, path)
-                        {
-                            DisplayName = NameMarks.IconName(name)
-                        });
+                    res.Add(new CompareShot(name, path)
+                    {
+                        DisplayName = NameMarks.IconName(name),
+                        IsEnabled = File.Exists(path)
+                    });
                 }
             }
             catch (Exception ex) { Log.Write("compare icon list: " + ex); }
@@ -122,11 +122,11 @@ namespace MonitorPresets
                 foreach (string name in WindowLayoutStore.List())
                 {
                     string path = WindowLayoutStore.ShotPathOf(name);
-                    if (File.Exists(path))
-                        res.Add(new CompareShot(name, path)
-                        {
-                            DisplayName = NameMarks.WindowName(name)
-                        });
+                    res.Add(new CompareShot(name, path)
+                    {
+                        DisplayName = NameMarks.WindowName(name),
+                        IsEnabled = File.Exists(path)
+                    });
                 }
             }
             catch (Exception ex) { Log.Write("compare window list: " + ex); }

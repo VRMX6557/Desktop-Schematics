@@ -29,7 +29,6 @@ namespace MonitorPresets
         Point dragStart;
         Point dragPan;
         bool dragging;
-        double compareMenuWidth;
         TextBlock captionText, dateText;
         string originalName, originalCategory, originalDisplayName;
 
