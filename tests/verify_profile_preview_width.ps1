@@ -1,0 +1,25 @@
+. "$PSScriptRoot\Verify-Lib.ps1"
+
+# Width-based profile preview: source-level harness (ASCII-only .ps1).
+$helper = Src 'PreviewHelper.cs'
+$xaml = Src 'MainWindow.xaml'
+
+function MethodBody([string]$src, [string]$sig) {
+  $m = [regex]::Match($src, '\b' + $sig + '\([^)]*\)\s*\{([\s\S]*?)\n        \}')
+  if ($m.Success) { return $m.Groups[1].Value }
+  return ''
+}
+
+$render = MethodBody $helper 'RenderMonitors'
+
+Check ($render.Contains('double scale = (cw - 30) / Math.Max(1, maxX - minX)') -and
+       -not $render.Contains('Math.Min((cw - 30)')) 'preview.widthScale'
+Check ($render.Contains('canvas.Height = Math.Max(ch, (maxY - minY) * scale + 30)')) 'preview.canvasHeight'
+
+$sv = '<ScrollViewer x:Name="ProfilePreviewScroll" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">'
+Check ($xaml.Contains($sv) -and
+       $xaml.IndexOf('ProfilePreviewScroll') -lt $xaml.IndexOf('x:Name="ProfilePreviewCanvas"') -and
+       [regex]::IsMatch($xaml, '(?s)x:Name="ProfilePreviewCanvas"[^>]*Cursor="Hand"[^>]*MouseLeftButtonUp="ProfilePreview_Click"') -and
+       [regex]::IsMatch($xaml, '(?s)x:Name="ProfilePreviewImage"[^>]*IsHitTestVisible="False"')) 'preview.scrollHost'
+
+Finalize
