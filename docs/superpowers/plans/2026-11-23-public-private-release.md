@@ -12,7 +12,7 @@
 
 ## Global Constraints
 
-- Версия берётся из `build\version.txt`: `VERSION=0.0.14`, `SUFFIX=b`; тег публикации `v0.0.14b`.
+- Версия берётся из `build\version.txt`: `VERSION=0.0.14.1`, `SUFFIX=b`; тег публикации `v0.0.14.1b`.
 - `.ps1` — только ASCII, без `Format-Table`; русские строки — через `U()`.
 - tools-gate блокирует `Remove-Item -Recurse` и `git log --format=...`; удаление — через `[System.IO.Directory]::Delete(path, $true)` / `[System.IO.File]::Delete(path)`.
 - Системный `python` битый; для скриптов — `uv run python`.
@@ -26,7 +26,7 @@
 - Пользовательские данные в снимке: `userdata\`, `app.*.json`, `events\`, `hotkeys\`, `monitors.cfg`, `DesktopOK.ini`, `query` — тест на отсутствие в `verify_public_publish.ps1`.
 - Локальные绝对路径 `C:\Users\VRMX`, `%TEMP%\opencode`, `graphify-out\.graphify_*` в публичных текстах — сканирование всех текстовых файлов снимка в `verify_public_publish.ps1`.
 - Бинарники третьих лиц и тяжёлые файлы (`*.exe`, `refs\*.dll`, `installer\Output\`, `docs\superpowers\screenshots\`) — тест на отсутствие в `verify_public_publish.ps1`.
-- Рассинхрон тега с `build\version.txt` — проверка `TAG=v0.0.14b` в `verify_public_publish.ps1`.
+- Рассинхрон тега с `build\version.txt` — проверка `TAG=v0.0.14.1b` в `verify_public_publish.ps1`.
 - Случайный push без `-Push` — статическая проверка, что `git push` находится внутри ветки `if ($Push)`, и проверка `PUSH=SKIPPED` в выводе.
 
 ---
@@ -69,7 +69,7 @@ Expected: `FAIL>0`, проверки `docs.*` провалены.
 
 `build\public.gitignore.template` — ASCII-шаблон для копирования в `.gitignore` публичного снимка: `bin/`, `obj/`, `/userdata/`, `/schemes/`, `/events/`, `/hotkeys/`, `/app.*.json`, `/presets.settings.json`, `/icon2.png`, `/*.zip`, `/*.mppack`, `/*.log`, `/backup_*/`, `/installer/Output/*.exe`, `refs/`, `graphify-out/`.
 
-`docs\superpowers\PUBLISHING.md` — пошаговая инструкция на русском: создать публичный репозиторий (`gh repo create <owner>/desktop-schematics --public` или через веб), `git remote add public https://github.com/<owner>/desktop-schematics.git`, запуск `powershell.exe -NoProfile -ExecutionPolicy Bypass -File 'build\publish_public.ps1' -Staging '<папка>'` для проверки снимка, затем тот же вызов с `-Push`, затем `gh release create v0.0.14b installer\Output\DS_0.0.14b_setup.exe --title "Desktop Schematics v0.0.14b"`. Описание репозитория (About): «Утилита для схем мониторов, значков, раскладок окон и профилей (WPF, .NET Framework 4.8)»; темы: `wpf`, `csharp`, `windows`, `desktop`, `multimonitor`. Предупреждение: опубликованный тег не перезаписывать.
+`docs\superpowers\PUBLISHING.md` — пошаговая инструкция на русском: создать публичный репозиторий (`gh repo create <owner>/desktop-schematics --public` или через веб), `git remote add public https://github.com/<owner>/desktop-schematics.git`, запуск `powershell.exe -NoProfile -ExecutionPolicy Bypass -File 'build\publish_public.ps1' -Staging '<папка>'` для проверки снимка, затем тот же вызов с `-Push`, затем `gh release create v0.0.14.1b installer\Output\DS_0.0.14.1b_setup.exe --title "Desktop Schematics v0.0.14.1b"`. Описание репозитория (About): «Утилита для схем мониторов, значков, раскладок окон и профилей (WPF, .NET Framework 4.8)»; темы: `wpf`, `csharp`, `windows`, `desktop`, `multimonitor`. Предупреждение: опубликованный тег не перезаписывать.
 
 В `.gitignore` приватного репозитория добавить строку `/installer/Output/*.exe` с комментарием, что новые сборки не коммитятся (уже отслеживаемые старые файлы остаются).
 
@@ -100,7 +100,7 @@ git commit -m "docs: prepare public release description, license and publishing 
 - [ ] **Step 1: Написать падающий харнес `tests\verify_public_publish.ps1`** (ASCII):
   - создать уникальную папку `$env:TEMP\ds-public-harness-<GUID>`;
   - вызвать `build\publish_public.ps1` с `-Staging <папка>` **без** `-Push`, перехватить вывод;
-  - вывод содержит `TAG=v0.0.14b`, `PUSH=SKIPPED`, `STAGING=`;
+  - вывод содержит `TAG=v0.0.14.1b`, `PUSH=SKIPPED`, `STAGING=`;
   - присутствуют: `README.md`, `LICENSE`, `.gitignore`, `CHANGELOG.md`, `Desktop Schematics\MainWindow.xaml.cs`, `Desktop Schematics\Themes\Dark.xaml`, `build\build_task12.ps1`, `build\publish_public.ps1`, `installer\DesktopSchematics.iss`, `installer\templates\monitors.template.cfg`, `tests\run_verify_all.ps1`, `.github\workflows\verify.yml`;
   - отсутствуют: `AGENTS.md`, `docs\superpowers\HANDOFF.md`, `docs`, `graphify-out`, `graphify-local`, `userdata`, `schemes`, `events`, `hotkeys`, `app.settings.json`, `app.events.json`, `app.profiles.json`, `app.voice.json`, `presets.settings.json`, `icon2.png`, `Desktop Schematics.exe`, `MultiMonitorTool.exe`, `DesktopOK.exe`, `Desktop Schematics\refs`, `installer\Output`, `tests\presets_before_icon.txt`;
   - ни в одном текстовом файле снимка (`*.ps1`, `*.md`, `*.cs`, `*.xaml`, `*.json`, `*.yml`, `*.txt`, `.gitignore`, `LICENSE`) нет `C:\Users\`, `VRMX`, `%TEMP%\opencode`, `sdd-new-triggers`, `.graphify_python`;
@@ -126,7 +126,7 @@ param(
 ```
 
 Логика (ASCII, `$ErrorActionPreference='Stop'`):
-1. `$repo = Split-Path -Parent $PSScriptRoot`; прочитать `build\version.txt`, собрать `$tag = 'v' + VERSION + SUFFIX` (`v0.0.14b`).
+1. `$repo = Split-Path -Parent $PSScriptRoot`; прочитать `build\version.txt`, собрать `$tag = 'v' + VERSION + SUFFIX` (`v0.0.14.1b`).
 2. Если `$Staging` существует — `[System.IO.Directory]::Delete($Staging, $true)`; создать заново.
 3. Скопировать по точному списку (только это): корневые `README.md`, `LICENSE`, `CHANGELOG.md`; `build\build_installer.ps1`, `build\build_task12.ps1`, `build\set_version.ps1`, `build\version.txt`, `build\publish_public.ps1`; отдельно `build\public.gitignore.template` → `<Staging>\.gitignore`; `Desktop Schematics\*.cs`, `Desktop Schematics\*.xaml`, `Desktop Schematics\*.csproj`, `Desktop Schematics\Themes\*.xaml`, `Desktop Schematics\appicon.ico`, `Desktop Schematics\appicon.png`; `installer\DesktopSchematics.iss`, `installer\templates\*`; `tests\*.ps1`, `tests\UnitTests\*`; `.github\workflows\verify.yml`.
 4. Просканировать все скопированные текстовые файлы на `C:\Users\`, `VRMX`, `%TEMP%\opencode`, `sdd-new-triggers`, `.graphify_python`; при совпадении — `throw` и выход с кодом 1.

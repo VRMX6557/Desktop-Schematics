@@ -8,11 +8,14 @@
 - HEAD на момент начала работ: `c56f65f` («Поле кодовой фразы растянуто до края поля команды; релиз 0.0.9.4b»).
   Фактический HEAD смотрите через `git log -1 --oneline`.
 - Дерево Git: изменения подготовлены к коммиту; после коммита должно быть чистое.
-- Версия приложения: **0.0.14b**, `DATE=23.11.2026`, `AssemblyVersion`/`AssemblyFileVersion` = `0.0.14`.
-- Установщик: `installer\Output\DS_0.0.14b_setup.exe`, SHA256
-  `CDD7513E25B2C67613B778519065CC9F8866E347A3DDBB62D842B2F8B435872F`.
-- Приложение задеплоено и запущено: `hash match: True 3C682DD2CCF173E4AEEEFD94FB7CFCD16AA6EB1F8D4B9AD5DC270E005574B872`,
-  заголовок «Desktop Schematics v0.0.14b».
+- Версия приложения: **0.0.14.1b**, `DATE=24.11.2026`, `AssemblyVersion`/`AssemblyFileVersion` = `0.0.14.1`.
+- Исправлено съезжание монитора с курсора при перетаскивании после зума/панорамы
+  (`SchemeBorder_MouseMove()` учитывает `schemePanX/Y` и `SchemeZoomPadding`);
+  харнес `tests\verify_scheme_drag_pan.ps1`. GUI не проверялся.
+- Установщик: `installer\Output\DS_0.0.14.1b_setup.exe`, SHA256
+  `6743EF3C27570C4958474FA9691BAA3CB3C6730E1285A27A0CAA2FEEB9C5FAEC`.
+- Приложение задеплоено и запущено: `hash match: True 8B8D78185825CBC7AF22301E2EA561E8651B6100C2F0D8FC1908B6748D3E6F6E`,
+  заголовок «Desktop Schematics v0.0.14.1b».
 - Пользовательские данные хранятся в `userdata\` (19 файлов): `schemes\`,
   `screenshots\`, `icons_data\`, `windows_data\`. Старые `presets\`, `windows\` и
   корневой `app.windows.json` больше не поддерживаются; архивы бэкапа v1 не
@@ -47,7 +50,7 @@
   `graphify-out\GRAPH_REPORT.md`; свежесть проверяется по
   `graphify-out\graph_source_hash.txt` (SHA-256 входного корпуса).
 - Последний полный прогон: `tests\run_verify_all.ps1` → `HARNESS_FAIL=0`, `FILES=19`,
-  `PRESETS_IDENTICAL=True`, `SETUP_NAME=DS_0.0.14b_setup.exe`, `SCHEME_FIELD_FAIL=0`,
+  `PRESETS_IDENTICAL=True`, `SETUP_NAME=DS_0.0.14.1b_setup.exe`, `SCHEME_FIELD_FAIL=0`,
   `STATUS_RESET_FAIL=0`, все `*_FAIL=0`.
 - Добавлены C# smoke-тесты `tests\UnitTests\PresetLogic.Tests.csproj` и CI
   `.github\workflows\verify.yml`; лог изменений — `CHANGELOG.md`.

@@ -1040,8 +1040,8 @@ namespace MonitorPresets
             int ny = dragStartY + (int)Math.Round((p.Y - dragStart.Y) / scale);
             // Во время драга позиция свободная: перекрытия и отрыв допустимы.
             // Запрет зазоров и наложений применяется только при отпускании.
-            double left = (nx - dragMinX) * scale + 20;
-            double top = (ny - dragMinY) * scale + 20;
+            double left = (nx - dragMinX) * scale + SchemeZoomPadding + schemePanX;
+            double top = (ny - dragMinY) * scale + SchemeZoomPadding + schemePanY;
             Canvas.SetLeft(dragBorder, left);
             Canvas.SetTop(dragBorder, top);
             dragEm.X = nx;
