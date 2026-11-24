@@ -8,7 +8,7 @@
 - HEAD на момент начала работ: `c56f65f` («Поле кодовой фразы растянуто до края поля команды; релиз 0.0.9.4b»).
   Фактический HEAD смотрите через `git log -1 --oneline`.
 - Дерево Git: изменения подготовлены к коммиту; после коммита должно быть чистое.
-- Версия приложения: **0.0.14.2b**, `DATE=24.11.2026`, `AssemblyVersion`/`AssemblyFileVersion` = `0.0.14.2`.
+- Версия приложения: **0.0.14.3b**, `DATE=24.11.2026`, `AssemblyVersion`/`AssemblyFileVersion` = `0.0.14.3`.
 - Вкладка «Схемы»: поворот монитора отображается эффективными размерами, серый
   уголок-вершина указывает на верхний край; выбор в редакторе сразу перерисовывает
   схему. Применение 90°/270° исправлено: в `/SetMonitors` передаются переставленные
@@ -16,10 +16,15 @@
   применением 90°/270° прошла, мониторы возвращены в 180°; «Применить» нажимал
   пользователь. Харнесы `tests\verify_scheme_orientation.ps1` и
   `tests\verify_monitor_orientation_apply.ps1`.
-- Установщик: `installer\Output\DS_0.0.14.2b_setup.exe`, SHA256
-  `AF52D4D9F27014DA9BF694A5610C0D9C87896FB3B96739A3DEF53742AA600EBE`.
-- Приложение задеплоено и запущено: `hash match: True 2F009E1D3B5A04A9B3652F9DA0017FD4418384D21760A8C176E5062BFC764D54`,
-  заголовок «Desktop Schematics v0.0.14.2b».
+- Установщик: `installer\Output\DS_0.0.14.3b_setup.exe`, SHA256
+  `AF07974AF8304503075F2219D5DD24961878912AA7504448FC691FF9FC82405D`.
+- Приложение задеплоено и запущено: `hash match: True 8ADC8B67BB9A6D9F87176A6BC76A091D1B06FFB10456AF85AA6C336C13530881`,
+  заголовок «Desktop Schematics v0.0.14.3b».
+- Вкладка «Профили»: верхние чекбоксы предпросмотра вынесены в отдельную строку
+  над полем; нижние Apply-флаги влияют только на «Применить»; клик по снимку
+  в предпросмотре открывает ShotViewer. Вкладка «Значки»: предпросмотр снимка
+  обновляется при создании и выборе раскладки (кэш сбрасывается). Харнес
+  `tests\verify_profile_preview.ps1`.
 - Пользовательские данные хранятся в `userdata\` (19 файлов): `schemes\`,
   `screenshots\`, `icons_data\`, `windows_data\`. Старые `presets\`, `windows\` и
   корневой `app.windows.json` больше не поддерживаются; архивы бэкапа v1 не
@@ -54,7 +59,7 @@
   `graphify-out\GRAPH_REPORT.md`; свежесть проверяется по
   `graphify-out\graph_source_hash.txt` (SHA-256 входного корпуса).
 - Последний полный прогон: `tests\run_verify_all.ps1` → `HARNESS_FAIL=0`, `FILES=19`,
-  `PRESETS_IDENTICAL=True`, `SETUP_NAME=DS_0.0.14.2b_setup.exe`, `SCHEME_FIELD_FAIL=0`,
+  `PRESETS_IDENTICAL=True`, `SETUP_NAME=DS_0.0.14.3b_setup.exe`, `SCHEME_FIELD_FAIL=0`,
   `STATUS_RESET_FAIL=0`, все `*_FAIL=0`.
 - Добавлены C# smoke-тесты `tests\UnitTests\PresetLogic.Tests.csproj` и CI
   `.github\workflows\verify.yml`; лог изменений — `CHANGELOG.md`.
