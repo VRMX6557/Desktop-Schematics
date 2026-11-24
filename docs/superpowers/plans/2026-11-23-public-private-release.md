@@ -12,7 +12,7 @@
 
 ## Global Constraints
 
-- Версия берётся из `build\version.txt`: `VERSION=0.0.14.2`, `SUFFIX=b`; тег публикации `v0.0.14.2b`.
+- Версия и тег берутся из `build\version.txt` в момент запуска: `TAG=v<VERSION><SUFFIX>`. Конкретные числа в документе не фиксируются, чтобы тег не расходился с версией после правок.
 - `.ps1` — только ASCII, без `Format-Table`; русские строки — через `U()`.
 - tools-gate блокирует `Remove-Item -Recurse` и `git log --format=...`; удаление — через `[System.IO.Directory]::Delete(path, $true)` / `[System.IO.File]::Delete(path)`.
 - Системный `python` битый; для скриптов — `uv run python`.
@@ -24,9 +24,9 @@
 ## Review Focus
 
 - Пользовательские данные в снимке: `userdata\`, `app.*.json`, `events\`, `hotkeys\`, `monitors.cfg`, `DesktopOK.ini`, `query` — тест на отсутствие в `verify_public_publish.ps1`.
-- Локальные绝对路径 `C:\Users\VRMX`, `%TEMP%\opencode`, `graphify-out\.graphify_*` в публичных текстах — сканирование всех текстовых файлов снимка в `verify_public_publish.ps1`.
+- Локальные абсолютные пути `C:\Users\`, `%TEMP%\opencode`, `sdd-new-triggers`, `graphify-out\.graphify_*` в публичных текстах — сканирование всех текстовых файлов снимка в `verify_public_publish.ps1`. Голое имя автора (`VRMX`) не запрещается: оно используется как атрибуция в `AboutDialog.xaml` и проверяется харнесом `verify_about_dialog.ps1`.
 - Бинарники третьих лиц и тяжёлые файлы (`*.exe`, `refs\*.dll`, `installer\Output\`, `docs\superpowers\screenshots\`) — тест на отсутствие в `verify_public_publish.ps1`.
-- Рассинхрон тега с `build\version.txt` — проверка `TAG=v0.0.14.2b` в `verify_public_publish.ps1`.
+- Рассинхрон тега с `build\version.txt` — харнес сам читает версию и ожидает `TAG=v<VERSION><SUFFIX>`.
 - Случайный push без `-Push` — статическая проверка, что `git push` находится внутри ветки `if ($Push)`, и проверка `PUSH=SKIPPED` в выводе.
 
 ---
@@ -46,7 +46,7 @@
 - Consumes: `README_DesktopSchematics.txt` (источник фактических сведений о возможностях и сборке), `build\version.txt`.
 - Produces: файлы, которые `build\publish_public.ps1` (Task 2) копирует в снимок: `README.md`, `LICENSE`, `.gitattributes`, `build\public.gitignore.template`. `docs\superpowers\PUBLISHING.md` остаётся только в приватном репозитории.
 
-- [ ] **Step 1: Написать падающий харнес `tests\verify_public_docs.ps1`** (ASCII, `Check`, `RESULT=`, `FAIL=`, `Finalize` из `Verify-Lib.ps1`):
+- [x] **Step 1: Написать падающий харнес `tests\verify_public_docs.ps1`** (ASCII, `Check`, `RESULT=`, `FAIL=`, `Finalize` из `Verify-Lib.ps1`):
   - `README.md` существует и содержит подряд заголовки `## Возможности`, `## Установка`, `## Сборка`, `## Лицензия`;
   - `LICENSE` содержит `MIT License` и `Copyright (c) 2026 Desktop Schematics contributors`;
   - `.gitattributes` содержит `* text=auto` и `*.ps1 text eol=crlf`;
@@ -54,12 +54,12 @@
   - `docs\superpowers\PUBLISHING.md` содержит `gh repo create`, `git remote add public`, `publish_public.ps1 -Push`, `gh release create`;
   - ни один из созданных `.md`-файлов не содержит `VRMX` или `C:\Users\`.
 
-- [ ] **Step 2: Запустить харнес и убедиться, что он падает**
+- [x] **Step 2: Запустить харнес и убедиться, что он падает**
 
 Run: `powershell.exe -NoProfile -ExecutionPolicy Bypass -File 'tests\verify_public_docs.ps1'`
 Expected: `FAIL>0`, проверки `docs.*` провалены.
 
-- [ ] **Step 3: Создать документы**
+- [x] **Step 3: Создать документы**
 
 `README.md` — страница проекта на русском: короткое описание (схемы мониторов, значки, раскладки окон, профили, сценарии; WPF / C# 5 / .NET Framework 4.8), раздел «Возможности» по шести вкладкам из `README_DesktopSchematics.txt`, «Установка» (распаковать, рядом `MultiMonitorTool.exe` и `DesktopOK.exe`, либо установщик из Releases), «Сборка» (`MSBuild.exe` проекта `Desktop Schematics\MonitorPresets.csproj`; нужен установленный .NET Framework 4.8 Targeting Pack — справочные сборки `refs\*.dll` в публичный репозиторий не входят по лицензионным причинам), «Проверки» (`tests\run_verify_all.ps1`), «Лицензия» (MIT), ссылка на Releases. Без скриншотов и без абсолютных путей.
 
@@ -69,16 +69,16 @@ Expected: `FAIL>0`, проверки `docs.*` провалены.
 
 `build\public.gitignore.template` — ASCII-шаблон для копирования в `.gitignore` публичного снимка: `bin/`, `obj/`, `/userdata/`, `/schemes/`, `/events/`, `/hotkeys/`, `/app.*.json`, `/presets.settings.json`, `/icon2.png`, `/*.zip`, `/*.mppack`, `/*.log`, `/backup_*/`, `/installer/Output/*.exe`, `refs/`, `graphify-out/`.
 
-`docs\superpowers\PUBLISHING.md` — пошаговая инструкция на русском: создать публичный репозиторий (`gh repo create <owner>/desktop-schematics --public` или через веб), `git remote add public https://github.com/<owner>/desktop-schematics.git`, запуск `powershell.exe -NoProfile -ExecutionPolicy Bypass -File 'build\publish_public.ps1' -Staging '<папка>'` для проверки снимка, затем тот же вызов с `-Push`, затем `gh release create v0.0.14.2b installer\Output\DS_0.0.14.2b_setup.exe --title "Desktop Schematics v0.0.14.2b"`. Описание репозитория (About): «Утилита для схем мониторов, значков, раскладок окон и профилей (WPF, .NET Framework 4.8)»; темы: `wpf`, `csharp`, `windows`, `desktop`, `multimonitor`. Предупреждение: опубликованный тег не перезаписывать.
+`docs\superpowers\PUBLISHING.md` — пошаговая инструкция на русском: создать публичный репозиторий (`gh repo create <owner>/desktop-schematics --public` или через веб), `git remote add public https://github.com/<owner>/desktop-schematics.git`, запуск `powershell.exe -NoProfile -ExecutionPolicy Bypass -File 'build\publish_public.ps1' -Staging '<папка>'` для проверки снимка, затем тот же вызов с `-Push`, затем `gh release create v<VERSION><SUFFIX> installer\Output\DS_<VERSION><SUFFIX>_setup.exe --title "Desktop Schematics v<VERSION><SUFFIX>"` (версию подставляет `build\version.txt`). Описание репозитория (About): «Утилита для схем мониторов, значков, раскладок окон и профилей (WPF, .NET Framework 4.8)»; темы: `wpf`, `csharp`, `windows`, `desktop`, `multimonitor`. Предупреждение: опубликованный тег не перезаписывать.
 
 В `.gitignore` приватного репозитория добавить строку `/installer/Output/*.exe` с комментарием, что новые сборки не коммитятся (уже отслеживаемые старые файлы остаются).
 
-- [ ] **Step 4: Запустить харнес и убедиться, что он проходит**
+- [x] **Step 4: Запустить харнес и убедиться, что он проходит**
 
 Run: `powershell.exe -NoProfile -ExecutionPolicy Bypass -File 'tests\verify_public_docs.ps1'`
 Expected: `RESULT=PASS`, `FAIL=0`.
 
-- [ ] **Step 5: Коммит**
+- [x] **Step 5: Коммит**
 
 ```bash
 git add README.md LICENSE .gitattributes .gitignore build/public.gitignore.template docs/superpowers/PUBLISHING.md docs/superpowers/specs/2026-11-23-public-private-release-design.md tests/verify_public_docs.ps1
@@ -97,22 +97,22 @@ git commit -m "docs: prepare public release description, license and publishing 
 - Consumes: `build\version.txt` (`VERSION`, `SUFFIX`), `build\public.gitignore.template` из Task 1, `README.md`, `LICENSE`, `CHANGELOG.md` из Task 1 (существует в репозитории).
 - Produces: `build\publish_public.ps1` с параметрами `-Remote`, `-Branch`, `-Staging`, `-PublicUrl`, `-Push`; вывод `STAGING=`, `TAG=`, `FILES=`, `PUSH=SKIPPED|PUSHED`; тег `v<VERSION><SUFFIX>` в подготовленном репозитории.
 
-- [ ] **Step 1: Написать падающий харнес `tests\verify_public_publish.ps1`** (ASCII):
+- [x] **Step 1: Написать падающий харнес `tests\verify_public_publish.ps1`** (ASCII):
   - создать уникальную папку `$env:TEMP\ds-public-harness-<GUID>`;
   - вызвать `build\publish_public.ps1` с `-Staging <папка>` **без** `-Push`, перехватить вывод;
-  - вывод содержит `TAG=v0.0.14.2b`, `PUSH=SKIPPED`, `STAGING=`;
+  - харнес читает `build\version.txt` и ожидает в выводе `TAG=v<VERSION><SUFFIX>`, а также `PUSH=SKIPPED`, `STAGING=`;
   - присутствуют: `README.md`, `LICENSE`, `.gitignore`, `CHANGELOG.md`, `Desktop Schematics\MainWindow.xaml.cs`, `Desktop Schematics\Themes\Dark.xaml`, `build\build_task12.ps1`, `build\publish_public.ps1`, `installer\DesktopSchematics.iss`, `installer\templates\monitors.template.cfg`, `tests\run_verify_all.ps1`, `.github\workflows\verify.yml`;
   - отсутствуют: `AGENTS.md`, `docs\superpowers\HANDOFF.md`, `docs`, `graphify-out`, `graphify-local`, `userdata`, `schemes`, `events`, `hotkeys`, `app.settings.json`, `app.events.json`, `app.profiles.json`, `app.voice.json`, `presets.settings.json`, `icon2.png`, `Desktop Schematics.exe`, `MultiMonitorTool.exe`, `DesktopOK.exe`, `Desktop Schematics\refs`, `installer\Output`, `tests\presets_before_icon.txt`;
-  - ни в одном текстовом файле снимка (`*.ps1`, `*.md`, `*.cs`, `*.xaml`, `*.json`, `*.yml`, `*.txt`, `.gitignore`, `LICENSE`) нет `C:\Users\`, `VRMX`, `%TEMP%\opencode`, `sdd-new-triggers`, `.graphify_python`;
+  - ни в одном текстовом файле снимка (`*.ps1`, `*.md`, `*.cs`, `*.xaml`, `*.json`, `*.yml`, `*.txt`, `.gitignore`, `LICENSE`) нет `C:\Users\`, `%TEMP%\opencode`, `sdd-new-triggers`, `.graphify_python`. Паттерны собираются из частей, чтобы сканер не находил их в собственном коде;
   - в исходнике `publish_public.ps1` все вхождения `git push` находятся после строки `if ($Push)`;
   - удалить папку через `[System.IO.Directory]::Delete($p, $true)`, вывести `RESULT=`/`FAIL=`, вызвать `Finalize`.
 
-- [ ] **Step 2: Запустить харнес и убедиться, что он падает**
+- [x] **Step 2: Запустить харнес и убедиться, что он падает**
 
 Run: `powershell.exe -NoProfile -ExecutionPolicy Bypass -File 'tests\verify_public_publish.ps1'`
 Expected: `FAIL>0`, скрипт `build\publish_public.ps1` не найден.
 
-- [ ] **Step 3: Реализовать `build\publish_public.ps1`**
+- [x] **Step 3: Реализовать `build\publish_public.ps1`**
 
 Сигнатура:
 ```powershell
@@ -126,27 +126,27 @@ param(
 ```
 
 Логика (ASCII, `$ErrorActionPreference='Stop'`):
-1. `$repo = Split-Path -Parent $PSScriptRoot`; прочитать `build\version.txt`, собрать `$tag = 'v' + VERSION + SUFFIX` (`v0.0.14.2b`).
+1. `$repo = Split-Path -Parent $PSScriptRoot`; прочитать `build\version.txt`, собрать `$tag = 'v' + VERSION + SUFFIX` из актуальных значений файла (без хардкода версии).
 2. Если `$Staging` существует — `[System.IO.Directory]::Delete($Staging, $true)`; создать заново.
-3. Скопировать по точному списку (только это): корневые `README.md`, `LICENSE`, `CHANGELOG.md`; `build\build_installer.ps1`, `build\build_task12.ps1`, `build\set_version.ps1`, `build\version.txt`, `build\publish_public.ps1`; отдельно `build\public.gitignore.template` → `<Staging>\.gitignore`; `Desktop Schematics\*.cs`, `Desktop Schematics\*.xaml`, `Desktop Schematics\*.csproj`, `Desktop Schematics\Themes\*.xaml`, `Desktop Schematics\appicon.ico`, `Desktop Schematics\appicon.png`; `installer\DesktopSchematics.iss`, `installer\templates\*`; `tests\*.ps1`, `tests\UnitTests\*`; `.github\workflows\verify.yml`.
-4. Просканировать все скопированные текстовые файлы на `C:\Users\`, `VRMX`, `%TEMP%\opencode`, `sdd-new-triggers`, `.graphify_python`; при совпадении — `throw` и выход с кодом 1.
+3. Скопировать по точному списку (только это): корневые `README.md`, `LICENSE`, `CHANGELOG.md`; `build\build_installer.ps1`, `build\build_task12.ps1`, `build\set_version.ps1`, `build\version.txt`, `build\publish_public.ps1`; отдельно `build\public.gitignore.template` → `<Staging>\.gitignore`; `Desktop Schematics\*.cs`, `Desktop Schematics\*.xaml`, `Desktop Schematics\*.csproj`, `Desktop Schematics\Themes\*.xaml`, `Desktop Schematics\appicon.ico`, `Desktop Schematics\appicon.png`; `installer\DesktopSchematics.iss`, `installer\templates\*`; `tests\*.ps1`, только `tests\UnitTests\presetlogic.tests.csproj` и `tests\UnitTests\Program.cs` (каталоги `bin\` и `obj\` с exe/dll/pdb в снимок не входят); `.github\workflows\verify.yml`.
+4. Просканировать все скопированные текстовые файлы на `C:\Users\`, `%TEMP%\opencode`, `sdd-new-triggers`, `.graphify_python` (паттерн собирается из частей, чтобы сканер не находил его в собственном исходнике); при совпадении — `throw` и выход с кодом 1.
 5. В `$Staging`: `git init`, `git checkout -b $Branch`, `git add -A`, `git -c user.name='Desktop Schematics' -c user.email='release@example.invalid' commit -m "Public release $tag"`, `git tag $tag`.
 6. Если `-Push`: проверить remote `$Remote`, при отсутствии и заданном `$PublicUrl` выполнить `git remote add`; `git push -u $Remote $Branch` и `git push $Remote $tag`; вывести `PUSH=PUSHED`. Иначе вывести `PUSH=SKIPPED`.
 7. Вывести `STAGING=`, `TAG=`, `FILES=` (число файлов без `.git`), `exit 0`.
 
-- [ ] **Step 4: Запустить харнес и убедиться, что он проходит**
+- [x] **Step 4: Запустить харнес и убедиться, что он проходит**
 
 Run: `powershell.exe -NoProfile -ExecutionPolicy Bypass -File 'tests\verify_public_publish.ps1'`
 Expected: `RESULT=PASS`, `FAIL=0`.
 
-- [ ] **Step 5: Подключить харнес к агрегатору и выполнить полную проверку**
+- [x] **Step 5: Подключить харнес к агрегатору и выполнить полную проверку**
 
 Modify `tests\run_verify_all.ps1`: добавить `'verify_public_publish.ps1',` перед `'verify_cleanup.ps1'`.
 
 Run: `powershell.exe -NoProfile -ExecutionPolicy Bypass -File 'tests\run_verify_all.ps1'`
 Expected: `HARNESS_FAIL=0`, все `*_FAIL=0`, `FILES` и `PRESETS_IDENTICAL=True` без изменений.
 
-- [ ] **Step 6: Обновить `docs\superpowers\HANDOFF.md` и закоммитить**
+- [x] **Step 6: Обновить `docs\superpowers\HANDOFF.md` и закоммитить**
 
 Добавить короткий раздел: приватная разработка, публикация через `build\publish_public.ps1`, тег из `build\version.txt`, установщик как Release, инструкция `docs\superpowers\PUBLISHING.md`, `gh` отсутствует.
 

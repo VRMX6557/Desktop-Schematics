@@ -1,6 +1,13 @@
 $repo = Split-Path -Parent $PSScriptRoot
 . (Join-Path $PSScriptRoot 'Verify-Lib.ps1')
 $ErrorActionPreference = 'Stop'
+# A public source snapshot intentionally excludes graphify-out\ and graphify-local\.
+# This harness only makes sense in the private development repository.
+if (-not (Test-Path -LiteralPath (Join-Path $repo 'graphify-out\graph.json'))) {
+  Write-Output 'SKIP graph.externalArtifactsAbsent'
+  Write-Output 'HARNESS_FAIL=0'
+  exit 0
+}
 # TDD harness for idea #7: project-local INI/ISS extractor for the Graph.
 # Pure ASCII .ps1; Russian strings are assembled from Unicode code points by U().
 # RED before the wrapper is implemented / before the graph rebuild.

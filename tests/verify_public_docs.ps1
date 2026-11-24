@@ -6,6 +6,10 @@ function Check([bool]$ok, [string]$name) {
   if ($ok) { Write-Output ('PASS ' + $name) }
   else { Write-Output ('FAIL ' + $name); $script:fail++ }
 }
+# Assembled so this harness never matches its own pattern during a snapshot scan.
+$bs = [string][char]92
+$bb = $bs + $bs
+$badPattern = 'C:' + $bb + 'Users' + $bb + '|%TEMP%' + $bb + 'opencode|sdd-' + 'new-' + 'triggers|\.graphify' + '_python'
 
 $readme = Join-Path $repo 'README.md'
 $license = Join-Path $repo 'LICENSE'
@@ -55,7 +59,7 @@ if (Test-Path -LiteralPath $runbook) {
   foreach ($e in @('gh repo create', 'git remote add public', 'publish_public.ps1', 'gh release create', 'run_verify_all.ps1', 'build\version.txt', 'userdata\', 'git push')) {
     Check ($p.Contains($e)) ('docs.runbook.' + $e)
   }
-  Check (-not ($p -match 'C:\\Users\\|VRMX')) 'docs.runbook.noLocalPaths'
+  Check (-not ($p -match $badPattern)) 'docs.runbook.noLocalPaths'
 }
 
 Check ((ReadText $agents).Contains('PUBLISHING.md')) 'docs.agents.pointer'
@@ -64,7 +68,7 @@ Check ((ReadText $handoff).Contains('PUBLISHING.md')) 'docs.handoff.pointer'
 $publicTexts = @($readme, $license, $gattr, $gitTpl)
 foreach ($p in $publicTexts) {
   if (Test-Path -LiteralPath $p) {
-    Check (-not ((ReadText $p) -match 'C:\\Users\\|VRMX|%TEMP%\\opencode')) ('docs.noLocalPath.' + (Split-Path -Leaf $p))
+    Check (-not ((ReadText $p) -match $badPattern)) ('docs.noLocalPath.' + (Split-Path -Leaf $p))
   }
 }
 
