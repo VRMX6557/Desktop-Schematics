@@ -566,22 +566,33 @@ namespace MonitorPresets
             if (string.IsNullOrEmpty(phrase)) return;
             if (applying) { Log.Write("voice command ignored while applying: " + phrase); return; }
             List<EventBinding> rules = EventStore.Load().rules;
+            List<EventBinding> found = FindVoiceRules(rules, phrase);
+            foreach (EventBinding match in found)
+            {
+                EventBinding fired = match;
+                if (timer != null && timer.Dispatcher != null)
+                    timer.Dispatcher.BeginInvoke(new Action(delegate { Fire(fired); }));
+                else Fire(fired);
+            }
+            if (found.Count == 0) Log.Write("voice command has no matching rule: " + phrase);
+        }
+
+        // Ищет все активные голосовые правила с такой командой. Кодовая фраза
+        // командой не является — её обрабатывает VoiceTriggerService.
+        public static List<EventBinding> FindVoiceRules(IEnumerable<EventBinding> rules, string phrase)
+        {
+            List<EventBinding> result = new List<EventBinding>();
+            if (rules == null || string.IsNullOrEmpty(phrase)) return result;
+            string spoken = phrase.Trim();
+            if (spoken.Length == 0) return result;
             foreach (EventBinding b in rules)
             {
-                if (!EventStore.IsEnabled(b)) continue;
-                if (!(b.type == "voice")) continue;
+                if (b == null || !EventStore.IsEnabled(b) || b.type != "voice") continue;
                 string command = (b.param ?? "").Trim();
-                string wake = (b.wakeWord ?? "").Trim();
-                string spoken = phrase.Trim();
-                if (!string.Equals(command, spoken, StringComparison.OrdinalIgnoreCase) &&
-                    !string.Equals(wake, spoken, StringComparison.OrdinalIgnoreCase)) continue;
-                EventBinding found = b;
-                if (timer != null && timer.Dispatcher != null)
-                    timer.Dispatcher.BeginInvoke(new Action(delegate { Fire(found); }));
-                else Fire(found);
-                return;
+                if (command.Length == 0) continue;
+                if (string.Equals(command, spoken, StringComparison.OrdinalIgnoreCase)) result.Add(b);
             }
-            Log.Write("voice command has no matching rule: " + phrase);
+            return result;
         }
 
         static void Fire(EventBinding b)

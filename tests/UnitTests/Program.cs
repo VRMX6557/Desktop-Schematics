@@ -66,6 +66,17 @@ internal static class Program
         Check(!VoiceTriggerService.IsContinuousCommand(bindings, "cmd one"), "voiceContinuous.no");
         Check(!VoiceTriggerService.IsContinuousCommand(bindings, "wakeword"), "voiceContinuous.wakeIsNotCommand");
 
+        EventBinding b1 = Voice("wake", "wakeword", "go");
+        EventBinding b2 = Voice("continuous", "", "go");
+        EventBinding b3 = Voice("continuous", "", "other");
+        EventBinding offRule = Voice("continuous", "", "go"); offRule.enabled = false;
+        EventBinding foreign = new EventBinding(); foreign.type = "hotkey"; foreign.param = "go";
+        EventBinding[] rulesAll = new EventBinding[] { b1, b2, b3, offRule, foreign };
+        Check(EventManager.FindVoiceRules(rulesAll, " GO ").Count == 2, "voiceRules.allMatches");
+        Check(EventManager.FindVoiceRules(rulesAll, "wakeword").Count == 0, "voiceRules.wakeNotCommand");
+        Check(EventManager.FindVoiceRules(rulesAll, "missing").Count == 0, "voiceRules.noMatch");
+        Check(EventManager.FindVoiceRules(rulesAll, "").Count == 0, "voiceRules.emptyPhrase");
+
         Console.WriteLine("CSHARP_TESTS_FAIL=" + failures);
         return failures;
     }
