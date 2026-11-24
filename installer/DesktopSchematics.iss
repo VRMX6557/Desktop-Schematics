@@ -1,12 +1,12 @@
 ; Desktop Schematics - Inno Setup script
-; Defaults come from build\version.txt (VERSION=0.0.14.3, SUFFIX=b).
-; build_installer.ps1 overrides them: /dAppVersion=<FileVersion> /dSetupSuffix=0.0.14.3b.
+; Defaults come from build\version.txt (VERSION=0.0.14.4, SUFFIX=b).
+; build_installer.ps1 overrides them: /dAppVersion=<FileVersion> /dSetupSuffix=0.0.14.4b.
 ; The defaults let the script be compiled from the IDE without /d switches.
 #ifndef AppVersion
-  #define AppVersion 0.0.14.3
+  #define AppVersion 0.0.14.4
 #endif
 #ifndef SetupSuffix
-  #define SetupSuffix 0.0.14.3b
+  #define SetupSuffix 0.0.14.4b
 #endif
 
 [Setup]
@@ -33,15 +33,15 @@ Name: "russian"; MessagesFile: "compiler:Languages\Russian.isl"
 
 [CustomMessages]
 english.DesktopIcon=Create a desktop shortcut
-russian.DesktopIcon=Создать ярлык на рабочем столе
+russian.DesktopIcon=╨б╨╛╨╖╨┤╨░╤В╤М ╤П╤А╨╗╤Л╨║ ╨╜╨░ ╤А╨░╨▒╨╛╤З╨╡╨╝ ╤Б╤В╨╛╨╗╨╡
 english.ProgramFilesError=Installation into Program Files is not allowed: the application writes user data next to the executable. Choose another folder.
-russian.ProgramFilesError=Установка в Program Files невозможна: приложение записывает пользовательские данные рядом с exe. Выберите другую папку.
+russian.ProgramFilesError=╨г╤Б╤В╨░╨╜╨╛╨▓╨║╨░ ╨▓ Program Files ╨╜╨╡╨▓╨╛╨╖╨╝╨╛╨╢╨╜╨░: ╨┐╤А╨╕╨╗╨╛╨╢╨╡╨╜╨╕╨╡ ╨╖╨░╨┐╨╕╤Б╤Л╨▓╨░╨╡╤В ╨┐╨╛╨╗╤М╨╖╨╛╨▓╨░╤В╨╡╨╗╤М╤Б╨║╨╕╨╡ ╨┤╨░╨╜╨╜╤Л╨╡ ╤А╤П╨┤╨╛╨╝ ╤Б exe. ╨Т╤Л╨▒╨╡╤А╨╕╤В╨╡ ╨┤╤А╤Г╨│╤Г╤О ╨┐╨░╨┐╨║╤Г.
 
 [Files]
 Source: "Desktop Schematics.exe"; DestDir: "{app}"; Flags: ignoreversion
 Source: "MultiMonitorTool.exe"; DestDir: "{app}"; Flags: ignoreversion
 Source: "DesktopOK.exe"; DestDir: "{app}"; Flags: ignoreversion
-; Пользовательские данные не хранятся в git — установщик берёт чистые шаблоны из installer\templates.
+; ╨Я╨╛╨╗╤М╨╖╨╛╨▓╨░╤В╨╡╨╗╤М╤Б╨║╨╕╨╡ ╨┤╨░╨╜╨╜╤Л╨╡ ╨╜╨╡ ╤Е╤А╨░╨╜╤П╤В╤Б╤П ╨▓ git тАФ ╤Г╤Б╤В╨░╨╜╨╛╨▓╤Й╨╕╨║ ╨▒╨╡╤А╤С╤В ╤З╨╕╤Б╤В╤Л╨╡ ╤И╨░╨▒╨╗╨╛╨╜╤Л ╨╕╨╖ installer\templates.
 Source: "installer\templates\DesktopOK.template.ini"; DestDir: "{app}"; DestName: "DesktopOK.ini"; Flags: ignoreversion uninsneveruninstall
 Source: "installer\templates\MultiMonitorTool.template.cfg"; DestDir: "{app}"; DestName: "MultiMonitorTool.cfg"; Flags: ignoreversion uninsneveruninstall
 Source: "installer\templates\monitors.template.cfg"; DestDir: "{app}"; DestName: "monitors.cfg"; Flags: ignoreversion uninsneveruninstall

@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>Подпись предпросмотра — угол поля</title>
+<style>
+  body { margin: 0; padding: 24px; background: #151518; color: #e6e6e6;
+         font-family: "Segoe UI", Arial, sans-serif; }
+  h1 { font-size: 20px; margin: 0 0 6px; }
+  p.sub { color: #9a9aa2; margin: 0 0 22px; font-size: 13px; }
+  .row { display: flex; gap: 28px; align-items: flex-start; }
+  .card { background: #202024; border: 1px solid #3a3a42; border-radius: 6px;
+          padding: 16px; width: 560px; }
+  .card h2 { font-size: 15px; margin: 0 0 12px; color: #cfcfd6; }
+  .panel { background: #1a1a1e; border: 1px solid #3a3a42; border-radius: 4px;
+           height: 330px; position: relative; overflow: hidden; }
+  .checks { display: flex; gap: 18px; align-items: center; height: 30px;
+            padding: 0 2px 8px; font-size: 12px; }
+  .check { width: 13px; height: 13px; border: 1px solid #7a7a84; border-radius: 2px;
+           display: inline-block; vertical-align: -2px; margin-right: 5px; }
+  .check.on { background: #3e6ea8; border-color: #6f9fd6; }
+  .field { position: relative; height: 288px; border: 1px solid #3a3a42;
+           border-radius: 3px; background: #202024; }
+  .cap { position: absolute; font-size: 11px; }
+  .cap.old { top: -22px; left: 235px; color: #e6e6e6; }
+  .cap.new { top: 10px; left: 12px; color: #8b8b95; }
+  .mon { position: absolute; background: #3e3e42; border: 1px solid #55555c;
+         border-radius: 3px; font-size: 11px; color: #bdbdc5;
+         display: flex; align-items: center; justify-content: center; }
+  .m1 { left: 12px; top: 118px; width: 250px; height: 130px; }
+  .m2 { left: 270px; top: 118px; width: 275px; height: 130px; border-color: #4caf72; }
+  .m3 { left: 355px; top: 255px; width: 190px; height: 130px; }
+  .hint { position: absolute; bottom: 8px; left: 10px; font-size: 11px; color: #e6e6e6; }
+  code { color: #9ecbff; font-size: 12px; }
+</style>
+</head>
+<body>
+  <h1>Вкладка «Профили» — подпись «Схема:»</h1>
+  <p class="sub">Perенести подпись из строки чекбоксов в левый верхний угол поля предпросмотра и сделать её серой. Выбор вида («Схема / Значки / Окна») остаётся в верхней строке.</p>
+  <div class="row">
+    <div class="card">
+      <h2>Сейчас</h2>
+      <div class="panel">
+        <div class="checks">
+          <span><i class="check on"></i>Схема</span><span><i class="check"></i>Значки</span><span><i class="check"></i>Окна</span>
+          <span class="cap old">Схема: ▤ Все три</span>
+        </div>
+        <div class="field">
+          <div class="mon m1">Ноутбук</div><div class="mon m2">Основной ★</div><div class="mon m3">Сенсорный</div>
+          <div class="hint">3 мониторов, включено: 3</div>
+        </div>
+      </div>
+    </div>
+    <div class="card">
+      <h2>После</h2>
+      <div class="panel">
+        <div class="checks">
+          <span><i class="check on"></i>Схема</span><span><i class="check"></i>Значки</span><span><i class="check"></i>Окна</span>
+        </div>
+        <div class="field">
+          <span class="cap new">Схема: ▤ Все три</span>
+          <div class="mon m1">Ноутбук</div><div class="mon m2">Основной ★</div><div class="mon m3">Сенсорный</div>
+          <div class="hint">3 мониторов, включено: 3</div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <p class="sub" style="margin-top:18px">Подпись не ловит клики (IsHitTestVisible=False), цвет — приглушённо-серый, размер 11 px. Для «Значки» и «Окна» подпись переезжает так же.</p>
+</body>
+</html>

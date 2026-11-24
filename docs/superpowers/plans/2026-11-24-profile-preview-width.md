@@ -115,3 +115,36 @@ Run: `powershell.exe -NoProfile -ExecutionPolicy Bypass -File 'tests\verify_prof
 - [ ] **Step 5: Финальный коммит**
 
 Отметить чекбоксы плана, обновить леджер, `git status --short`, добавить только свои файлы, `git diff --cached --check`, `git commit -m "UI: Width-based profile preview, release 0.0.14.4b."`
+
+### Task 5: Подпись предпросмотра в левом верхнем углу (дополнение к релизу 0.0.14.4b)
+
+**Files:**
+- Modify: `Desktop Schematics/MainWindow.xaml:253-277`
+- Test: `tests/verify_profile_preview_caption.ps1`
+
+**Interfaces:**
+- Consumes: `ProfilePreviewCaption` (уже объявлен и заполняется в `MainWindow.Profiles.cs`).
+- Produces: подпись внутри поля предпросмотра, не ловит клики.
+
+- [ ] **Step 1: RED-харнес**
+
+Создать `tests/verify_profile_preview_caption.ps1`: проверить, что `x:Name="ProfilePreviewCaption"` находится после `<Border Grid.Row="1"` и отсутствует до него; тег содержит `HorizontalAlignment="Left"`, `VerticalAlignment="Top"`, `Margin="12,10,0,0"`, `Foreground="#8B8B95"`, `IsHitTestVisible="False"`; `PreviewOnlyPanel` сохраняет три чекбокса.
+
+Run: `powershell.exe -NoProfile -ExecutionPolicy Bypass -File 'tests\verify_profile_preview_caption.ps1'`
+Expected: `FAIL caption.inFieldTopLeft`, EXIT=1.
+
+- [ ] **Step 2: GREEN-правка XAML**
+
+Удалить `ProfilePreviewCaption` из `PreviewOnlyPanel`; добавить его внутрь внутреннего `<Grid>` после Canvas/Image и до `ProfilePreviewHint` с атрибутами из Step 1. C# и логика `.Text` не меняются.
+
+- [ ] **Step 3: Проверки и сборка**
+
+Run: caption-харнес, `verify_profile_preview_width.ps1`, `verify_profile_preview.ps1`, `verify_profiles_ui.ps1`; все EXIT=0. `build\build_task12.ps1` → `MSBUILD_EXIT=0`.
+
+- [ ] **Step 4: Пересборка установщика и GUI**
+
+Повторить deploy + installer (exe изменился), обновить хеши в HANDOFF. GUI по уже данному разрешению: убедиться, что подпись серя в левом верхнем углу поля, клик по превью не заблокирован, «Применить» не нажимать.
+
+- [ ] **Step 5: Коммит**
+
+Отдельный коммит RED/GREEN (если ещё не включён в финальный), затем включить все свои файлы в финальный коммит релиза `0.0.14.4b`.
