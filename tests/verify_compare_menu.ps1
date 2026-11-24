@@ -48,6 +48,10 @@ Check ($st.Contains('window layout screenshot to compare')) 'compare.tooltipKeyE
 # жёсткая ширина, равная ширине кнопки, убрана (иначе имена обрезаются).
 Check (!$sv.Contains('Width = compareMenuWidth')) 'compare.noFixedWidth'
 Check ($sv.Contains('IsEnabled = File.Exists(path)')) 'compare.allSchemesListed'
+# Оба списка (_меню и подменю) авторазмера по своим элементам, с запасом по краям.
+Check ($sv.Contains('Width = double.NaN')) 'compare.autoWidth'
+Check ($sv.Contains('Padding = new Thickness(12, 4, 24, 4)')) 'compare.itemPadding'
+Check ($sv.Contains('HorizontalContentAlignment = HorizontalAlignment.Stretch')) 'compare.horizontalStretch'
 Write-Output ("RESULT=" + $(if ($script:fail -eq 0) { 'PASS' } else { 'FAIL' }))
 Write-Output ("FAIL=" + $script:fail)
 Finalize

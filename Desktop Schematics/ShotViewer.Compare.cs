@@ -44,20 +44,30 @@ namespace MonitorPresets
             return new ContextMenu
             {
                 PlacementTarget = target,
-                Placement = System.Windows.Controls.Primitives.PlacementMode.Bottom
+                Placement = System.Windows.Controls.Primitives.PlacementMode.Bottom,
+                // Ширина по содержимому пунктов (без жёсткой привязки к кнопке).
+                Width = double.NaN
             };
         }
 
         // Вложенное подменю открывается при наведении на пункт «Пресеты» / «Значки» / «Окна».
         MenuItem BuildCompareGroup(string header, List<CompareShot> shots)
         {
-            var group = new MenuItem { Header = header };
+            var group = new MenuItem
+            {
+                Header = header,
+                // Ширина обоих списков подстраивается под их элементы, с запасом по краям.
+                Padding = new Thickness(12, 4, 24, 4),
+                HorizontalContentAlignment = HorizontalAlignment.Stretch
+            };
             if (shots.Count == 0)
             {
                 group.Items.Add(new MenuItem
                 {
                     Header = Loc.T("Нет сохранённых снимков"),
-                    IsEnabled = false
+                    IsEnabled = false,
+                    Padding = new Thickness(12, 4, 24, 4),
+                    HorizontalContentAlignment = HorizontalAlignment.Stretch
                 });
                 return group;
             }
@@ -65,7 +75,13 @@ namespace MonitorPresets
             {
                 s.Category = header;
                 string label = string.IsNullOrEmpty(s.DisplayName) ? s.Name : s.DisplayName;
-                var item = new MenuItem { Header = label, Tag = s };
+                var item = new MenuItem
+                {
+                    Header = label,
+                    Tag = s,
+                    Padding = new Thickness(12, 4, 24, 4),
+                    HorizontalContentAlignment = HorizontalAlignment.Stretch
+                };
                 item.IsEnabled = s.IsEnabled;
                 item.Click += CompareShot_Click;
                 group.Items.Add(item);

@@ -1,10 +1,10 @@
 # Graph Report - Desktop Schematics  (2026-11-24)
 
 ## Corpus Check
-- 273 files · ~178,788 words
+- 273 files · ~178,876 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 90 file(s) not represented in the graph (top: .exe 30, .dll 27, .conf 8)
-- WARNING: 90 of 413 files seen (22%) have no supported extractor and are missing from this graph entirely. It may look complete while representing only part of the codebase.
+- WARNING: 90 of 415 files seen (22%) have no supported extractor and are missing from this graph entirely. It may look complete while representing only part of the codebase.
 
 ## Summary
 - 2755 nodes · 5707 edges · 232 communities (125 shown, 107 thin omitted)
@@ -12,7 +12,7 @@
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `b6912b6d`
+- Built from commit: `60a79e5d`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
