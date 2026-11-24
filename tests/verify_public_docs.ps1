@@ -56,10 +56,12 @@ Check (Test-Path -LiteralPath $runbook) 'docs.runbook.exists'
 if (Test-Path -LiteralPath $runbook) {
   $p = ReadText $runbook
   Check ($p.Contains('(CLOSED)') -and $p.Contains('(OPEN)')) 'docs.runbook.twoPaths'
-  foreach ($e in @('gh repo create', 'git remote add public', 'publish_public.ps1', 'gh release create', 'run_verify_all.ps1', 'build\version.txt', 'userdata\', 'git push')) {
+  foreach ($e in @('gh repo create', 'publish_public.ps1', 'gh release create', 'run_verify_all.ps1', 'build\version.txt', 'userdata\', 'git push')) {
     Check ($p.Contains($e)) ('docs.runbook.' + $e)
   }
   Check (-not ($p -match $badPattern)) 'docs.runbook.noLocalPaths'
+  Check ($p.Contains('-PublicUrl')) 'docs.runbook.publicUrl'
+  Check (-not $p.Contains('git remote add public')) 'docs.runbook.noRemoteAdd'
 }
 
 Check ((ReadText $agents).Contains('PUBLISHING.md')) 'docs.agents.pointer'

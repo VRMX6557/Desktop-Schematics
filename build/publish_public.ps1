@@ -67,6 +67,12 @@ Get-ChildItem -LiteralPath $srcDir -File | Where-Object {
 Get-ChildItem -LiteralPath (Join-Path $srcDir 'Themes') -File -Filter '*.xaml' | ForEach-Object {
   Copy-One $_.FullName ('Desktop Schematics\Themes\' + $_.Name)
 }
+$voskDir = Join-Path $srcDir 'Vosk'
+if (Test-Path -LiteralPath $voskDir) {
+  Get-ChildItem -LiteralPath $voskDir -File -Filter '*.cs' | ForEach-Object {
+    Copy-One $_.FullName ('Desktop Schematics\Vosk\' + $_.Name)
+  }
+}
 
 Copy-One (Join-Path $repo 'installer\DesktopSchematics.iss') 'installer\DesktopSchematics.iss'
 Get-ChildItem -LiteralPath (Join-Path $repo 'installer\templates') -File | ForEach-Object {
@@ -79,6 +85,20 @@ Get-ChildItem -LiteralPath (Join-Path $repo 'tests') -File -Filter '*.ps1' | For
 Copy-One (Join-Path $repo 'tests\UnitTests\Program.cs') 'tests\UnitTests\Program.cs'
 Copy-One (Join-Path $repo 'tests\UnitTests\PresetLogic.Tests.csproj') 'tests\UnitTests\presetlogic.tests.csproj'
 Copy-One (Join-Path $repo '.github\workflows\verify.yml') '.github\workflows\verify.yml'
+
+# The snapshot has no private artifacts (userdata, exe, internal docs), so its
+# CI must run only the portable harnesses. Filter the copied aggregator here.
+$aggPath = Join-Path $Staging 'tests\run_verify_all.ps1'
+$aggText = [System.IO.File]::ReadAllText($aggPath, [System.Text.Encoding]::UTF8)
+foreach ($h in @(
+  'verify_no_user_data_in_git.ps1', 'verify_build_artifacts.ps1',
+  'verify_backup_runtime.ps1', 'verify_csharp_unit.ps1',
+  'verify_userdata_folder.ps1', 'verify_public_docs.ps1',
+  'verify_public_publish.ps1'
+)) {
+  $aggText = [regex]::Replace($aggText, '(?m)^[ \t]*''' + [regex]::Escape($h) + ''',?\r?\n', '')
+}
+[System.IO.File]::WriteAllText($aggPath, $aggText, [System.Text.Encoding]::UTF8)
 
 # --- Leak guard: local paths must never reach the public repository. ---
 # Patterns are assembled from fragments so this script cannot match itself.
@@ -122,7 +142,9 @@ try {
       & git remote add $Remote $PublicUrl 2>&1 | Out-Null
       if ($LASTEXITCODE -ne 0) { throw 'git remote add failed' }
     }
-    & git push -u $Remote $Branch 2>&1 | Out-Null
+    # Each release is a fresh root commit: main is a movable pointer to the
+    # current snapshot, while published tags are immutable.
+    & git push --force -u $Remote $Branch 2>&1 | Out-Null
     if ($LASTEXITCODE -ne 0) { throw 'branch push failed' }
     & git push $Remote $tag 2>&1 | Out-Null
     if ($LASTEXITCODE -ne 0) { throw 'tag push failed' }

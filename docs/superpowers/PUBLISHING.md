@@ -88,8 +88,10 @@
 
    ```
    gh repo create <владелец>/desktop-schematics --public
-   git remote add public https://github.com/<владелец>/desktop-schematics.git
    ```
+
+   Публичный remote добавляется **только внутри подготовленного снимка** параметром
+   `-PublicUrl`; в рабочей копии remote не трогается.
 
    Поле About: «Утилита для схем мониторов, значков, раскладок окон и профилей
    (WPF, .NET Framework 4.8)»; темы: `wpf`, `csharp`, `windows`, `desktop`,
@@ -97,10 +99,12 @@
 5. Опубликовать снимок (только после шага 3!):
 
    ```
-   powershell.exe -NoProfile -ExecutionPolicy Bypass -File 'build\publish_public.ps1' -Staging '<временная папка>' -Push
+   powershell.exe -NoProfile -ExecutionPolicy Bypass -File 'build\publish_public.ps1' -Staging '<временная папка>' -PublicUrl 'https://github.com/<владелец>/desktop-schematics.git' -Push
    ```
 
    Скрипт выполнит `git push` в remote `public` на ветку `main` и выложит тег.
+   Ветка `main` — перемещаемый указатель на текущий снимок (force-push допустим);
+   опубликованные теги не перезаписываются.
    `/userdata/`, `app.*.json`, `events\`, `hotkeys\`, `AGENTS.md`,
    `docs\superpowers\`, `graphify-out\`, `installer\Output\`, `refs\*.dll` и `*.exe`
    в снимок **не попадают**.

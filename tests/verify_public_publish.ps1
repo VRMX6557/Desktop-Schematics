@@ -81,6 +81,21 @@ if (Test-Path -LiteralPath $scriptPath) {
   Check ($leaks.Count -eq 0) 'publish.noLocalPaths'
   foreach ($leak in $leaks) { Write-Output ('  LEAK ' + $leak) }
 
+  # Every C# source listed in the project must exist in the published snapshot.
+  $proj = Join-Path $stage 'Desktop Schematics\MonitorPresets.csproj'
+  $missingCompile = @()
+  if (Test-Path -LiteralPath $proj) {
+    $projText = [System.IO.File]::ReadAllText($proj, [System.Text.Encoding]::UTF8)
+    foreach ($m in [regex]::Matches($projText, '<Compile Include="([^"]+)"')) {
+      $rel = 'Desktop Schematics\' + $m.Groups[1].Value.Replace('/', $bs)
+      if (-not (Test-Path -LiteralPath (Join-Path $stage $rel))) { $missingCompile += $rel }
+    }
+  } else {
+    $missingCompile += 'Desktop Schematics\MonitorPresets.csproj'
+  }
+  Check ($missingCompile.Count -eq 0) 'publish.compileIncludesPresent'
+  foreach ($rel in $missingCompile) { Write-Output ('  MISSING_SOURCE ' + $rel) }
+
   $srcLines = @(Get-Content -LiteralPath $scriptPath)
   $guard = -1
   for ($i = 0; $i -lt $srcLines.Count; $i++) {
@@ -92,6 +107,28 @@ if (Test-Path -LiteralPath $scriptPath) {
     if ($srcLines[$i].Contains($pushToken) -and $guard -ge 0 -and $i -le $guard) { $early += ($i + 1) }
   }
   Check ($early.Count -eq 0) 'publish.noPushBeforeGuard'
+  $forcedBranchPush = $false
+  for ($i = $guard + 1; $i -lt $srcLines.Count; $i++) {
+    if ($srcLines[$i].Contains($pushToken + ' --force')) { $forcedBranchPush = $true; break }
+  }
+  Check ($forcedBranchPush) 'publish.branchPushForced'
+
+  # The snapshot's CI runs only harnesses that do not need private artifacts.
+  $aggPath = Join-Path $stage 'tests\run_verify_all.ps1'
+  $privateOnly = @(
+    'verify_no_user_data_in_git.ps1', 'verify_build_artifacts.ps1',
+    'verify_backup_runtime.ps1', 'verify_csharp_unit.ps1',
+    'verify_userdata_folder.ps1', 'verify_public_docs.ps1',
+    'verify_public_publish.ps1'
+  )
+  $portable = $true
+  if (Test-Path -LiteralPath $aggPath) {
+    $aggText = ReadText $aggPath
+    foreach ($h in $privateOnly) { if ($aggText.Contains($h)) { $portable = $false } }
+  } else {
+    $portable = $false
+  }
+  Check ($portable) 'publish.publicAggregatorPortable'
 
   if (Test-Path -LiteralPath (Join-Path $stage '.git')) {
     $tags = @(& git -C $stage tag 2>&1)
