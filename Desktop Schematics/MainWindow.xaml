@@ -263,15 +263,17 @@
                         </StackPanel>
                         <Border Grid.Row="1" BorderBrush="{StaticResource BorderCol}" BorderThickness="1"
                                 CornerRadius="3" Background="{StaticResource PanelBg}">
-                            <Grid>
-                                <Canvas x:Name="ProfilePreviewCanvas" Cursor="Hand"
-                                        MouseLeftButtonUp="ProfilePreview_Click"/>
-                                <Image x:Name="ProfilePreviewImage" Stretch="Uniform" Margin="8"
-                                       IsHitTestVisible="False"/>
-                                <TextBlock x:Name="ProfilePreviewHint" VerticalAlignment="Bottom"
-                                           HorizontalAlignment="Left" Margin="8" Foreground="{StaticResource Fg}"
-                                           FontSize="11" IsHitTestVisible="False"/>
-                            </Grid>
+                            <ScrollViewer x:Name="ProfilePreviewScroll" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                                <Grid Width="{Binding ActualWidth, ElementName=ProfilePreviewScroll}">
+                                    <Canvas x:Name="ProfilePreviewCanvas" Cursor="Hand"
+                                            MouseLeftButtonUp="ProfilePreview_Click"/>
+                                    <Image x:Name="ProfilePreviewImage" Stretch="Uniform" Margin="8"
+                                           IsHitTestVisible="False"/>
+                                    <TextBlock x:Name="ProfilePreviewHint" VerticalAlignment="Bottom"
+                                               HorizontalAlignment="Left" Margin="8" Foreground="{StaticResource Fg}"
+                                               FontSize="11" IsHitTestVisible="False"/>
+                                </Grid>
+                            </ScrollViewer>
                         </Border>
                     </Grid>
                 </Grid>

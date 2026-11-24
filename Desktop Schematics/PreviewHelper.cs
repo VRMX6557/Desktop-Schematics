@@ -109,7 +109,7 @@ namespace MonitorPresets
             double ch = canvas.ActualHeight > 10 ? canvas.ActualHeight : 180;
             double minX = items.Min(i => i.PosX), minY = items.Min(i => i.PosY);
             double maxX = items.Max(i => i.PosX + i.Width), maxY = items.Max(i => i.PosY + i.Height);
-            double scale = Math.Min((cw - 30) / Math.Max(1, maxX - minX), (ch - 30) / Math.Max(1, maxY - minY));
+            double scale = (cw - 30) / Math.Max(1, maxX - minX);
 
             BitmapImage shotImg = null;
             int sx = (int)minX, sy = (int)minY, sw = (int)Math.Max(1, maxX - minX), sh = (int)Math.Max(1, maxY - minY);
@@ -199,6 +199,7 @@ namespace MonitorPresets
                 Canvas.SetTop(box, (cm.PosY - minY) * scale + 15);
                 canvas.Children.Add(box);
             }
+            canvas.Height = Math.Max(ch, (maxY - minY) * scale + 30);
             return hint;
         }
 

@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>Предпросмотр схемы по ширине мониторов</title>
+<style>
+  :root { color-scheme: dark; }
+  * { box-sizing: border-box; }
+  body { margin: 0; padding: 24px; background: #1e1f24; color: #e8e8ea; font: 14px/1.45 "Segoe UI", sans-serif; }
+  h1 { font-size: 20px; margin: 0 0 6px; }
+  p.sub { margin: 0 0 20px; color: #a9aab0; max-width: 980px; }
+  .row { display: flex; gap: 18px; align-items: flex-start; flex-wrap: wrap; }
+  .card { background: #26272d; border: 1px solid #3d3e45; border-radius: 8px; padding: 14px; width: 500px; }
+  .card h2 { font-size: 15px; margin: 0 0 4px; color: #fff; }
+  .card .note { color: #a9aab0; font-size: 12px; min-height: 32px; }
+  .checks { display: flex; gap: 14px; margin: 8px 0 8px; font-size: 12px; color: #cfcfd4; }
+  .checks span::before { content: "✓ "; color: #6cc7ff; }
+  .field { background: #1a1b1f; border: 1px solid #3d3e45; border-radius: 6px; position: relative; overflow: hidden; }
+  .now { height: 180px; }
+  .wide { height: 250px; }
+  .tight { height: 250px; display: flex; align-items: center; justify-content: center; }
+  .tight-inner { width: 400px; height: 190px; }
+  .mon { position: absolute; border: 2px solid #6cc7ff; border-radius: 4px; background: rgba(62,62,66,.72); color: #dfe9f2; font-size: 11px; text-align: center; padding-top: 6px; }
+  .m1 { left: 15px; top: 60px; width: 120px; height: 68px; }
+  .m2 { left: 140px; top: 60px; width: 120px; height: 68px; }
+  .m3 { left: 265px; top: 60px; width: 120px; height: 68px; }
+  .wide .m1 { left: 12px; top: 58px; width: 148px; height: 84px; }
+  .wide .m2 { left: 166px; top: 58px; width: 148px; height: 84px; }
+  .wide .m3 { left: 320px; top: 58px; width: 148px; height: 84px; }
+  .tight .m1 { left: 0; top: 58px; width: 130px; height: 74px; }
+  .tight .m2 { left: 135px; top: 58px; width: 130px; height: 74px; }
+  .tight .m3 { left: 270px; top: 58px; width: 130px; height: 74px; }
+  .tag { position: absolute; right: 8px; bottom: 6px; color: #888a91; font-size: 11px; }
+  .legend { margin-top: 18px; max-width: 1020px; color: #b9bac0; }
+  code { color: #9fd2ff; }
+</style>
+</head>
+<body>
+<h1>Предпросмотр схемы в «Профилях» — размер по ширине мониторов</h1>
+<p class="sub">Нижние Apply-флаги и верхние чекбоксы вида уже вынесены отдельной строкой; здесь меняется только то, как масштабируется схема внутри поля предпросмотра.</p>
+<div class="row">
+  <div class="card">
+    <h2>Сейчас</h2>
+    <div class="note">Масштаб по минимальному из ширины и высоты. Три монитора занимают ~85% высоты, но только ~55% ширины — по бокам пустые зоны.</div>
+    <div class="checks"><span>Схема</span><span>Значки</span><span>Окна</span></div>
+    <div class="field now">
+      <div class="mon m1">1920×1080</div><div class="mon m2">1920×1080</div><div class="mon m3">1920×1080</div>
+      <div class="tag">поле 460×180</div>
+    </div>
+  </div>
+  <div class="card">
+    <h2>Вариант А — масштаб по ширине (рекомендую)</h2>
+    <div class="note">Схема растягивается на всю ширину поля; поле становится выше, чтобы мониторы поместились без обрезки.</div>
+    <div class="checks"><span>Схема</span><span>Значки</span><span>Окна</span></div>
+    <div class="field wide">
+      <div class="mon m1">1920×1080</div><div class="mon m2">1920×1080</div><div class="mon m3">1920×1080</div>
+      <div class="tag">поле 460×250</div>
+    </div>
+  </div>
+  <div class="card">
+    <h2>Вариант Б — поле ровно по ширине схемы</h2>
+    <div class="note">Само поле сжимается до ширины набора мониторов и центрируется. Схема занимает поле целиком, но поле уже карточки.</div>
+    <div class="checks"><span>Схема</span><span>Значки</span><span>Окна</span></div>
+    <div class="field tight">
+      <div class="tight-inner">
+        <div class="mon m1">1920×1080</div><div class="mon m2">1920×1080</div><div class="mon m3">1920×1080</div>
+      </div>
+      <div class="tag">поле ~400×250</div>
+    </div>
+  </div>
+</div>
+<div class="legend">
+  Вопрос: что именно сделать — <code>A</code> (масштаб по ширине, поле растёт по высоте) или <code>B</code> (поле ровно по ширине набора мониторов)? Иначе оставлю как есть и уточню на вашем скриншоте.
+</div>
+</body>
+</html>
