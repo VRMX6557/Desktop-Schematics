@@ -77,6 +77,11 @@ internal static class Program
         Check(EventManager.FindVoiceRules(rulesAll, "missing").Count == 0, "voiceRules.noMatch");
         Check(EventManager.FindVoiceRules(rulesAll, "").Count == 0, "voiceRules.emptyPhrase");
 
+        Check(VoiceTriggerService.NormalizeDictationText("  privet   mir  ") == "privet mir", "voiceDictation.collapse");
+        Check(VoiceTriggerService.NormalizeDictationText("Privet") == "Privet", "voiceDictation.case");
+        Check(VoiceTriggerService.NormalizeDictationText("   ") == "", "voiceDictation.empty");
+        Check(VoiceTriggerService.NormalizeDictationText(null) == "", "voiceDictation.null");
+
         Console.WriteLine("CSHARP_TESTS_FAIL=" + failures);
         return failures;
     }

@@ -23,10 +23,24 @@ namespace MonitorPresets
         DateTime wakeTime;
         System.Threading.Timer wakeTimer;
         WaveInStream input;
+        SpeechRecognitionEngine dictationEngine;
+        bool dictating;
+        bool dictationWasListening;
 
         public static VoiceTriggerService Instance { get { return singleton; } }
         public bool IsListening { get { lock (sync) return listening; } }
+        public bool IsDictating { get { lock (sync) return dictating; } }
         public event Action<string> CommandRecognized;
+        public event Action DictationFinished;
+
+        // Чистая нормализация: без диска и UI.
+        public static string NormalizeDictationText(string text)
+        {
+            if (string.IsNullOrEmpty(text)) return "";
+            string[] parts = text.Trim().Split(new char[] { ' ', '\t', '\r', '\n' },
+                StringSplitOptions.RemoveEmptyEntries);
+            return string.Join(" ", parts);
+        }
 
         public static string[] ListInputDevices()
         {
@@ -96,6 +110,18 @@ namespace MonitorPresets
             Start();
         }
 
+        static RecognizerInfo FindRecognizer()
+        {
+            RecognizerInfo recognizer = null;
+            foreach (RecognizerInfo info in SpeechRecognitionEngine.InstalledRecognizers())
+            {
+                string culture = info.Culture != null ? info.Culture.TwoLetterISOLanguageName : "";
+                if (string.Equals(culture, "ru", StringComparison.OrdinalIgnoreCase)) return info;
+                if (recognizer == null && string.Equals(culture, "en", StringComparison.OrdinalIgnoreCase)) recognizer = info;
+            }
+            return recognizer;
+        }
+
         public void Start()
         {
             lock (sync)
@@ -105,13 +131,7 @@ namespace MonitorPresets
                 if (!settings.allowRecording) return;
                 try
                 {
-                    RecognizerInfo recognizer = null;
-                    foreach (RecognizerInfo info in SpeechRecognitionEngine.InstalledRecognizers())
-                    {
-                        string culture = info.Culture != null ? info.Culture.TwoLetterISOLanguageName : "";
-                        if (string.Equals(culture, "ru", StringComparison.OrdinalIgnoreCase)) { recognizer = info; break; }
-                        if (recognizer == null && string.Equals(culture, "en", StringComparison.OrdinalIgnoreCase)) recognizer = info;
-                    }
+                    RecognizerInfo recognizer = FindRecognizer();
                     if (recognizer == null) { Log.Write("voice recognizer not installed"); return; }
                     engine = new SpeechRecognitionEngine(recognizer);
                     ConfigureInput();
@@ -148,6 +168,70 @@ namespace MonitorPresets
                 listening = false;
                 wakeArmed = false;
             }
+        }
+
+        // Одноразовый диктант для текстового поля: фоновые команды на время записи
+        // приостанавливаются и восстанавливаются после завершения.
+        public bool CapturePhrase(Action<string> onResult)
+        {
+            lock (sync)
+            {
+                if (dictating) return false;
+                dictationWasListening = listening;
+                if (listening) Stop();
+                dictating = true;
+                try
+                {
+                    RecognizerInfo recognizer = FindRecognizer();
+                    if (recognizer == null) { FinishDictation(); return false; }
+                    dictationEngine = new SpeechRecognitionEngine(recognizer);
+                    dictationEngine.SetInputToDefaultAudioDevice();
+                    // Microsoft Speech 11 не содержит DictationGrammar: свободный диктант
+                    // задаётся через GrammarBuilder.AppendDictation().
+                    GrammarBuilder dictationBuilder = new GrammarBuilder();
+                    dictationBuilder.AppendDictation();
+                    dictationEngine.LoadGrammar(new Grammar(dictationBuilder));
+                    dictationEngine.SpeechRecognized += delegate(object sender, SpeechRecognizedEventArgs e)
+                    {
+                        string phrase = e.Result == null ? "" : NormalizeDictationText(e.Result.Text);
+                        FinishDictation();
+                        if (phrase.Length > 0 && onResult != null) onResult(phrase);
+                    };
+                    dictationEngine.RecognizeAsync(RecognizeMode.Single);
+                    return true;
+                }
+                catch (Exception ex)
+                {
+                    Log.Write("voice dictation start error: " + ex.Message);
+                    FinishDictation();
+                    return false;
+                }
+            }
+        }
+
+        public void CancelDictation()
+        {
+            if (IsDictating) FinishDictation();
+        }
+
+        void FinishDictation()
+        {
+            lock (sync)
+            {
+                bool restore = dictationWasListening;
+                dictationWasListening = false;
+                if (dictationEngine != null)
+                {
+                    try { dictationEngine.RecognizeAsyncStop(); }
+                    catch (Exception ex) { Log.Write("voice dictation stop error: " + ex.Message); }
+                    dictationEngine.Dispose();
+                    dictationEngine = null;
+                }
+                dictating = false;
+                if (restore) Start();
+            }
+            Action handler = DictationFinished;
+            if (handler != null) handler();
         }
 
         void ConfigureInput()
