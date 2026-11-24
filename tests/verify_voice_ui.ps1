@@ -56,7 +56,7 @@ Check ($cmdTag.Contains('HorizontalAlignment="Stretch"')) 'event.commandBoxStret
 Check (!$cmdTag.Contains('Width=')) 'event.commandBoxNoFixedWidth'
 Check ($modeRow.Contains('<Grid x:Name="WakeWordPanel"')) 'event.wakePanelIsGrid'
 Check ($wakeTag.Contains('Grid.Column="0"')) 'event.wakeBoxInStretchCell'
-Check ($modeRow.Contains('Margin="0,0,8,6"') -and $cmdRow.Contains('Margin="0,0,8,0"')) 'event.wakeAndCommandRightEdges'
+Check ($modeRow.Contains('Margin="0,0,0,6"') -and $cmdRow.Contains('Margin="0,0,0,0"')) 'event.wakeAndCommandRightEdges'
 Check ($dc.Contains('b.voiceMode = SelectedTag(VoiceModeCombo);')) 'event.saveVoiceMode'
 Check ($dc.Contains('b.wakeWord = WakeWordBox.Text.Trim();')) 'event.saveWakeWord'
 Check ($dc.Contains('case "voice":')) 'event.restoreCase'

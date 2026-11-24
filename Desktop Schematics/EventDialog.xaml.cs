@@ -6,6 +6,7 @@ using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
 using System.Windows.Media;
+using System.Windows.Shapes;
 
 namespace MonitorPresets
 {
@@ -392,10 +393,23 @@ namespace MonitorPresets
                 ResetMicButtons();
         }
 
+        // Векторный значок микрофона — не зависит от системного шрифта (emoji 🎤
+        // отрисовывался мелким и обрезанным).
+        object MicIcon()
+        {
+            Path icon = new Path();
+            icon.Stretch = Stretch.Uniform;
+            icon.Width = 14;
+            icon.Height = 14;
+            icon.Fill = (Brush)FindResource("Fg");
+            icon.Data = Geometry.Parse("M12,14a3,3 0 0,0 3,-3V5a3,3 0 0,0 -6,0v6a3,3 0 0,0 3,3z M18,11a6,6 0 0,1 -12,0h2a4,4 0 0,0 8,0h2z M11,18h2v3h-2z");
+            return icon;
+        }
+
         void SetMicRecording(Button active)
         {
-            WakeWordMicButton.Content = active == WakeWordMicButton ? "⏹" : "🎤";
-            CommandMicButton.Content = active == CommandMicButton ? "⏹" : "🎤";
+            WakeWordMicButton.Content = active == WakeWordMicButton ? (object)"⏹" : MicIcon();
+            CommandMicButton.Content = active == CommandMicButton ? (object)"⏹" : MicIcon();
             WakeWordMicButton.ToolTip = active == WakeWordMicButton ? "Остановить запись" : "Записать голосом";
             CommandMicButton.ToolTip = active == CommandMicButton ? "Остановить запись" : "Записать голосом";
             WakeWordMicButton.IsEnabled = active == WakeWordMicButton;
@@ -404,8 +418,8 @@ namespace MonitorPresets
 
         void ResetMicButtons()
         {
-            WakeWordMicButton.Content = "🎤";
-            CommandMicButton.Content = "🎤";
+            WakeWordMicButton.Content = MicIcon();
+            CommandMicButton.Content = MicIcon();
             WakeWordMicButton.ToolTip = "Записать голосом";
             CommandMicButton.ToolTip = "Записать голосом";
             WakeWordMicButton.IsEnabled = true;

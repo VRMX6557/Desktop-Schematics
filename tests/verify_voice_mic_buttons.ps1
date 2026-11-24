@@ -14,6 +14,11 @@ Check ($code.Contains('void CommandMicButton_Click(')) 'voiceMic.commandCode'
 Check ($code.Contains('CapturePhrase(')) 'voiceMic.capture'
 Check ($code.Contains('CancelDictation()')) 'voiceMic.cancel'
 Check ($code.Contains('Dispatcher.BeginInvoke')) 'voiceMic.uiThread'
-Check ($voice.Contains('AppendDictation()')) 'voiceMic.grammar'
+Check ($voice.Contains('System.Speech.Recognition.DictationGrammar')) 'voiceMic.grammar'
+Check ($xaml.Contains('Fill="{DynamicResource Fg}"')) 'voiceMic.vectorIcon'
+Check ($xaml.Contains('<ColumnDefinition Width="36"/>')) 'voiceMic.fullWidthColumn'
+Check ($xaml.Contains('<Grid Margin="0,0,0,6">') -and $xaml.Contains('<Grid Margin="0,0,0,0">')) 'voiceMic.rightEdgeAligned'
+$emoji = [char]::ConvertFromUtf32(127908)
+Check (-not $xaml.Contains($emoji)) 'voiceMic.noEmoji'
 Check ($voice.Contains('void FinishDictation()')) 'voiceMic.finish'
 Finalize

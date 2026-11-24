@@ -81,6 +81,7 @@ internal static class Program
         Check(VoiceTriggerService.NormalizeDictationText("Privet") == "Privet", "voiceDictation.case");
         Check(VoiceTriggerService.NormalizeDictationText("   ") == "", "voiceDictation.empty");
         Check(VoiceTriggerService.NormalizeDictationText(null) == "", "voiceDictation.null");
+        Check(VoiceTriggerService.DictationGrammarTypeName() == "System.Speech.Recognition.DictationGrammar", "voiceDictation.grammarType");
 
         Console.WriteLine("CSHARP_TESTS_FAIL=" + failures);
         return failures;

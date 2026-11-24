@@ -23,7 +23,7 @@ namespace MonitorPresets
         DateTime wakeTime;
         System.Threading.Timer wakeTimer;
         WaveInStream input;
-        SpeechRecognitionEngine dictationEngine;
+        System.Speech.Recognition.SpeechRecognitionEngine dictationEngine;
         bool dictating;
         bool dictationWasListening;
 
@@ -34,6 +34,13 @@ namespace MonitorPresets
         public event Action DictationFinished;
 
         // Чистая нормализация: без диска и UI.
+        // Свободный диктант живёт в System.Speech: в Microsoft Speech 11
+        // нет DictationGrammar, а AppendDictation падает в рантайме.
+        public static string DictationGrammarTypeName()
+        {
+            return new System.Speech.Recognition.DictationGrammar().GetType().FullName;
+        }
+
         public static string NormalizeDictationText(string text)
         {
             if (string.IsNullOrEmpty(text)) return "";
@@ -182,22 +189,16 @@ namespace MonitorPresets
                 dictating = true;
                 try
                 {
-                    RecognizerInfo recognizer = FindRecognizer();
-                    if (recognizer == null) { FinishDictation(); return false; }
-                    dictationEngine = new SpeechRecognitionEngine(recognizer);
+                    dictationEngine = new System.Speech.Recognition.SpeechRecognitionEngine();
                     dictationEngine.SetInputToDefaultAudioDevice();
-                    // Microsoft Speech 11 не содержит DictationGrammar: свободный диктант
-                    // задаётся через GrammarBuilder.AppendDictation().
-                    GrammarBuilder dictationBuilder = new GrammarBuilder();
-                    dictationBuilder.AppendDictation();
-                    dictationEngine.LoadGrammar(new Grammar(dictationBuilder));
-                    dictationEngine.SpeechRecognized += delegate(object sender, SpeechRecognizedEventArgs e)
+                    dictationEngine.LoadGrammar(new System.Speech.Recognition.DictationGrammar());
+                    dictationEngine.SpeechRecognized += delegate(object sender, System.Speech.Recognition.SpeechRecognizedEventArgs e)
                     {
                         string phrase = e.Result == null ? "" : NormalizeDictationText(e.Result.Text);
                         FinishDictation();
                         if (phrase.Length > 0 && onResult != null) onResult(phrase);
                     };
-                    dictationEngine.RecognizeAsync(RecognizeMode.Single);
+                    dictationEngine.RecognizeAsync(System.Speech.Recognition.RecognizeMode.Single);
                     return true;
                 }
                 catch (Exception ex)
