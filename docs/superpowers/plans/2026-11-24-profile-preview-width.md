@@ -1,6 +1,6 @@
 # Ширина предпросмотра схемы в «Профилях»: Implementation Plan
 
-> **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
+> **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [x]`) syntax for tracking.
 
 **Goal:** Масштаб схемы в предпросмотре профиля считается по ширине набора мониторов, поле становится выше и прокручивается по вертикали.
 
@@ -39,7 +39,7 @@
 - Consumes: `Src`, `Check`, `Finalize` из `tests/Verify-Lib.ps1`; локальная `MethodBody($src, $sig)` по образцу `tests/verify_scheme_zoom_anchor.ps1`.
 - Produces: три проверки `preview.widthScale`, `preview.canvasHeight`, `preview.scrollHost`, падающие до правки кода.
 
-- [ ] **Step 1: Создать харнес**
+- [x] **Step 1: Создать харнес**
 
 ```powershell
 $helper = Src 'PreviewHelper.cs'
@@ -56,12 +56,12 @@ Check ($xaml.Contains($sv) -and
 Finalize
 ```
 
-- [ ] **Step 2: Убедиться в RED**
+- [x] **Step 2: Убедиться в RED**
 
 Run: `powershell.exe -NoProfile -ExecutionPolicy Bypass -File 'tests\verify_profile_preview_width.ps1'`
 Expected: `FAIL preview.widthScale`, `FAIL preview.canvasHeight`, `FAIL preview.scrollHost`; `PREVIEW_WIDTH_EXIT=1`.
 
-- [ ] **Step 3: Закоммитить RED**
+- [x] **Step 3: Закоммитить RED**
 
 `git add -- tests\verify_profile_preview_width.ps1 docs\superpowers\specs\2026-11-24-profile-preview-width-design.md docs\superpowers\plans\2026-11-24-profile-preview-width.md`; `git diff --cached --check`; `git commit -m "Test: width-based profile preview harness (RED)."`
 
@@ -76,43 +76,43 @@ Expected: `FAIL preview.widthScale`, `FAIL preview.canvasHeight`, `FAIL preview.
 - Consumes:Sign `RenderMonitors(Canvas, Scheme, string, bool, ref BitmapImage, Func<string,Brush>)`; существующий `<Border Grid.Row="1">` с внутренним `<Grid>`.
 - Produces: `ProfilePreviewScroll`, динамическая высота `Canvas`.
 
-- [ ] **Step 1: Изменить масштаб и высоту**
+- [x] **Step 1: Изменить масштаб и высоту**
 
 В `RenderMonitors`: заменить `double scale = Math.Min((cw - 30) / Math.Max(1, maxX - minX), (ch - 30) / Math.Max(1, maxY - minY));` на `double scale = (cw - 30) / Math.Max(1, maxX - minX);`. После цикла рисования добавить `canvas.Height = Math.Max(ch, (maxY - minY) * scale + 30);` (до `return`).
 
-- [ ] **Step 2: Обернуть поле в ScrollViewer**
+- [x] **Step 2: Обернуть поле в ScrollViewer**
 
-В `MainWindow.xaml` внутри `<Border Grid.Row="1">` обернуть внутренний `<Grid>` в `<ScrollViewer x:Name="ProfilePreviewScroll" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled"> ... </ScrollViewer>`, сохранив `Canvas Cursor="Hand" MouseLeftButtonUp="ProfilePreview_Click"`, `Image IsHitTestVisible="False"` и `ProfilePreviewHint`.
+В `MainWindow.xaml` внутри `<Border Grid.Row="1">` обернуть внутренний `<Grid>` в `<ScrollViewer x:Name="ProfilePreviewScroll" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled"> ... </ScrollViewer>`, сохранив `Canvas Cursor="Hand" MouseLeftButtonUp="ProfilePreview_Click"` и `Image IsHitTestVisible="False"`. `ProfilePreviewHint` впоследствии удалён (см. Task 5).
 
-- [ ] **Step 3: Прогнать харнесы**
+- [x] **Step 3: Прогнать харнесы**
 
 Run: `powershell.exe -NoProfile -ExecutionPolicy Bypass -File 'tests\verify_profile_preview_width.ps1'` → EXIT=0, три PASS. Затем `verify_profile_preview.ps1`, `verify_profiles_ui.ps1`, `verify_independent_types_scheme.ps1` → EXIT=0.
 
-- [ ] **Step 4: Собрать и закоммитить**
+- [x] **Step 4: Собрать и закоммитить**
 
 `build\build_task12.ps1` → `MSBUILD_EXIT=0`. `git add -- 'Desktop Schematics\PreviewHelper.cs' 'Desktop Schematics\MainWindow.xaml'`; `git commit -m "UI: Fit profile preview to monitor-layout width with vertical scroll."`
 
 ### Task 3: Релиз `0.0.14.4b`
 
-- [ ] **Step 1: Версия в текущих документах**
+- [x] **Step 1: Версия в текущих документах**
 
 `build\version.txt`: VERSION=0.0.14.4, SUFFIX=b, DATE=24.11.2026, ASSEMBLY=0.0.14.4. Запустить `build\set_version.ps1`. Заменить `0.0.14.3` → `0.0.14.4` в README_DesktopSchematics.txt, spec 2026-11-21, HANDOFF, CHANGELOG (новая секция), `tests\verify_app_version.ps1`, `tests\verify_installer.ps1`, `tests\verify_independent_types_compat.ps1`, новой spec. В `installer\DesktopSchematics.iss` заменить только два дефолта (`AppVersion`, `SetupSuffix`) — чужие Vosk-строки [Files] не трогать.
 
 **Ruling (зафиксировать в леджере):** `.iss` одновременно содержит чужие незакоммиченные Vosk-строки, поэтому в индекс положить blob, собранный из HEAD-версии файла с заменёнными двумя версионными строками (`git hash-object -w` + `git update-index --cacheinfo`), а рабочую копию оставить с чужими строками. Так версия в репозитории обновится без коммита чужой работы.
 
-- [ ] **Step 2: Rebuild, deploy, установщик**
+- [x] **Step 2: Rebuild, deploy, установщик**
 
 Закрыть процесс; `MSBuild.exe ... /t:Rebuild /p:Configuration=Debug /p:Platform=AnyCPU /v:minimal /nologo` → `REBUILD_EXIT=0`. `build\deploy_restart.ps1` → `hash match: True`. `build\build_installer.ps1` → `DS_0.0.14.4b_setup.exe`. `verify_app_version.ps1` и `verify_installer.ps1` → PASS.
 
-- [ ] **Step 3: Граф и проверки**
+- [x] **Step 3: Граф и проверки**
 
 Пересобрать Граф uv-tool python, удалить служебные файлы через .NET Delete, записать `graph_source_hash.txt`. Прогнать `tests\run_verify_all.ps1`; известные внешние провалы (userdata baseline, voiceMic Vosk, csproj/artifact hash из-за параллельной сборки) зафиксировать в леджере как ruling, не править чужие данные.
 
-- [ ] **Step 4: GUI-проверка**
+- [x] **Step 4: GUI-проверка**
 
 После работы, по данному разрешению: открыть вкладку «Профили», выбрать профиль со схемой, убедиться, что мониторы занимают всю ширину поля, поле стало выше и прокручивается; клик по снимку открывает ShotViewer. «Применить» не нажимать.
 
-- [ ] **Step 5: Финальный коммит**
+- [x] **Step 5: Финальный коммит**
 
 Отметить чекбоксы плана, обновить леджер, `git status --short`, добавить только свои файлы, `git diff --cached --check`, `git commit -m "UI: Width-based profile preview, release 0.0.14.4b."`
 
@@ -126,25 +126,25 @@ Run: `powershell.exe -NoProfile -ExecutionPolicy Bypass -File 'tests\verify_prof
 - Consumes: `ProfilePreviewCaption` (уже объявлен и заполняется в `MainWindow.Profiles.cs`).
 - Produces: подпись внутри поля предпросмотра, не ловит клики.
 
-- [ ] **Step 1: RED-харнес**
+- [x] **Step 1: RED-харнес**
 
-Создать `tests/verify_profile_preview_caption.ps1`: проверить, что `x:Name="ProfilePreviewCaption"` находится после `<Border Grid.Row="1"` и отсутствует до него; тег содержит `HorizontalAlignment="Left"`, `VerticalAlignment="Top"`, `Margin="12,10,0,0"`, `Foreground="#8B8B95"`, `IsHitTestVisible="False"`; `PreviewOnlyPanel` сохраняет три чекбокса.
+Создать `tests/verify_profile_preview_caption.ps1`: проверить, что `x:Name="ProfilePreviewCaption"` находится после `<Border Grid.Row="1"` и отсутствует до него; тег содержит `HorizontalAlignment="Left"`, `VerticalAlignment="Top"`, `Margin="6,4,0,0"`, `Foreground="#8B8B95"`, `IsHitTestVisible="False"`; `PreviewOnlyPanel` сохраняет три чекбокса. Дополнительно проверить `caption.hintRemoved`: XAML не содержит `ProfilePreviewHint`, C# не содержит ссылок на него.
 
 Run: `powershell.exe -NoProfile -ExecutionPolicy Bypass -File 'tests\verify_profile_preview_caption.ps1'`
 Expected: `FAIL caption.inFieldTopLeft`, EXIT=1.
 
-- [ ] **Step 2: GREEN-правка XAML**
+- [x] **Step 2: GREEN-правка XAML**
 
-Удалить `ProfilePreviewCaption` из `PreviewOnlyPanel`; добавить его внутрь внутреннего `<Grid>` после Canvas/Image и до `ProfilePreviewHint` с атрибутами из Step 1. C# и логика `.Text` не меняются.
+Удалить `ProfilePreviewCaption` из `PreviewOnlyPanel`; добавить его внутрь внутреннего `<Grid>` после Canvas/Image с атрибутами из Step 1. Удалить `ProfilePreviewHint` из XAML и все ссылки в `MainWindow.Profiles.cs` (guard, `Visibility`, `Text`), оставив вызов `PreviewHelper.RenderMonitors(...)` без использования возвращаемой строки. Логика `ProfilePreviewCaption.Text` не меняется.
 
-- [ ] **Step 3: Проверки и сборка**
+- [x] **Step 3: Проверки и сборка**
 
 Run: caption-харнес, `verify_profile_preview_width.ps1`, `verify_profile_preview.ps1`, `verify_profiles_ui.ps1`; все EXIT=0. `build\build_task12.ps1` → `MSBUILD_EXIT=0`.
 
-- [ ] **Step 4: Пересборка установщика и GUI**
+- [x] **Step 4: Пересборка установщика и GUI**
 
 Повторить deploy + installer (exe изменился), обновить хеши в HANDOFF. GUI по уже данному разрешению: убедиться, что подпись серя в левом верхнем углу поля, клик по превью не заблокирован, «Применить» не нажимать.
 
-- [ ] **Step 5: Коммит**
+- [x] **Step 5: Коммит**
 
 Отдельный коммит RED/GREEN (если ещё не включён в финальный), затем включить все свои файлы в финальный коммит релиза `0.0.14.4b`.

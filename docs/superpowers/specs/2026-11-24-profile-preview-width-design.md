@@ -56,11 +56,15 @@
 «до/после» показан и одобрен репликой «Делай».
 
 - `ProfilePreviewCaption` переносится внутрь `<Border Grid.Row="1">` в сетку
-  предпросмотра, после Canvas/Image и до подсказки: `HorizontalAlignment="Left"`,
-  `VerticalAlignment="Top"`, `Margin="12,10,0,0"`, `Foreground="#8B8B95"`,
+  предпросмотра, после Canvas/Image: `HorizontalAlignment="Left"`,
+  `VerticalAlignment="Top"`, `Margin="6,4,0,0"`, `Foreground="#8B8B95"`,
   `IsHitTestVisible="False"`.
 - Верхняя строка `PreviewOnlyPanel` оставляет только три чекбокса; логика
   `ProfilePreviewCaption.Text` в `MainWindow.Profiles.cs` не меняется.
+- `ProfilePreviewHint` («3 мониторов, включено: 3») удаляется из XAML вместе со
+  всеми ссылками в `RenderProfilePreview`: `RenderMonitors` вызывается для
+  отрисовки, его возвращаемая строка больше не используется. Иначе removal
+  элемента из XAML оставил бы `null` в guard и прервал рендер схемы.
 - Харнес `tests\verify_profile_preview_caption.ps1` с проверками
-  `caption.inFieldTopLeft`, `caption.checkboxRowIntact`.
+  `caption.inFieldTopLeft`, `caption.checkboxRowIntact`, `caption.hintRemoved`.
 - Включено в тот же релиз `0.0.14.4b`, отдельного bump версии нет.

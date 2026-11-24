@@ -269,10 +269,7 @@
                                            IsHitTestVisible="False"/>
                                     <TextBlock x:Name="ProfilePreviewCaption" Foreground="#8B8B95" FontSize="11"
                                                HorizontalAlignment="Left" VerticalAlignment="Top"
-                                               Margin="12,10,0,0" IsHitTestVisible="False"/>
-                                    <TextBlock x:Name="ProfilePreviewHint" VerticalAlignment="Bottom"
-                                               HorizontalAlignment="Left" Margin="8" Foreground="{StaticResource Fg}"
-                                               FontSize="11" IsHitTestVisible="False"/>
+                                               Margin="6,4,0,0" IsHitTestVisible="False"/>
                                 </Grid>
                             </ScrollViewer>
                         </Border>

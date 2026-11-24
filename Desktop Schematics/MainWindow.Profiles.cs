@@ -147,7 +147,7 @@ namespace MonitorPresets
         void RenderProfilePreview()
         {
             if (ProfilePreviewCanvas == null || PreviewSchemeCheck == null || PreviewIconsCheck == null
-                || ProfilePreviewHint == null || ProfilePreviewCaption == null || ProfilePreviewImage == null) return;
+                || ProfilePreviewCaption == null || ProfilePreviewImage == null) return;
             ProfileBinding p = SelectedProfile;
             bool scheme = PreviewSchemeCheck.IsChecked == true;
             ProfilePreviewCanvas.Visibility = scheme ? Visibility.Visible : Visibility.Collapsed;
@@ -156,7 +156,6 @@ namespace MonitorPresets
             if (p == null)
             {
                 ProfilePreviewCaption.Text = "";
-                ProfilePreviewHint.Visibility = Visibility.Collapsed;
                 return;
             }
             string path = ProfilePreviewPath(p);
@@ -165,16 +164,14 @@ namespace MonitorPresets
                 string s = ProfilePreviewName(p);
                 Scheme pr = SchemeStore.LoadAll().FirstOrDefault(x => x.name == s) == null ? new Scheme { name = s } : SchemeStore.LoadAll().FirstOrDefault(x => x.name == s);
                 if (pr == null) pr = new Scheme { name = s };
-                ProfilePreviewHint.Text = PreviewHelper.RenderMonitors(ProfilePreviewCanvas, pr, path,
+                PreviewHelper.RenderMonitors(ProfilePreviewCanvas, pr, path,
                     true, ref profileShotImage, delegate(string key) { return (Brush)FindResource(key); });
-                ProfilePreviewHint.Visibility = Visibility.Visible;
                 ProfilePreviewCaption.Text = "Схема: " + NameMarks.SchemeName(s == ProfileStore.None ? "−" : s);
             }
             else
             {
                 BitmapImage img = PreviewHelper.LoadShot(path, ref profileShotImage);
                 ProfilePreviewImage.Source = img;
-                ProfilePreviewHint.Visibility = img == null ? Visibility.Visible : Visibility.Collapsed;
                 ProfilePreviewCaption.Text = (PreviewIconsCheck.IsChecked == true ? "Значки: " : "Окна: ")
                     + NameMarks.IconName(img == null ? "−" : Path.GetFileNameWithoutExtension(path));
             }

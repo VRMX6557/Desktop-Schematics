@@ -2,6 +2,7 @@
 
 # Profile preview caption placement: source-level harness (ASCII-only .ps1).
 $xaml = Src 'MainWindow.xaml'
+$profiles = Src 'MainWindow.Profiles.cs'
 
 $borderPos = $xaml.IndexOf('<Border Grid.Row="1"')
 $capPos = $xaml.IndexOf('x:Name="ProfilePreviewCaption"')
@@ -15,7 +16,7 @@ if ($m.Success) { $capTag = $m.Value }
 $placementOk = $inField -and -not $beforeField.Contains('ProfilePreviewCaption') -and
   $capTag.Contains('HorizontalAlignment="Left"') -and
   $capTag.Contains('VerticalAlignment="Top"') -and
-  $capTag.Contains('Margin="12,10,0,0"') -and
+  $capTag.Contains('Margin="6,4,0,0"') -and
   $capTag.Contains('Foreground="#8B8B95"') -and
   $capTag.Contains('IsHitTestVisible="False"')
 Check $placementOk 'caption.inFieldTopLeft'
@@ -24,5 +25,9 @@ $checksOk = $beforeField.Contains('x:Name="PreviewSchemeCheck"') -and
   $beforeField.Contains('x:Name="PreviewIconsCheck"') -and
   $beforeField.Contains('x:Name="PreviewWindowsCheck"')
 Check $checksOk 'caption.checkboxRowIntact'
+
+$hintOk = -not $xaml.Contains('x:Name="ProfilePreviewHint"') -and
+  -not $profiles.Contains('ProfilePreviewHint')
+Check $hintOk 'caption.hintRemoved'
 
 Finalize
