@@ -23,9 +23,15 @@ namespace MonitorPresets
         DateTime wakeTime;
         System.Threading.Timer wakeTimer;
         WaveInStream input;
+        WaveInStream dictationInput;
         System.Speech.Recognition.SpeechRecognitionEngine dictationEngine;
+        VoskDictationEngine voskEngine;
+        Action<string> dictationResultCallback;
+        bool voskDictation;
         bool dictating;
         bool dictationWasListening;
+        bool dictationFinishing;
+        System.Threading.Timer dictationTimer;
 
         public static VoiceTriggerService Instance { get { return singleton; } }
         public bool IsListening { get { lock (sync) return listening; } }
@@ -177,6 +183,74 @@ namespace MonitorPresets
             }
         }
 
+        // Язык распознавания привязан к языку интерфейса приложения:
+        // русский — офлайн Vosk, остальные — системный распознаватель en-US.
+        public static string DictationEngineForLanguage(string lang)
+        {
+            return string.Equals(lang, "ru", StringComparison.OrdinalIgnoreCase) ? "vosk" : "system";
+        }
+
+        // Vosk отдаёт результат в JSON вида {"text" : "распознанная фраза"}.
+        public static string VoskTextFromResult(string json)
+        {
+            if (string.IsNullOrEmpty(json)) return "";
+            try
+            {
+                System.Web.Script.Serialization.JavaScriptSerializer serializer =
+                    new System.Web.Script.Serialization.JavaScriptSerializer();
+                Dictionary<string, object> parsed = serializer.DeserializeObject(json) as Dictionary<string, object>;
+                if (parsed == null) return "";
+                object text;
+                if (!parsed.TryGetValue("text", out text) || text == null) return "";
+                return text.ToString();
+            }
+            catch { return ""; }
+        }
+
+        static Vosk.Model voskModel;
+        static readonly object voskModelSync = new object();
+
+        static Vosk.Model GetVoskModel()
+        {
+            lock (voskModelSync)
+            {
+                if (voskModel != null) return voskModel;
+                string path = Path.Combine(Tools.Root, "model", "vosk-model-small-ru-0.22");
+                if (!Directory.Exists(path)) throw new FileNotFoundException("Vosk model not found", path);
+                voskModel = new Vosk.Model(path);
+                return voskModel;
+            }
+        }
+
+        sealed class VoskDictationEngine : IDisposable
+        {
+            Vosk.VoskRecognizer recognizer;
+
+            public void Start()
+            {
+                recognizer = new Vosk.VoskRecognizer(GetVoskModel(), 16000f);
+            }
+
+            public void Feed(byte[] chunk)
+            {
+                if (recognizer != null) recognizer.AcceptWaveform(chunk, chunk.Length);
+            }
+
+            public string Finish()
+            {
+                if (recognizer == null) return "";
+                string json = recognizer.FinalResult();
+                recognizer.Dispose();
+                recognizer = null;
+                return VoskTextFromResult(json);
+            }
+
+            public void Dispose()
+            {
+                if (recognizer != null) { recognizer.Dispose(); recognizer = null; }
+            }
+        }
+
         // Одноразовый диктант для текстового поля: фоновые команды на время записи
         // приостанавливаются и восстанавливаются после завершения.
         public bool CapturePhrase(Action<string> onResult)
@@ -187,17 +261,89 @@ namespace MonitorPresets
                 dictationWasListening = listening;
                 if (listening) Stop();
                 dictating = true;
+                dictationFinishing = false;
                 try
                 {
+                    string engineKind = DictationEngineForLanguage(AppSettings.EffectiveLang);
+                    // Диктант должен слушать тот микрофон, который выбран в настройках:
+                    // фоновый сервис использует deviceIndex, а не устройство по умолчанию.
+                    VoiceSettings voiceSettings = VoiceStore.Load();
+                    int device = voiceSettings == null ? -1 : voiceSettings.deviceIndex;
+                    dictationResultCallback = onResult;
+
+                    // Для русского интерфейса пытаемся использовать офлайн Vosk.
+                    if (engineKind == "vosk")
+                    {
+                        try
+                        {
+                            voskEngine = new VoskDictationEngine();
+                            voskEngine.Start();
+                            voskDictation = true;
+                            if (device < 1)
+                                throw new InvalidOperationException("Vosk requires a selected microphone");
+                            dictationInput = new WaveInStream(device - 1);
+                            dictationInput.ChunkHandler = delegate(byte[] chunk) { voskEngine.Feed(chunk); };
+                            Log.Write("voice dictation engine: vosk ru-RU");
+                            Log.Write("voice dictation start: device=" + device + " engine=vosk");
+                            return true;
+                        }
+                        catch (Exception ex)
+                        {
+                            Log.Write("voice vosk unavailable: " + ex.Message);
+                            if (voskEngine != null) { voskEngine.Dispose(); voskEngine = null; }
+                            if (dictationInput != null) { dictationInput.Dispose(); dictationInput = null; }
+                            voskDictation = false;
+                        }
+                    }
+
+                    Log.Write("voice dictation engine: system en-US");
                     dictationEngine = new System.Speech.Recognition.SpeechRecognitionEngine();
-                    dictationEngine.SetInputToDefaultAudioDevice();
+                    if (device < 1)
+                    {
+                        dictationEngine.SetInputToDefaultAudioDevice();
+                    }
+                    else
+                    {
+                        dictationInput = new WaveInStream(device - 1);
+                        dictationEngine.SetInputToAudioStream(dictationInput,
+                            new System.Speech.AudioFormat.SpeechAudioFormatInfo(16000,
+                                System.Speech.AudioFormat.AudioBitsPerSample.Sixteen,
+                                System.Speech.AudioFormat.AudioChannel.Mono));
+                    }
                     dictationEngine.LoadGrammar(new System.Speech.Recognition.DictationGrammar());
                     dictationEngine.SpeechRecognized += delegate(object sender, System.Speech.Recognition.SpeechRecognizedEventArgs e)
                     {
                         string phrase = e.Result == null ? "" : NormalizeDictationText(e.Result.Text);
-                        FinishDictation();
-                        if (phrase.Length > 0 && onResult != null) onResult(phrase);
+                        Log.Write("voice dictation recognized: " + phrase);
+                        if (phrase.Length > 0 && onResult != null)
+                        {
+                            try { onResult(phrase); }
+                            catch (Exception ex) { Log.Write("voice dictation result error: " + ex.Message); }
+                        }
+                        try { FinishDictation(); }
+                        catch (Exception ex) { Log.Write("voice dictation finish error: " + ex.Message); }
                     };
+                    dictationEngine.SpeechRecognitionRejected += delegate(object sender, System.Speech.Recognition.SpeechRecognitionRejectedEventArgs e)
+                    {
+                        Log.Write("voice dictation rejected");
+                    };
+                    dictationEngine.AudioSignalProblemOccurred += delegate(object sender, System.Speech.Recognition.AudioSignalProblemOccurredEventArgs e)
+                    {
+                        Log.Write("voice dictation audio problem: " + e.AudioSignalProblem);
+                    };
+                    dictationEngine.RecognizeCompleted += delegate(object sender, System.Speech.Recognition.RecognizeCompletedEventArgs e)
+                    {
+                        try
+                        {
+                            string reason = e.Error != null ? e.Error.Message
+                                : (e.InitialSilenceTimeout ? "initialSilence"
+                                : (e.BabbleTimeout ? "babble" : "ok"));
+                            Log.Write("voice dictation completed: " + reason);
+                        }
+                        catch (Exception ex) { Log.Write("voice dictation completed log error: " + ex.Message); }
+                        CompleteDictation();
+                    };
+                    Log.Write("voice dictation start: device=" + device + " culture=" + dictationEngine.RecognizerInfo.Culture.Name);
                     dictationEngine.RecognizeAsync(System.Speech.Recognition.RecognizeMode.Single);
                     return true;
                 }
@@ -219,19 +365,73 @@ namespace MonitorPresets
         {
             lock (sync)
             {
+                if (!dictating || dictationFinishing) return;
+                dictationFinishing = true;
+                // Сначала закрываем вход: Read() вернёт 0 (EOF), и движок сможет
+                // обработать накопленный звук вместо(blocking) ожидания новых данных.
+                if (dictationInput != null) dictationInput.StopRecording();
+                if (voskDictation && voskEngine != null)
+                {
+                    try
+                    {
+                        string phrase = NormalizeDictationText(voskEngine.Finish());
+                        Log.Write("voice dictation recognized: " + phrase);
+                        if (phrase.Length > 0 && dictationResultCallback != null)
+                        {
+                            try { dictationResultCallback(phrase); }
+                            catch (Exception ex) { Log.Write("voice dictation result error: " + ex.Message); }
+                        }
+                    }
+                    catch (Exception ex) { Log.Write("voice vosk finish error: " + ex.Message); }
+                }
+                else if (dictationEngine != null)
+                {
+                    try { dictationEngine.RecognizeAsyncStop(); }
+                    catch (Exception ex) { Log.Write("voice dictation stop error: " + ex.Message); }
+                }
+            }
+            if (voskDictation)
+            {
+                CompleteDictation();
+                return;
+            }
+            // Если RecognizeCompleted не придёт, очистка всё равно произойдёт.
+            dictationTimer = new System.Threading.Timer(delegate(object state) { CompleteDictation(); },
+                null, 4000, System.Threading.Timeout.Infinite);
+        }
+
+        void CompleteDictation()
+        {
+            Action handler = null;
+            lock (sync)
+            {
+                if (!dictationFinishing) return;
+                dictationFinishing = false;
+                if (dictationTimer != null)
+                {
+                    dictationTimer.Dispose();
+                    dictationTimer = null;
+                }
                 bool restore = dictationWasListening;
                 dictationWasListening = false;
                 if (dictationEngine != null)
                 {
-                    try { dictationEngine.RecognizeAsyncStop(); }
-                    catch (Exception ex) { Log.Write("voice dictation stop error: " + ex.Message); }
                     dictationEngine.Dispose();
                     dictationEngine = null;
                 }
+                if (dictationInput != null)
+                {
+                    Log.Write("voice wave total bytes: " + dictationInput.bytesEnqueued);
+                    dictationInput.Dispose();
+                    dictationInput = null;
+                }
+                if (voskEngine != null) { voskEngine.Dispose(); voskEngine = null; }
+                voskDictation = false;
+                dictationResultCallback = null;
                 dictating = false;
                 if (restore) Start();
+                handler = DictationFinished;
             }
-            Action handler = DictationFinished;
             if (handler != null) handler();
         }
 
@@ -362,12 +562,16 @@ namespace MonitorPresets
         sealed class WaveInStream : Stream
         {
             const int BufferSize = 6400;
+            const int AudioGain = 4;
             static readonly WaveInterop.WaveDelegate callback = OnWaveData;
             readonly Queue<byte> data = new Queue<byte>();
+            internal Action<byte[]> ChunkHandler;
+            internal long bytesEnqueued;
             IntPtr handle;
             WaveInterop.WaveHdr header;
             GCHeader gcHeader;
-            bool recording;
+            volatile bool recording;
+            bool deviceOpened;
 
             public WaveInStream(int deviceIndex)
             {
@@ -380,6 +584,7 @@ namespace MonitorPresets
                 format.wBitsPerSample = 16;
                 uint hr = WaveInterop.waveInOpen(out handle, (uint)deviceIndex, ref format, callback, IntPtr.Zero, 0x00030000);
                 if (hr != 0) throw new InvalidOperationException("waveInOpen failed: " + hr);
+                deviceOpened = true;
                 gcHeader = new GCHeader(BufferSize);
                 GCHeader.SetOwner(this);
                 header = new WaveInterop.WaveHdr();
@@ -395,9 +600,11 @@ namespace MonitorPresets
 
             static void OnWaveData(IntPtr hwi, uint msg, IntPtr instance, IntPtr param1, IntPtr param2)
             {
-                if (msg != 0x0002) return;
+                // MM_WIM_DATA = 0x03C0 (CALLBACK_FUNCTION), WIM_DATA = 0x0003.
+                // Ранее здесь было 0x0002 (WIM_CLOSE) — аудиобуфер игнорировался.
+                if (msg != 0x0003 && msg != 0x03C0) return;
                 WaveInStream self = GCHeader.Owner;
-                if (self == null) return;
+                if (self == null || !self.deviceOpened || self.handle == IntPtr.Zero) return;
                 try
                 {
                     WaveInterop.WaveHdr hdr = (WaveInterop.WaveHdr)Marshal.PtrToStructure(param1, typeof(WaveInterop.WaveHdr));
@@ -406,12 +613,33 @@ namespace MonitorPresets
                     {
                         byte[] chunk = new byte[length];
                         Marshal.Copy(hdr.lpData, chunk, 0, length);
+                        int peak = 0;
+                        for (int k = 0; k + 1 < length; k += 2)
+                        {
+                            int sample = chunk[k] | (chunk[k + 1] << 8);
+                            if (sample > 32767) sample -= 65536;
+                            int abs = sample < 0 ? -sample : sample;
+                            if (abs > peak) peak = abs;
+                            int amplified = sample * AudioGain;
+                            if (amplified > 32767) amplified = 32767;
+                            if (amplified < -32768) amplified = -32768;
+                            chunk[k] = (byte)(amplified & 0xFF);
+                            chunk[k + 1] = (byte)((amplified >> 8) & 0xFF);
+                        }
+                        if (self.bytesEnqueued == 0) Log.Write("voice wave peak: " + peak + " gain=" + AudioGain);
                         lock (self.data)
                         {
                             foreach (byte b in chunk) self.data.Enqueue(b);
                             System.Threading.Monitor.PulseAll(self.data);
                         }
-                        WaveInterop.waveInAddBuffer(self.handle, ref hdr, (uint)Marshal.SizeOf(typeof(WaveInterop.WaveHdr)));
+                        if (self.bytesEnqueued == 0) Log.Write("voice wave first data: " + length + " bytes");
+                        self.bytesEnqueued += length;
+                        Action<byte[]> handler = self.ChunkHandler;
+                        if (handler != null) handler(chunk);
+                        // Передавать нужно адрес поля экземпляра: Windows держит указатель
+                        // на WAVEHDR между вызовами. Локальная копия (hdr) исчезает из стека
+                        // после колбэка, что приводит к нативному крашу (висящий указатель).
+                        WaveInterop.waveInAddBuffer(self.handle, ref self.header, (uint)Marshal.SizeOf(typeof(WaveInterop.WaveHdr)));
                     }
                 }
                 catch (Exception ex) { Log.Write("voice wave callback error: " + ex.Message); }
@@ -420,22 +648,33 @@ namespace MonitorPresets
             public override bool CanRead { get { return true; } }
             public override bool CanSeek { get { return false; } }
             public override bool CanWrite { get { return false; } }
-            public override long Length { get { return 0; } }
+            // System.Speech завершает распознавание сразу, если Length == 0
+            // (считает поток пустым). Живой аудиопоток имеет неограниченную длину.
+            public override long Length { get { return long.MaxValue; } }
             public override long Position { get { return 0; } set { } }
             public override void Flush() { }
+
+            public void StopRecording()
+            {
+                lock (data)
+                {
+                    recording = false;
+                    System.Threading.Monitor.PulseAll(data);
+                }
+            }
 
             public override int Read(byte[] buffer, int offset, int count)
             {
                 int written = 0;
-                while (written < count && recording)
+                while (written < count)
                 {
                     lock (data)
                     {
                         while (data.Count == 0 && recording)
                             System.Threading.Monitor.Wait(data, 50);
                         while (data.Count > 0 && written < count) buffer[offset + written++] = data.Dequeue();
+                        if (data.Count == 0 && !recording) break;
                     }
-                    if (data.Count == 0 && !recording) break;
                 }
                 return written;
             }
@@ -446,9 +685,11 @@ namespace MonitorPresets
 
             protected override void Dispose(bool disposing)
             {
-                if (recording)
+                if (deviceOpened)
                 {
+                    deviceOpened = false;
                     recording = false;
+                    GCHeader.SetOwner(null);
                     WaveInterop.waveInStop(handle);
                     WaveInterop.waveInReset(handle);
                     WaveInterop.waveInUnprepareHeader(handle, ref header, (uint)Marshal.SizeOf(typeof(WaveInterop.WaveHdr)));

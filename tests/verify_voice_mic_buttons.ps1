@@ -21,4 +21,36 @@ Check ($xaml.Contains('<Grid Margin="0,0,0,6">') -and $xaml.Contains('<Grid Marg
 $emoji = [char]::ConvertFromUtf32(127908)
 Check (-not $xaml.Contains($emoji)) 'voiceMic.noEmoji'
 Check ($voice.Contains('void FinishDictation()')) 'voiceMic.finish'
+$capStart = $voice.IndexOf('public bool CapturePhrase')
+$capEnd = $voice.IndexOf('public void CancelDictation')
+$capture = $voice.Substring($capStart, $capEnd - $capStart)
+Check ($capture.Contains('VoiceStore.Load()')) 'voiceMic.dictationSettings'
+Check ($capture.Contains('dictationInput = new WaveInStream(')) 'voiceMic.dictationInput'
+Check ($capture.Contains('SetInputToAudioStream(dictationInput')) 'voiceMic.dictationStream'
+Check ($voice.Contains('dictationInput.Dispose()')) 'voiceMic.dictationInputDisposed'
+Check ($voice.Contains('msg != 0x0003 && msg != 0x03C0')) 'voiceMic.waveDataMessage'
+Check ($voice.Contains('waveInAddBuffer(self.handle, ref self.header')) 'voiceMic.stableHeaderRef'
+Check ($voice.Contains('public override long Length { get { return long.MaxValue; } }')) 'voiceMic.streamLength'
+Check ($voice.Contains('public void StopRecording()')) 'voiceMic.stopRecording'
+Check ($voice.Contains('void CompleteDictation()')) 'voiceMic.completeDictation'
+Check ($voice.Contains('if (!dictating || dictationFinishing) return;')) 'voiceMic.finishGuard'
+Check ($voice.Contains('bool deviceOpened;')) 'voiceMic.deviceOpenedFlag'
+Check ($voice.Contains('if (deviceOpened)')) 'voiceMic.disposeClosesDevice'
+Check ($voice.Contains('GCHeader.SetOwner(null);')) 'voiceMic.clearOwnerOnDispose'
+Check ($voice.Contains('const int AudioGain = 4;')) 'voiceMic.audioGain'
+Check ($voice.Contains('voice wave peak: ')) 'voiceMic.peakLog'
+$csproj = Src 'MonitorPresets.csproj'
+Check ($csproj.Contains('VoskRecognizer.cs')) 'voiceMic.voskWrapper'
+Check ($csproj.Contains('libvosk.dll')) 'voiceMic.voskDll'
+Check ($csproj.Contains('model\')) 'voiceMic.modelFolder'
+$iss = ReadText (Join-Path (Split-Path -Parent $PSScriptRoot) 'installer\DesktopSchematics.iss')
+Check ($iss.Contains('vosk-model-small-ru-0.22')) 'voiceMic.modelInInstaller'
+Check ($voice.Contains('DictationEngineForLanguage(')) 'voiceMic.engineSelector'
+Check ($voice.Contains('AppSettings.EffectiveLang')) 'voiceMic.effectiveLang'
+Check ($capture.Contains('voice dictation engine: ')) 'voiceMic.engineLog'
+Check ($voice.Contains('voskEngine.Feed(')) 'voiceMic.voskFeed'
+Check ($voice.Contains('FinalResult()')) 'voiceMic.voskFinalResult'
+Check ($voice.Contains('static Vosk.Model voskModel')) 'voiceMic.voskModelCache'
+Check ($voice.Contains('voskEngine.Finish()')) 'voiceMic.voskFinish'
+Check ($voice.Contains('voice vosk unavailable: ')) 'voiceMic.voskFallback'
 Finalize

@@ -82,6 +82,11 @@ internal static class Program
         Check(VoiceTriggerService.NormalizeDictationText("   ") == "", "voiceDictation.empty");
         Check(VoiceTriggerService.NormalizeDictationText(null) == "", "voiceDictation.null");
         Check(VoiceTriggerService.DictationGrammarTypeName() == "System.Speech.Recognition.DictationGrammar", "voiceDictation.grammarType");
+        Check(VoiceTriggerService.DictationEngineForLanguage("ru") == "vosk", "voiceDictation.engineRu");
+        Check(VoiceTriggerService.DictationEngineForLanguage("en") == "system", "voiceDictation.engineEn");
+        Check(VoiceTriggerService.DictationEngineForLanguage("de") == "system", "voiceDictation.engineOther");
+        Check(VoiceTriggerService.VoskTextFromResult("{\"text\" : \"привет мир\"}") == "привет мир", "voiceDictation.voskResultText");
+        Check(VoiceTriggerService.VoskTextFromResult("{\"text\" : \"\"}") == "", "voiceDictation.voskResultEmpty");
 
         Console.WriteLine("CSHARP_TESTS_FAIL=" + failures);
         return failures;

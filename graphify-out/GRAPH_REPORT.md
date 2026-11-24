@@ -1,41 +1,41 @@
 # Graph Report - Desktop Schematics  (2026-11-24)
 
 ## Corpus Check
-- 273 files · ~178,330 words
+- 273 files · ~178,421 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 90 file(s) not represented in the graph (top: .exe 30, .dll 27, .conf 8)
 - WARNING: 90 of 413 files seen (22%) have no supported extractor and are missing from this graph entirely. It may look complete while representing only part of the codebase.
 
 ## Summary
-- 2753 nodes · 5705 edges · 232 communities (126 shown, 106 thin omitted)
+- 2754 nodes · 5706 edges · 232 communities (126 shown, 106 thin omitted)
 - Extraction: 87% EXTRACTED · 13% INFERRED · 0% AMBIGUOUS · INFERRED: 717 edges (avg confidence: 0.92)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `8e6e8a40`
+- Built from commit: `3d8c8240`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
 ## Community Hubs (Navigation)
 - MainWindow.RenderScheme
-- WindowLayoutStore
+- IntPtr
 - steps
 - MainWindow.xaml.cs
 - Window
 - Hotkey docs: dialog and icons
 - Window
 - [General]
-- MonitorService
-- Window
+- List
+- ProfileDialog
 - DllImport
 - История изменений
-- NameMarks.SchemeName
+- EventDialog.EventDialog
 - Scheme
 - Tools
 - Tasks 4–9: шесть изолированных детекторов (параллельная фаза)
 - Dark.xaml
 - Light.xaml
-- IntPtr
+- DesktopCapture
 - Независимые типы «Схема / Значки / Окна» и удаление пресета как типа
 - Hotkey design docs
 - Scheme and snap docs
@@ -52,9 +52,9 @@
 - VoiceSettings
 - ResourceDictionary
 - [Setup]
-- Log.Write
+- AppSettings
 - PreviewHelper.RenderMonitors
-- WaveInStream.WaveInStream
+- WaveInStream
 - Window
 - Window
 - run.py
@@ -76,7 +76,7 @@
 - CheckBox
 - [Monitor0]
 - WindowEntryDto
-- ProfileStore.Load
+- ProfileBinding
 - [Monitor0]
 - ComboBox
 - EventDialog
@@ -90,7 +90,7 @@
 - Src
 - HotkeyDialog
 - [DesktopOK]
-- Model
+- EndpointerMode
 - Review Focus
 - Профили: компактная кнопка «Применить»
 - MainWindow.IconPreview_Click
@@ -103,14 +103,14 @@
 - Review Focus
 - Review Focus
 - ForegroundTrigger
-- Передача состояния — Desktop Schematics
+- ProfileCompatibility.Check
 - Review Focus
 - Review Focus
 - Идеи для будущего развития Desktop Schematics
 - Кнопки «Создать» и контекстное меню в «Значках» / «Окнах» — дизайн
 - TextBox
 - Дизайн: отдельная кнопка «Создать» во вкладке «Профили»
-- WindowLayoutStore.List
+- Монтаж в коде
 - Дизайн: плотное расположение списков в диалогах
 - Verify-Lib.ps1
 - Review Focus
@@ -124,19 +124,19 @@
 - Window
 - MainTabs
 - Дизайн: тёмная тема окна «О программе»
-- EventDialog.EventDialog
-- Border
+- App.StartBackgroundManagers
+- RowDefinition
 - Подменю «Значки» и «Окна» в меню трея — план реализации
 - Review Focus
 - IconItem
 - Дизайн: кнопки голосового ввода в диалоге события (этап 50)
 - Tools.NormalizeBindingJson
 - MainWindow.BtnWindowSaveCurrent_Click
-- SelectionChangedEventArgs
+- EventDialog.UpdateEditorVisibility
 - Значки: переименовать «Загрузить» в «Применить» — дизайн
 - HotkeyManager
 - VoiceTriggerService.CapturePhrase
-- Loc.T
+- ShotViewer
 - Новые триггеры событий — дизайн
 - Global Constraints
 - EventDialog.AddTimeButton_Click
@@ -200,7 +200,7 @@
 Cohesion: 0.10
 Nodes (17): 0.0.14.1b — 24.11.2026, Task 3: Логика пикера, Global Constraints, Review Focus, Task 1: RED-харнес привязки зума, Task 2: GREEN — правка `MainWindow.Scheme.cs`, Task 3: Релиз `0.0.13.1b`, Привязка зума схемы к курсору: Implementation Plan (+9 more)
 
-### Community 1 - "WindowLayoutStore"
+### Community 1 - "IntPtr"
 Cohesion: 0.13
 Nodes (10): WindowInfo, WindowLayoutStore, Dir, EnumWindowsProc, MonitorInfo, NativePoint, NativeRect, Path (+2 more)
 
@@ -228,11 +228,11 @@ Nodes (35): EventTypeName, HotkeyTooltip, DisplayName, enabled, Info, IsMouseOve
 Cohesion: 0.09
 Nodes (22): AlwaysOnTop, AlwaysOnTopMonitorPreview, AutoRefresh, CopySetMonitorsMode, DrawCursorPreview, HideInactiveMonitors, LoadConfigUseMonitorID, LoadConfigUseSerialNumber (+14 more)
 
-### Community 9 - "MonitorService"
+### Community 9 - "List"
 Cohesion: 0.11
 Nodes (7): MonitorInfo, Header, OrientIndex, Summary, MonitorService, StateCheck, CfgMonitor
 
-### Community 10 - "Window"
+### Community 10 - "ProfileDialog"
 Cohesion: 0.11
 Nodes (17): ApplyIconsCheck, ApplySchemeCheck, ApplyWindowsCheck, CancelButton, IconsList, NameBox, OkButton, SchemeList (+9 more)
 
@@ -240,7 +240,7 @@ Nodes (17): ApplyIconsCheck, ApplySchemeCheck, ApplyWindowsCheck, CancelButton, 
 Cohesion: 0.05
 Nodes (42): 0.0.10.1b — 22.11.2026, 0.0.10.2b — 22.11.2026, 0.0.10.3b — 22.11.2026, 0.0.10.4b — 22.11.2026, 0.0.10.5b — 22.11.2026, 0.0.10.6b — 22.11.2026, 0.0.10.7b — 22.11.2026, 0.0.10.8b — 22.11.2026 (+34 more)
 
-### Community 13 - "NameMarks.SchemeName"
+### Community 13 - "EventDialog.EventDialog"
 Cohesion: 0.20
 Nodes (11): Description, EventCreateMarker, NameMarks, Review Focus, Task 1: Общий стиль карточки привязки, Task 2: Модель и хранилище событий, Task 3: UI колонки «События» и диалог, Task 5: Локализация и итоговая проверка (+3 more)
 
@@ -256,7 +256,7 @@ Nodes (9): Tools, Dok, EventsDir, HotkeysDir, Mmt, PresetFilesDir, PresetsDir, S
 Cohesion: 0.16
 Nodes (10): IdleTrigger, LASTINPUTINFO, Task 10: Общая верификация фазы детекторов, Task 4: `EventTriggers.Schedule.cs` — расписание, Task 5: `EventTriggers.Idle.cs` — простой, Task 6: `EventTriggers.Power.cs` — питание, Task 7: `EventTriggers.Monitor.cs` — конкретный монитор, Task 8: `EventTriggers.Foreground.cs` — приложение в фокусе (+2 more)
 
-### Community 19 - "IntPtr"
+### Community 19 - "DesktopCapture"
 Cohesion: 0.10
 Nodes (7): Структура, DesktopCapture, DesktopRect, Height, Width, EnumMonitorProc, EnumWindowsProc
 
@@ -316,7 +316,7 @@ Nodes (25): HasItems, IsDropDownOpen, IsReadOnly, IsSubmenuOpen, ViewportSize, a
 Cohesion: 0.06
 Nodes (30): if CurPageID, if CurUninstallStep, english.DesktopIcon, english.ProgramFilesError, russian.DesktopIcon, russian.ProgramFilesError, [Code], [CustomMessages] (+22 more)
 
-### Community 36 - "Log.Write"
+### Community 36 - "AppSettings"
 Cohesion: 0.31
 Nodes (7): AppSettings, EffectiveLang, EffectiveTheme, English, Hotkeys, Lang, Theme
 
@@ -324,7 +324,7 @@ Nodes (7): AppSettings, EffectiveLang, EffectiveTheme, English, Hotkeys, Lang, T
 Cohesion: 0.13
 Nodes (8): 0.0.10b — 22.11.2026, PreviewHelper, Этап 11 — Предпросмотр «до/после» профиля, Намерение, Ограничения и не-цели, Подходы, Профили и предпросмотр: независимость чекбоксов, клик по снимку, снимки значков, Цели
 
-### Community 38 - "WaveInStream.WaveInStream"
+### Community 38 - "WaveInStream"
 Cohesion: 0.07
 Nodes (14): WaveInStream, CanRead, CanSeek, CanWrite, GCHeader, Owner, Pointer, Length (+6 more)
 
@@ -400,7 +400,7 @@ Nodes (36): BitsPerPixel, DisplayFlags, DisplayFrequency, DisplayOrientation, He
 Cohesion: 0.12
 Nodes (16): WindowEntryDto, height, maximized, minimized, monitor, path, proc, title (+8 more)
 
-### Community 61 - "ProfileStore.Load"
+### Community 61 - "ProfileBinding"
 Cohesion: 0.07
 Nodes (30): BindingProfiles, ProfileItem, DisplayName, Info, ProfileBinding, applyIcons, applyScheme, applyWindows (+22 more)
 
@@ -448,7 +448,7 @@ Nodes (5): Global Constraints, Profiles Compact Apply Implementation Plan, Task 
 Cohesion: 0.14
 Nodes (4): HotkeyDialog, KBDLLHOOKSTRUCT, LowLevelKeyboardProc, Result
 
-### Community 131 - "Model"
+### Community 131 - "EndpointerMode"
 Cohesion: 0.12
 Nodes (7): Vosk, Vosk, EndpointerMode, DEFAULT, LONG, SHORT, VERY_LONG
 
@@ -496,7 +496,7 @@ Nodes (10): File ownership (не_crossing), Global Constraints, Review Focus, Ta
 Cohesion: 0.18
 Nodes (9): ForegroundTrigger, Global Constraints, Review Focus, Task 1: Модель и валидация, Task 2: Детектор «Процесс», Task 3: Диалоги, Task 4: Применение раскладки окон, Task 5: Релиз (+1 more)
 
-### Community 155 - "Передача состояния — Desktop Schematics"
+### Community 155 - "ProfileCompatibility.Check"
 Cohesion: 0.16
 Nodes (10): CompatibilityResult, ProfileCompatibility, Важные пути, Команды, Оговорки и ловушки, Передача состояния — Desktop Schematics, Правила пользователя (действуют), Публикация (решение 23.11.2026) (+2 more)
 
@@ -524,7 +524,7 @@ Nodes (7): CommandBox, DelayBox, HourCombo, IdleTextBox, MinuteCombo, PowerPerce
 Cohesion: 0.22
 Nodes (8): Approaches, Дизайн: отдельная кнопка «Создать» во вкладке «Профили», Намерение, Ограничения, Проверки, Решение, Уточнение пользователя (23.11.2026, «Наоборот, сделай "Профили" как "Значки"», «Да»), Уточнение пользователя (23.11.2026, одобрено «Да»)
 
-### Community 166 - "WindowLayoutStore.List"
+### Community 166 - "Монтаж в коде"
 Cohesion: 0.15
 Nodes (12): Локализация, Монтаж в коде, Намерение, Не делаем, Ограничения / оговорки, Подменю «Значки», Подменю «Значки» и «Окна» в меню трея — короткий дизайн, Подменю «Окна» (+4 more)
 
@@ -572,11 +572,11 @@ Nodes (3): AboutDialog, ImportDialog, Selected
 Cohesion: 0.29
 Nodes (6): Дизайн: тёмная тема окна «О программе», Намерение, Подходы, Релиз, Решение, Скриншоты и макет
 
-### Community 186 - "EventDialog.EventDialog"
+### Community 186 - "App.StartBackgroundManagers"
 Cohesion: 0.24
 Nodes (5): Description, EventStore, HistoryPath, Marker, Task 4: EventManager и общий путь применения
 
-### Community 188 - "Border"
+### Community 188 - "RowDefinition"
 Cohesion: 0.24
 Nodes (7): bd, CardBorder, DetailsBorder, LogRow, PreviewRow, Border, RowDefinition
 
@@ -604,7 +604,7 @@ Nodes (8): Global Constraints, Review Focus, Self-Review, Task 1: RED-харне
 Cohesion: 0.30
 Nodes (4): WindowEntry, WindowLayout, Этап 28 — Состояние окон при сохранении раскладки, Решения (приняты пользователем или зафиксированы как мои)
 
-### Community 195 - "SelectionChangedEventArgs"
+### Community 195 - "EventDialog.UpdateEditorVisibility"
 Cohesion: 0.25
 Nodes (4): PowerConditionCombo, PowerModeCombo, TypeCombo, Task 12: Диалог правила — типизированные редакторы и задержка
 
@@ -620,7 +620,7 @@ Nodes (7): HotkeyManager, Этап 34 — Проверка конфликтов 
 Cohesion: 0.10
 Nodes (22): Global Constraints, Review Focus, Self-review, Task 1: Сервис одноразового диктанта, Кнопки голосового ввода в диалоге события — план реализации, Global Constraints, Vosk Russian Dictation Implementation Plan, Техническое решение (+14 more)
 
-### Community 201 - "Loc.T"
+### Community 201 - "ShotViewer"
 Cohesion: 0.09
 Nodes (6): ShotViewer, CompareShot, Category, DisplayName, Name, Path
 
@@ -708,17 +708,17 @@ Nodes (4): WindowItem, DisplayName, Name, Saved
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `MainWindow` connect `MainWindow` to `MainWindow.RenderScheme`, `MainWindow.xaml.cs`, `Window`, `RoutedEventArgs`, `MonitorService`, `MainWindow.IconPreview_Click`, `Scheme`, `Log.Write`, `HotkeyBinding`, `App`, `PreviewHelper.RenderMonitors`, `MainWindow.BuildEditorPanel`, `ComboBox`, `WindowPickerDialog`, `Window`, `Loc.T`, `EventDialog.EventDialog`, `ProfileStore.Load`, `IconItem`, `EventDialog`, `MainWindow.EditProfile`, `MainWindow.BtnWindowSaveCurrent_Click`, `EventBinding`, `Loc.T`, `HotkeyDialog.ComboText_PreviewKeyDown`, `MainWindow.ApplyPendingSettings`, `WindowItem`?**
-  _High betweenness centrality (0.155) - this node is a cross-community bridge._
+- **Why does `MainWindow` connect `MainWindow` to `MainWindow.RenderScheme`, `MainWindow.xaml.cs`, `Window`, `RoutedEventArgs`, `List`, `MainWindow.IconPreview_Click`, `Scheme`, `Log.Write`, `HotkeyBinding`, `App`, `PreviewHelper.RenderMonitors`, `MainWindow.BuildEditorPanel`, `ComboBox`, `WindowPickerDialog`, `Window`, `Loc.T`, `App.StartBackgroundManagers`, `ProfileBinding`, `IconItem`, `EventDialog`, `MainWindow.EditProfile`, `MainWindow.BtnWindowSaveCurrent_Click`, `EventBinding`, `ShotViewer`, `HotkeyDialog.ComboText_PreviewKeyDown`, `MainWindow.ApplyPendingSettings`, `WindowItem`?**
+  _High betweenness centrality (0.158) - this node is a cross-community bridge._
 - **Are the 5 inferred relationships involving `MainWindow` (e.g. with `App.ShowMain()` and `Task 4: EventManager и общий путь применения`) actually correct?**
   _`MainWindow` has 5 INFERRED edges - model-reasoned connections that need verification._
 - **What connects `Run`, `ListBox`, `Label` to the rest of the system?**
   _205 weakly-connected nodes found - possible documentation gaps or missing edges._
 - **Should `MainWindow.RenderScheme` be split into smaller, more focused modules?**
   _Cohesion score 0.09915966386554621 - nodes in this community are weakly interconnected._
-- **Why does `EventBinding` connect `EventBinding` to `MainWindow.xaml.cs`, `NameMarks.SchemeName`, `Tasks 4–9: шесть изолированных детекторов (параллельная фаза)`, `HotkeyBinding`, `Независимые типы «Схема / Значки / Окна» и удаление пресета как типа`, `App`, `ForegroundTrigger`, `VoiceTriggerService`, `EventRecord`, `VoiceSettings`, `Program.Main`, `ComboBox`, `Review Focus`, `Дизайн: исправление голосовых команд (этап 49)`, `Loc.T`, `EventDialog.EventDialog`, `ProfileStore.Load`, `EventDialog`, `Tools.NormalizeBindingJson`, `HotkeyManager`, `MainWindow`, `VoiceTriggerService.CapturePhrase`, `Новые триггеры событий — дизайн`, `Спека: переименование поля привязок `preset` → `scheme``, `ProcessTrigger`?**
-  _High betweenness centrality (0.057) - this node is a cross-community bridge._
+- **Why does `EventBinding` connect `EventBinding` to `MainWindow.xaml.cs`, `EventDialog.EventDialog`, `Tasks 4–9: шесть изолированных детекторов (параллельная фаза)`, `HotkeyBinding`, `Независимые типы «Схема / Значки / Окна» и удаление пресета как типа`, `App`, `ForegroundTrigger`, `VoiceTriggerService`, `EventRecord`, `VoiceSettings`, `Program.Main`, `ComboBox`, `Review Focus`, `Дизайн: исправление голосовых команд (этап 49)`, `Loc.T`, `App.StartBackgroundManagers`, `ProfileBinding`, `EventDialog`, `Tools.NormalizeBindingJson`, `HotkeyManager`, `MainWindow`, `VoiceTriggerService.CapturePhrase`, `Новые триггеры событий — дизайн`, `Спека: переименование поля привязок `preset` → `scheme``, `ProcessTrigger`?**
+  _High betweenness centrality (0.064) - this node is a cross-community bridge._
 - **Are the 26 inferred relationships involving `EventBinding` (e.g. with `EventDialog.BtnOk_Click()` and `Task 2: Модель и хранилище событий`) actually correct?**
   _`EventBinding` has 26 INFERRED edges - model-reasoned connections that need verification._
-- **Should `WindowLayoutStore` be split into smaller, more focused modules?**
+- **Should `IntPtr` be split into smaller, more focused modules?**
   _Cohesion score 0.12773109243697478 - nodes in this community are weakly interconnected._

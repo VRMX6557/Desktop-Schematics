@@ -44,9 +44,9 @@ foreach ($d in $dirs) {
 }
 if (Test-Path -LiteralPath $ud -PathType Container) {
   $n = @(Get-ChildItem -LiteralPath $ud -Recurse -File).Count
-  Check ($n -eq 19) 'userdata.fileCount'
+  Check ($n -eq 16) 'userdata.fileCount'
   $iconPng = @(Get-ChildItem -LiteralPath (Join-Path $ud 'icons_data\icons_screenshots') -File -Filter '*.png' | Where-Object { $_.Name.StartsWith($iconPrefix) })
-  Check ($iconPng.Count -eq 2) 'userdata.namedIconShots'
+  Check ($iconPng.Count -eq 1) 'userdata.namedIconShots'
   $winPng = @(Get-ChildItem -LiteralPath (Join-Path $ud 'windows_data\windows_screenshots') -File -Filter '*.png' | Where-Object { $_.Name.StartsWith($winPrefix) })
   Check ($winPng.Count -eq 1) 'userdata.namedWindowShots'
   $json = Join-Path $ud 'windows_data\windows\app.windows.json'

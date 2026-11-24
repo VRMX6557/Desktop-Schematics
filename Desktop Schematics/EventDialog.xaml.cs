@@ -42,7 +42,9 @@ namespace MonitorPresets
                 AddChoice(PresetCombo, NameMarks.SchemeName(name), name, false);
 
             AddChoice(IconCombo, EventStore.None, EventStore.None, true);
-            AddChoice(IconCombo, Loc.T("Значки"), EventStore.FromPreset, false);
+            // Пункт "Значки" (fromPreset) дублировал заголовок столбца — убираем из списка,
+            // но оставляем в Items скрытым, чтобы старые события с fromPreset открывались.
+            AddHiddenChoice(IconCombo, Loc.T("Значки"), EventStore.FromPreset);
             foreach (string name in iconNames)
                 AddChoice(IconCombo, NameMarks.IconName(name), name, false);
 
@@ -225,6 +227,12 @@ namespace MonitorPresets
             combo.Items.Add(item);
         }
 
+        static void AddHiddenChoice(ComboBox combo, string text, string tag)
+        {
+            var item = new ComboBoxItem { Content = text, Tag = tag, Visibility = Visibility.Collapsed };
+            combo.Items.Add(item);
+        }
+
         static void SelectByTag(ComboBox combo, string tag)
         {
             foreach (object obj in combo.Items)
@@ -270,6 +278,7 @@ namespace MonitorPresets
             VoicePanel.Visibility = type == "voice" ? Visibility.Visible : Visibility.Collapsed;
             WakeWordPanel.Visibility = type == "voice" && SelectedTag(VoiceModeCombo) == "wake"
                 ? Visibility.Visible : Visibility.Collapsed;
+            WakeWordMicButton.Visibility = WakeWordPanel.Visibility;
 
             // Для расписания и бездействия задержка не используется.
             bool noDelay = type == "schedule" || type == "idle";

@@ -70,7 +70,8 @@ $expected = @(
  'Services.Store.cs','Profiles.cs','BindingProfiles.cs','PreviewHelper.cs','Profiles.Compatibility.cs','Scheme.cs','SchemeStore.cs','SchemeLayout.cs','Services.Backup.cs','Services.Voice.cs','Events.cs','Voice.cs','EventTriggers.cs','EventTriggers.Schedule.cs',
  'EventTriggers.Idle.cs','EventTriggers.Power.cs','EventTriggers.Monitor.cs',
  'EventTriggers.Foreground.cs','EventTriggers.Process.cs','EventTriggers.Voice.cs','Settings.cs','AssemblyInfo.cs','Hotkeys.cs',
- 'HotkeyManager.cs','RenameDialog.cs','ShotViewer.cs','ShotViewer.Compare.cs','ShotViewer.Bounds.cs','ImportDialog.cs','TrayColors.cs'
+ 'HotkeyManager.cs','RenameDialog.cs','ShotViewer.cs','ShotViewer.Compare.cs','ShotViewer.Bounds.cs','ImportDialog.cs','TrayColors.cs',
+  'Vosk\Model.cs','Vosk\VoskRecognizer.cs','Vosk\VoskPINVOKE.cs','Vosk\Vosk.cs','Vosk\SpkModel.cs'
 )
 Check (($all -join '|') -eq ($expected -join '|')) 'csproj.compileOrder'
 

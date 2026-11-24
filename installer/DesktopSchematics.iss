@@ -33,15 +33,21 @@ Name: "russian"; MessagesFile: "compiler:Languages\Russian.isl"
 
 [CustomMessages]
 english.DesktopIcon=Create a desktop shortcut
-russian.DesktopIcon=╨б╨╛╨╖╨┤╨░╤В╤М ╤П╤А╨╗╤Л╨║ ╨╜╨░ ╤А╨░╨▒╨╛╤З╨╡╨╝ ╤Б╤В╨╛╨╗╨╡
+russian.DesktopIcon=Создать ярлык на рабочем столе
 english.ProgramFilesError=Installation into Program Files is not allowed: the application writes user data next to the executable. Choose another folder.
-russian.ProgramFilesError=╨г╤Б╤В╨░╨╜╨╛╨▓╨║╨░ ╨▓ Program Files ╨╜╨╡╨▓╨╛╨╖╨╝╨╛╨╢╨╜╨░: ╨┐╤А╨╕╨╗╨╛╨╢╨╡╨╜╨╕╨╡ ╨╖╨░╨┐╨╕╤Б╤Л╨▓╨░╨╡╤В ╨┐╨╛╨╗╤М╨╖╨╛╨▓╨░╤В╨╡╨╗╤М╤Б╨║╨╕╨╡ ╨┤╨░╨╜╨╜╤Л╨╡ ╤А╤П╨┤╨╛╨╝ ╤Б exe. ╨Т╤Л╨▒╨╡╤А╨╕╤В╨╡ ╨┤╤А╤Г╨│╤Г╤О ╨┐╨░╨┐╨║╤Г.
+russian.ProgramFilesError=Установка в Program Files невозможна: приложение записывает пользовательские данные рядом с exe. Выберите другую папку.
 
 [Files]
 Source: "Desktop Schematics.exe"; DestDir: "{app}"; Flags: ignoreversion
+; Vosk: нативные DLL и русская модель для голосового ввода
+Source: "Desktop Schematics\bin\libvosk.dll"; DestDir: "{app}"; Flags: ignoreversion
+Source: "Desktop Schematics\bin\libgcc_s_seh-1.dll"; DestDir: "{app}"; Flags: ignoreversion
+Source: "Desktop Schematics\bin\libstdc++-6.dll"; DestDir: "{app}"; Flags: ignoreversion
+Source: "Desktop Schematics\bin\libwinpthread-1.dll"; DestDir: "{app}"; Flags: ignoreversion
+Source: "Desktop Schematics\model\vosk-model-small-ru-0.22\*"; DestDir: "{app}\model\vosk-model-small-ru-0.22"; Flags: ignoreversion recursesubdirs createallsubdirs
 Source: "MultiMonitorTool.exe"; DestDir: "{app}"; Flags: ignoreversion
 Source: "DesktopOK.exe"; DestDir: "{app}"; Flags: ignoreversion
-; ╨Я╨╛╨╗╤М╨╖╨╛╨▓╨░╤В╨╡╨╗╤М╤Б╨║╨╕╨╡ ╨┤╨░╨╜╨╜╤Л╨╡ ╨╜╨╡ ╤Е╤А╨░╨╜╤П╤В╤Б╤П ╨▓ git тАФ ╤Г╤Б╤В╨░╨╜╨╛╨▓╤Й╨╕╨║ ╨▒╨╡╤А╤С╤В ╤З╨╕╤Б╤В╤Л╨╡ ╤И╨░╨▒╨╗╨╛╨╜╤Л ╨╕╨╖ installer\templates.
+; Пользовательские данные не хранятся в git — установщик берёт чистые шаблоны из installer\templates.
 Source: "installer\templates\DesktopOK.template.ini"; DestDir: "{app}"; DestName: "DesktopOK.ini"; Flags: ignoreversion uninsneveruninstall
 Source: "installer\templates\MultiMonitorTool.template.cfg"; DestDir: "{app}"; DestName: "MultiMonitorTool.cfg"; Flags: ignoreversion uninsneveruninstall
 Source: "installer\templates\monitors.template.cfg"; DestDir: "{app}"; DestName: "monitors.cfg"; Flags: ignoreversion uninsneveruninstall

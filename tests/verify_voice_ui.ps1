@@ -19,6 +19,7 @@ $defaultDevice = U @(1059,1089,1090,1088,1086,1081,1089,1090,1074,1086,32,1087,1
 $deviceLabel = U @(1059,1089,1090,1088,1086,1081,1089,1090,1074,1086,58)
 $voiceType = U @(1043,1086,1083,1086,1089,1086,1074,1072,1103,32,1082,1086,1084,1072,1085,1076,1072)
 $wakeHint = U @(1042,1074,1077,1076,1080,1090,1077,32,1082,1086,1076,1086,1074,1091,1102,32,1092,1088,1072,1079,1091)
+$znachki = U @(1047,1085,1072,1095,1082,1080)
 
 Check ($dx.Contains('x:Name="VoicePanel"')) 'event.voicePanel'
 Check ($dx.Contains('x:Name="VoiceModeCombo"')) 'event.voiceModeCombo'
@@ -107,6 +108,10 @@ Check ($loc.Contains('En[' + $q + $allow + $q + ']')) 'loc.allow'
 Check ($loc.Contains('En[' + $q + $defaultDevice + $q + ']')) 'loc.defaultDevice'
 Check ($loc.Contains('En[' + $q + $deviceLabel + $q + ']')) 'loc.deviceLabel'
 Check ($loc.Contains('En[' + $q + $voiceType + $q + ']')) 'loc.voiceType'
+
+# Кнопка микрофона кодовой фразы скрывается вместе с полем при режиме "Без кодовой фразы".
+Check ($dc.Contains('WakeWordMicButton.Visibility = WakeWordPanel.Visibility;')) 'event.micFollowsWakePanel'
+Check (!$dc.Contains('AddChoice(IconCombo, Loc.T(' + $q + $znachki + $q + '), EventStore.FromPreset, false);')) 'event.noFromPresetIconChoice'
 
 Write-Output ('RESULT=' + $(if ($fail -eq 0) { 'PASS' } else { 'FAIL' }))
 exit $(if ($fail -eq 0) { 0 } else { 1 })
