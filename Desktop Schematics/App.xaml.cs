@@ -16,6 +16,9 @@ namespace MonitorPresets
 
         const string MutexName = "DesktopSchematics_Mutex";
         const string WakeName = "DesktopSchematics_Wake";
+        const string ClosingName = "DesktopSchematics_Closing";
+        const int MutexWaitStepMs = 400;
+        const int MutexWaitAttempts = 25;
 
         private static NotifyIcon tray;
         // Фоновые менеджеры уже подняты в этой сессии (идемпотентный запуск).
@@ -23,6 +26,7 @@ namespace MonitorPresets
         private ContextMenuStrip trayMenu;
         private Mutex mutex;
         private EventWaitHandle wake;
+        private EventWaitHandle closingEvent;
         private Task wakeTask;
         private volatile bool running = true;
         private bool trayApplying;
@@ -32,26 +36,73 @@ namespace MonitorPresets
         private ToolStripMenuItem themeItem;
         private ToolStripMenuItem langItem;
 
+        // Сигнал первому экземпляру: показать своё окно. Ошибка здесь не важна —
+        // пользователь всё равно увидит сообщение о таймауте, если запуск не удался.
+        void SignalWake()
+        {
+            try
+            {
+                using (EventWaitHandle ev = EventWaitHandle.OpenExisting(WakeName))
+                    ev.Set();
+            }
+            catch (Exception) { }
+        }
+
         void App_Startup(object sender, StartupEventArgs e)
         {
             ApplyResources();
             bool createdNew;
-            mutex = new Mutex(true, MutexName, out createdNew);
-            if (!createdNew)
+            mutex = new Mutex(false, MutexName, out createdNew);
+            bool acquired = false;
+            if (createdNew)
             {
-                // Второй запуск: просим первый экземпляр показать своё окно.
+                try { acquired = mutex.WaitOne(0); }
+                catch (AbandonedMutexException) { acquired = true; }
+            }
+            else
+            {
+                // Второй запуск: если первый ещё жив, просим его показать окно.
+                // Если он уже закрывается, ждём освобождения мьютекса — иначе
+                //双击 из Проводника молча завершался и пользователь видел «ничего не происходит».
+                bool instanceClosing = false;
                 try
                 {
-                    using (EventWaitHandle ev = EventWaitHandle.OpenExisting(WakeName))
-                        ev.Set();
+                    using (EventWaitHandle ev = EventWaitHandle.OpenExisting(ClosingName))
+                        instanceClosing = ev.WaitOne(0);
                 }
-                catch (Exception ex) { Log.Write("wake signal error: " + ex.Message); }
+                catch (Exception) { }
+                SignalWake();
+                if (!instanceClosing)
+                {
+                    mutex.Dispose();
+                    mutex = null;
+                    Shutdown();
+                    return;
+                }
+                try
+                {
+                    for (int attempt = 0; attempt < MutexWaitAttempts; attempt++)
+                    {
+                        SignalWake();
+                        if (mutex.WaitOne(MutexWaitStepMs)) { acquired = true; break; }
+                    }
+                }
+                catch (AbandonedMutexException) { acquired = true; }
+                SignalWake();
+            }
+            if (!acquired)
+            {
+                SignalWake();
+                System.Windows.MessageBox.Show(
+                    Loc.T("Другое окно приложения уже закрывается. Повторите запуск."),
+                    "Desktop Schematics", MessageBoxButton.OK, MessageBoxImage.Information);
                 mutex.Dispose();
                 mutex = null;
                 Shutdown();
                 return;
             }
 
+            closingEvent = new EventWaitHandle(false, EventResetMode.ManualReset, ClosingName);
             wake = new EventWaitHandle(false, EventResetMode.AutoReset, WakeName);
             this.DispatcherUnhandledException += OnUnhandled;
             Log.Write("=== app started ===");
@@ -771,6 +822,7 @@ namespace MonitorPresets
             // (в том числе через трей), не дожидаясь нажатия «Применить».
             MainWindow w = Application.Current.MainWindow as MainWindow;
             if (w != null) AppUiSettings.RunInBackground = w.SelectedRunInBackground;
+            if (closingEvent != null) closingEvent.Set();
             try { if (wake != null) wake.Set(); } catch (Exception ex) { Log.Write("wake set error: " + ex.Message); }
             try { if (wakeTask != null) wakeTask.Wait(1000); } catch (Exception ex) { Log.Write("wake task wait error: " + ex.Message); }
             // Останавливаем только реально запущенные менеджеры (идемпотентно).
@@ -778,6 +830,7 @@ namespace MonitorPresets
             // Страховка: освободить трей, даже если флаг уже сброшен.
             DisposeTray();
             if (wake != null) wake.Dispose();
+            if (closingEvent != null) closingEvent.Dispose();
             if (mutex != null)
             {
                 try { mutex.ReleaseMutex(); } catch (Exception ex) { Log.Write("mutex release error: " + ex.Message); }
