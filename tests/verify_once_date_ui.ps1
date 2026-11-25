@@ -101,6 +101,7 @@ for ($d = 1; $d -le 7; $d++) {
     if ($xaml.Contains('x:Name="Day' + $d + 'Check" Style="{StaticResource WeekdayPill}"')) { $dayRefs++ }
 }
 Check ($dayRefs -eq 7) 'repeat.pillApplied'
+Check ($xaml.Contains('x:Name="WeekdaysPanel" Orientation="Horizontal" Visibility="Collapsed" VerticalAlignment="Center" Margin="12,0,0,0"')) 'repeat.gap12'
 
 Write-Output ('RESULT=' + $(if ($fail -eq 0) { 'PASS' } else { 'FAIL' }))
 exit $(if ($fail -eq 0) { 0 } else { 1 })

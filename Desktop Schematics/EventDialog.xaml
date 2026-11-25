@@ -57,7 +57,7 @@
                     <ComboBoxItem Tag="weekly" Content="Выбрать дни"/>
                     <ComboBoxItem Tag="once" Content="Один раз"/>
                 </ComboBox>
-                <StackPanel x:Name="WeekdaysPanel" Orientation="Horizontal" Visibility="Collapsed" VerticalAlignment="Center">
+                <StackPanel x:Name="WeekdaysPanel" Orientation="Horizontal" Visibility="Collapsed" VerticalAlignment="Center" Margin="12,0,0,0">
                     <CheckBox x:Name="Day1Check" Style="{StaticResource WeekdayPill}" Content="Пн" Margin="0,0,4,0"/>
                     <CheckBox x:Name="Day2Check" Style="{StaticResource WeekdayPill}" Content="Вт" Margin="0,0,4,0"/>
                     <CheckBox x:Name="Day3Check" Style="{StaticResource WeekdayPill}" Content="Ср" Margin="0,0,4,0"/>
