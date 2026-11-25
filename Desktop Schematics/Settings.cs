@@ -492,6 +492,9 @@ namespace MonitorPresets
             { "Светлая", "Light" },
             { "Версия", "Version" },
             { "Дата сборки", "Build date" },
+            { "Дата", "Date" },
+            { "Дни недели", "Weekdays" },
+            { "Каждый день", "Every day" },
             { "Путь программы", "Program path" },
             { "Путь журнала", "Log path" },
             // ToolTip-строки MainWindow.xaml и хардкоды диалогов/просмотра снимков.

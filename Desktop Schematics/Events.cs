@@ -129,6 +129,38 @@ namespace MonitorPresets
             return Loc.T("повтор") + ": " + Loc.T("каждый день");
         }
 
+        // Читаемый режим повтора для журнала срабатываний: дата, дни недели
+        // или каждый день. Формат history.json не меняется.
+        public static string JournalDetail(EventBinding b)
+        {
+            if (b == null || b.type != "schedule") return "";
+            if (b.scheduleMode == "weekly")
+            {
+                if (string.IsNullOrEmpty(b.scheduleDays)) return "";
+                string[] names = { Loc.T("Пн"), Loc.T("Вт"), Loc.T("Ср"), Loc.T("Чт"),
+                                   Loc.T("Пт"), Loc.T("Сб"), Loc.T("Вс") };
+                var chosen = new List<string>();
+                string[] days = b.scheduleDays.Split(',');
+                for (int i = 0; i < days.Length; i++)
+                {
+                    int d;
+                    if (int.TryParse(days[i], out d) && d >= 1 && d <= 7) chosen.Add(names[d - 1]);
+                }
+                if (chosen.Count == 0) return "";
+                return Loc.T("Дни недели") + ": " + string.Join(", ", chosen.ToArray());
+            }
+            if (b.scheduleMode == "once")
+            {
+                if (string.IsNullOrEmpty(b.scheduleDate)) return "";
+                DateTime date;
+                if (!DateTime.TryParseExact(b.scheduleDate, "yyyy-MM-dd",
+                        System.Globalization.CultureInfo.InvariantCulture,
+                        System.Globalization.DateTimeStyles.None, out date)) return "";
+                return Loc.T("Дата") + ": " + date.ToString("dd.MM.yyyy");
+            }
+            return Loc.T("Каждый день");
+        }
+
         // Только для отображения: расшифровываем сырой param в читаемое условие.
         // Формат данных и триггеры остаются прежними (ac / below:N / above:N).
         static string ConditionText(string type, string raw)

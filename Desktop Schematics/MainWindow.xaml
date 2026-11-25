@@ -124,6 +124,8 @@
                 <Run Text=" · "/>
                 <Run Text="{Binding Preset}"/>
                 <Run Text=" · "/>
+                <Run Text="{Binding Param}"/>
+                <Run Text=" · "/>
                 <Run Text="{Binding Result}"/>
             </TextBlock>
         </DataTemplate>
