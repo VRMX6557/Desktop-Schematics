@@ -56,19 +56,16 @@ $applyBlock = Slice $tabProfiles '<StackPanel Grid.Row="1"' '</Grid>'
 $applyBtn = TagOf $main 'x:Name="BtnProfileApply"'
 Check ($applyBlock.Contains('<Grid>') -and $applyBlock.Contains('ColumnDefinition Width="100"') -and $applyBlock.Contains('HorizontalAlignment="Center"') -and $applyBtn.Contains('Width="100"') -and -not $applyBtn.Contains('HorizontalAlignment="Stretch"')) 'ui.applyCompact'
 
-# 5. Hotkey dialog: labels and combo boxes share the same left edge.
-$hotSeparate = Slice $hotkey 'x:Name="SeparatePanel"' '</StackPanel>'
-Check ($hotSeparate.Length -gt 0 -and -not $hotSeparate.Contains('Margin="6,0,') -and -not $hotSeparate.Contains('Margin="0,0,6,0"')) 'ui.hotkeyAlign'
-
-# 6. Event dialog: same alignment in the Separate mode.
-$evtSeparate = Slice $eventDlg 'x:Name="SeparatePanel"' '</StackPanel>'
-Check ($evtSeparate.Length -gt 0 -and -not $evtSeparate.Contains('Margin="6,0,') -and -not $evtSeparate.Contains('Margin="0,0,6,0"')) 'ui.eventAlign'
+# 5/6. Compact mode row: no stray left margins in either dialog.
+$hotModeRow = Slice $hotkey '<Grid Grid.Row="3"' 'x:Name="ProfilePanel"'
+$eventModeRow = Slice $eventDlg '<Grid Grid.Row="10"' 'x:Name="ProfilePanel"'
+Check ($hotModeRow.Length -gt 0 -and -not $hotModeRow.Contains('Margin="6,0,') -and -not $hotModeRow.Contains('Margin="0,0,6,0"')) 'ui.hotkeyAlign'
+Check ($eventModeRow.Length -gt 0 -and -not $eventModeRow.Contains('Margin="6,0,') -and -not $eventModeRow.Contains('Margin="0,0,6,0"')) 'ui.eventAlign'
 
 # 7. Event dialog: profile picker is inline with the mode, without a separate label.
-$modeRow = Slice $eventDlg '<StackPanel Orientation="Horizontal" Grid.Row="10"' 'x:Name="SeparatePanel"'
 $evtProfile = Slice $eventDlg 'x:Name="ProfilePanel"' 'Grid.Row="13"'
-$profileComboTag = TagOf $modeRow 'x:Name="ProfileCombo"'
-$modeRowHasCombo = $modeRow.Contains('x:Name="ModeCombo"') -and $profileComboTag.Contains('Margin="8,0,0,0"') -and $profileComboTag.Contains('Visibility="Collapsed"')
+$profileComboTag = Slice $eventModeRow '<ComboBox Grid.Column="2" Grid.ColumnSpan="5" x:Name="ProfileCombo"' '</Grid>'
+$modeRowHasCombo = $eventModeRow.Contains('x:Name="ModeCombo"') -and $profileComboTag.Contains('Grid.Column="2" Grid.ColumnSpan="5"') -and $profileComboTag.Contains('Visibility="Collapsed"')
 $profileRowClean = $evtProfile.Length -gt 0 -and -not $evtProfile.Contains('Content="' + $profileLabel + '"') -and -not $evtProfile.Contains('x:Name="ProfileCombo"')
 Check ($modeRowHasCombo -and $profileRowClean) 'ui.eventProfileInline'
 
@@ -79,47 +76,35 @@ Check (-not $main.Contains('Header="' + $presets + '"') -and -not (Test-Path -Li
 # 9. The Schemas tab is renamed; the localization pair already exists.
 Check ($main.Contains('Header="' + $schemes + '"') -and -not $main.Contains('Header="' + $schemaOld + '"') -and $settings.Contains('{ "' + $schemes + '", "Schemes" }')) 'ui.schemesTabRename'
 
-# 10/11. With an explicit Width, Stretch centers the combo in its Grid cell.
-# The three combo boxes must be explicitly left-aligned to match their labels.
-function CheckCombosLeft([string]$text, [string]$name) {
-  $part = Slice $text 'x:Name="SeparatePanel"' '</StackPanel>'
+# 10/11. The four combo boxes are explicitly left-aligned in the compact row.
+function CheckCombosLeft([string]$part, [string]$name) {
   $ok = $part.Length -gt 0
-  foreach ($combo in @('PresetCombo', 'IconCombo', 'WindowCombo')) {
+  foreach ($combo in @('ModeCombo', 'PresetCombo', 'IconCombo', 'WindowCombo')) {
     $tag = TagOf $part ('x:Name="' + $combo + '"')
     $ok = $ok -and $tag.Contains('HorizontalAlignment="Left"')
   }
   Check $ok $name
 }
-CheckCombosLeft $hotkey 'ui.hotkeyComboLeft'
-CheckCombosLeft $eventDlg 'ui.eventComboLeft'
+CheckCombosLeft $hotModeRow 'ui.hotkeyComboLeft'
+CheckCombosLeft $eventModeRow 'ui.eventComboLeft'
 
-# 12/13. Fixed 150/12/150/12/150 columns inside a 518px dialog.
-function CheckSpacing([string]$text, [string]$name) {
-  $part = Slice $text 'x:Name="SeparatePanel"' 'x:Name="ProfilePanel"'
+# 12/13. Fixed 120/6/112/6/112/6/112 columns inside a 518px dialog.
+function CheckSpacing([string]$part, [string]$text, [string]$name) {
   $ok = $part.Length -gt 0 -and $text.Contains('Width="518" SizeToContent="Height"')
-  $ok = $ok -and ([regex]::Matches($part, '<ColumnDefinition Width="150"/>').Count -eq 3)
-  $ok = $ok -and ([regex]::Matches($part, '<ColumnDefinition Width="12"/>').Count -eq 2)
-  foreach ($col in @('0', '2', '4')) {
-    $ok = $ok -and ([regex]::Matches($part, '<Label[^>]*Grid.Column="' + $col + '"').Count -eq 1)
-  }
-  $ok = $ok -and ([regex]::Matches($part, '<Label[^>]*Grid.Column="1"').Count -eq 0)
-  $ok = $ok -and ([regex]::Matches($part, '<Label[^>]*Grid.Column="3"').Count -eq 0)
-  $combos = @(@('PresetCombo', '0'), @('IconCombo', '2'), @('WindowCombo', '4'))
+  $ok = $ok -and ([regex]::Matches($part, '<ColumnDefinition Width="112"/>').Count -eq 3)
+  $ok = $ok -and ([regex]::Matches($part, '<ColumnDefinition Width="6"/>').Count -eq 3)
+  $ok = $ok -and ([regex]::Matches($part, '<ColumnDefinition Width="120"/>').Count -eq 1)
+  $combos = @(@('ModeCombo', '0'), @('PresetCombo', '2'), @('IconCombo', '4'), @('WindowCombo', '6'))
   foreach ($pair in $combos) {
-    $tag = TagOf $part ('x:Name="' + $pair[0] + '"')
-    $ok = $ok -and $tag.Contains('Grid.Column="' + $pair[1] + '"')
+    $ok = $ok -and [regex]::IsMatch($part, 'Grid.Column="' + $pair[1] + '" x:Name="' + $pair[0] + '"')
   }
   Check $ok $name
 }
-CheckSpacing $hotkey 'ui.hotkeySpacing'
-CheckSpacing $eventDlg 'ui.eventSpacing'
+CheckSpacing $hotModeRow $hotkey 'ui.hotkeySpacing'
+CheckSpacing $eventModeRow $eventDlg 'ui.eventSpacing'
 
-# 14/15. Vertical gap under the Mode row: 8px in both dialogs.
-function CheckVerticalGap([string]$text, [string]$name) {
-  $tag = TagOf $text 'x:Name="SeparatePanel"'
-  Check ($tag.Contains('Margin="0,4,0,0"')) $name
-}
-CheckVerticalGap $hotkey 'ui.hotkeyVerticalGap'
-CheckVerticalGap $eventDlg 'ui.eventVerticalGap'
+# 14/15. The separate panel is gone; the mode row holds all four combos.
+Check (-not $hotkey.Contains('x:Name="SeparatePanel"') -and $hotkey.Contains('<Grid Grid.Row="3"')) 'ui.hotkeyVerticalGap'
+Check (-not $eventDlg.Contains('x:Name="SeparatePanel"') -and $eventDlg.Contains('<Grid Grid.Row="10"')) 'ui.eventVerticalGap'
 
 Finalize

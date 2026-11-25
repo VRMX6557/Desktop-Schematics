@@ -34,40 +34,29 @@
         <TextBlock Grid.Row="2" Grid.ColumnSpan="3" Text="Нажмите сочетание, например Ctrl+Alt+1"
                    Foreground="{StaticResource FgDim}" Margin="0,0,0,10"/>
 
-        <StackPanel Orientation="Horizontal" Grid.Row="3" Grid.ColumnSpan="3">
-            <Label Content="Режим:" Margin="0,0,6,4" Padding="0" VerticalAlignment="Center"/>
-            <ComboBox x:Name="ModeCombo" Width="140" Height="28" Grid.ColumnSpan="2"
+        <Grid Grid.Row="3" Grid.ColumnSpan="3">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="120"/>
+                <ColumnDefinition Width="6"/>
+                <ColumnDefinition Width="112"/>
+                <ColumnDefinition Width="6"/>
+                <ColumnDefinition Width="112"/>
+                <ColumnDefinition Width="6"/>
+                <ColumnDefinition Width="112"/>
+            </Grid.ColumnDefinitions>
+            <ComboBox Grid.Column="0" x:Name="ModeCombo" Width="120" Height="28"
                       HorizontalAlignment="Left" SelectedIndex="0"
                       SelectionChanged="ModeCombo_SelectionChanged">
                 <ComboBoxItem Content="Отдельно"/>
                 <ComboBoxItem Content="Профиль"/>
             </ComboBox>
-        </StackPanel>
-
-        <StackPanel x:Name="SeparatePanel" Grid.Row="4" Grid.ColumnSpan="3" Margin="0,4,0,0">
-            <Grid>
-                <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="150"/>
-                    <ColumnDefinition Width="12"/>
-                    <ColumnDefinition Width="150"/>
-                    <ColumnDefinition Width="12"/>
-                    <ColumnDefinition Width="150"/>
-                </Grid.ColumnDefinitions>
-                <Grid.RowDefinitions>
-                    <RowDefinition Height="Auto"/>
-                    <RowDefinition Height="Auto"/>
-                </Grid.RowDefinitions>
-                <Label Grid.Row="0" Grid.Column="0" Content="Схема:" Margin="0,0,6,4" Padding="0"/>
-                <Label Grid.Row="0" Grid.Column="2" Content="Значки:" Margin="0,0,6,4" Padding="0"/>
-                <Label Grid.Row="0" Grid.Column="4" Content="Окна:" Margin="0,0,6,4" Padding="0"/>
-                <ComboBox x:Name="PresetCombo" Width="150" Grid.Row="1" Grid.Column="0" Height="28"
-                          HorizontalAlignment="Left" SelectionChanged="PresetCombo_SelectionChanged"/>
-                <ComboBox x:Name="IconCombo" Width="150" Grid.Row="1" Grid.Column="2" Height="28"
-                          HorizontalAlignment="Left"/>
-                <ComboBox x:Name="WindowCombo" Width="150" Grid.Row="1" Grid.Column="4" Height="28"
-                          HorizontalAlignment="Left"/>
-            </Grid>
-        </StackPanel>
+            <ComboBox Grid.Column="2" x:Name="PresetCombo" Width="112" Height="28"
+                      HorizontalAlignment="Left" SelectionChanged="PresetCombo_SelectionChanged"/>
+            <ComboBox Grid.Column="4" x:Name="IconCombo" Width="112" Height="28"
+                      HorizontalAlignment="Left"/>
+            <ComboBox Grid.Column="6" x:Name="WindowCombo" Width="112" Height="28"
+                      HorizontalAlignment="Left"/>
+        </Grid>
 
         <StackPanel x:Name="ProfilePanel" Grid.Row="5" Grid.ColumnSpan="3" Visibility="Collapsed" Margin="0,10,0,0">
             <StackPanel Orientation="Horizontal">

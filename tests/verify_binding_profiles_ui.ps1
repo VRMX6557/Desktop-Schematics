@@ -22,14 +22,14 @@ $presetLabel = U @(0x041F,0x0440,0x0435,0x0441,0x0435,0x0442,0x003A)
 
 foreach ($pair in @(@($hx,$hc,'hotkey'), @($ex,$ec,'event'))) {
   $x = $pair[0]; $c = $pair[1]; $tag = $pair[2]
-  $ok = $x.Contains('x:Name="ModeCombo"') -and $x.Contains($mode) -and
-        $x.Contains($separate) -and $x.Contains($profile) -and
+  $ok = $x.Contains('x:Name="ModeCombo"') -and
+        $x.Contains('Content="' + $separate + '"') -and $x.Contains('Content="' + $profile + '"') -and
         $c.Contains('ModeCombo_SelectionChanged')
   Check $ok ('profileUi.modeCombo.' + $tag)
 
-  $modeRow = '(?s)<StackPanel[^>]*Orientation="Horizontal"[^>]*Grid.ColumnSpan="3"[^>]*>.*?Content="' + $mode + ':"' +
-             '.*?x:Name="ModeCombo".*?</StackPanel>'
-  $ok = [regex]::IsMatch($x, $modeRow)
+  $modeRowIndex = if ($tag -eq 'hotkey') { '3' } else { '10' }
+  $modeRow = '(?s)<Grid Grid.Row="' + $modeRowIndex + '"[^>]*>.*?x:Name="ModeCombo".*?</Grid>'
+  $ok = [regex]::IsMatch($x, $modeRow) -and -not $x.Contains('Content="' + $mode + ':" Margin="0,0,6,4"')
   Check $ok ('profileUi.modeComboNearLabel.' + $tag)
 
   $ok = [regex]::IsMatch($x, '(?s)x:Name="ProfilePanel"[^>]*Margin="0,1[0-9],0,0"')
@@ -42,15 +42,17 @@ foreach ($pair in @(@($hx,$hc,'hotkey'), @($ex,$ec,'event'))) {
         $c.Contains('BindingProfiles.Validate(')
   Check $ok ('profileUi.profileControls.' + $tag)
 
-  $ok = [regex]::IsMatch($x, '(?s)x:Name="PresetCombo".{0,160}Width="150"') -and
-        [regex]::IsMatch($x, '(?s)x:Name="IconCombo".{0,160}Width="150"') -and
-        [regex]::IsMatch($x, '(?s)x:Name="WindowCombo".{0,160}Width="150"') -and
-        [regex]::IsMatch($x, '(?s)x:Name="ModeCombo".{0,160}Width="140"') -and
+  $ok = [regex]::IsMatch($x, '(?s)x:Name="PresetCombo".{0,160}Width="112"') -and
+        [regex]::IsMatch($x, '(?s)x:Name="IconCombo".{0,160}Width="112"') -and
+        [regex]::IsMatch($x, '(?s)x:Name="WindowCombo".{0,160}Width="112"') -and
+        [regex]::IsMatch($x, '(?s)x:Name="ModeCombo".{0,160}Width="120"') -and
         [regex]::IsMatch($x, '(?s)x:Name="ProfileCombo".{0,160}Width="230"')
   Check $ok ('profileUi.narrowCombos.' + $tag)
 
-  $ok = $x.Contains('Content="' + $schemeLabel + '"') -and
-        (-not $x.Contains('Content="' + $presetLabel + '"'))
+  $schemeWord = U @(0x0421,0x0445,0x0435,0x043C,0x0430)
+  $ok = $x.Contains('Content="' + $schemeWord + '"') -and
+        (-not $x.Contains('Content="' + $presetLabel + '"')) -and
+        (-not $x.Contains('Content="' + $schemeLabel + '"'))
   Check $ok ('profileUi.schemeLabel.' + $tag)
 }
 

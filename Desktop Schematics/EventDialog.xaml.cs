@@ -545,9 +545,12 @@ namespace MonitorPresets
 
         void ModeCombo_SelectionChanged(object sender, SelectionChangedEventArgs e)
         {
-            if (ModeCombo == null || SeparatePanel == null || ProfilePanel == null) return;
+            if (ModeCombo == null || ProfilePanel == null) return;
             bool profileMode = ModeCombo.SelectedIndex == 1;
-            SeparatePanel.Visibility = profileMode ? Visibility.Collapsed : Visibility.Visible;
+            Visibility separateVisibility = profileMode ? Visibility.Collapsed : Visibility.Visible;
+            PresetCombo.Visibility = separateVisibility;
+            IconCombo.Visibility = separateVisibility;
+            WindowCombo.Visibility = separateVisibility;
             ProfileCombo.Visibility = profileMode ? Visibility.Visible : Visibility.Collapsed;
             ProfilePanel.Visibility = profileMode ? Visibility.Visible : Visibility.Collapsed;
         }

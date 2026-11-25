@@ -53,10 +53,11 @@ $settings = ReadText 'Settings.cs'
 Check ($settings.Contains('En["' + $sMin + '"] = " min";')) 'loc.idleMin'
 
 # Smart schedule: readable repeat detail after the unchanged param line.
-$iDetail = $desc.IndexOf('scheduleMode')
+$iDetail = $desc.IndexOf('ScheduleDetail(this)')
 Check (($iDetail -gt $iParam) -and ($iDetail -lt $iDelay)) 'schedule.card.detailOrder'
-Check ($desc.Contains('scheduleMode == "weekly"') -and
-       $desc.Contains('scheduleMode == "once"')) 'schedule.card.detailModes'
+Check ($desc.Contains('if (type == "schedule")') -and
+       $src.Contains('Loc.T("' + U(@(1087,1086,1074,1090,1086,1088)) + '") + ": " + Loc.T("' +
+                     U(@(1082,1072,1078,1076,1099,1081,32,1076,1077,1085,1100)) + '")')) 'schedule.card.detailModes'
 
 Write-Output ('RESULT=' + $(if ($fail -eq 0) { 'PASS' } else { 'FAIL' }))
 Write-Output ('FAIL=' + $fail)

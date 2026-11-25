@@ -82,7 +82,7 @@ Check ($pickerTextBoxBlock.Contains('x:Name="WatermarkText"') -and $pickerTextBo
 $calStart = $common.IndexOf('<Style TargetType="{x:Type Calendar}"', $pickerRes)
 $calEnd = $common.IndexOf('</Style>', $calStart)
 $calBlock = $common.Substring($calStart, $calEnd - $calStart)
-Check (-not $calBlock.Contains('Foreground')) 'once.calendarNativeFg'
+Check ($calBlock.Contains('<Setter Property="Foreground" Value="{DynamicResource Fg}"/>')) 'once.calendarNativeFg'
 $calElement = [regex]::Match($common, '<Calendar x:Name="PART_Calendar"[\s\S]*?/>').Value
 Check ($calElement.Length -gt 0 -and -not $calElement.Contains('Foreground')) 'once.calendarNativeFgTemplate'
 
