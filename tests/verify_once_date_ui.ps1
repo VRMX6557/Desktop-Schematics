@@ -65,11 +65,41 @@ $pickerBtnEnd = $common.IndexOf('</Style>', $pickerBtn)
 Check ($pickerTpl -gt $pickerBtn -and $pickerTpl -lt $pickerBtnEnd) 'once.pickerButtonScope'
 Check ($xaml.Contains('x:Name="OnceDatePicker" Width="160"')) 'once.pickerWidth'
 Check ([regex]::IsMatch($xaml, 'x:Name="OnceDatePicker" Width="160"[\s\S]*?Background=')) 'once.pickerLocalStyle'
-Check ($common.Contains('OverridesDefaultStyle="True"')) 'once.pickerOwnTemplate'
+$pickerHead = $common.Substring($pickerStart, [Math]::Min(600, $common.Length - $pickerStart))
+Check ($pickerHead.Contains('<Setter Property="OverridesDefaultStyle" Value="True"/>')) 'once.pickerOwnTemplate'
 $pickerTplStart = $common.IndexOf('<ControlTemplate TargetType="{x:Type DatePicker}"')
 Check ($pickerTplStart -ge 0) 'once.pickerControlTemplate'
 Check ($common.Contains('x:Name="PART_TextBox"') -and $common.Contains('x:Name="PART_Button"') -and
        $common.Contains('x:Name="PART_Popup"') -and $common.Contains('x:Name="PART_Calendar"')) 'once.pickerParts'
+$pickerTextBoxBlock = $common.Substring($pickerRes, $pickerBtn - $pickerRes)
+Check ($pickerTextBoxBlock.Contains('<ControlTemplate TargetType="{x:Type DatePickerTextBox}"')) 'once.textBoxOwnTemplate'
+Check ($pickerTextBoxBlock.Contains('x:Name="PART_ContentHost"')) 'once.textBoxContentHost'
+$watermark = U @(1042,1099,1073,1086,1088,32,1076,1072,1090,1099)
+Check ($pickerTextBoxBlock.Contains('x:Name="WatermarkText"') -and $pickerTextBoxBlock.Contains($watermark)) 'once.textBoxWatermark'
+
+# The native calendar keeps its own high-contrast colors: do not paint light text on its light day cells.
+$calStart = $common.IndexOf('<Style TargetType="{x:Type Calendar}"', $pickerRes)
+$calEnd = $common.IndexOf('</Style>', $calStart)
+$calBlock = $common.Substring($calStart, $calEnd - $calStart)
+Check (-not $calBlock.Contains('Foreground')) 'once.calendarNativeFg'
+$calElement = [regex]::Match($common, '<Calendar x:Name="PART_Calendar"[\s\S]*?/>').Value
+Check ($calElement.Length -gt 0 -and -not $calElement.Contains('Foreground')) 'once.calendarNativeFgTemplate'
+
+# Repeat polish: compact weekday pills.
+$pillStyleStart = $common.IndexOf('<Style x:Key="WeekdayPill"')
+$pillStyleEnd = if ($pillStyleStart -ge 0) { $common.IndexOf('</Style>', $pillStyleStart) } else { -1 }
+Check ($pillStyleStart -ge 0 -and $pillStyleEnd -gt $pillStyleStart) 'repeat.pillStyle'
+$pillBlock = ''
+if ($pillStyleStart -ge 0 -and $pillStyleEnd -gt $pillStyleStart) {
+    $pillBlock = $common.Substring($pillStyleStart, $pillStyleEnd - $pillStyleStart)
+}
+Check ($pillBlock.Contains('<ControlTemplate TargetType="{x:Type CheckBox}"')) 'repeat.pillTemplate'
+Check ($pillBlock.Contains('CornerRadius="11"') -and $pillBlock.Contains('IsChecked')) 'repeat.pillChecked'
+$dayRefs = 0
+for ($d = 1; $d -le 7; $d++) {
+    if ($xaml.Contains('x:Name="Day' + $d + 'Check" Style="{StaticResource WeekdayPill}"')) { $dayRefs++ }
+}
+Check ($dayRefs -eq 7) 'repeat.pillApplied'
 
 Write-Output ('RESULT=' + $(if ($fail -eq 0) { 'PASS' } else { 'FAIL' }))
 exit $(if ($fail -eq 0) { 0 } else { 1 })

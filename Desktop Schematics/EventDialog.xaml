@@ -58,15 +58,17 @@
                     <ComboBoxItem Tag="once" Content="Один раз"/>
                 </ComboBox>
                 <StackPanel x:Name="WeekdaysPanel" Orientation="Horizontal" Visibility="Collapsed" VerticalAlignment="Center">
-                    <CheckBox x:Name="Day1Check" Content="Пн" Margin="0,0,4,0"/>
-                    <CheckBox x:Name="Day2Check" Content="Вт" Margin="0,0,4,0"/>
-                    <CheckBox x:Name="Day3Check" Content="Ср" Margin="0,0,4,0"/>
-                    <CheckBox x:Name="Day4Check" Content="Чт" Margin="0,0,4,0"/>
-                    <CheckBox x:Name="Day5Check" Content="Пт" Margin="0,0,4,0"/>
-                    <CheckBox x:Name="Day6Check" Content="Сб" Margin="0,0,4,0"/>
-                    <CheckBox x:Name="Day7Check" Content="Вс" Margin="0,0,4,0"/>
+                    <CheckBox x:Name="Day1Check" Style="{StaticResource WeekdayPill}" Content="Пн" Margin="0,0,4,0"/>
+                    <CheckBox x:Name="Day2Check" Style="{StaticResource WeekdayPill}" Content="Вт" Margin="0,0,4,0"/>
+                    <CheckBox x:Name="Day3Check" Style="{StaticResource WeekdayPill}" Content="Ср" Margin="0,0,4,0"/>
+                    <CheckBox x:Name="Day4Check" Style="{StaticResource WeekdayPill}" Content="Чт" Margin="0,0,4,0"/>
+                    <CheckBox x:Name="Day5Check" Style="{StaticResource WeekdayPill}" Content="Пт" Margin="0,0,4,0"/>
+                    <CheckBox x:Name="Day6Check" Style="{StaticResource WeekdayPill}" Content="Сб" Margin="0,0,4,0"/>
+                    <CheckBox x:Name="Day7Check" Style="{StaticResource WeekdayPill}" Content="Вс" Margin="0,0,4,0"/>
                 </StackPanel>
                 <DatePicker x:Name="OnceDatePicker" Width="160" Visibility="Collapsed"
+                            Background="{DynamicResource PanelBg}" Foreground="{DynamicResource Fg}"
+                            BorderBrush="{DynamicResource BorderCol}" BorderThickness="1"
                             SelectedDateChanged="OnceDatePicker_SelectedDateChanged"/>
             </StackPanel>
             <TextBlock x:Name="OnceHint" Foreground="{StaticResource FgDim}" TextWrapping="Wrap"
