@@ -1,0 +1,180 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>Умное расписание — ещё 6 вариантов</title>
+<style>
+  :root { color-scheme: dark; }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; padding: 26px; min-height: 100vh;
+    background: #141417; color: #e1e1e1;
+    font: 12px/1.4 "Segoe UI", Tahoma, sans-serif;
+  }
+  h1 { font-size: 18px; font-weight: 600; margin: 0 0 4px; }
+  .lead { color: #9a9aa0; margin: 0 0 20px; }
+  .grid { display: grid; grid-template-columns: repeat(3, minmax(300px, 1fr)); gap: 18px; }
+  .panel { min-width: 0; }
+  .cap { font-size: 12px; letter-spacing: .04em; color: #e7b96b; margin-bottom: 8px; }
+  .dialog {
+    background: #1e1e20; border: 1px solid #35353a; padding: 10px;
+    box-shadow: 0 10px 24px rgba(0,0,0,.45);
+  }
+  .title { font-size: 13px; font-weight: 600; margin-bottom: 8px; color: #cfcfd5; }
+  .row { display: flex; align-items: center; gap: 6px; margin-bottom: 6px; }
+  label { color: #9a9aa0; }
+  input[type=text], select, input[type=date] {
+    height: 24px; background: #26262a; color: #e1e1e1;
+    border: 1px solid #3c3c42; border-radius: 2px; padding: 0 6px;
+    font: 12px "Segoe UI", Tahoma, sans-serif;
+  }
+  input[type=text].small { width: 30px; text-align: center; }
+  button {
+    height: 24px; padding: 0 9px; background: #2d2d33; color: #e1e1e1;
+    border: 1px solid #45454d; border-radius: 2px; font: 12px "Segoe UI", Tahoma, sans-serif;
+  }
+  button.active { border-color: #e7b96b; color: #e7b96b; background: #332c20; }
+  .list {
+    height: 44px; overflow: hidden; background: #26262a;
+    border: 1px solid #3c3c42; padding: 3px 7px; color: #cfcfd5;
+  }
+  .days { display: flex; gap: 4px; flex-wrap: wrap; }
+  .day {
+    width: 31px; height: 22px; display: grid; place-items: center;
+    border: 1px solid #3c3c42; border-radius: 2px; background: #26262a;
+  }
+  .day.on { border-color: #e7b96b; color: #e7b96b; background: #332c20; }
+  .check { display: inline-flex; align-items: center; gap: 6px; }
+  .check input { accent-color: #3a6ea5; }
+  .tabs { display: flex; gap: 0; margin-bottom: 8px; border-bottom: 1px solid #3c3c42; }
+  .tab { padding: 4px 10px; color: #9a9aa0; border-bottom: 2px solid transparent; }
+  .tab.on { color: #e7b96b; border-bottom-color: #e7b96b; }
+  .form { display: grid; grid-template-columns: 76px 1fr; gap: 5px 6px; align-items: center; }
+  .form > span:first-child { color: #9a9aa0; }
+  .radio { display: flex; align-items: center; gap: 5px; margin-bottom: 4px; }
+  .radio.on { color: #e7b96b; }
+  .summary {
+    background: #26262a; border: 1px solid #3c3c42; padding: 6px 8px;
+    display: flex; justify-content: space-between; align-items: center;
+  }
+  .summary a { color: #e7b96b; text-decoration: none; }
+  .rail { display: flex; gap: 8px; }
+  .railmain { flex: 1; min-width: 0; }
+  .icons { display: flex; flex-direction: column; gap: 4px; }
+  .icon { width: 24px; height: 24px; display: grid; place-items: center; border: 1px solid #3c3c42; border-radius: 2px; background: #26262a; }
+  .icon.on { border-color: #e7b96b; color: #e7b96b; }
+  .hint { color: #77777e; font-size: 11px; margin-top: 5px; }
+  .note { margin-top: 22px; max-width: 1000px; color: #9a9aa0; }
+  .note b { color: #d8d8dc; font-weight: 600; }
+</style>
+</head>
+<body>
+  <h1>Умное расписание — ещё 6 вариантов</h1>
+  <p class="lead">Варианты 4–9. Поведение и данные подходом A не меняются — выбирается только компоновка окна события.</p>
+  <div class="grid">
+    <div class="panel">
+      <div class="cap">Вариант 4 — вкладки «Время / Условия»</div>
+      <div class="dialog">
+        <div class="title">Событие</div>
+        <div class="tabs"><div class="tab">Время</div><div class="tab on">Условия</div></div>
+        <label>Дни недели:</label>
+        <div class="days" style="margin-bottom:8px">
+          <div class="day on">Пн</div><div class="day">Вт</div><div class="day on">Ср</div>
+          <div class="day">Чт</div><div class="day">Пт</div><div class="day">Сб</div><div class="day">Вс</div>
+        </div>
+        <div class="row"><label class="check"><input type="checkbox"> Один раз:</label><input type="date" value="2026-12-01"></div>
+        <div class="row check"><input type="checkbox"><span>При запуске</span></div>
+        <div class="hint">Время остаётся на первой вкладке.</div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="cap">Вариант 5 — компактные чипы</div>
+      <div class="dialog">
+        <div class="title">Событие</div>
+        <div class="row"><label>Время:</label><input type="text" class="small" value="09"><span>:</span><input type="text" class="small" value="00"><button>Добавить</button></div>
+        <div class="row"><label>Дни:</label><div class="days">
+          <div class="day on">Пн</div><div class="day">Вт</div><div class="day on">Ср</div>
+          <div class="day">Чт</div><div class="day">Пт</div><div class="day">Сб</div><div class="day">Вс</div>
+        </div></div>
+        <div class="row">
+          <button class="active">Один раз</button><input type="date" value="2026-12-01">
+          <button>При запуске</button>
+        </div>
+        <div class="list">09:00<br>18:30</div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="cap">Вариант 6 — форма «повтор»</div>
+      <div class="dialog">
+        <div class="title">Событие</div>
+        <div class="row"><label>Время:</label><input type="text" class="small" value="09"><span>:</span><input type="text" class="small" value="00"><button>Добавить</button></div>
+        <div class="form">
+          <span>Повтор:</span><select><option>Каждый день</option><option>По дням недели</option><option>Один раз</option><option>При запуске</option></select>
+          <span>Дни:</span><input type="text" value="Пн, Ср">
+          <span>Дата:</span><input type="date" value="2026-12-01">
+          <span>Запуск:</span><label class="check"><input type="checkbox"> один раз за сессию</label>
+        </div>
+        <div class="list" style="margin-top:6px">09:00<br>18:30</div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="cap">Вариант 7 — режимы с уточнением</div>
+      <div class="dialog">
+        <div class="title">Событие</div>
+        <div class="row"><label>Время:</label><input type="text" class="small" value="09"><span>:</span><input type="text" class="small" value="00"><button>Добавить</button></div>
+        <div class="radio"><input type="radio" checked> Каждый день</div>
+        <div class="radio on"><input type="radio" checked> По дням недели</div>
+        <div class="days" style="margin:2px 0 6px 18px">
+          <div class="day on">Пн</div><div class="day">Вт</div><div class="day on">Ср</div>
+          <div class="day">Чт</div><div class="day">Пт</div><div class="day">Сб</div><div class="day">Вс</div>
+        </div>
+        <div class="radio"><input type="radio"> Один раз: <input type="date" value="2026-12-01"></div>
+        <div class="radio"><input type="radio"> При запуске</div>
+        <div class="list" style="margin-top:6px">09:00<br>18:30</div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="cap">Вариант 8 — сводка и «Подробнее»</div>
+      <div class="dialog">
+        <div class="title">Событие</div>
+        <div class="summary"><span>Пн, Ср · 09:00, 18:30</span><a href="#">Подробнее ▾</a></div>
+        <div class="row" style="margin-top:8px"><label>Время:</label><input type="text" class="small" value="09"><span>:</span><input type="text" class="small" value="00"><button>Добавить</button></div>
+        <div class="days" style="margin-bottom:6px">
+          <div class="day on">Пн</div><div class="day">Вт</div><div class="day on">Ср</div>
+          <div class="day">Чт</div><div class="day">Пт</div><div class="day">Сб</div><div class="day">Вс</div>
+        </div>
+        <div class="row"><label class="check"><input type="checkbox"> Один раз:</label><input type="date" value="2026-12-01"></div>
+        <div class="row check"><input type="checkbox"><span>При запуске</span></div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="cap">Вариант 9 — боковая панель условий</div>
+      <div class="dialog">
+        <div class="title">Событие</div>
+        <div class="rail">
+          <div class="railmain">
+            <div class="row"><label>Время:</label><input type="text" class="small" value="09"><span>:</span><input type="text" class="small" value="00"><button>Добавить</button></div>
+            <div class="list">09:00<br>18:30</div>
+          </div>
+          <div class="icons">
+            <div class="icon on" title="Дни недели">Пн</div>
+            <div class="icon" title="Один раз">1</div>
+            <div class="icon" title="При запуске">▷</div>
+          </div>
+        </div>
+        <div class="days" style="margin:6px 0">
+          <div class="day on">Пн</div><div class="day">Вт</div><div class="day on">Ср</div>
+          <div class="day">Чт</div><div class="day">Пт</div><div class="day">Сб</div><div class="day">Вс</div>
+        </div>
+        <div class="hint">Иконки справа переключают разделы условий.</div>
+      </div>
+    </div>
+  </div>
+  <div class="note"><b>Итого:</b> варианты 4–9 плюс уже показанные 1–3. Выберите номер — и я зафиксирую его в дизайн-документе перед кодом.</div>
+</body>
+</html>

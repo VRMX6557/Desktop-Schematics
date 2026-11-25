@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>Умное расписание — выбранный вариант</title>
+<style>
+  :root { color-scheme: dark; }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; padding: 26px; min-height: 100vh;
+    background: #141417; color: #e1e1e1;
+    font: 12px/1.4 "Segoe UI", Tahoma, sans-serif;
+  }
+  h1 { font-size: 18px; font-weight: 600; margin: 0 0 4px; }
+  .lead { color: #9a9aa0; margin: 0 0 18px; }
+  .grid { display: grid; grid-template-columns: repeat(2, minmax(330px, 1fr)); gap: 18px; }
+  .panel { min-width: 0; }
+  .cap { font-size: 12px; letter-spacing: .04em; color: #8a8a92; margin-bottom: 8px; }
+  .cap.new { color: #e7b96b; }
+  .dialog {
+    background: #1e1e20; border: 1px solid #35353a; padding: 10px;
+    box-shadow: 0 10px 24px rgba(0,0,0,.45);
+  }
+  .title { font-size: 13px; font-weight: 600; margin-bottom: 8px; color: #cfcfd5; }
+  .row { display: flex; align-items: center; gap: 6px; margin-bottom: 6px; }
+  label { color: #9a9aa0; }
+  input[type=text], select, input[type=date] {
+    height: 24px; background: #26262a; color: #e1e1e1;
+    border: 1px solid #3c3c42; border-radius: 2px; padding: 0 6px;
+    font: 12px "Segoe UI", Tahoma, sans-serif;
+  }
+  input[type=text].small { width: 30px; text-align: center; }
+  button {
+    height: 24px; padding: 0 9px; background: #2d2d33; color: #e1e1e1;
+    border: 1px solid #45454d; border-radius: 2px; font: 12px "Segoe UI", Tahoma, sans-serif;
+  }
+  .list {
+    height: 44px; overflow: hidden; background: #26262a;
+    border: 1px solid #3c3c42; padding: 3px 7px; color: #cfcfd5;
+  }
+  .days { display: flex; gap: 4px; flex-wrap: wrap; }
+  .day {
+    width: 31px; height: 22px; display: grid; place-items: center;
+    border: 1px solid #3c3c42; border-radius: 2px; background: #26262a;
+  }
+  .day.on { border-color: #e7b96b; color: #e7b96b; background: #332c20; }
+  .check { display: inline-flex; align-items: center; gap: 6px; }
+  .check input { accent-color: #3a6ea5; }
+  .new { color: #e7b96b; }
+  .hint { color: #77777e; font-size: 11px; margin-top: 5px; }
+  .sep-dot { color: #55555c; margin: 0 2px; }
+  .note { margin-top: 22px; max-width: 1000px; color: #9a9aa0; }
+  .note b { color: #d8d8dc; font-weight: 600; }
+</style>
+</head>
+<body>
+  <h1>Умное расписание — выбранный вариант</h1>
+  <p class="lead">Выпадающий список «Повтор»: один раз / каждый день / выбрать дни. Появившиеся дни или дата стоят на той же строке, рядом со списком. Поведение и данные — подход A.</p>
+  <div class="grid">
+    <div class="panel">
+      <div class="cap">До — только время</div>
+      <div class="dialog">
+        <div class="title">Событие</div>
+        <div class="row"><label>Тип события:</label><select><option>Расписание</option></select></div>
+        <div class="row"><label>Время:</label><input type="text" class="small" value="09"><span>:</span><input type="text" class="small" value="00"><button>Добавить</button></div>
+        <div class="list">09:00<br>18:30</div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="cap new">После — «Каждый день» (по умолчанию)</div>
+      <div class="dialog">
+        <div class="title">Событие</div>
+        <div class="row"><label>Тип события:</label><select><option>Расписание</option></select></div>
+        <div class="row"><label>Время:</label><input type="text" class="small" value="09"><span>:</span><input type="text" class="small" value="00"><button>Добавить</button></div>
+        <div class="row new"><label>Повтор:</label><select><option>Каждый день</option><option>Один раз</option><option>Выбрать дни</option></select></div>
+        <div class="list">09:00<br>18:30</div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="cap new">После — «Выбрать дни»</div>
+      <div class="dialog">
+        <div class="title">Событие</div>
+        <div class="row"><label>Тип события:</label><select><option>Расписание</option></select></div>
+        <div class="row"><label>Время:</label><input type="text" class="small" value="09"><span>:</span><input type="text" class="small" value="00"><button>Добавить</button></div>
+        <div class="row new"><label>Повтор:</label><select><option>Каждый день</option><option>Один раз</option><option selected>Выбрать дни</option></select><span class="sep-dot">·</span><div class="days"><div class="day on">Пн</div><div class="day">Вт</div><div class="day on">Ср</div><div class="day">Чт</div><div class="day">Пт</div><div class="day">Сб</div><div class="day">Вс</div></div></div>
+        <div class="list">09:00<br>18:30</div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="cap new">После — «Один раз»</div>
+      <div class="dialog">
+        <div class="title">Событие</div>
+        <div class="row"><label>Тип события:</label><select><option>Расписание</option></select></div>
+        <div class="row"><label>Время:</label><input type="text" class="small" value="09"><span>:</span><input type="text" class="small" value="00"><button>Добавить</button></div>
+        <div class="row new"><label>Повтор:</label><select><option>Каждый день</option><option selected>Один раз</option><option>Выбрать дни</option></select><span class="sep-dot">·</span><input type="date" value="2026-12-01"></div>
+        <div class="list">09:00<br>18:30</div>
+      </div>
+    </div>
+  </div>
+  <div class="note">
+    <b>Поведение:</b> «Каждый день» — как сейчас (старые правила без новых полей работают так же);
+    «Выбрать дни» — времена срабатывают только в отмеченные дни недели;
+    «Один раз» — срабатывает в указанную дату один раз. Флага «при запуске» больше нет.
+    Появившиеся дни или дата стоят на одной строке с «Повтор», сразу под выбором времени.
+  </div>
+</body>
+</html>
