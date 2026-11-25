@@ -245,6 +245,13 @@ namespace MonitorPresets
             { "Схемы", "Schemes" },
             { "(нет схем)", "(no schemes)" },
             { "Профили", "Profiles" },
+            { "Повтор", "Repeat" },
+            { "Пн", "Mon" }, { "Вт", "Tue" }, { "Ср", "Wed" },
+            { "Чт", "Thu" }, { "Пт", "Fri" }, { "Сб", "Sat" }, { "Вс", "Sun" },
+            { "повтор", "repeat" }, { "один раз", "once" },
+            { "Неизвестный режим повтора", "Unknown repeat mode" },
+            { "Укажите дни недели", "Select weekdays" },
+            { "Укажите дату в формате ГГГГ-ММ-ДД", "Enter a date in YYYY-MM-DD format" },
             { "(нет профилей)", "(no profiles)" },
             { "Схема", "Layout" },
             { "Значки", "Icons" },
@@ -551,6 +558,7 @@ namespace MonitorPresets
             // Validate, «Применение уже выполняется...» и «Горячая клавиша»
             // уже переведены выше и здесь не повторяются.
             En["Правила"] = "Rules";
+            En["Повтор"] = "Repeat";
             En["История"] = "History";
             En["Очистить историю"] = "Clear history";
             En["Нет доступных триггеров"] = "No triggers available";

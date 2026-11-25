@@ -136,6 +136,9 @@ namespace MonitorPresets
                     string presetName = EventStore.PresetOf(e);
                     string icons = EventStore.IconOf(e);
                     string param = e.param ?? "";
+                    string scheduleDetail = EventBinding.ScheduleDetail(e);
+                    if (scheduleDetail.Length > 0)
+                        param = param.Length > 0 ? param + " · " + scheduleDetail : scheduleDetail;
                     string schemeName;
                     string iconsName;
                     string windowsName;

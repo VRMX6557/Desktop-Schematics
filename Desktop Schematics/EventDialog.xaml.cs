@@ -155,6 +155,25 @@ namespace MonitorPresets
                             string time = part.Trim();
                             if (time.Length > 0) TimeList.Items.Add(time);
                         }
+                        string repeatMode = string.IsNullOrEmpty(binding.scheduleMode) ? "daily" : binding.scheduleMode;
+                        for (int i = 0; i < RepeatCombo.Items.Count; i++)
+                        {
+                            ComboBoxItem item = RepeatCombo.Items[i] as ComboBoxItem;
+                            if (item != null && item.Tag != null && item.Tag.ToString() == repeatMode)
+                            {
+                                RepeatCombo.SelectedIndex = i;
+                                break;
+                            }
+                        }
+                        string days = binding.scheduleDays ?? "";
+                        CheckBox[] dayChecks = new CheckBox[] { Day1Check, Day2Check, Day3Check, Day4Check, Day5Check, Day6Check, Day7Check };
+                        for (int d = 1; d <= 7; d++) dayChecks[d - 1].IsChecked = days.IndexOf(d.ToString()) >= 0;
+                        DateTime onceDate;
+                        if (DateTime.TryParseExact(binding.scheduleDate, "yyyy-MM-dd",
+                                System.Globalization.CultureInfo.InvariantCulture,
+                                System.Globalization.DateTimeStyles.None, out onceDate))
+                            OnceDatePicker.SelectedDate = onceDate;
+                        UpdateRepeatVisibility();
                         break;
                     case "idle":
                         UnitCombo.SelectedIndex = 1;
@@ -291,6 +310,19 @@ namespace MonitorPresets
         }
 
         // Собрать param выбранного типа в формате, ожидаемом детекторами.
+        void UpdateRepeatVisibility()
+        {
+            ComboBoxItem selected = RepeatCombo.SelectedItem as ComboBoxItem;
+            string mode = selected == null || selected.Tag == null ? "daily" : selected.Tag.ToString();
+            WeekdaysPanel.Visibility = mode == "weekly" ? Visibility.Visible : Visibility.Collapsed;
+            OnceDatePicker.Visibility = mode == "once" ? Visibility.Visible : Visibility.Collapsed;
+        }
+
+        void RepeatCombo_SelectionChanged(object sender, SelectionChangedEventArgs e)
+        {
+            UpdateRepeatVisibility();
+        }
+
         string BuildParam()
         {
             string type = SelectedTag(TypeCombo);
@@ -527,6 +559,14 @@ namespace MonitorPresets
             b.wakeWord = WakeWordBox.Text.Trim();
 
             b.param = BuildParam();
+            ComboBoxItem repeatItem = RepeatCombo.SelectedItem as ComboBoxItem;
+            b.scheduleMode = repeatItem == null || repeatItem.Tag == null ? "daily" : repeatItem.Tag.ToString();
+            CheckBox[] saveDayChecks = new CheckBox[] { Day1Check, Day2Check, Day3Check, Day4Check, Day5Check, Day6Check, Day7Check };
+            List<string> dayList = new List<string>();
+            for (int dayIndex = 1; dayIndex <= 7; dayIndex++) if (saveDayChecks[dayIndex - 1].IsChecked == true) dayList.Add(dayIndex.ToString());
+            b.scheduleDays = b.scheduleMode == "weekly" ? string.Join(",", dayList.ToArray()) : "";
+            b.scheduleDate = (b.scheduleMode == "once" && OnceDatePicker.SelectedDate.HasValue)
+                ? OnceDatePicker.SelectedDate.Value.ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture) : "";
             int d;
             b.delay = type == "schedule" || type == "idle" ? 0 : (int.TryParse(DelayBox.Text, out d) ? d : -1);
 
