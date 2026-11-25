@@ -23,9 +23,9 @@ $sDate=U @(0x0414,0x0430,0x0442,0x0430,0x20,0x0441,0x0431,0x43E,0x440,0x43A,0x43
 Check (Test-Path -LiteralPath $ai) 'version.assemblyInfo'
 if (Test-Path -LiteralPath $ai) {
   $a=ReadText $ai
-  Check ($a.Contains('AssemblyVersion("0.0.14.8")')) 'version.numericAttribute'
-  Check ($a.Contains('AssemblyFileVersion("0.0.14.8")')) 'version.fileAttribute'
-  Check ($a.Contains('AssemblyInformationalVersion("0.0.14.8b")')) 'version.infoAttribute'
+  Check ($a.Contains('AssemblyVersion("0.0.14.9")')) 'version.numericAttribute'
+  Check ($a.Contains('AssemblyFileVersion("0.0.14.9")')) 'version.fileAttribute'
+  Check ($a.Contains('AssemblyInformationalVersion("0.0.14.9b")')) 'version.infoAttribute'
 }
 Check ($csproj.Contains('Compile Include="AssemblyInfo.cs"')) 'version.csprojCompile'
 
@@ -33,7 +33,7 @@ Check ($mw.Contains('static string AppVersion()')) 'version.method'
 Check ($mw -match 'Title\s*=\s*"Desktop Schematics[^"]*"\s*\+\s*AppVersion\(\)') 'version.titleUses'
 Check ($mw.Contains('Title = "Desktop Schematics v" + AppVersion();')) 'version.titleFormat'
 Check ($about.Contains('Loc.T("' + $sVersion + '") + ": " + version')) 'version.aboutUses'
-Check ($mw.Contains('const string BuildDate = "24.11.2026"')) 'version.buildDate'
+Check ($mw.Contains('const string BuildDate = "25.11.2026"')) 'version.buildDate'
 Check ($about.Contains('Loc.T("' + $sDate + '") + ": " + buildDate')) 'version.aboutDate'
 Check ($st.Contains('{ "' + $sDate + '", "Build date" }')) 'version.dateLocKept'
 Check ($st.Contains('{ "' + $sVersion + '", "Version" }')) 'version.locKept'

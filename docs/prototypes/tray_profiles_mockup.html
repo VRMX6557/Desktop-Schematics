@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>Профили в меню трея — макет до/после</title>
+<style>
+  :root { color-scheme: dark; }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; padding: 28px; min-height: 100vh;
+    background: #141417; color: #e1e1e1;
+    font: 13px/1.45 "Segoe UI", Tahoma, sans-serif;
+  }
+  h1 { font-size: 18px; font-weight: 600; margin: 0 0 4px; }
+  .lead { color: #9a9aa0; margin: 0 0 24px; }
+  .row { display: flex; gap: 48px; align-items: flex-start; flex-wrap: wrap; }
+  .panel { width: 330px; }
+  .cap { font-size: 12px; letter-spacing: .08em; color: #8a8a92; margin-bottom: 10px; text-transform: uppercase; }
+  .desk {
+    height: 34px; border-bottom: 1px solid #2c2c30; margin-bottom: 18px;
+    display: flex; align-items: flex-end; gap: 6px; padding: 0 4px 6px;
+    color: #707078; font-size: 11px;
+  }
+  .trayicon {
+    width: 20px; height: 20px; border-radius: 4px;
+    background: #3a6ea5; display: inline-block; position: relative;
+    box-shadow: 0 0 0 2px #141417;
+  }
+  .trayicon::after {
+    content: ""; position: absolute; left: 6px; top: 5px;
+    width: 8px; height: 8px; border: 2px solid #dce8f5; border-radius: 2px;
+  }
+  .menu {
+    width: 232px; background: #1e1e20; border: 1px solid #35353a;
+    padding: 4px 0; box-shadow: 0 12px 30px rgba(0,0,0,.55); position: relative;
+  }
+  .item { padding: 7px 14px; white-space: nowrap; }
+  .item:hover { background: #2d2d33; }
+  .sep { height: 1px; background: #38383d; margin: 4px 0; }
+  .sub { display: flex; justify-content: space-between; align-items: center; }
+  .sub::after { content: "›"; color: #9a9aa0; font-size: 16px; line-height: 1; }
+  .new { color: #e7b96b; }
+  .badge {
+    display: inline-block; font-size: 10px; border: 1px solid #e7b96b;
+    color: #e7b96b; border-radius: 8px; padding: 0 6px; margin-left: 8px;
+    vertical-align: 1px;
+  }
+  .flyout {
+    position: absolute; left: 224px; top: 42px; width: 196px;
+    background: #1e1e20; border: 1px solid #35353a; padding: 4px 0;
+    box-shadow: 0 12px 30px rgba(0,0,0,.55);
+  }
+  .muted { color: #77777e; }
+  .note { margin-top: 26px; max-width: 760px; color: #9a9aa0; }
+  .note b { color: #d8d8dc; font-weight: 600; }
+</style>
+</head>
+<body>
+  <h1>Меню трея: «Профили»</h1>
+  <p class="lead">Макет до/после. Новый пункт выделен жёлтым; стиль, отступы и цвета существующие.</p>
+  <div class="row">
+    <div class="panel">
+      <div class="cap">До</div>
+      <div class="desk"><span>Р abochiy stool — без пункта профилей</span><span class="trayicon"></span></div>
+      <div class="menu">
+        <div class="item">Открыть</div>
+        <div class="sep"></div>
+        <div class="item sub">Схемы</div>
+        <div class="item sub">Значки</div>
+        <div class="item sub">Окна</div>
+        <div class="sep"></div>
+        <div class="item">Тема</div>
+        <div class="item">Язык</div>
+        <div class="sep"></div>
+        <div class="item">Выход</div>
+      </div>
+    </div>
+    <div class="panel">
+      <div class="cap">После — со списком профилей</div>
+      <div class="desk"><span>Щёлчок по иконке в трее</span><span class="trayicon"></span></div>
+      <div class="menu">
+        <div class="item">Открыть</div>
+        <div class="sep"></div>
+        <div class="item sub new">Профили<span class="badge">новое</span></div>
+        <div class="item sub">Схемы</div>
+        <div class="item sub">Значки</div>
+        <div class="item sub">Окна</div>
+        <div class="sep"></div>
+        <div class="item">Тема</div>
+        <div class="item">Язык</div>
+        <div class="sep"></div>
+        <div class="item">Выход</div>
+        <div class="flyout">
+          <div class="item">Рабочий</div>
+          <div class="item">Домашний</div>
+          <div class="item">Презентация</div>
+        </div>
+      </div>
+    </div>
+    <div class="panel">
+      <div class="cap">После — пустой список</div>
+      <div class="desk"><span>Профилей ещё нет</span><span class="trayicon"></span></div>
+      <div class="menu">
+        <div class="item">Открыть</div>
+        <div class="sep"></div>
+        <div class="item sub new">Профили</div>
+        <div class="item sub">Схемы</div>
+        <div class="item sub">Значки</div>
+        <div class="item sub">Окна</div>
+        <div class="sep"></div>
+        <div class="item">Тема</div>
+        <div class="item">Язык</div>
+        <div class="sep"></div>
+        <div class="item">Выход</div>
+        <div class="flyout"><div class="item muted">(нет профилей)</div></div>
+      </div>
+    </div>
+  </div>
+  <div class="note">
+    <b>Поведение:</b> выбор профиля применяет только те категории, у которых включён
+    Apply-флаг (схема / значки / окна), без открытия окна. Заголовок и пункт
+    «(нет профилей)» локализуются так же, как у остальных подменю.
+  </div>
+</body>
+</html>

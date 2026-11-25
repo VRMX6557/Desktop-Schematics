@@ -244,6 +244,8 @@ namespace MonitorPresets
             { "Desktop Schematics", "Desktop Schematics" },
             { "Схемы", "Schemes" },
             { "(нет схем)", "(no schemes)" },
+            { "Профили", "Profiles" },
+            { "(нет профилей)", "(no profiles)" },
             { "Схема", "Layout" },
             { "Значки", "Icons" },
             { "Окна", "Windows" },

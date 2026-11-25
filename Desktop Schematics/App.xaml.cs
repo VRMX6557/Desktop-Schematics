@@ -577,10 +577,13 @@ namespace MonitorPresets
                     old.Dispose();
                 }
 
+                List<string> profileNames = new List<string>();
+                foreach (ProfileBinding profileItem in ProfileStore.Load()) profileNames.Add(profileItem.name);
+                int idx = 2;
+                trayMenu.Items.Insert(idx++, MakeLayoutSubmenu(Loc.T("Профили"), profileNames, ApplyProfileFromTray, Loc.T("(нет профилей)")));
                 var presets = SchemeStore.LoadAll();
                 List<string> presetNames = new List<string>();
                 foreach (Scheme presetItem in presets) presetNames.Add(presetItem.name);
-                int idx = 2;
                 trayMenu.Items.Insert(idx++, MakeLayoutSubmenu(Loc.T("Схемы"), presetNames, ApplySchemeFromTray, Loc.T("(нет схем)")));
                 trayMenu.Items.Insert(idx++, MakeLayoutSubmenu(Loc.T("Значки"),
                     IconLayoutStore.List(), ApplyIconLayoutFromTray));
@@ -661,6 +664,36 @@ namespace MonitorPresets
                 trayApplying = false;
                 Log.Write("tray apply skipped: " + p.name);
             }
+        }
+
+        // Профиль из трея: Apply-флаги уже учтены в ProfileStore.*Of.
+        // Окно не создаётся — фоновый режим работает без MainWindow.
+        static void ApplyProfileFromTray(string name)
+        {
+            ProfileBinding found = null;
+            foreach (ProfileBinding profileItem in ProfileStore.Load())
+                if (string.Equals(profileItem.name, name, StringComparison.Ordinal)) { found = profileItem; break; }
+            if (found == null) { Log.Write("tray profile not found: " + name); return; }
+            string scheme = ProfileStore.SchemeOf(found);
+            string icons = ProfileStore.IconsOf(found);
+            string windows = ProfileStore.WindowsOf(found);
+            if (scheme == ProfileStore.None && icons == ProfileStore.None && windows == ProfileStore.None)
+            {
+                Log.Write("tray profile has no applied categories: " + name);
+                return;
+            }
+            // У трея нет возможности задать модальный Yes/No: при расхождении
+            // раскладки пропускаем применение и пишем причину в лог.
+            CompatibilityResult compat = ProfileCompatibility.Check(found);
+            if (!compat.Ok)
+            {
+                Log.Write("tray profile skipped (incompatible): " + name + " " + compat.Message);
+                return;
+            }
+            if (compat.Warning) Log.Write("tray profile warning: " + name + " " + compat.Message);
+            bool ok = ApplyBinding(scheme, icons, windows, "Профиль (трей): " + name,
+                                   delegate(string s) { Log.Write(s); });
+            Log.Write("tray profile applied: " + name + " " + ok);
         }
 
         // Только окна: не трогаем мониторы и текущий пресет.

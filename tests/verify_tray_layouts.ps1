@@ -122,5 +122,31 @@ $colorsBody = MethodBody $app 'ApplyTrayColors'
 Check ($colorsBody.Contains('new TrayMenuRenderer(light)') -and
        -not $colorsBody.Contains('new ToolStripProfessionalRenderer')) 'tray.renderer.shared'
 
+# TDD: tray "Profiles" submenu (first item of the dynamic group).
+$profiles = U @(0x041F,0x0440,0x043E,0x0444,0x0438,0x043B,0x0438)
+$emptyProfilesRu = U @(0x28,0x043D,0x0435,0x0442,0x20,0x043F,0x0440,0x043E,0x0444,0x0438,0x043B,0x0435,0x0439,0x29)
+$profileBody = MethodBody $app 'ApplyProfileFromTray'
+
+Check ($app.Contains('MakeLayoutSubmenu(Loc.T(' + $q + $profiles + $q +
+       '), profileNames, ApplyProfileFromTray, Loc.T(' + $q + $emptyProfilesRu + $q + '))')) 'tray.profiles.submenu'
+
+$ixProfiles = $app.IndexOf('MakeLayoutSubmenu(Loc.T(' + $q + $profiles + $q)
+Check ($ixProfiles -ge 0 -and $ixPresets -ge 0 -and $ixProfiles -lt $ixPresets) 'tray.profiles.order'
+
+Check ($profileBody.Contains('ProfileStore.Load()')) 'tray.profiles.load'
+Check ($profileBody.Contains('ProfileStore.SchemeOf(') -and
+       $profileBody.Contains('ProfileStore.IconsOf(') -and
+       $profileBody.Contains('ProfileStore.WindowsOf(')) 'tray.profiles.resolve'
+Check ($profileBody.Contains('ProfileStore.None')) 'tray.profiles.none'
+Check ($profileBody.Contains('ProfileCompatibility.Check(') -and
+       -not $profileBody.Contains('MessageBox.Show')) 'tray.profiles.compat'
+Check ($profileBody.Contains('ApplyBinding(scheme, icons, windows') -and
+       -not $profileBody.Contains('TryBeginApply')) 'tray.profiles.apply'
+Check (-not $profileBody.Contains('new MainWindow()') -and
+       -not $profileBody.Contains('MainWindow.')) 'tray.profiles.noWindow'
+Check ($app.Contains('Loc.T(' + $q + $emptyProfilesRu + $q + ')') -and
+       $settings.Contains($emptyProfilesRu) -and
+       $settings.Contains('(no profiles)')) 'tray.profiles.loc'
+
 Write-Output ('LAYOUTS_FAIL=' + $script:fail)
 exit $script:fail
