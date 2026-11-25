@@ -18,6 +18,7 @@ $harnesses = @(
   'verify_new_triggers_manager.ps1',
   'verify_events_ui.ps1',
   'verify_new_triggers_ui.ps1',
+  'verify_once_date_ui.ps1',
   'verify_window_dialogs.ps1',
   'verify_window_apply.ps1',
   'verify_new_triggers_main.ps1',

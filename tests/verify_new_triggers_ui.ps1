@@ -255,6 +255,7 @@ Check ($code.Contains('scheduleMode') -and $code.Contains('scheduleDays') -and
        $code.Contains('scheduleDate')) 'schedule.ui.restoreSave'
 $repeat = U @(0x041F,0x043E,0x0432,0x0442,0x043E,0x0440)
 Check ($settings.Contains('En["' + $repeat + '"]')) 'schedule.ui.loc'
+Check ($code.Contains('if (WeekdaysPanel == null || OnceDatePicker == null || RepeatCombo == null || OnceHint == null) return;')) 'schedule.ui.guard'
 
 Write-Output ('RESULT=' + $(if ($fail -eq 0) { 'PASS' } else { 'FAIL' }))
 exit $(if ($fail -eq 0) { 0 } else { 1 })

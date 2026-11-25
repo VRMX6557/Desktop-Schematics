@@ -559,6 +559,8 @@ namespace MonitorPresets
             // уже переведены выше и здесь не повторяются.
             En["Правила"] = "Rules";
             En["Повтор"] = "Repeat";
+            En["Выберите дату — без неё событие не сохранится"] = "Choose a date — the event will not be saved without it";
+            En["Событие сработает один раз "] = "The event will run once on ";
             En["История"] = "History";
             En["Очистить историю"] = "Clear history";
             En["Нет доступных триггеров"] = "No triggers available";

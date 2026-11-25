@@ -57,7 +57,6 @@
                     <ComboBoxItem Tag="weekly" Content="Выбрать дни"/>
                     <ComboBoxItem Tag="once" Content="Один раз"/>
                 </ComboBox>
-                <TextBlock Text=" · " VerticalAlignment="Center"/>
                 <StackPanel x:Name="WeekdaysPanel" Orientation="Horizontal" Visibility="Collapsed" VerticalAlignment="Center">
                     <CheckBox x:Name="Day1Check" Content="Пн" Margin="0,0,4,0"/>
                     <CheckBox x:Name="Day2Check" Content="Вт" Margin="0,0,4,0"/>
@@ -67,8 +66,11 @@
                     <CheckBox x:Name="Day6Check" Content="Сб" Margin="0,0,4,0"/>
                     <CheckBox x:Name="Day7Check" Content="Вс" Margin="0,0,4,0"/>
                 </StackPanel>
-                <DatePicker x:Name="OnceDatePicker" Width="130" Visibility="Collapsed"/>
+                <DatePicker x:Name="OnceDatePicker" Width="160" Visibility="Collapsed"
+                            SelectedDateChanged="OnceDatePicker_SelectedDateChanged"/>
             </StackPanel>
+            <TextBlock x:Name="OnceHint" Foreground="{StaticResource FgDim}" TextWrapping="Wrap"
+                       Margin="0,-2,0,6" Visibility="Collapsed"/>
             <ListBox x:Name="TimeList" Height="80" MouseDoubleClick="TimeList_MouseDoubleClick"
                      ToolTip="Двойной щелчок удаляет время"/>
         </StackPanel>

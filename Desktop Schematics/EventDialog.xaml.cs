@@ -316,10 +316,36 @@ namespace MonitorPresets
             string mode = selected == null || selected.Tag == null ? "daily" : selected.Tag.ToString();
             WeekdaysPanel.Visibility = mode == "weekly" ? Visibility.Visible : Visibility.Collapsed;
             OnceDatePicker.Visibility = mode == "once" ? Visibility.Visible : Visibility.Collapsed;
+            UpdateOnceHint(mode);
+        }
+
+        void UpdateOnceHint(string mode)
+        {
+            if (OnceHint == null) return;
+            if (mode != "once")
+            {
+                OnceHint.Visibility = Visibility.Collapsed;
+                return;
+            }
+            OnceHint.Visibility = Visibility.Visible;
+            if (OnceDatePicker.SelectedDate.HasValue)
+                OnceHint.Text = Loc.T("Событие сработает один раз ") +
+                                OnceDatePicker.SelectedDate.Value.ToString("dd.MM.yyyy");
+            else
+                OnceHint.Text = Loc.T("Выберите дату — без неё событие не сохранится");
+        }
+
+        void OnceDatePicker_SelectedDateChanged(object sender, SelectionChangedEventArgs e)
+        {
+            if (OnceHint == null || OnceDatePicker == null) return;
+            ComboBoxItem selected = RepeatCombo.SelectedItem as ComboBoxItem;
+            string mode = selected == null || selected.Tag == null ? "daily" : selected.Tag.ToString();
+            UpdateOnceHint(mode);
         }
 
         void RepeatCombo_SelectionChanged(object sender, SelectionChangedEventArgs e)
         {
+            if (WeekdaysPanel == null || OnceDatePicker == null || RepeatCombo == null || OnceHint == null) return;
             UpdateRepeatVisibility();
         }
 
