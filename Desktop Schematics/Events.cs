@@ -34,6 +34,13 @@ namespace MonitorPresets
         public bool profileScheme { get; set; }
         public bool profileIcons { get; set; }
         public bool profileWindows { get; set; }
+        // Умное расписание: daily (старое поведение), weekly, once.
+        // Пустое значение в старых записях трактуется как daily.
+        public string scheduleMode { get; set; }
+        // Дни недели 1..7 через запятую (1 = понедельник) для режима weekly.
+        public string scheduleDays { get; set; }
+        // Дата в формате yyyy-MM-dd для режима once.
+        public string scheduleDate { get; set; }
 
         public EventBinding()
         {
@@ -49,6 +56,9 @@ namespace MonitorPresets
             profileScheme = true;
             profileIcons = true;
             profileWindows = true;
+            scheduleMode = "daily";
+            scheduleDays = "";
+            scheduleDate = "";
         }
 
         // Только для отображения в карточке: локальное имя типа события,
@@ -69,6 +79,11 @@ namespace MonitorPresets
                 string result = EventStore.TypeName(type);
                 var parts = new List<string>();
                 if (!string.IsNullOrEmpty(param)) parts.Add(ConditionText(type, param));
+                if (scheduleMode == "weekly" || scheduleMode == "once")
+                {
+                    string repeatDetail = ScheduleDetail(this);
+                    if (!string.IsNullOrEmpty(repeatDetail)) parts.Add(repeatDetail);
+                }
                 if (type != "schedule" && delay > 0) parts.Add(delay + Loc.T(" сек"));
                 string preset = EventStore.PresetOf(this);
                 string icons = EventStore.IconOf(this);
@@ -80,6 +95,38 @@ namespace MonitorPresets
                 if (parts.Count > 0) result += " · " + string.Join(" · ", parts.ToArray());
                 return result;
             }
+        }
+
+        // Читаемая деталь умного расписания для карточки события и истории.
+        // Возвращает "" для старых правил и режима "каждый день".
+        public static string ScheduleDetail(EventBinding b)
+        {
+            if (b == null || b.type != "schedule") return "";
+            if (b.scheduleMode == "weekly")
+            {
+                if (string.IsNullOrEmpty(b.scheduleDays)) return "";
+                string[] names = { Loc.T("Пн"), Loc.T("Вт"), Loc.T("Ср"), Loc.T("Чт"),
+                                   Loc.T("Пт"), Loc.T("Сб"), Loc.T("Вс") };
+                var chosen = new List<string>();
+                string[] days = b.scheduleDays.Split(',');
+                for (int i = 0; i < days.Length; i++)
+                {
+                    int d;
+                    if (int.TryParse(days[i], out d) && d >= 1 && d <= 7) chosen.Add(names[d - 1]);
+                }
+                if (chosen.Count == 0) return "";
+                return Loc.T("повтор") + ": " + string.Join(", ", chosen.ToArray());
+            }
+            if (b.scheduleMode == "once")
+            {
+                if (string.IsNullOrEmpty(b.scheduleDate)) return "";
+                DateTime date;
+                if (!DateTime.TryParseExact(b.scheduleDate, "yyyy-MM-dd",
+                        System.Globalization.CultureInfo.InvariantCulture,
+                        System.Globalization.DateTimeStyles.None, out date)) return "";
+                return Loc.T("один раз") + ": " + date.ToString("dd.MM.yyyy");
+            }
+            return "";
         }
 
         // Только для отображения: расшифровываем сырой param в читаемое условие.
@@ -349,6 +396,27 @@ namespace MonitorPresets
                         anyTime = true;
                     }
                     if (!anyTime) return Loc.T("Укажите время в формате ЧЧ:ММ");
+                    string repeatMode = string.IsNullOrEmpty(b.scheduleMode) ? "daily" : b.scheduleMode;
+                    if (repeatMode != "daily" && repeatMode != "weekly" && repeatMode != "once")
+                        return Loc.T("Неизвестный режим повтора");
+                    if (repeatMode == "weekly")
+                    {
+                        bool anyDay = false;
+                        foreach (string part in (b.scheduleDays ?? "").Split(','))
+                        {
+                            int day;
+                            if (int.TryParse(part.Trim(), out day) && day >= 1 && day <= 7) anyDay = true;
+                        }
+                        if (!anyDay) return Loc.T("Укажите дни недели");
+                    }
+                    if (repeatMode == "once")
+                    {
+                        DateTime onceDate;
+                        if (!DateTime.TryParseExact(b.scheduleDate, "yyyy-MM-dd",
+                                System.Globalization.CultureInfo.InvariantCulture,
+                                System.Globalization.DateTimeStyles.None, out onceDate))
+                            return Loc.T("Укажите дату в формате ГГГГ-ММ-ДД");
+                    }
                     break;
                 case "idle":
                     int idle;
