@@ -79,7 +79,7 @@ namespace MonitorPresets
                 string result = EventStore.TypeName(type);
                 var parts = new List<string>();
                 if (!string.IsNullOrEmpty(param)) parts.Add(ConditionText(type, param));
-                if (scheduleMode == "weekly" || scheduleMode == "once")
+                if (type == "schedule")
                 {
                     string repeatDetail = ScheduleDetail(this);
                     if (!string.IsNullOrEmpty(repeatDetail)) parts.Add(repeatDetail);
@@ -98,7 +98,7 @@ namespace MonitorPresets
         }
 
         // Читаемая деталь умного расписания для карточки события и истории.
-        // Возвращает "" для старых правил и режима "каждый день".
+        // Для старых правил и режима "каждый день" показывает "повтор: каждый день".
         public static string ScheduleDetail(EventBinding b)
         {
             if (b == null || b.type != "schedule") return "";
@@ -126,7 +126,7 @@ namespace MonitorPresets
                         System.Globalization.DateTimeStyles.None, out date)) return "";
                 return Loc.T("один раз") + ": " + date.ToString("dd.MM.yyyy");
             }
-            return "";
+            return Loc.T("повтор") + ": " + Loc.T("каждый день");
         }
 
         // Только для отображения: расшифровываем сырой param в читаемое условие.
