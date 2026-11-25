@@ -63,8 +63,9 @@ Check ($pickerStart -ge 0 -and $pickerRes -gt $pickerStart -and $pickerBtn -gt $
 $pickerTpl = $common.IndexOf('<Setter Property="Template"', $pickerBtn)
 $pickerBtnEnd = $common.IndexOf('</Style>', $pickerBtn)
 Check ($pickerTpl -gt $pickerBtn -and $pickerTpl -lt $pickerBtnEnd) 'once.pickerButtonScope'
-Check ($xaml.Contains('x:Name="OnceDatePicker" Width="160"')) 'once.pickerWidth'
-Check ([regex]::IsMatch($xaml, 'x:Name="OnceDatePicker" Width="160"[\s\S]*?Background=')) 'once.pickerLocalStyle'
+Check ($xaml.Contains('x:Name="OnceDatePicker" Width="128"')) 'once.pickerWidth'
+Check ($xaml.Contains('x:Name="OnceDatePicker" Width="128" Margin="8,0,0,0"')) 'once.pickerMargin'
+Check ([regex]::IsMatch($xaml, 'x:Name="OnceDatePicker" Width="128"[\s\S]*?Background=')) 'once.pickerLocalStyle'
 $pickerHead = $common.Substring($pickerStart, [Math]::Min(600, $common.Length - $pickerStart))
 Check ($pickerHead.Contains('<Setter Property="OverridesDefaultStyle" Value="True"/>')) 'once.pickerOwnTemplate'
 $pickerTplStart = $common.IndexOf('<ControlTemplate TargetType="{x:Type DatePicker}"')
