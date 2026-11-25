@@ -86,6 +86,7 @@ Check ($code.Contains('"MoveOnly"')) 'picker.modeMoveValue'
 Check ($code.Contains('Path = w.Path')) 'picker.pathCaptured'
 Check ($code.Contains('public string Mode')) 'picker.modeProperty'
 Check ($code.Contains('Mode = mode')) 'picker.modeStored'
+Check ($code.Contains('Maximized = w.Maximized')) 'picker.maximizedCaptured'
 
 # --- Themes: no global ListView/GridView styles (Task 34) ---
 foreach ($pair in @(@('Themes\Dark.xaml','dark'), @('Themes\Light.xaml','light'))) {

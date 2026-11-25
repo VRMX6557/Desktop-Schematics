@@ -142,7 +142,8 @@ namespace MonitorPresets
                     Y = w.Y,
                     Width = w.Width,
                     Height = w.Height,
-                    Minimized = w.Minimized
+                    Minimized = w.Minimized,
+                    Maximized = w.Maximized
                 });
             }
             DialogResult = true;

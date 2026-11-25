@@ -1,8 +1,8 @@
 {
   "README_DesktopSchematics.txt": {
-    "mtime": 1795615955.1690936,
-    "seen": 1795616087.4772499,
-    "ast_hash": "6e5851a5be2a5be400f867daed257fa4",
+    "mtime": 1795619437.952783,
+    "seen": 1795619565.4882305,
+    "ast_hash": "c377d95ec0005371b989f3a5390b20d6",
     "semantic_hash": ""
   },
   "docs/superpowers/plans/2026-11-19-hotkey-dialog-two-choices.md": {
@@ -186,8 +186,8 @@
     "semantic_hash": ""
   },
   "Desktop Schematics/MainWindow.xaml.cs": {
-    "mtime": 1795615965.4464457,
-    "seen": 1795616087.4767375,
+    "mtime": 1795619438.2979975,
+    "seen": 1795619565.4882305,
     "ast_hash": "d83ab6d7f2c0305915fe8eb673ad5119",
     "semantic_hash": ""
   },
@@ -264,9 +264,9 @@
     "semantic_hash": ""
   },
   "Desktop Schematics/WindowPickerDialog.xaml.cs": {
-    "mtime": 1795208715.4787276,
-    "seen": 1795213465.2307637,
-    "ast_hash": "1b42f3955baacea90a51906665239f33",
+    "mtime": 1795619324.3186011,
+    "seen": 1795619565.4882305,
+    "ast_hash": "424a7692a50e85ae1a5ea926e649c91e",
     "semantic_hash": ""
   },
   "AGENTS.md": {
@@ -330,9 +330,9 @@
     "semantic_hash": ""
   },
   "Desktop Schematics/AssemblyInfo.cs": {
-    "mtime": 1795615965.4215631,
-    "seen": 1795616087.4767375,
-    "ast_hash": "033dcda763f8505e63af46db3e49485c",
+    "mtime": 1795619438.2969985,
+    "seen": 1795619565.4882305,
+    "ast_hash": "67ea38bf105ede40d03f465ebab28b2a",
     "semantic_hash": ""
   },
   "Desktop Schematics/MainWindow.Converters.cs": {
@@ -432,9 +432,9 @@
     "semantic_hash": ""
   },
   "installer/DesktopSchematics.iss": {
-    "mtime": 1795615955.18793,
-    "seen": 1795616087.4767375,
-    "ast_hash": "f965ff0ce3967d5bda8189145be2499b",
+    "mtime": 1795619437.9547675,
+    "seen": 1795619565.4882305,
+    "ast_hash": "5387eb551aae7cc183af90a9c5d9d7cd",
     "semantic_hash": ""
   },
   "Desktop Schematics/ShotViewer.Bounds.cs": {
@@ -486,9 +486,9 @@
     "semantic_hash": ""
   },
   "tests/verify_app_version.ps1": {
-    "mtime": 1795615955.2318895,
-    "seen": 1795616087.4767375,
-    "ast_hash": "e436156077cd3e6835dd90a272a47c19",
+    "mtime": 1795619437.95577,
+    "seen": 1795619565.4882305,
+    "ast_hash": "0082a619d119e83646250c8bee6ec521",
     "semantic_hash": ""
   },
   "tests/verify_backup_package.ps1": {
@@ -600,9 +600,9 @@
     "semantic_hash": ""
   },
   "tests/verify_installer.ps1": {
-    "mtime": 1795615955.2920027,
-    "seen": 1795616087.4767375,
-    "ast_hash": "de2fd0186f0d039f00f86d4a4a886443",
+    "mtime": 1795619437.9567702,
+    "seen": 1795619565.4882305,
+    "ast_hash": "946d89bc4d825e254b0cd93fccb18139",
     "semantic_hash": ""
   },
   "tests/verify_localization.ps1": {
@@ -756,9 +756,9 @@
     "semantic_hash": ""
   },
   "tests/verify_windows_picker.ps1": {
-    "mtime": 1795266434.3653846,
-    "seen": 1795267708.8327544,
-    "ast_hash": "c4c4be7381ea01cb883c460279aee7d5",
+    "mtime": 1795619281.7579374,
+    "seen": 1795619565.4882305,
+    "ast_hash": "583998a2738ace6d4293f068028a9632",
     "semantic_hash": ""
   },
   "tests/verify_windows_ui.ps1": {
@@ -774,9 +774,9 @@
     "semantic_hash": ""
   },
   "docs/superpowers/specs/2026-11-21-data-policy-and-release.md": {
-    "mtime": 1795615955.2989173,
-    "seen": 1795616087.4772499,
-    "ast_hash": "465f85823e6368210ac2d67761e69c6f",
+    "mtime": 1795619437.9567702,
+    "seen": 1795619565.4882305,
+    "ast_hash": "585e7b8b8942f290090da9720d2183cf",
     "semantic_hash": ""
   },
   "tests/presets_before_icon.txt": {
@@ -1200,9 +1200,9 @@
     "semantic_hash": ""
   },
   "tests/verify_independent_types_compat.ps1": {
-    "mtime": 1795615955.2580247,
-    "seen": 1795616087.4767375,
-    "ast_hash": "815b07d58047d5defbcecf429a6a60c8",
+    "mtime": 1795619437.95577,
+    "seen": 1795619565.4882305,
+    "ast_hash": "e54a558ee542c09c5889a70ed67ef8bc",
     "semantic_hash": ""
   },
   "tests/verify_independent_types_scheme.ps1": {
@@ -1434,9 +1434,9 @@
     "semantic_hash": ""
   },
   "docs/superpowers/ROADMAP.md": {
-    "mtime": 1795551608.8202438,
-    "seen": 1795616087.4772499,
-    "ast_hash": "d5e19db4f878b60a400f998298fd278c",
+    "mtime": 1795617626.3311558,
+    "seen": 1795619565.4882305,
+    "ast_hash": "33f059d1bed7d3b3128a9beb16efa7eb",
     "semantic_hash": ""
   },
   "docs/superpowers/plans/2026-11-23-create-buttons-icons-windows.md": {
@@ -1947,6 +1947,18 @@
     "mtime": 1795545200.9804592,
     "seen": 1795545466.2051246,
     "ast_hash": "39371145058b1991db8ca1ea00203710",
+    "semantic_hash": ""
+  },
+  "ds_scheme_after_fix.png": {
+    "mtime": 1795616757.745866,
+    "seen": 1795619565.4882305,
+    "ast_hash": "7416c6529b18726a3058e9627a2c9b8c",
+    "semantic_hash": ""
+  },
+  "ds_scheme_before.png": {
+    "mtime": 1795616561.7076218,
+    "seen": 1795619565.4882305,
+    "ast_hash": "8daea8f9a8c1140d6b2cc7f90992d47a",
     "semantic_hash": ""
   }
 }
