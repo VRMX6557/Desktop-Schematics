@@ -76,6 +76,14 @@ namespace MonitorPresets
                 return;
             }
             RefreshSchemePicker();
+            // Пикер показывает "-", а редактор может всё ещё держать ранее
+            // загруженную схему (флаги подавления). При выборе "-" всегда
+            // показываем текущее расположение мониторов — как кнопка "Текущее".
+            if (RawSchemeName(SchemePicker.SelectedItem) == "-")
+            {
+                BtnRefreshScheme_Click(this, null);
+                return;
+            }
             if (suppressNextSchemeAutoRefresh)
             {
                 suppressNextSchemeAutoRefresh = false;

@@ -22,6 +22,9 @@ $all = $xamlCs + $scheme + $presets
 Check ($xamlCs.Contains('bool suppressNextSchemeAutoRefresh;')) 'suppression.field'
 Check ($xamlCs.Contains('bool showingPresetScheme;')) 'persistent.field'
 $tabBody = MethodBody $scheme 'MainTabs_SelectionChanged'
+$pickerAt = $tabBody.IndexOf('RefreshSchemePicker();')
+$dashAt = $tabBody.IndexOf('RawSchemeName(SchemePicker.SelectedItem) == "-"')
+Check ($pickerAt -ge 0 -and $dashAt -gt $pickerAt) 'dash.currentLayoutWhenNoneSelected'
 Check ($tabBody.Contains('if (showingPresetScheme)') -and $tabBody.Contains('RenderScheme();') -and $tabBody.Contains('BuildEditorPanel();')) 'persistent.skipAutoRefreshOnReturn'
 Check (-not ($tabBody -match 'showingPresetScheme\s*=\s*false;')) 'persistent.keepOnLeaving'
 Check ($tabBody.Contains('if (MainTabs.SelectedIndex != 1)') -and $tabBody.Contains('suppressNextSchemeAutoRefresh = false;')) 'suppression.clearOnLeaving'
