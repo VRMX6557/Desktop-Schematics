@@ -60,6 +60,7 @@
                 </StackPanel>
                 <DatePicker x:Name="OnceDatePicker" Width="128" Margin="8,0,0,0" Visibility="Collapsed"
                             SelectedDateFormat="Short"
+                            CalendarStyle="{StaticResource DarkCalendarStyle}"
                             Background="{DynamicResource PanelBg}" Foreground="{DynamicResource Fg}"
                             BorderBrush="{DynamicResource BorderCol}" BorderThickness="1"
                             SelectedDateChanged="OnceDatePicker_SelectedDateChanged"/>
