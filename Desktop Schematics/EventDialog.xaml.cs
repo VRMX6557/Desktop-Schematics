@@ -548,6 +548,7 @@ namespace MonitorPresets
             if (ModeCombo == null || SeparatePanel == null || ProfilePanel == null) return;
             bool profileMode = ModeCombo.SelectedIndex == 1;
             SeparatePanel.Visibility = profileMode ? Visibility.Collapsed : Visibility.Visible;
+            ProfileCombo.Visibility = profileMode ? Visibility.Visible : Visibility.Collapsed;
             ProfilePanel.Visibility = profileMode ? Visibility.Visible : Visibility.Collapsed;
         }
 
