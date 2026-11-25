@@ -68,15 +68,7 @@ namespace MonitorPresets
 
         public static string Description(string profile, bool profileScheme, bool profileIcons, bool profileWindows)
         {
-            string s, ic, w;
-            Resolve(profile, profileScheme, profileIcons, profileWindows, out s, out ic, out w);
-            var parts = new List<string>();
-            if (s != ProfileStore.None) parts.Add(NameMarks.SchemeName(s));
-            if (ic != ProfileStore.None) parts.Add(NameMarks.IconName(ic));
-            if (w != ProfileStore.None) parts.Add(NameMarks.WindowName(w));
-            string result = NameMarks.ProfileName(profile);
-            if (parts.Count > 0) result += "  ·  " + string.Join("  ·  ", parts.ToArray());
-            return result;
+            return NameMarks.ProfileName(profile);
         }
     }
 }
