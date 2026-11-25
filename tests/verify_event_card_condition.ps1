@@ -52,6 +52,12 @@ Check ($dlg.Contains('cond + ":" + PowerPercentBox.Text.Trim()')) 'card.noDialog
 $settings = ReadText 'Settings.cs'
 Check ($settings.Contains('En["' + $sMin + '"] = " min";')) 'loc.idleMin'
 
+# Smart schedule: readable repeat detail after the unchanged param line.
+$iDetail = $desc.IndexOf('scheduleMode')
+Check (($iDetail -gt $iParam) -and ($iDetail -lt $iDelay)) 'schedule.card.detailOrder'
+Check ($desc.Contains('scheduleMode == "weekly"') -and
+       $desc.Contains('scheduleMode == "once"')) 'schedule.card.detailModes'
+
 Write-Output ('RESULT=' + $(if ($fail -eq 0) { 'PASS' } else { 'FAIL' }))
 Write-Output ('FAIL=' + $fail)
 Finalize

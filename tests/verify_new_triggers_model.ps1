@@ -119,5 +119,20 @@ Check (-not $v.Contains('case "device":')) 'model.validate.noDevice'
 Check ($v.Contains('b.param')) 'model.validate.param'
 Check ($v.Contains('return null;')) 'model.validate.ok'
 
+# Smart schedule: separate optional fields on EventBinding (approach A).
+Check ($events.Contains('public string scheduleMode { get; set; }') -and
+       $events.Contains('public string scheduleDays { get; set; }') -and
+       $events.Contains('public string scheduleDate { get; set; }')) 'schedule.mode.fields'
+$ctor = BlockAfter $events 'public EventBinding()'
+Check ($ctor.Contains('scheduleMode = "daily";') -and
+       $ctor.Contains('scheduleDays = "";') -and
+       $ctor.Contains('scheduleDate = "";')) 'schedule.mode.default'
+$trig = ReadText 'EventTriggers.Schedule.cs'
+Check ($trig.Contains('scheduleMode') -and $trig.Contains('scheduleDays') -and
+       $trig.Contains('scheduleDate') -and $trig.Contains('DayOfWeek') -and
+       $trig.Contains('yyyy-MM-dd')) 'schedule.trigger.restrictions'
+Check ($schedule.Contains('scheduleMode') -and $schedule.Contains('scheduleDays') -and
+       $schedule.Contains('scheduleDate')) 'schedule.validate.restrictions'
+
 Write-Output ('RESULT=' + $(if ($fail -eq 0) { 'PASS' } else { 'FAIL' }))
 exit $(if ($fail -eq 0) { 0 } else { 1 })

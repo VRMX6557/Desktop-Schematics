@@ -38,6 +38,7 @@ function BlockAfter([string]$text, [string]$marker) {
 
 $xaml = ReadText 'EventDialog.xaml'
 $code = ReadText 'EventDialog.xaml.cs'
+$settings = ReadText 'Settings.cs'
 $darkTheme = ReadText 'Themes\Dark.xaml'
 $lightTheme = ReadText 'Themes\Light.xaml'
 # Shared styles moved to Common.xaml: check attributes across all three theme files.
@@ -242,6 +243,18 @@ $ok = BlockAfter $code 'void BtnOk_Click'
 Check ($ok.Contains('param = BuildParam()')) 'code.saveParam'
 Check ($ok.Contains('type == "schedule" || type == "idle" ? 0')) 'code.noDelayZeroDelay'
 Check ($ok.Contains('EventStore.Validate(') -and $ok.Contains('DialogResult = true')) 'code.saveValidate'
+
+# Smart schedule: one "Repeat" row with conditional weekdays/date, before TimeList.
+$x7 = $xaml.Contains('x:Name="RepeatCombo"') -and
+      $xaml.Contains('x:Name="WeekdaysPanel"') -and
+      $xaml.Contains('x:Name="OnceDatePicker"')
+Check ($x7) 'schedule.ui.controls'
+Check ($xaml.Contains('x:Name="Day1Check"') -and $xaml.Contains('x:Name="Day7Check"')) 'schedule.ui.weekdays'
+Check ([regex]::IsMatch($xaml, 'x:Name="RepeatCombo"[\s\S]*?x:Name="WeekdaysPanel"[\s\S]*?x:Name="OnceDatePicker"[\s\S]*?x:Name="TimeList"')) 'schedule.ui.oneRowOrder'
+Check ($code.Contains('scheduleMode') -and $code.Contains('scheduleDays') -and
+       $code.Contains('scheduleDate')) 'schedule.ui.restoreSave'
+$repeat = U @(0x041F,0x043E,0x0432,0x0442,0x043E,0x0440)
+Check ($settings.Contains('En["' + $repeat + '"]')) 'schedule.ui.loc'
 
 Write-Output ('RESULT=' + $(if ($fail -eq 0) { 'PASS' } else { 'FAIL' }))
 exit $(if ($fail -eq 0) { 0 } else { 1 })
