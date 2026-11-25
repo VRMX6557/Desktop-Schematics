@@ -487,4 +487,44 @@
         </Setter>
     </Style>
 
+    <!-- ============ DatePicker ============ -->
+    <Style TargetType="{x:Type DatePicker}">
+        <Setter Property="Background" Value="{DynamicResource PanelBg}"/>
+        <Setter Property="Foreground" Value="{DynamicResource Fg}"/>
+        <Setter Property="BorderBrush" Value="{DynamicResource BorderCol}"/>
+        <Setter Property="BorderThickness" Value="1"/>
+        <Style.Resources>
+            <Style TargetType="{x:Type DatePickerTextBox}">
+                <Setter Property="Background" Value="Transparent"/>
+                <Setter Property="Foreground" Value="{DynamicResource Fg}"/>
+                <Setter Property="CaretBrush" Value="{DynamicResource Fg}"/>
+                <Setter Property="SelectionBrush" Value="{DynamicResource Accent}"/>
+                <Setter Property="BorderThickness" Value="0"/>
+                <Setter Property="Padding" Value="8,4,4,4"/>
+            </Style>
+            <Style TargetType="{x:Type Button}">
+                <Setter Property="Template">
+                    <Setter.Value>
+                        <ControlTemplate TargetType="{x:Type Button}">
+                            <Border x:Name="calBd" Width="28" Background="{DynamicResource BtnBg}"
+                                    BorderBrush="{DynamicResource BorderCol}" BorderThickness="1,0,0,0">
+                                <Path Data="M2,4 L22,4 L22,22 L2,22 Z M2,9 L22,9 M7,2 L7,6 M17,2 L17,6"
+                                      Stroke="{DynamicResource Fg}" StrokeThickness="1.5" Fill="Transparent"
+                                      HorizontalAlignment="Center" VerticalAlignment="Center" Margin="4"/>
+                            </Border>
+                            <ControlTemplate.Triggers>
+                                <Trigger Property="IsMouseOver" Value="True">
+                                    <Setter TargetName="calBd" Property="Background" Value="{DynamicResource BtnHover}"/>
+                                </Trigger>
+                                <Trigger Property="IsPressed" Value="True">
+                                    <Setter TargetName="calBd" Property="Background" Value="{DynamicResource BtnDown}"/>
+                                </Trigger>
+                            </ControlTemplate.Triggers>
+                        </ControlTemplate>
+                    </Setter.Value>
+                </Setter>
+            </Style>
+        </Style.Resources>
+    </Style>
+
 </ResourceDictionary>

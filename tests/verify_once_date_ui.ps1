@@ -45,7 +45,8 @@ $separator = U @(32,183,32)
 Check (-not $xaml.Contains($separator)) 'once.noSeparator'
 Check ($xaml.Contains('x:Name="OnceHint"')) 'once.hintElement'
 $update = BlockAfter $code 'void UpdateRepeatVisibility()'
-Check ($update.Contains('OnceHint.Text') -and $update.Contains('OnceHint.Visibility')) 'once.hintUpdate'
+$hint = BlockAfter $code 'void UpdateOnceHint(string mode)'
+Check ($update.Contains('UpdateOnceHint(mode)') -and $hint.Contains('OnceHint.Text') -and $hint.Contains('OnceHint.Visibility')) 'once.hintUpdate'
 Check ($code.Contains('void OnceDatePicker_SelectedDateChanged')) 'once.dateChanged'
 Check ($code.Contains('OnceHint == null')) 'once.guardHint'
 $hintEmpty = U @(1042,1099,1073,1077,1088,1080,1090,1077,32,1076,1072,1090,1091,32,8212,32,1073,1077,1079,32,1085,1077,1105,32,1089,1086,1073,1099,1090,1080,1077,32,1085,1077,32,1089,1086,1093,1088,1072,1085,1080,1090,1089,1103)
@@ -55,9 +56,13 @@ Check ($settings.Contains('En["' + $hintEmpty + '"]') -and $settings.Contains('E
 # Task 2: dark DatePicker with calendar icon.
 Check ($common.Contains('<Style TargetType="{x:Type DatePicker}"')) 'once.pickerStyle'
 Check ($common.Contains('DatePickerTextBox')) 'once.pickerTextBoxStyle'
-$pickerStyle = BlockAfter $common '<Style TargetType="{x:Type DatePicker}"'
-Check ($pickerStyle.Contains('Style.Resources') -and $pickerStyle.Contains('TargetType="{x:Type Button}"')) 'once.pickerButtonStyle'
-Check ($pickerStyle.Contains('<Setter Property="Template"')) 'once.pickerButtonScope'
+$pickerStart = $common.IndexOf('<Style TargetType="{x:Type DatePicker}">')
+$pickerRes = $common.IndexOf('Style.Resources', $pickerStart)
+$pickerBtn = $common.IndexOf('TargetType="{x:Type Button}"', $pickerRes)
+Check ($pickerStart -ge 0 -and $pickerRes -gt $pickerStart -and $pickerBtn -gt $pickerRes) 'once.pickerButtonStyle'
+$pickerTpl = $common.IndexOf('<Setter Property="Template"', $pickerBtn)
+$pickerBtnEnd = $common.IndexOf('</Style>', $pickerBtn)
+Check ($pickerTpl -gt $pickerBtn -and $pickerTpl -lt $pickerBtnEnd) 'once.pickerButtonScope'
 Check ($xaml.Contains('x:Name="OnceDatePicker" Width="160"')) 'once.pickerWidth'
 
 Write-Output ('RESULT=' + $(if ($fail -eq 0) { 'PASS' } else { 'FAIL' }))
