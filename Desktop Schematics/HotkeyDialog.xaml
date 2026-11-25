@@ -56,13 +56,11 @@
                       HorizontalAlignment="Left"/>
             <ComboBox Grid.Column="6" x:Name="WindowCombo" Width="112" Height="28"
                       HorizontalAlignment="Left"/>
+            <ComboBox Grid.Column="2" Grid.ColumnSpan="5" x:Name="ProfileCombo" Width="230" Height="28"
+                      HorizontalAlignment="Left" Visibility="Collapsed"/>
         </Grid>
 
         <StackPanel x:Name="ProfilePanel" Grid.Row="5" Grid.ColumnSpan="3" Visibility="Collapsed" Margin="0,10,0,0">
-            <StackPanel Orientation="Horizontal">
-                <Label Content="Профиль:" Margin="0,0,6,4" Padding="0" VerticalAlignment="Center"/>
-                <ComboBox x:Name="ProfileCombo" Width="230" Height="28"/>
-            </StackPanel>
             <StackPanel Orientation="Horizontal" Margin="0,6,0,0">
                 <CheckBox x:Name="ProfileSchemeCheck" Content="Схема" IsChecked="True" Margin="0,0,12,0"/>
                 <CheckBox x:Name="ProfileIconsCheck" Content="Значки" IsChecked="True" Margin="0,0,12,0"/>

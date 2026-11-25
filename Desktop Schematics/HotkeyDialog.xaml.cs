@@ -258,6 +258,7 @@ namespace MonitorPresets
             PresetCombo.Visibility = separateVisibility;
             IconCombo.Visibility = separateVisibility;
             WindowCombo.Visibility = separateVisibility;
+            ProfileCombo.Visibility = profileMode ? Visibility.Visible : Visibility.Collapsed;
             ProfilePanel.Visibility = profileMode ? Visibility.Visible : Visibility.Collapsed;
         }
 

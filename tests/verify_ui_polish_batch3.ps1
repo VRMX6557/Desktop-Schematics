@@ -27,4 +27,16 @@ Check ($global.Contains('x:Key="DarkCalendarStyle"') -and
        $calBlock.Contains('#FF1E1E20') -and
        $calBlock.Contains('#FFE0E0E0') -and -not $calBlock.Contains('DynamicResource')) 'calendar.globalStyles'
 
+# Task 3: profile picker sits on the same row as ModeCombo, no "Profile:" label.
+$profileLabel = U @(1055,1088,1086,1092,1080,1083,1100,58)
+$hotkey = Src 'HotkeyDialog.xaml'
+$eventCs = Src 'EventDialog.xaml.cs'
+$hotkeyCs = Src 'HotkeyDialog.xaml.cs'
+Check (-not $hotkey.Contains('Content="' + $profileLabel + '"') -and
+       -not $xaml.Contains('Content="' + $profileLabel + '"')) 'profile.noLabel'
+Check ($hotkey.Contains('Grid.Column="2" Grid.ColumnSpan="5" x:Name="ProfileCombo"') -and
+       $xaml.Contains('Grid.Column="2" Grid.ColumnSpan="5" x:Name="ProfileCombo"')) 'profile.inlineBoth'
+Check ($eventCs.Contains('ProfileCombo.Visibility = profileMode ? Visibility.Visible : Visibility.Collapsed') -and
+       $hotkeyCs.Contains('ProfileCombo.Visibility = profileMode ? Visibility.Visible : Visibility.Collapsed')) 'profile.toggleBoth'
+
 Finalize
