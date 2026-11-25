@@ -488,11 +488,49 @@
     </Style>
 
     <!-- ============ DatePicker ============ -->
-    <Style TargetType="{x:Type DatePicker}">
+    <Style TargetType="{x:Type DatePicker}" OverridesDefaultStyle="True">
         <Setter Property="Background" Value="{DynamicResource PanelBg}"/>
         <Setter Property="Foreground" Value="{DynamicResource Fg}"/>
         <Setter Property="BorderBrush" Value="{DynamicResource BorderCol}"/>
         <Setter Property="BorderThickness" Value="1"/>
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="{x:Type DatePicker}">
+                    <Border x:Name="dpBd" Background="{TemplateBinding Background}"
+                            BorderBrush="{TemplateBinding BorderBrush}"
+                            BorderThickness="{TemplateBinding BorderThickness}">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="28"/>
+                            </Grid.ColumnDefinitions>
+                            <DatePickerTextBox x:Name="PART_TextBox" Grid.Column="0"
+                                               Background="{DynamicResource PanelBg}"
+                                               Foreground="{DynamicResource Fg}"
+                                               CaretBrush="{DynamicResource Fg}"
+                                               SelectionBrush="{DynamicResource Accent}"
+                                               BorderThickness="0" Padding="8,4,4,4"
+                                               VerticalContentAlignment="Center"/>
+                            <Button x:Name="PART_Button" Grid.Column="1" Width="28" Focusable="False"
+                                    Background="{DynamicResource BtnBg}">
+                                <Path Data="M2,4 L22,4 L22,22 L2,22 Z M2,9 L22,9 M7,2 L7,6 M17,2 L17,6"
+                                      Stroke="{DynamicResource Fg}" StrokeThickness="1.5" Fill="Transparent"
+                                      HorizontalAlignment="Center" VerticalAlignment="Center" Margin="4"/>
+                            </Button>
+                            <Popup x:Name="PART_Popup" Grid.ColumnSpan="2" AllowsTransparency="True"
+                                   Placement="Bottom" PlacementTarget="{Binding ElementName=dpBd}"
+                                   StaysOpen="False" Focusable="False">
+                                <Border Background="{DynamicResource PanelBg}"
+                                        BorderBrush="{DynamicResource BorderCol}" BorderThickness="1">
+                                    <Calendar x:Name="PART_Calendar" Background="{DynamicResource PanelBg}"
+                                              Foreground="{DynamicResource Fg}" BorderThickness="0"/>
+                                </Border>
+                            </Popup>
+                        </Grid>
+                    </Border>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
         <Style.Resources>
             <Style TargetType="{x:Type DatePickerTextBox}">
                 <Setter Property="Background" Value="Transparent"/>
@@ -501,6 +539,12 @@
                 <Setter Property="SelectionBrush" Value="{DynamicResource Accent}"/>
                 <Setter Property="BorderThickness" Value="0"/>
                 <Setter Property="Padding" Value="8,4,4,4"/>
+            </Style>
+            <Style TargetType="{x:Type Calendar}">
+                <Setter Property="Background" Value="{DynamicResource PanelBg}"/>
+                <Setter Property="Foreground" Value="{DynamicResource Fg}"/>
+                <Setter Property="BorderBrush" Value="{DynamicResource BorderCol}"/>
+                <Setter Property="BorderThickness" Value="0"/>
             </Style>
             <Style TargetType="{x:Type Button}">
                 <Setter Property="Template">

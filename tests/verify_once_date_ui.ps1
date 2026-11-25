@@ -56,7 +56,7 @@ Check ($settings.Contains('En["' + $hintEmpty + '"]') -and $settings.Contains('E
 # Task 2: dark DatePicker with calendar icon.
 Check ($common.Contains('<Style TargetType="{x:Type DatePicker}"')) 'once.pickerStyle'
 Check ($common.Contains('DatePickerTextBox')) 'once.pickerTextBoxStyle'
-$pickerStart = $common.IndexOf('<Style TargetType="{x:Type DatePicker}">')
+$pickerStart = $common.IndexOf('<Style TargetType="{x:Type DatePicker}"')
 $pickerRes = $common.IndexOf('Style.Resources', $pickerStart)
 $pickerBtn = $common.IndexOf('TargetType="{x:Type Button}"', $pickerRes)
 Check ($pickerStart -ge 0 -and $pickerRes -gt $pickerStart -and $pickerBtn -gt $pickerRes) 'once.pickerButtonStyle'
@@ -64,6 +64,12 @@ $pickerTpl = $common.IndexOf('<Setter Property="Template"', $pickerBtn)
 $pickerBtnEnd = $common.IndexOf('</Style>', $pickerBtn)
 Check ($pickerTpl -gt $pickerBtn -and $pickerTpl -lt $pickerBtnEnd) 'once.pickerButtonScope'
 Check ($xaml.Contains('x:Name="OnceDatePicker" Width="160"')) 'once.pickerWidth'
+Check ([regex]::IsMatch($xaml, 'x:Name="OnceDatePicker" Width="160"[\s\S]*?Background=')) 'once.pickerLocalStyle'
+Check ($common.Contains('OverridesDefaultStyle="True"')) 'once.pickerOwnTemplate'
+$pickerTplStart = $common.IndexOf('<ControlTemplate TargetType="{x:Type DatePicker}"')
+Check ($pickerTplStart -ge 0) 'once.pickerControlTemplate'
+Check ($common.Contains('x:Name="PART_TextBox"') -and $common.Contains('x:Name="PART_Button"') -and
+       $common.Contains('x:Name="PART_Popup"') -and $common.Contains('x:Name="PART_Calendar"')) 'once.pickerParts'
 
 Write-Output ('RESULT=' + $(if ($fail -eq 0) { 'PASS' } else { 'FAIL' }))
 exit $(if ($fail -eq 0) { 0 } else { 1 })
