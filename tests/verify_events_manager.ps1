@@ -54,7 +54,8 @@ Check ($mgr.Contains('notifyWindow.Dispose()')) 'mgr.disposeWindow'
 Check ([regex]::IsMatch($appcode, 'Scheme not found')) 'mgr.unknownPreset'
 
 # Smart schedule: repeat detail is stored in the history record parameter.
-Check ($appcode.Contains('ScheduleDetail(')) 'schedule.history.detail'
+# JournalDetail supersedes ScheduleDetail for readable repeat mode in history.
+Check ($appcode.Contains('JournalDetail(') -or $appcode.Contains('ScheduleDetail(')) 'schedule.history.detail'
 
 Write-Output ('RESULT=' + $(if ($fail -eq 0) { 'PASS' } else { 'FAIL' }))
 exit $(if ($fail -eq 0) { 0 } else { 1 })
