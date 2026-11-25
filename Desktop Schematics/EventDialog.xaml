@@ -42,14 +42,6 @@
 
         <!-- Типизированные редакторы параметров: в строке виден только один. -->
         <StackPanel x:Name="SchedulePanel" Grid.Row="3" Grid.ColumnSpan="3" Visibility="Collapsed" Margin="0,8,0,8">
-            <Label Content="Время:" Padding="0" Margin="0,0,0,4"/>
-            <StackPanel Orientation="Horizontal" Margin="0,0,0,6">
-                <TextBox x:Name="HourCombo" Width="32" Height="26" Margin="0,0,6,0" MaxLength="2" HorizontalContentAlignment="Center" VerticalContentAlignment="Center" PreviewTextInput="DigitOnly_PreviewTextInput"/>
-                <Label Content=":" Padding="0" VerticalAlignment="Center" Margin="0,0,6,0"/>
-                <TextBox x:Name="MinuteCombo" Width="32" Height="26" Margin="0,0,6,0" MaxLength="2" HorizontalContentAlignment="Center" VerticalContentAlignment="Center" PreviewTextInput="DigitOnly_PreviewTextInput"/>
-                <Button x:Name="AddTimeButton" Content="Добавить" Click="AddTimeButton_Click" Padding="10,4"/>
-                <TextBlock x:Name="TimeErrorText" Foreground="#FFFF8080" TextWrapping="Wrap" Margin="8,0,0,0" VerticalAlignment="Center" Visibility="Collapsed"/>
-            </StackPanel>
             <StackPanel Orientation="Horizontal" Margin="0,0,0,6">
                 <Label Content="Повтор:" Padding="0" VerticalAlignment="Center" Margin="0,0,6,0"/>
                 <ComboBox x:Name="RepeatCombo" Width="110" Height="24" SelectedIndex="0" SelectionChanged="RepeatCombo_SelectionChanged">
@@ -74,6 +66,14 @@
             </StackPanel>
             <TextBlock x:Name="OnceHint" Foreground="{StaticResource FgDim}" TextWrapping="Wrap"
                        Margin="0,-2,0,6" Visibility="Collapsed"/>
+            <Label Content="Время:" Padding="0" Margin="0,0,0,4"/>
+            <StackPanel Orientation="Horizontal" Margin="0,0,0,6">
+                <TextBox x:Name="HourCombo" Width="32" Height="26" Margin="0,0,6,0" MaxLength="2" HorizontalContentAlignment="Center" VerticalContentAlignment="Center" PreviewTextInput="DigitOnly_PreviewTextInput"/>
+                <Label Content=":" Padding="0" VerticalAlignment="Center" Margin="0,0,6,0"/>
+                <TextBox x:Name="MinuteCombo" Width="32" Height="26" Margin="0,0,6,0" MaxLength="2" HorizontalContentAlignment="Center" VerticalContentAlignment="Center" PreviewTextInput="DigitOnly_PreviewTextInput"/>
+                <Button x:Name="AddTimeButton" Content="Добавить" Click="AddTimeButton_Click" Padding="10,4"/>
+                <TextBlock x:Name="TimeErrorText" Foreground="#FFFF8080" TextWrapping="Wrap" Margin="8,0,0,0" VerticalAlignment="Center" Visibility="Collapsed"/>
+            </StackPanel>
             <ListBox x:Name="TimeList" Height="80" MouseDoubleClick="TimeList_MouseDoubleClick"
                      ToolTip="Двойной щелчок удаляет время"/>
         </StackPanel>
