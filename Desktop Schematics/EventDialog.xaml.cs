@@ -59,6 +59,8 @@ namespace MonitorPresets
             // Расписание: текстовые поля часов и минут по две цифры; диапазоны проверяются при добавлении.
             HourCombo.Text = "00";
             MinuteCombo.Text = "00";
+            HourCombo.TextChanged += HourCombo_TextChanged;
+            MinuteCombo.TextChanged += MinuteCombo_TextChanged;
 
             // Бездействие: единицы выбираются селектором, количество вводится текстом.
             UnitCombo.SelectedIndex = 1;
@@ -338,6 +340,7 @@ namespace MonitorPresets
         void OnceDatePicker_SelectedDateChanged(object sender, SelectionChangedEventArgs e)
         {
             if (OnceHint == null || OnceDatePicker == null) return;
+            ClearTimeError();
             ComboBoxItem selected = RepeatCombo.SelectedItem as ComboBoxItem;
             string mode = selected == null || selected.Tag == null ? "daily" : selected.Tag.ToString();
             UpdateOnceHint(mode);
@@ -346,6 +349,7 @@ namespace MonitorPresets
         void RepeatCombo_SelectionChanged(object sender, SelectionChangedEventArgs e)
         {
             if (WeekdaysPanel == null || OnceDatePicker == null || RepeatCombo == null || OnceHint == null) return;
+            ClearTimeError();
             UpdateRepeatVisibility();
         }
 
@@ -512,18 +516,39 @@ namespace MonitorPresets
             }
         }
 
+        // Уточнённая подсказка о допустимых часах и минутах. Старый ключ локализации
+        // оставлен как запасной на случай, если новый перевод отсутствует.
+        string TimeErrorHint()
+        {
+            string hint = Loc.T("Время ЧЧ:ММ: час 0–23, минуты 0–59");
+            string legacy = Loc.T("Недопустимый формат времени");
+            return string.IsNullOrEmpty(hint) ? legacy : hint;
+        }
+
+        // Любое изменение ввода времени, удаление записи или смена режима снимает
+        // предыдущую ошибку валидации — она не должна «залипать» после исправления.
+        void ClearTimeError()
+        {
+            TimeErrorText.Text = "";
+            TimeErrorText.Visibility = Visibility.Collapsed;
+            SetError("");
+        }
+
+        void HourCombo_TextChanged(object sender, TextChangedEventArgs e) { ClearTimeError(); }
+        void MinuteCombo_TextChanged(object sender, TextChangedEventArgs e) { ClearTimeError(); }
+
         void AddTimeButton_Click(object sender, RoutedEventArgs e)
         {
             int hour, minute;
             if (!int.TryParse(HourCombo.Text, out hour) || hour < 0 || hour > 23)
             {
-                TimeErrorText.Text = Loc.T("Недопустимый формат времени");
+                TimeErrorText.Text = TimeErrorHint();
                 TimeErrorText.Visibility = Visibility.Visible;
                 return;
             }
             if (!int.TryParse(MinuteCombo.Text, out minute) || minute < 0 || minute > 59)
             {
-                TimeErrorText.Text = Loc.T("Недопустимый формат времени");
+                TimeErrorText.Text = TimeErrorHint();
                 TimeErrorText.Visibility = Visibility.Visible;
                 return;
             }
@@ -540,12 +565,14 @@ namespace MonitorPresets
 
         void TimeList_MouseDoubleClick(object sender, MouseButtonEventArgs e)
         {
+            ClearTimeError();
             if (TimeList.SelectedItem != null) TimeList.Items.Remove(TimeList.SelectedItem);
         }
 
         void ModeCombo_SelectionChanged(object sender, SelectionChangedEventArgs e)
         {
             if (ModeCombo == null || ProfilePanel == null) return;
+            ClearTimeError();
             bool profileMode = ModeCombo.SelectedIndex == 1;
             Visibility separateVisibility = profileMode ? Visibility.Collapsed : Visibility.Visible;
             PresetCombo.Visibility = separateVisibility;

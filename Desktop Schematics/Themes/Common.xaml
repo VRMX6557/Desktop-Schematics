@@ -490,7 +490,6 @@
     <!-- ============ Weekday pill ============ -->
     <Style x:Key="WeekdayPill" TargetType="{x:Type CheckBox}">
         <Setter Property="OverridesDefaultStyle" Value="True"/>
-        <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
         <Setter Property="Cursor" Value="Hand"/>
         <Setter Property="Template">
             <Setter.Value>
@@ -500,20 +499,34 @@
                             BorderBrush="{DynamicResource BorderCol}" BorderThickness="1"
                             Padding="6,0">
                         <TextBlock x:Name="pillText" Text="{TemplateBinding Content}"
-                                   Foreground="{DynamicResource FgDim}" FontSize="11"
+                                   Foreground="{DynamicResource Fg}" FontSize="11"
                                    HorizontalAlignment="Center" VerticalAlignment="Center"/>
                     </Border>
                     <ControlTemplate.Triggers>
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Setter TargetName="pillBd" Property="Background" Value="{DynamicResource BtnHover}"/>
+                        </Trigger>
                         <Trigger Property="IsChecked" Value="True">
                             <Setter TargetName="pillBd" Property="Background" Value="#FF12456A"/>
                             <Setter TargetName="pillBd" Property="BorderBrush" Value="{DynamicResource Accent}"/>
                             <Setter TargetName="pillText" Property="Foreground" Value="{DynamicResource Fg}"/>
                         </Trigger>
-                        <Trigger Property="IsMouseOver" Value="True">
-                            <Setter TargetName="pillBd" Property="Background" Value="{DynamicResource BtnHover}"/>
-                        </Trigger>
                     </ControlTemplate.Triggers>
                 </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+        <Setter Property="FocusVisualStyle">
+            <Setter.Value>
+                <Style TargetType="{x:Type Control}">
+                    <Setter Property="Template">
+                        <Setter.Value>
+                            <ControlTemplate TargetType="{x:Type Control}">
+                                <Border Margin="1" CornerRadius="10"
+                                        BorderBrush="{DynamicResource Accent}" BorderThickness="2"/>
+                            </ControlTemplate>
+                        </Setter.Value>
+                    </Setter>
+                </Style>
             </Setter.Value>
         </Setter>
     </Style>
@@ -527,6 +540,9 @@
         <Setter Property="BorderBrush" Value="#FF5F5F64"/>
         <Setter Property="BorderThickness" Value="1"/>
         <Style.Triggers>
+            <Trigger Property="IsInactive" Value="True">
+                <Setter Property="Foreground" Value="#FF8A8A92"/>
+            </Trigger>
             <Trigger Property="IsMouseOver" Value="True">
                 <Setter Property="Background" Value="#FF505058"/>
             </Trigger>
@@ -591,7 +607,158 @@
                                    StaysOpen="False" Focusable="False">
                                 <Border Background="{DynamicResource PanelBg}"
                                         BorderBrush="{DynamicResource BorderCol}" BorderThickness="1">
+                                    <Border.Resources>
+                                        <!-- Копия штатного шаблона CalendarItem с тёмными кистями:
+                                             белая рамка 2 px и тёмный серый заголовков в нём заменены. -->
+                                        <Style x:Key="DarkCalendarItemStyle" TargetType="{x:Type CalendarItem}">
+                                            <Setter Property="Background" Value="#FF1E1E20"/>
+                                            <Setter Property="BorderBrush" Value="{DynamicResource BorderCol}"/>
+                                            <Setter Property="BorderThickness" Value="1"/>
+                                            <Setter Property="Template">
+                                                <Setter.Value>
+                                                    <ControlTemplate TargetType="{x:Type CalendarItem}">
+                                                        <ControlTemplate.Resources>
+                                                            <DataTemplate x:Key="{ComponentResourceKey TypeInTargetAssembly={x:Type CalendarItem}, ResourceId=DayTitleTemplate}">
+                                                                <TextBlock Text="{Binding}" FontFamily="Verdana"
+                                                                           FontWeight="Bold" FontSize="11"
+                                                                           Foreground="{DynamicResource Fg}"
+                                                                           Margin="0,4,0,4"
+                                                                           HorizontalAlignment="Center"
+                                                                           VerticalAlignment="Center"/>
+                                                            </DataTemplate>
+                                                        </ControlTemplate.Resources>
+                                                        <Grid x:Name="PART_Root">
+                                                            <VisualStateManager.VisualStateGroups>
+                                                                <VisualStateGroup x:Name="CommonStates"/>
+                                                            </VisualStateManager.VisualStateGroups>
+                                                            <Border BorderThickness="{TemplateBinding BorderThickness}"
+                                                                    CornerRadius="1"
+                                                                    BorderBrush="{TemplateBinding BorderBrush}"
+                                                                    Background="{TemplateBinding Background}">
+                                                                <Border BorderThickness="1" CornerRadius="1"
+                                                                        BorderBrush="{DynamicResource BorderCol}">
+                                                                    <Grid>
+                                                                        <Grid.ColumnDefinitions>
+                                                                            <ColumnDefinition Width="Auto"/>
+                                                                            <ColumnDefinition Width="Auto"/>
+                                                                            <ColumnDefinition Width="Auto"/>
+                                                                        </Grid.ColumnDefinitions>
+                                                                        <Grid.RowDefinitions>
+                                                                            <RowDefinition Height="Auto"/>
+                                                                            <RowDefinition Height="*"/>
+                                                                        </Grid.RowDefinitions>
+                                                                        <Button x:Name="PART_PreviousButton" Width="28" Height="20"
+                                                                                HorizontalAlignment="Left" Focusable="False"
+                                                                                Grid.Column="0" Grid.Row="0">
+                                                                            <Button.Template>
+                                                                                <ControlTemplate TargetType="{x:Type Button}">
+                                                                                    <Grid Cursor="Hand" Background="Transparent">
+                                                                                        <Path Data="M288.75,232.25L288.75,240.625 283,236.625z"
+                                                                                              Stretch="Fill" Fill="{DynamicResource Fg}"
+                                                                                              Width="6" Height="10" Margin="14,-6,0,0"
+                                                                                              HorizontalAlignment="Left"
+                                                                                              VerticalAlignment="Center"/>
+                                                                                    </Grid>
+                                                                                </ControlTemplate>
+                                                                            </Button.Template>
+                                                                        </Button>
+                                                                        <Button x:Name="PART_HeaderButton" FontSize="10.5" FontWeight="Bold"
+                                                                                HorizontalAlignment="Center" VerticalAlignment="Center"
+                                                                                Focusable="False" Grid.Column="1" Grid.Row="0">
+                                                                            <Button.Template>
+                                                                                <ControlTemplate TargetType="{x:Type Button}">
+                                                                                    <Grid Cursor="Hand">
+                                                                                        <ContentPresenter
+                                                                                            Content="{TemplateBinding Content}"
+                                                                                            ContentTemplate="{TemplateBinding ContentTemplate}"
+                                                                                            Margin="1,4,1,9"
+                                                                                            HorizontalAlignment="Center"
+                                                                                            VerticalAlignment="Center"
+                                                                                            TextElement.Foreground="{DynamicResource Fg}"/>
+                                                                                    </Grid>
+                                                                                </ControlTemplate>
+                                                                            </Button.Template>
+                                                                        </Button>
+                                                                        <Button x:Name="PART_NextButton" Width="28" Height="20"
+                                                                                HorizontalAlignment="Right" Focusable="False"
+                                                                                Grid.Column="2" Grid.Row="0">
+                                                                            <Button.Template>
+                                                                                <ControlTemplate TargetType="{x:Type Button}">
+                                                                                    <Grid Cursor="Hand" Background="Transparent">
+                                                                                        <Path Data="M282.875,231.875L282.875,240.375 288.625,236z"
+                                                                                              Stretch="Fill" Fill="{DynamicResource Fg}"
+                                                                                              Width="6" Height="10" Margin="0,-6,14,0"
+                                                                                              HorizontalAlignment="Right"
+                                                                                              VerticalAlignment="Center"/>
+                                                                                    </Grid>
+                                                                                </ControlTemplate>
+                                                                            </Button.Template>
+                                                                        </Button>
+                                                                        <Grid x:Name="PART_MonthView" Margin="6,-1,6,6"
+                                                                              HorizontalAlignment="Center" Visibility="Visible"
+                                                                              Grid.Row="1" Grid.ColumnSpan="3">
+                                                                            <Grid.ColumnDefinitions>
+                                                                                <ColumnDefinition Width="Auto"/>
+                                                                                <ColumnDefinition Width="Auto"/>
+                                                                                <ColumnDefinition Width="Auto"/>
+                                                                                <ColumnDefinition Width="Auto"/>
+                                                                                <ColumnDefinition Width="Auto"/>
+                                                                                <ColumnDefinition Width="Auto"/>
+                                                                                <ColumnDefinition Width="Auto"/>
+                                                                            </Grid.ColumnDefinitions>
+                                                                            <Grid.RowDefinitions>
+                                                                                <RowDefinition Height="Auto"/>
+                                                                                <RowDefinition Height="Auto"/>
+                                                                                <RowDefinition Height="Auto"/>
+                                                                                <RowDefinition Height="Auto"/>
+                                                                                <RowDefinition Height="Auto"/>
+                                                                                <RowDefinition Height="Auto"/>
+                                                                                <RowDefinition Height="Auto"/>
+                                                                            </Grid.RowDefinitions>
+                                                                        </Grid>
+                                                                        <Grid x:Name="PART_YearView" Margin="6,-3,7,6"
+                                                                              HorizontalAlignment="Center" Visibility="Hidden"
+                                                                              Grid.Row="1" Grid.ColumnSpan="3">
+                                                                            <Grid.ColumnDefinitions>
+                                                                                <ColumnDefinition Width="Auto"/>
+                                                                                <ColumnDefinition Width="Auto"/>
+                                                                                <ColumnDefinition Width="Auto"/>
+                                                                                <ColumnDefinition Width="Auto"/>
+                                                                            </Grid.ColumnDefinitions>
+                                                                            <Grid.RowDefinitions>
+                                                                                <RowDefinition Height="Auto"/>
+                                                                                <RowDefinition Height="Auto"/>
+                                                                                <RowDefinition Height="Auto"/>
+                                                                            </Grid.RowDefinitions>
+                                                                        </Grid>
+                                                                    </Grid>
+                                                                </Border>
+                                                            </Border>
+                                                            <Rectangle RadiusX="2" RadiusY="2" Stretch="Fill"
+                                                                       Fill="#A51E1E20" Stroke="#A51E1E20"
+                                                                       StrokeThickness="1" x:Name="PART_DisabledVisual"
+                                                                       Opacity="0" Visibility="Collapsed"/>
+                                                        </Grid>
+                                                        <ControlTemplate.Triggers>
+                                                            <Trigger Property="IsEnabled" Value="False">
+                                                                <Setter TargetName="PART_DisabledVisual" Property="Visibility" Value="Visible"/>
+                                                            </Trigger>
+                                                            <DataTrigger Binding="{Binding DisplayMode, RelativeSource={RelativeSource AncestorType={x:Type Calendar}}}" Value="Year">
+                                                                <Setter TargetName="PART_MonthView" Property="Visibility" Value="Hidden"/>
+                                                                <Setter TargetName="PART_YearView" Property="Visibility" Value="Visible"/>
+                                                            </DataTrigger>
+                                                            <DataTrigger Binding="{Binding DisplayMode, RelativeSource={RelativeSource AncestorType={x:Type Calendar}}}" Value="Decade">
+                                                                <Setter TargetName="PART_MonthView" Property="Visibility" Value="Hidden"/>
+                                                                <Setter TargetName="PART_YearView" Property="Visibility" Value="Visible"/>
+                                                            </DataTrigger>
+                                                        </ControlTemplate.Triggers>
+                                                    </ControlTemplate>
+                                                </Setter.Value>
+                                            </Setter>
+                                        </Style>
+                                    </Border.Resources>
                                     <Calendar x:Name="PART_Calendar" Style="{StaticResource DarkCalendarStyle}"
+                                              CalendarItemStyle="{DynamicResource DarkCalendarItemStyle}"
                                               Background="{DynamicResource PanelBg}" BorderThickness="0"/>
                                 </Border>
                             </Popup>
@@ -601,6 +768,12 @@
             </Setter.Value>
         </Setter>
         <Style.Resources>
+            <!-- Явный стиль popup-календаря: сохраняет контракт старого харнеса. -->
+            <Style TargetType="{x:Type Calendar}" x:Key="DarkCalendarPopupStyle"
+                   BasedOn="{StaticResource DarkCalendarStyle}">
+                <Setter Property="Foreground" Value="{DynamicResource Fg}"/>
+                <Setter Property="CalendarItemStyle" Value="{DynamicResource DarkCalendarItemStyle}"/>
+            </Style>
             <Style TargetType="{x:Type DatePickerTextBox}">
                 <Setter Property="Background" Value="Transparent"/>
                 <Setter Property="Foreground" Value="{DynamicResource Fg}"/>
@@ -617,7 +790,7 @@
                                               HorizontalScrollBarVisibility="Hidden"
                                               VerticalScrollBarVisibility="Hidden"/>
                                 <TextBlock x:Name="WatermarkText" Text="Выбор даты"
-                                           Foreground="{DynamicResource FgDim}" Margin="{TemplateBinding Padding}"
+                                           Foreground="{DynamicResource Fg}" Margin="{TemplateBinding Padding}"
                                            VerticalAlignment="Center" IsHitTestVisible="False" Visibility="Collapsed"/>
                             </Grid>
                             <ControlTemplate.Triggers>
@@ -630,7 +803,7 @@
                 </Setter>
             </Style>
             <Style TargetType="{x:Type TextBlock}">
-                <Setter Property="Foreground" Value="{DynamicResource FgDim}"/>
+                <Setter Property="Foreground" Value="{DynamicResource Fg}"/>
             </Style>
             <Style TargetType="{x:Type Button}">
                 <Setter Property="Template">

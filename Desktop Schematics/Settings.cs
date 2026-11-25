@@ -628,6 +628,7 @@ namespace MonitorPresets
             // Сообщения валидации из задачи 1. Остальные уже переведены выше.
             En["Задержка не может быть отрицательной"] = "Delay cannot be negative";
             En["Укажите время в формате ЧЧ:ММ"] = "Specify time in HH:MM format";
+            En["Время ЧЧ:ММ: час 0–23, минуты 0–59"] = "Time HH:MM: hour 0-23, minute 0-59";
             En["Недопустимый формат времени"] = "Invalid time format";
             En["Укажите простой от 1 до 1440 минут"] = "Specify idle time from 1 to 1440 minutes";
             En["Некорректные настройки питания"] = "Invalid power settings";
