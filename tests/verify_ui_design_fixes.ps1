@@ -64,12 +64,13 @@ Check ($hotSeparate.Length -gt 0 -and -not $hotSeparate.Contains('Margin="6,0,')
 $evtSeparate = Slice $eventDlg 'x:Name="SeparatePanel"' '</StackPanel>'
 Check ($evtSeparate.Length -gt 0 -and -not $evtSeparate.Contains('Margin="6,0,') -and -not $evtSeparate.Contains('Margin="0,0,6,0"')) 'ui.eventAlign'
 
-# 7. Event dialog: the Profile label and the list are on one horizontal row.
+# 7. Event dialog: profile picker is inline with the mode, without a separate label.
+$modeRow = Slice $eventDlg '<StackPanel Orientation="Horizontal" Grid.Row="10"' 'x:Name="SeparatePanel"'
 $evtProfile = Slice $eventDlg 'x:Name="ProfilePanel"' 'Grid.Row="13"'
-$iHorizontal = $evtProfile.IndexOf('<StackPanel Orientation="Horizontal">')
-$iLabel = $evtProfile.IndexOf('Content="' + $profileLabel + '"')
-$iCombo = $evtProfile.IndexOf('x:Name="ProfileCombo"')
-Check ($iHorizontal -ge 0 -and $iLabel -gt $iHorizontal -and $iCombo -gt $iLabel -and $evtProfile.Contains('VerticalAlignment="Center"')) 'ui.eventProfileInline'
+$profileComboTag = TagOf $modeRow 'x:Name="ProfileCombo"'
+$modeRowHasCombo = $modeRow.Contains('x:Name="ModeCombo"') -and $profileComboTag.Contains('Margin="8,0,0,0"') -and $profileComboTag.Contains('Visibility="Collapsed"')
+$profileRowClean = $evtProfile.Length -gt 0 -and -not $evtProfile.Contains('Content="' + $profileLabel + '"') -and -not $evtProfile.Contains('x:Name="ProfileCombo"')
+Check ($modeRowHasCombo -and $profileRowClean) 'ui.eventProfileInline'
 
 # 8. The Presets stub tab and its empty partial class are gone.
 $presetsFile = Join-Path (Join-Path (Split-Path -Parent $PSScriptRoot) 'Desktop Schematics') 'MainWindow.Presets.cs'
