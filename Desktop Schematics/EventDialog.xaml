@@ -67,6 +67,7 @@
                     <CheckBox x:Name="Day7Check" Style="{StaticResource WeekdayPill}" Content="Вс" Margin="0,0,4,0"/>
                 </StackPanel>
                 <DatePicker x:Name="OnceDatePicker" Width="128" Margin="8,0,0,0" Visibility="Collapsed"
+                            SelectedDateFormat="Short"
                             Background="{DynamicResource PanelBg}" Foreground="{DynamicResource Fg}"
                             BorderBrush="{DynamicResource BorderCol}" BorderThickness="1"
                             SelectedDateChanged="OnceDatePicker_SelectedDateChanged"/>
