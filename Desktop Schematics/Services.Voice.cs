@@ -170,7 +170,10 @@ namespace MonitorPresets
             {
                 if (engine != null)
                 {
-                    try { engine.RecognizeAsyncStop(); }
+                    // The synchronous stop API blocks the UI thread inside Microsoft.Speech
+                    // (ISpRecognizer.SetRecoState) when the engine listens to an audio stream.
+                    // Cancel is non-blocking; Dispose below releases the recognizer anyway.
+                    try { engine.RecognizeAsyncCancel(); }
                     catch (Exception ex) { Log.Write("voice stop error: " + ex.Message); }
                     engine.SpeechRecognized -= OnRecognized;
                     engine.Dispose();
@@ -224,30 +227,45 @@ namespace MonitorPresets
 
         sealed class VoskDictationEngine : IDisposable
         {
+            // AcceptWaveform приходит из потока waveIn, а FinalResult/Dispose -
+            // из UI-потока. Нативный указатель Vosk нельзя трогать параллельно.
+            readonly object engineSync = new object();
             Vosk.VoskRecognizer recognizer;
 
             public void Start()
             {
-                recognizer = new Vosk.VoskRecognizer(GetVoskModel(), 16000f);
+                lock (engineSync)
+                {
+                    recognizer = new Vosk.VoskRecognizer(GetVoskModel(), 16000f);
+                }
             }
 
             public void Feed(byte[] chunk)
             {
-                if (recognizer != null) recognizer.AcceptWaveform(chunk, chunk.Length);
+                lock (engineSync)
+                {
+                    if (recognizer != null) recognizer.AcceptWaveform(chunk, chunk.Length);
+                }
             }
 
             public string Finish()
             {
-                if (recognizer == null) return "";
-                string json = recognizer.FinalResult();
-                recognizer.Dispose();
-                recognizer = null;
-                return VoskTextFromResult(json);
+                lock (engineSync)
+                {
+                    if (recognizer == null) return "";
+                    string json = recognizer.FinalResult();
+                    recognizer.Dispose();
+                    recognizer = null;
+                    return VoskTextFromResult(json);
+                }
             }
 
             public void Dispose()
             {
-                if (recognizer != null) { recognizer.Dispose(); recognizer = null; }
+                lock (engineSync)
+                {
+                    if (recognizer != null) { recognizer.Dispose(); recognizer = null; }
+                }
             }
         }
 
@@ -568,10 +586,13 @@ namespace MonitorPresets
             internal Action<byte[]> ChunkHandler;
             internal long bytesEnqueued;
             IntPtr handle;
-            WaveInterop.WaveHdr header;
+            IntPtr headerPtr;
             GCHeader gcHeader;
             volatile bool recording;
             bool deviceOpened;
+            static readonly int HeaderSize = Marshal.SizeOf(typeof(WaveInterop.WaveHdr));
+            static readonly object instancesSync = new object();
+            static readonly List<WaveInStream> instances = new List<WaveInStream>();
 
             public WaveInStream(int deviceIndex)
             {
@@ -585,17 +606,29 @@ namespace MonitorPresets
                 uint hr = WaveInterop.waveInOpen(out handle, (uint)deviceIndex, ref format, callback, IntPtr.Zero, 0x00030000);
                 if (hr != 0) throw new InvalidOperationException("waveInOpen failed: " + hr);
                 deviceOpened = true;
-                gcHeader = new GCHeader(BufferSize);
-                GCHeader.SetOwner(this);
-                header = new WaveInterop.WaveHdr();
-                header.lpData = gcHeader.Pointer;
-                header.dwBufferLength = (uint)BufferSize;
-                hr = WaveInterop.waveInPrepareHeader(handle, ref header, (uint)Marshal.SizeOf(typeof(WaveInterop.WaveHdr)));
-                if (hr != 0) throw new InvalidOperationException("waveInPrepareHeader failed: " + hr);
-                hr = WaveInterop.waveInAddBuffer(handle, ref header, (uint)Marshal.SizeOf(typeof(WaveInterop.WaveHdr)));
-                if (hr != 0) throw new InvalidOperationException("waveInAddBuffer failed: " + hr);
-                WaveInterop.waveInStart(handle);
-                recording = true;
+                try
+                {
+                    gcHeader = new GCHeader(BufferSize);
+                    // WAVEHDR must stay at a fixed address: Windows keeps the pointer
+                    // between callbacks, while a managed field can be moved by the GC.
+                    headerPtr = Marshal.AllocHGlobal(HeaderSize);
+                    WaveInterop.WaveHdr hdr = new WaveInterop.WaveHdr();
+                    hdr.lpData = gcHeader.Pointer;
+                    hdr.dwBufferLength = (uint)BufferSize;
+                    Marshal.StructureToPtr(hdr, headerPtr, false);
+                    hr = WaveInterop.waveInPrepareHeader(handle, headerPtr, (uint)HeaderSize);
+                    if (hr != 0) throw new InvalidOperationException("waveInPrepareHeader failed: " + hr);
+                    hr = WaveInterop.waveInAddBuffer(handle, headerPtr, (uint)HeaderSize);
+                    if (hr != 0) throw new InvalidOperationException("waveInAddBuffer failed: " + hr);
+                    lock (instancesSync) instances.Add(this);
+                    WaveInterop.waveInStart(handle);
+                    recording = true;
+                }
+                catch
+                {
+                    Dispose();
+                    throw;
+                }
             }
 
             static void OnWaveData(IntPtr hwi, uint msg, IntPtr instance, IntPtr param1, IntPtr param2)
@@ -603,46 +636,63 @@ namespace MonitorPresets
                 // MM_WIM_DATA = 0x03C0 (CALLBACK_FUNCTION), WIM_DATA = 0x0003.
                 // Ранее здесь было 0x0002 (WIM_CLOSE) — аудиобуфер игнорировался.
                 if (msg != 0x0003 && msg != 0x03C0) return;
-                WaveInStream self = GCHeader.Owner;
-                if (self == null || !self.deviceOpened || self.handle == IntPtr.Zero) return;
-                try
+                // Статический owner ломался при смене экземпляра: колбэк от старого
+                // устройства читал буфер уже закрытого потока. Ищем владельца по hwi.
+                WaveInStream self = null;
+                lock (instancesSync)
                 {
-                    WaveInterop.WaveHdr hdr = (WaveInterop.WaveHdr)Marshal.PtrToStructure(param1, typeof(WaveInterop.WaveHdr));
-                    int length = (int)hdr.dwBytesRecorded;
-                    if (length > 0)
-                    {
-                        byte[] chunk = new byte[length];
-                        Marshal.Copy(hdr.lpData, chunk, 0, length);
-                        int peak = 0;
-                        for (int k = 0; k + 1 < length; k += 2)
-                        {
-                            int sample = chunk[k] | (chunk[k + 1] << 8);
-                            if (sample > 32767) sample -= 65536;
-                            int abs = sample < 0 ? -sample : sample;
-                            if (abs > peak) peak = abs;
-                            int amplified = sample * AudioGain;
-                            if (amplified > 32767) amplified = 32767;
-                            if (amplified < -32768) amplified = -32768;
-                            chunk[k] = (byte)(amplified & 0xFF);
-                            chunk[k + 1] = (byte)((amplified >> 8) & 0xFF);
-                        }
-                        if (self.bytesEnqueued == 0) Log.Write("voice wave peak: " + peak + " gain=" + AudioGain);
-                        lock (self.data)
-                        {
-                            foreach (byte b in chunk) self.data.Enqueue(b);
-                            System.Threading.Monitor.PulseAll(self.data);
-                        }
-                        if (self.bytesEnqueued == 0) Log.Write("voice wave first data: " + length + " bytes");
-                        self.bytesEnqueued += length;
-                        Action<byte[]> handler = self.ChunkHandler;
-                        if (handler != null) handler(chunk);
-                        // Передавать нужно адрес поля экземпляра: Windows держит указатель
-                        // на WAVEHDR между вызовами. Локальная копия (hdr) исчезает из стека
-                        // после колбэка, что приводит к нативному крашу (висящий указатель).
-                        WaveInterop.waveInAddBuffer(self.handle, ref self.header, (uint)Marshal.SizeOf(typeof(WaveInterop.WaveHdr)));
-                    }
+                    for (int i = 0; i < instances.Count; i++)
+                        if (instances[i].handle == hwi) { self = instances[i]; break; }
                 }
-                catch (Exception ex) { Log.Write("voice wave callback error: " + ex.Message); }
+                if (self == null) return;
+                // Буфер и WAVEHDR не должны освобождаться во время чтения.
+                byte[] chunk = null;
+                Action<byte[]> handler = null;
+                lock (self)
+                {
+                    if (!self.deviceOpened || self.handle == IntPtr.Zero) return;
+                    try
+                    {
+                        if (param1 != IntPtr.Zero)
+                        {
+                            WaveInterop.WaveHdr hdr = (WaveInterop.WaveHdr)Marshal.PtrToStructure(param1, typeof(WaveInterop.WaveHdr));
+                            int length = (int)hdr.dwBytesRecorded;
+                            if (length > 0 && length <= BufferSize && hdr.lpData != IntPtr.Zero)
+                            {
+                                chunk = new byte[length];
+                                Marshal.Copy(hdr.lpData, chunk, 0, length);
+                                int peak = 0;
+                                for (int k = 0; k + 1 < length; k += 2)
+                                {
+                                    int sample = chunk[k] | (chunk[k + 1] << 8);
+                                    if (sample > 32767) sample -= 65536;
+                                    int abs = sample < 0 ? -sample : sample;
+                                    if (abs > peak) peak = abs;
+                                    int amplified = sample * AudioGain;
+                                    if (amplified > 32767) amplified = 32767;
+                                    if (amplified < -32768) amplified = -32768;
+                                    chunk[k] = (byte)(amplified & 0xFF);
+                                    chunk[k + 1] = (byte)((amplified >> 8) & 0xFF);
+                                }
+                                if (self.bytesEnqueued == 0) Log.Write("voice wave peak: " + peak + " gain=" + AudioGain);
+                                lock (self.data)
+                                {
+                                    foreach (byte b in chunk) self.data.Enqueue(b);
+                                    System.Threading.Monitor.PulseAll(self.data);
+                                }
+                                if (self.bytesEnqueued == 0) Log.Write("voice wave first data: " + length + " bytes");
+                                self.bytesEnqueued += length;
+                                handler = self.ChunkHandler;
+                            }
+                        }
+                    }
+                    catch (Exception ex) { Log.Write("voice wave callback error: " + ex.Message); }
+                    // Вернуть буфер даже при пустом/битом заголовке: иначе единственный
+                    // буфер больше не заполнится.
+                    if (self.deviceOpened && self.handle != IntPtr.Zero && self.headerPtr != IntPtr.Zero)
+                        WaveInterop.waveInAddBuffer(self.handle, self.headerPtr, (uint)HeaderSize);
+                }
+                if (handler != null && chunk != null) handler(chunk);
             }
 
             public override bool CanRead { get { return true; } }
@@ -685,30 +735,34 @@ namespace MonitorPresets
 
             protected override void Dispose(bool disposing)
             {
-                if (deviceOpened)
+                lock (this)
                 {
-                    deviceOpened = false;
-                    recording = false;
-                    GCHeader.SetOwner(null);
-                    WaveInterop.waveInStop(handle);
-                    WaveInterop.waveInReset(handle);
-                    WaveInterop.waveInUnprepareHeader(handle, ref header, (uint)Marshal.SizeOf(typeof(WaveInterop.WaveHdr)));
-                    WaveInterop.waveInClose(handle);
-                    handle = IntPtr.Zero;
+                    lock (instancesSync) instances.Remove(this);
+                    if (deviceOpened)
+                    {
+                        deviceOpened = false;
+                        recording = false;
+                        WaveInterop.waveInStop(handle);
+                        WaveInterop.waveInReset(handle);
+                        WaveInterop.waveInUnprepareHeader(handle, headerPtr, (uint)HeaderSize);
+                        WaveInterop.waveInClose(handle);
+                        handle = IntPtr.Zero;
+                    }
+                    if (headerPtr != IntPtr.Zero) { Marshal.FreeHGlobal(headerPtr); headerPtr = IntPtr.Zero; }
+                    if (gcHeader != null) { gcHeader.Dispose(); gcHeader = null; }
                 }
-                if (gcHeader != null) { gcHeader.Dispose(); gcHeader = null; }
                 base.Dispose(disposing);
             }
 
             sealed class GCHeader : IDisposable
             {
-                static WaveInStream owner;
-                public static WaveInStream Owner { get { return owner; } }
-                public static void SetOwner(WaveInStream value) { owner = value; }
-                readonly IntPtr pointer;
-                public GCHeader(int size) { pointer = Marshal.AllocHGlobal(size); owner = null; }
+                IntPtr pointer;
+                public GCHeader(int size) { pointer = Marshal.AllocHGlobal(size); }
                 public IntPtr Pointer { get { return pointer; } }
-                public void Dispose() { if (pointer != IntPtr.Zero) Marshal.FreeHGlobal(pointer); }
+                public void Dispose()
+                {
+                    if (pointer != IntPtr.Zero) { Marshal.FreeHGlobal(pointer); pointer = IntPtr.Zero; }
+                }
             }
 
             static class WaveInterop
@@ -742,11 +796,11 @@ namespace MonitorPresets
                 [DllImport("winmm.dll")]
                 public static extern uint waveInOpen(out IntPtr handle, uint deviceId, ref WaveFormat format, WaveDelegate callback, IntPtr instance, uint flags);
                 [DllImport("winmm.dll")]
-                public static extern uint waveInPrepareHeader(IntPtr handle, ref WaveHdr header, uint size);
+                public static extern uint waveInPrepareHeader(IntPtr handle, IntPtr header, uint size);
                 [DllImport("winmm.dll")]
-                public static extern uint waveInUnprepareHeader(IntPtr handle, ref WaveHdr header, uint size);
+                public static extern uint waveInUnprepareHeader(IntPtr handle, IntPtr header, uint size);
                 [DllImport("winmm.dll")]
-                public static extern uint waveInAddBuffer(IntPtr handle, ref WaveHdr header, uint size);
+                public static extern uint waveInAddBuffer(IntPtr handle, IntPtr header, uint size);
                 [DllImport("winmm.dll")]
                 public static extern uint waveInStart(IntPtr handle);
                 [DllImport("winmm.dll")]
