@@ -17,7 +17,7 @@
 - Не трогать `userdata\`, `app.settings.json`, `app.events.json`, `presets.settings.json`.
 - Не нажимать «Применить» и не перестраивать мониторы во время проверок.
 - Харнесы `tests\verify_*.ps1`; сборка `build\build_task12.ps1`; успех `HARNESS_FAIL=0`, `MSBUILD_EXIT=0`.
-- Релиз: версия `0.0.15.3.1b` (`VERSION=0.0.15.3.1`, `SUFFIX=b`, `ASSEMBLY=0.0.15.3.1`), установщик `DS_0.0.15.3.1b_setup.exe`, публикация CLOSED.
+- Релиз: версия `0.0.15.4b` (`VERSION=0.0.15.4`, `SUFFIX=b`, `ASSEMBLY=0.0.15.4`), установщик `DS_0.0.15.4b_setup.exe`, публикация CLOSED. Версия уже подготовлена в дереве параллельной голосовой правкой; перезаписывать не следует (решение пользователя 25.11.2026).
 - Не коммитить чужие `Services.Voice.cs`, `verify_voice_wave_callback.ps1`, `verify_voice_mic_buttons.ps1`, `userdata\`, чужие PNG/HTML.
 
 ## Review Focus
@@ -79,7 +79,7 @@ Expected: все проверки PASS, `MSBUILD_EXIT=0`.
 
 `git add` оба XAML, оба `.cs`, новый харнес; коммит `style: compact mode row in event and hotkey dialogs`.
 
-### Task 2: Релиз 0.0.15.3.1b
+### Task 2: Релиз 0.0.15.4b
 
 **Files:**
 - Modify: `build/version.txt`, `Desktop Schematics/AssemblyInfo.cs`, `installer/DesktopSchematics.iss`, `README_DesktopSchematics.txt`, `docs/superpowers/specs/2026-11-21-data-policy-and-release.md`, `tests/verify_app_version.ps1`, `tests/verify_installer.ps1`, `tests/verify_independent_types_compat.ps1`
@@ -87,25 +87,25 @@ Expected: все проверки PASS, `MSBUILD_EXIT=0`.
 
 **Interfaces:**
 - Consumes: коммиты задач 1–3 этого спринта и задач 1–3 плана `2026-11-25-repeat-order-and-cards.md`.
-- Produces: тег `v0.0.15.3.1b`, установщик `DS_0.0.15.3.1b_setup.exe`, задеплоенный exe.
+- Produces: тег `v0.0.15.4b`, установщик `DS_0.0.15.4b_setup.exe`, задеплоенный exe.
 - Заменяет задачу 4 плана `docs/superpowers/plans/2026-11-25-repeat-order-and-cards.md`.
 
-- [ ] **Step 1: Патч версии**
+- [ ] **Step 1: Подтвердить версию**
 
-`build/version.txt`: `VERSION=0.0.15.3.1`, `SUFFIX=b`, `ASSEMBLY=0.0.15.3.1`. Запустить `build\set_version.ps1`. Заменить `0.0.15.3` на `0.0.15.3.1` в шести перечисленных файлах; `ROADMAP.md` не трогать.
+Версия `0.0.15.4b` уже выставлена в дереве (`VERSION=0.0.15.4`, `SUFFIX=b`, `ASSEMBLY=0.0.15.4`) вместе с ожиданиями харнесов; ничего перезаписывать не нужно. Проверить `build\version.txt` и `AssemblyInfo.cs`.
 
 - [ ] **Step 2: Сборка, деплой, установщик**
 
 `build\build_task12.ps1` → `build\deploy_restart.ps1` → `build\build_installer.ps1`.
-Expected: `MSBUILD_EXIT=0`, `hash match: True`, `DS_0.0.15.3.1b_setup.exe`.
+Expected: `MSBUILD_EXIT=0`, `hash match: True`, `DS_0.0.15.4b_setup.exe`.
 
 - [ ] **Step 3: Харнесы и граф**
 
-`tests\run_verify_all.ps1` → ожидаемо `HARNESS_FAIL=3` (два принятых расхождения + чужая голосовая правка). Пересобрать граф через uv-tool, перезаписать штамп, удалить служебные файлы; `verify_graph_extractor.ps1` → `HARNESS_FAIL=0`.
+`tests\run_verify_all.ps1` → ожидаемо `HARNESS_FAIL=5` (два голосовых расхождения + три файла userdata). Пересобрать граф через uv-tool, перезаписать штамп, удалить служебные файлы; `verify_graph_extractor.ps1` → `HARNESS_FAIL=0`.
 
 - [ ] **Step 4: Выборочный коммит и тег**
 
-Коммит только своих файлов; аннотированный тег `v0.0.15.3.1b`. Публикация CLOSED, публичный remote не подключать.
+Коммит только своих файлов (версии, CHANGELOG, доки, ожидания харнесов, граф, exe); чужие `Services.Voice.cs` и `verify_voice_*.ps1` не коммитить. Аннотированный тег `v0.0.15.4b`. Публикация CLOSED, публичный remote не подключать.
 
 - [ ] **Step 5: GUI-проверка**
 

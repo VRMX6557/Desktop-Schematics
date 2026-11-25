@@ -894,9 +894,9 @@
     "semantic_hash": ""
   },
   "docs/superpowers/HANDOFF.md": {
-    "mtime": 1795540811.8282347,
-    "seen": 1795540958.4169207,
-    "ast_hash": "b49fd8cd44d8d9c42435d54ac8f1f493",
+    "mtime": 1795635501.1751785,
+    "seen": 1795635812.5389998,
+    "ast_hash": "04b2d0c00429a06e3df8d7157b5c4498",
     "semantic_hash": ""
   },
   ".github/workflows/verify.yml": {
@@ -2268,9 +2268,9 @@
     "semantic_hash": ""
   },
   "docs/superpowers/plans/2026-11-25-mode-row-compact.md": {
-    "mtime": 1795634948.3305492,
-    "seen": 1795635432.5987394,
-    "ast_hash": "f3a8dfc184fa885a63298d012ae0462d",
+    "mtime": 1795635669.2835114,
+    "seen": 1795635812.5389998,
+    "ast_hash": "2ed31bddca47bbe2e50b7fda02c72403",
     "semantic_hash": ""
   },
   "docs/superpowers/plans/2026-11-25-repeat-order-and-cards.md": {
@@ -2301,6 +2301,12 @@
     "mtime": 1795633890.4910717,
     "seen": 1795635432.5987394,
     "ast_hash": "cc15b6b130d4832acae52fda21d2d440",
+    "semantic_hash": ""
+  },
+  "docs/superpowers/screenshots/voice-mic-no-hang-gui.png": {
+    "mtime": 1795635362.678607,
+    "seen": 1795635812.5405092,
+    "ast_hash": "7689c34f4df214ebd346a924ba1ee604",
     "semantic_hash": ""
   }
 }

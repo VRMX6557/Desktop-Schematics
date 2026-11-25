@@ -1,7 +1,7 @@
 # Graph Report - Desktop Schematics  (2026-11-25)
 
 ## Corpus Check
-- 295 files · ~208,617 words
+- 295 files · ~208,696 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 90 file(s) not represented in the graph (top: .exe 30, .dll 27, .conf 8)
 
@@ -11,7 +11,7 @@
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `77d6710b`
+- Built from commit: `437210a3`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -810,7 +810,7 @@ Nodes (5): PickerRow, Monitor, Proc, Selected, Title
 
 ### Community 258 - "Compact Mode Row Implementation Plan"
 Cohesion: 0.33
-Nodes (5): Compact Mode Row Implementation Plan, Global Constraints, Review Focus, Task 1: Компактная строка режима, Task 2: Релиз 0.0.15.3.1b
+Nodes (5): Compact Mode Row Implementation Plan, Global Constraints, Review Focus, Task 1: Компактная строка режима, Task 2: Релиз 0.0.15.4b
 
 ### Community 259 - "WindowPickerDialog.BtnOk_Click"
 Cohesion: 0.40
