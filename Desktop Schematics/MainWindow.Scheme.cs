@@ -36,6 +36,19 @@ namespace MonitorPresets
             return current >= 0 ? ClampDisplayValue(current) : 100;
         }
 
+        // Разрешение равно по ширине полю «Частота»; «Масштаб» и «Состояние»
+        // уменьшаются поровну, чтобы нижний ряд оставался той же общей ширины.
+        static void AlignControlWidths(ComboBox resBox, ComboBox dpiBox, ComboBox enBox, double freqWidth)
+        {
+            if (resBox == null || dpiBox == null || enBox == null) return;
+            if (freqWidth <= 20) return;
+            resBox.Width = freqWidth;
+            double extra = Math.Max(0, freqWidth - 100);
+            double narrow = Math.Max(60, 100 - extra / 2);
+            dpiBox.Width = narrow;
+            enBox.Width = narrow;
+        }
+
         // Одна колонка блока «Яркость и затемнение» в карточке монитора.
         // Слева подпись, справа поле точного ввода; ниже ползунок.
         StackPanel BuildDisplayControl(string title, string hint, bool enabled, int value, Action<int> onValue, int rightInset)
@@ -678,6 +691,10 @@ namespace MonitorPresets
                 };
                 stateCol.Children.Add(enBox);
                 controlsRow.Children.Add(stateCol);
+                resBox.Loaded += delegate
+                {
+                    AlignControlWidths(resBox, dpiBox, enBox, freqBox.ActualWidth);
+                };
 
                 // Яркость и затемнение — независимые значения; применение отложено до кнопки «Применить».
                 var brightInfo = DisplayService.GetBrightnessInfo(em.Info);

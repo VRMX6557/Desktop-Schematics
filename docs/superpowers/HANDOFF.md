@@ -8,7 +8,7 @@
 - HEAD на момент начала работ: `c56f65f` («Поле кодовой фразы растянуто до края поля команды; релиз 0.0.9.4b»).
   Фактический HEAD смотрите через `git log -1 --oneline`.
 - Дерево Git: изменения подготовлены к коммиту; после коммита должно быть чистое.
-- Версия приложения: **0.0.16.1b**, `DATE=26.11.2026`, `AssemblyVersion`/`AssemblyFileVersion` = `0.0.16.1`.
+- Версия приложения: **0.0.16.2b**, `DATE=26.11.2026`, `AssemblyVersion`/`AssemblyFileVersion` = `0.0.16.2`.
   Этап 47 ROADMAP: яркость и искусственное затемнение мониторов; чужие
   изменения параллельной сессии в коммит не входят.
 - Вкладка «Схемы»: поворот монитора отображается эффективными размерами, серый
@@ -18,15 +18,17 @@
   применением 90°/270° прошла, мониторы возвращены в 180°; «Применить» нажимал
   пользователь. Харнесы `tests\verify_scheme_orientation.ps1` и
   `tests\verify_monitor_orientation_apply.ps1`.
-- Установщик: `installer\Output\DS_0.0.16.1b_setup.exe`, SHA256
-  `0657C09F32E7C11D83A1EC2FF603F5A472D9BBBA4DFF94559BC2988C34035192`.
-- Приложение задеплоено и запущено: `hash match: True 2A706A2E79C3320FDCC3418EDFFB1F71B8EF067CCE0935151FA0B648D45B51A4`,
-  заголовок «Desktop Schematics v0.0.16.1b».
+- Установщик: `installer\Output\DS_0.0.16.2b_setup.exe`, SHA256
+  `4844BB6DE509EBD1F6B11F109ED23BB54F92F3DB82A1BF483EE34E808DF6736B`.
+- Приложение задеплоено и запущено: `hash match: True 9A3A57B7E5BF9D8575791DEE85DF1EA83D08458C5318B627222055D0C7349015`,
+  заголовок «Desktop Schematics v0.0.16.2b».
 - Яркость и затемнение: `Services.Display.cs` (DDC/CI через dxva2.dll, WMI как запасной путь),
   `DimOverlay.cs` (чёрный click-through слой; на мониторе с фокусом временно скрыт),
   новые поля `brightness`/`dimming` в `MonitorRef` и парные TextBox+Slider
-  в карточке монитора вкладки «Схемы». Харнесы `verify_display_*` зелёные;
-  GUI-проверка с разрешения пользователя прошла, «Применить» не нажимался.
+  в карточке монитора вкладки «Схемы». Ширина «Разрешения» выравнена по
+  «Частоте», «Масштаб» и «Состояние» уменьшены поровну. Харнесы
+  `verify_display_*` зелёные; GUI-проверка с разрешения пользователя прошла,
+  «Применить» не нажимался.
 - Голосовые события: исправлены падение из-за несинхронизированного wave-колбэка
   и зависание UI на `RecognizeAsyncStop()` (заменён на `RecognizeAsyncCancel()`);
   Vosk-диктант сериализован. Харнесы `verify_voice_wave_callback`,
@@ -76,7 +78,7 @@
   `graphify-out\GRAPH_REPORT.md`; свежесть проверяется по
   `graphify-out\graph_source_hash.txt` (SHA-256 входного корпуса).
 - Последний полный прогон: `tests\run_verify_all.ps1` → `HARNESS_FAIL=0`, `FILES=19`,
-  `PRESETS_IDENTICAL=True`, `SETUP_NAME=DS_0.0.16.1b_setup.exe`, `SCHEME_FIELD_FAIL=0`,
+  `PRESETS_IDENTICAL=True`, `SETUP_NAME=DS_0.0.16.2b_setup.exe`, `SCHEME_FIELD_FAIL=0`,
   `STATUS_RESET_FAIL=0`, все `*_FAIL=0`. Граф: 3193 узла / 6454 связи / 288 сообществ, `WARN=0`.
 - Добавлены C# smoke-тесты `tests\UnitTests\PresetLogic.Tests.csproj` и CI
   `.github\workflows\verify.yml`; лог изменений — `CHANGELOG.md`.
