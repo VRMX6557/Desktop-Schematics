@@ -119,6 +119,7 @@
     <Compile Include="Services.cs" />
     <Compile Include="Services.Capture.cs" />
     <Compile Include="Services.Display.cs" />
+    <Compile Include="DimOverlay.cs" />
     <Compile Include="Services.Windows.cs" />
     <Compile Include="Services.Monitors.cs" />
     <Compile Include="Services.Store.cs" />
