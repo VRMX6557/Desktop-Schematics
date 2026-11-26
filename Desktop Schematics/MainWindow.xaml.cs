@@ -97,6 +97,7 @@ namespace MonitorPresets
             TranslateMenu(_evItemMenu);
             PreviewKeyDown += Scheme_PreviewKeyDown;
             PreviewKeyDown += TabSwitch_PreviewKeyDown;
+            Closing += delegate { DimOverlayManager.CloseAll(); };
             // База и выбранные значения совпадают: до «Применить» меняется только UI.
             // Инициализация идёт до RefreshSettingsUi(), который читает sel* для контролов.
             baseTheme = AppSettings.Theme;

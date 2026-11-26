@@ -1456,6 +1456,7 @@ namespace MonitorPresets
             BtnApplyScheme.IsEnabled = false;
             _applyingScheme = true;
 
+            bool brightnessFailed = false;
             Task.Run(delegate
             {
                 bool applied = false;
@@ -1491,6 +1492,24 @@ namespace MonitorPresets
                         }
                         catch (Exception ex) { Log.Write("SetMonitors error: " + ex); }
                     }
+                    // Яркость — отдельное действие: отказ DDC/CI или WMI не отменяет схему.
+                    foreach (EditableMonitor m in snapshot)
+                    {
+                        if (!m.Enabled || m.Brightness < 0) continue;
+                        try
+                        {
+                            if (!DisplayService.SetBrightness(m.Info, ClampDisplayValue(m.Brightness)))
+                            {
+                                brightnessFailed = true;
+                                Log.Write("apply brightness failed: " + DisplayId(m.Info));
+                            }
+                        }
+                        catch (Exception ex)
+                        {
+                            brightnessFailed = true;
+                            Log.Write("apply brightness error: " + ex);
+                        }
+                    }
                 }
                 finally
                 {
@@ -1503,7 +1522,18 @@ namespace MonitorPresets
                 {
                     BtnApplyScheme.IsEnabled = true;
                     _applyingScheme = false;
-                    if (ok)
+                    foreach (EditableMonitor m in snapshot)
+                    {
+                        if (!m.Enabled) continue;
+                        DimOverlayManager.Show(m.Info, ClampDisplayValue(m.Dimming));
+                    }
+                    DimOverlayManager.UpdateFocused();
+                    if (ok && brightnessFailed)
+                    {
+                        SetStatus("Схема применена, но яркость выставить не удалось — проверьте поддержку DDC/CI или WMI.");
+                        LogUi("Схема применена; яркость не выставлена.");
+                    }
+                    else if (ok)
                     {
                         SetStatus("Схема применена и проверена по текущему состоянию мониторов.");
                         LogUi("Схема применена (проверено).");

@@ -66,7 +66,7 @@ $expected = @(
  'MainWindow.Hotkeys.cs','MainWindow.Events.cs','MainWindow.Icons.cs',
  'MainWindow.Windows.cs','MainWindow.Settings.cs','MainWindow.Scheme.cs','MainWindow.Backup.cs','MainWindow.Profiles.cs',
  'HotkeyDialog.xaml.cs',
- 'EventDialog.xaml.cs','AboutDialog.xaml.cs','WindowPickerDialog.xaml.cs','ProfileDialog.xaml.cs','Services.cs','Services.Capture.cs','Services.Windows.cs','Services.Monitors.cs',
+ 'EventDialog.xaml.cs','AboutDialog.xaml.cs','WindowPickerDialog.xaml.cs','ProfileDialog.xaml.cs','Services.cs','Services.Capture.cs','Services.Display.cs','DimOverlay.cs','Services.Windows.cs','Services.Monitors.cs',
  'Services.Store.cs','Profiles.cs','BindingProfiles.cs','PreviewHelper.cs','Profiles.Compatibility.cs','Scheme.cs','SchemeStore.cs','SchemeLayout.cs','Services.Backup.cs','Services.Voice.cs','Events.cs','Voice.cs','EventTriggers.cs','EventTriggers.Schedule.cs',
  'EventTriggers.Idle.cs','EventTriggers.Power.cs','EventTriggers.Monitor.cs',
  'EventTriggers.Foreground.cs','EventTriggers.Process.cs','EventTriggers.Voice.cs','Settings.cs','AssemblyInfo.cs','Hotkeys.cs',
@@ -78,7 +78,7 @@ Check (($all -join '|') -eq ($expected -join '|')) 'csproj.compileOrder'
 # --- No new Reference ---
 $refs = @()
 foreach ($m in [regex]::Matches($proj, '<Reference Include="([^"]+)"')) { $refs += $m.Groups[1].Value }
-$expectedRefs = @('System','System.Core','System.Drawing','System.Speech','System.Web.Extensions',
+$expectedRefs = @('System','System.Core','System.Drawing','System.Management','System.Speech','System.Web.Extensions',
                   'System.Windows.Forms','System.Xaml','WindowsBase','PresentationCore','PresentationFramework',
                   'Microsoft.Speech')
 Check (($refs -join '|') -eq ($expectedRefs -join '|')) 'csproj.referencesUnchanged'

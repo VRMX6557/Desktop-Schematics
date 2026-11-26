@@ -147,7 +147,10 @@ namespace MonitorPresets
             finally
             {
                 try { DestroyPhysicalMonitors(count, items); }
-                catch { }
+                catch
+                {
+                    // Утечка дескриптора не влияет на работу приложения.
+                }
             }
         }
 
@@ -181,7 +184,10 @@ namespace MonitorPresets
                         string norm = Normalize(name);
                         if (norm.Length > 0 && string.Equals(norm, wanted, StringComparison.OrdinalIgnoreCase)) return obj;
                     }
-                    catch { }
+                    catch
+                    {
+                        // Битый экземпляр WMI пропускаем.
+                    }
                 }
             }
             return null;

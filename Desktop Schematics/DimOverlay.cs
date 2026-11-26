@@ -274,13 +274,19 @@ namespace MonitorPresets
                     overlay.Window.Visibility = Visibility.Collapsed;
                     overlay.Window.Close();
                 }
-                catch { }
+                catch
+                {
+                    // Слой уже закрыт — продолжаем очистку остальных.
+                }
             }
             overlays.Clear();
             if (anchor != IntPtr.Zero)
             {
                 try { DestroyWindow(anchor); }
-                catch { }
+                catch
+                {
+                    // Окно-анкер уже уничтожено системой.
+                }
                 anchor = IntPtr.Zero;
             }
         }
