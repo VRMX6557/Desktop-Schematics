@@ -1,8 +1,8 @@
 {
   "README_DesktopSchematics.txt": {
-    "mtime": 1795644547.1539536,
-    "seen": 1795644673.2079413,
-    "ast_hash": "cff8c92cdbf6dd6c63d2a0078665a8e9",
+    "mtime": 1795677430.5976405,
+    "seen": 1795677532.3736768,
+    "ast_hash": "79f89eadba38e92e2ddead861eafe420",
     "semantic_hash": ""
   },
   "docs/superpowers/plans/2026-11-19-hotkey-dialog-two-choices.md": {
@@ -186,8 +186,8 @@
     "semantic_hash": ""
   },
   "Desktop Schematics/MainWindow.xaml.cs": {
-    "mtime": 1795644602.346905,
-    "seen": 1795644673.2079413,
+    "mtime": 1795677425.2349112,
+    "seen": 1795677532.3736768,
     "ast_hash": "c0973d2667b306e060f18defe685e4db",
     "semantic_hash": ""
   },
@@ -330,9 +330,9 @@
     "semantic_hash": ""
   },
   "Desktop Schematics/AssemblyInfo.cs": {
-    "mtime": 1795644602.345904,
-    "seen": 1795644673.2079413,
-    "ast_hash": "7f0abdb997e551469ea44cbbbc42a6f0",
+    "mtime": 1795677425.2349112,
+    "seen": 1795677532.3736768,
+    "ast_hash": "683e1f93e8ec5a6429f9e17cfa8eb71f",
     "semantic_hash": ""
   },
   "Desktop Schematics/MainWindow.Converters.cs": {
@@ -420,9 +420,9 @@
     "semantic_hash": ""
   },
   "Desktop Schematics/Themes/Common.xaml": {
-    "mtime": 1795642784.4001944,
-    "seen": 1795643434.0227754,
-    "ast_hash": "f7222a0a112b22ab207bd76612d45b3b",
+    "mtime": 1795677231.7568357,
+    "seen": 1795677532.3736768,
+    "ast_hash": "ffd44f6f0fad714c46909e310b6bcf32",
     "semantic_hash": ""
   },
   "graphify-local/run.py": {
@@ -432,9 +432,9 @@
     "semantic_hash": ""
   },
   "installer/DesktopSchematics.iss": {
-    "mtime": 1795644540.833326,
-    "seen": 1795644673.2079413,
-    "ast_hash": "74e24b25a92d6bae003100cf398230e4",
+    "mtime": 1795677430.5976405,
+    "seen": 1795677532.3736768,
+    "ast_hash": "38e64c4451d78f59f203dcfa2ff3dd2b",
     "semantic_hash": ""
   },
   "Desktop Schematics/ShotViewer.Bounds.cs": {
@@ -474,9 +474,9 @@
     "semantic_hash": ""
   },
   "tests/run_verify_all.ps1": {
-    "mtime": 1795644595.6369655,
-    "seen": 1795644673.2079413,
-    "ast_hash": "5a7e1c5b17a2769494ae4630ac2b571d",
+    "mtime": 1795677237.3649473,
+    "seen": 1795677532.3736768,
+    "ast_hash": "7d8378bf5fe8b430e155b05c3f50eabe",
     "semantic_hash": ""
   },
   "tests/test_installer_silent.ps1": {
@@ -486,9 +486,9 @@
     "semantic_hash": ""
   },
   "tests/verify_app_version.ps1": {
-    "mtime": 1795644553.0510035,
-    "seen": 1795644673.2079413,
-    "ast_hash": "72617defc20b67b4ba8855f91139d5c5",
+    "mtime": 1795677430.5976405,
+    "seen": 1795677532.3736768,
+    "ast_hash": "00b60abfd92628018289753e97ece0ff",
     "semantic_hash": ""
   },
   "tests/verify_backup_package.ps1": {
@@ -600,9 +600,9 @@
     "semantic_hash": ""
   },
   "tests/verify_installer.ps1": {
-    "mtime": 1795644559.25627,
-    "seen": 1795644673.2079413,
-    "ast_hash": "a33f3b80dc38afaab0e553c3a673e843",
+    "mtime": 1795677430.5976405,
+    "seen": 1795677532.3736768,
+    "ast_hash": "2b67f074a357e491dbb967d5346f7c16",
     "semantic_hash": ""
   },
   "tests/verify_localization.ps1": {
@@ -774,9 +774,9 @@
     "semantic_hash": ""
   },
   "docs/superpowers/specs/2026-11-21-data-policy-and-release.md": {
-    "mtime": 1795644577.4971697,
-    "seen": 1795644673.2089405,
-    "ast_hash": "a6d1b069aeb65da3959988a1a52f816c",
+    "mtime": 1795677430.598639,
+    "seen": 1795677532.3736768,
+    "ast_hash": "f6e0e5fcb913c1ed7984783c86cdc65f",
     "semantic_hash": ""
   },
   "tests/presets_before_icon.txt": {
@@ -1200,9 +1200,9 @@
     "semantic_hash": ""
   },
   "tests/verify_independent_types_compat.ps1": {
-    "mtime": 1795644564.8131275,
-    "seen": 1795644673.2079413,
-    "ast_hash": "a4d97e088cfc994f0be9993f9118bae6",
+    "mtime": 1795677430.598639,
+    "seen": 1795677532.3736768,
+    "ast_hash": "3974a7beb3f669fa4d50e00f23bb7398",
     "semantic_hash": ""
   },
   "tests/verify_independent_types_scheme.ps1": {
@@ -2391,6 +2391,24 @@
     "mtime": 1795644343.7486851,
     "seen": 1795644673.2079413,
     "ast_hash": "b46f262d0a288b0ce4dd98ad946641e8",
+    "semantic_hash": ""
+  },
+  "tests/verify_calendar_item_theme.ps1": {
+    "mtime": 1795677269.9737866,
+    "seen": 1795677532.3736768,
+    "ast_hash": "e9cd07455a7bd73a86d2dd82c05ede2a",
+    "semantic_hash": ""
+  },
+  "docs/superpowers/plans/2026-11-26-calendar-popup-theme-fix.md": {
+    "mtime": 1795677507.975371,
+    "seen": 1795677532.3736768,
+    "ast_hash": "35f92c81501e7a07a816f9d1839d5c6a",
+    "semantic_hash": ""
+  },
+  "docs/superpowers/specs/2026-11-26-calendar-popup-theme-design.md": {
+    "mtime": 1795677068.1176286,
+    "seen": 1795677532.3736768,
+    "ast_hash": "8bd3e318ff991d0d1ad98415259ce2be",
     "semantic_hash": ""
   }
 }

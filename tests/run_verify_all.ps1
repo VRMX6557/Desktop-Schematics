@@ -22,6 +22,7 @@ $harnesses = @(
   'verify_time_error_reset.ps1',
   'verify_schedule_dialog_layout.ps1',
   'verify_calendar_theme_contrast.ps1',
+  'verify_calendar_item_theme.ps1',
   'verify_single_instance_retry.ps1',
   'verify_window_dialogs.ps1',
   'verify_window_apply.ps1',
