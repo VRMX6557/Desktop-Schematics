@@ -69,9 +69,9 @@
                        Margin="0,0,0,6" Visibility="Collapsed"/>
             <StackPanel Orientation="Horizontal" Margin="0,0,0,6">
                 <Label Content="Время:" Padding="0" VerticalAlignment="Center" Margin="0,0,6,0"/>
-                <TextBox x:Name="HourCombo" Width="32" Height="26" Margin="0,0,6,0" MaxLength="2" HorizontalContentAlignment="Center" VerticalContentAlignment="Center" PreviewTextInput="DigitOnly_PreviewTextInput"/>
+                <TextBox x:Name="HourCombo" Width="32" Height="26" Margin="0,0,6,0" MaxLength="2" HorizontalContentAlignment="Center" VerticalContentAlignment="Center" PreviewTextInput="DigitOnly_PreviewTextInput" ToolTip="Нажмите «Добавить», чтобы добавить время"/>
                 <Label Content=":" Padding="0" VerticalAlignment="Center" Margin="0,0,6,0"/>
-                <TextBox x:Name="MinuteCombo" Width="32" Height="26" Margin="0,0,6,0" MaxLength="2" HorizontalContentAlignment="Center" VerticalContentAlignment="Center" PreviewTextInput="DigitOnly_PreviewTextInput"/>
+                <TextBox x:Name="MinuteCombo" Width="32" Height="26" Margin="0,0,6,0" MaxLength="2" HorizontalContentAlignment="Center" VerticalContentAlignment="Center" PreviewTextInput="DigitOnly_PreviewTextInput" ToolTip="Нажмите «Добавить», чтобы добавить время"/>
                 <Button x:Name="AddTimeButton" Content="Добавить" Click="AddTimeButton_Click" Padding="10,4"/>
                 <TextBlock x:Name="TimeErrorText" Foreground="#FFFFA0A0" TextWrapping="Wrap" Margin="8,0,0,0" VerticalAlignment="Center" Visibility="Collapsed"/>
             </StackPanel>

@@ -59,12 +59,11 @@ namespace MonitorPresets
             }
         }
 
-        static Brush BuildMonitorBrush(CfgMonitor cm, BitmapImage shot, int sx, int sy, int sw, int sh)
+        static Brush BuildMonitorBrush(CfgMonitor cm, BitmapImage shot, int sx, int sy, int sw, int sh,
+            Func<string, Brush> res)
         {
             if (shot == null || !cm.Enabled)
-                return new SolidColorBrush(cm.Enabled
-                    ? Color.FromArgb(0xB3, 0x3E, 0x3E, 0x42)
-                    : Color.FromArgb(0xFF, 0x2A, 0x2A, 0x2E));
+                return res(cm.Enabled ? "TileBg" : "TileBgOff");
             double vx = (cm.PosX - sx) / (double)sw;
             double vy = (cm.PosY - sy) / (double)sh;
             double vw = cm.Width / (double)sw;
@@ -74,7 +73,7 @@ namespace MonitorPresets
             vw = Math.Max(0, Math.Min(1 - vx, vw));
             vh = Math.Max(0, Math.Min(1 - vy, vh));
             if (vw <= 0 || vh <= 0)
-                return new SolidColorBrush(Color.FromArgb(0xB3, 0x3E, 0x3E, 0x42));
+                return res("TileBg");
             return new ImageBrush
             {
                 ImageSource = shot,
@@ -134,14 +133,15 @@ namespace MonitorPresets
                     Width = bw,
                     Height = bh,
                     CornerRadius = new CornerRadius(4),
-                    Background = BuildMonitorBrush(cm, shotImg, sx, sy, sw, sh),
+                    Background = BuildMonitorBrush(cm, shotImg, sx, sy, sw, sh, res),
                     BorderBrush = res(!cm.Enabled ? "FgDim" : cm.Primary ? "PrimaryCol" : "BorderCol"),
                     BorderThickness = new Thickness(cm.Enabled && cm.Primary ? 2 : 1)
                 };
                 var sp = new StackPanel { VerticalAlignment = VerticalAlignment.Center, HorizontalAlignment = HorizontalAlignment.Center };
                 sp.Children.Add(new TextBlock
                 {
-                    Text = cm.Label + (cm.Primary ? "  ★" : ""),
+                    Text = cm.Label + (cm.Primary ? "  ★ " + Loc.T("Основной") : ""),
+                    Foreground = res("TileFg"),
                     FontWeight = FontWeights.SemiBold,
                     TextAlignment = TextAlignment.Center,
                     TextWrapping = TextWrapping.Wrap,
@@ -150,7 +150,7 @@ namespace MonitorPresets
                 sp.Children.Add(new TextBlock
                 {
                     Text = cm.Width + "×" + cm.Height,
-                    Foreground = res("FgDim"),
+                    Foreground = res("FgDimStrong"),
                     FontSize = 10,
                     HorizontalAlignment = HorizontalAlignment.Center
                 });
@@ -163,8 +163,8 @@ namespace MonitorPresets
                 });
                 if (!cm.Enabled) sp.Children.Add(new TextBlock
                 {
-                    Text = "ВЫКЛЮЧЕН",
-                    Foreground = res("FgDim"),
+                    Text = Loc.T("ВЫКЛЮЧЕН"),
+                    Foreground = res("FgDimStrong"),
                     FontSize = 10,
                     HorizontalAlignment = HorizontalAlignment.Center
                 });

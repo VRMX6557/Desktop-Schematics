@@ -16,5 +16,11 @@
     <SolidColorBrush x:Key="Accent"   Color="#FF0E75BC"/>
     <SolidColorBrush x:Key="PrimaryCol" Color="#FF1E8B45"/>
     <SolidColorBrush x:Key="ListSel"  Color="#FFCDE6F7"/>
+    <!-- Плитки предпросмотра: темизируются, чтобы светлая тема не была нечитаемой. -->
+    <SolidColorBrush x:Key="TileBg"    Color="#B3E2E2E7"/>
+    <SolidColorBrush x:Key="TileBgOff" Color="#FFD2D2D8"/>
+    <SolidColorBrush x:Key="TileFg"    Color="#FF1E1E22"/>
+    <SolidColorBrush x:Key="ListSelFg" Color="#FF1E1E22"/>
+    <SolidColorBrush x:Key="FgDimStrong" Color="#FF404048"/>
 
 </ResourceDictionary>

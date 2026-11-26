@@ -3,8 +3,20 @@
 
     <!-- Общие стили. Кисти задаются темой, поэтому ссылки на них DynamicResource. -->
 
+    <!-- Адресный фокус: рамка рисуется на самом контроле, а не на контейнере. -->
+    <Style x:Key="FocusVisualBorder" TargetType="Control">
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="Control">
+                    <Border Margin="1" CornerRadius="2" BorderBrush="{DynamicResource Accent}" BorderThickness="2"/>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
     <!-- ============ Button ============ -->
     <Style TargetType="Button">
+        <Setter Property="FocusVisualStyle" Value="{StaticResource FocusVisualBorder}"/>
         <Setter Property="Background" Value="{DynamicResource BtnBg}"/>
         <Setter Property="Foreground" Value="{DynamicResource Fg}"/>
         <Setter Property="BorderBrush" Value="{DynamicResource BorderCol}"/>
@@ -43,6 +55,7 @@
 
     <!-- ============ CheckBox ============ -->
     <Style TargetType="CheckBox">
+        <Setter Property="FocusVisualStyle" Value="{StaticResource FocusVisualBorder}"/>
         <Setter Property="Foreground" Value="{DynamicResource Fg}"/>
         <Setter Property="Cursor" Value="Hand"/>
         <Setter Property="Template">
@@ -127,6 +140,7 @@
 
     <!-- ============ TextBox ============ -->
     <Style TargetType="TextBox">
+        <Setter Property="FocusVisualStyle" Value="{StaticResource FocusVisualBorder}"/>
         <Setter Property="Background" Value="{DynamicResource PanelBg}"/>
         <Setter Property="Foreground" Value="{DynamicResource Fg}"/>
         <Setter Property="BorderBrush" Value="{DynamicResource BorderCol}"/>
@@ -146,11 +160,12 @@
         <Setter Property="ItemContainerStyle">
             <Setter.Value>
                 <Style TargetType="ListBoxItem">
+                    <Setter Property="FocusVisualStyle" Value="{StaticResource FocusVisualBorder}"/>
                     <Setter Property="Template">
                         <Setter.Value>
                             <ControlTemplate TargetType="ListBoxItem">
                                 <Border x:Name="bd" Background="Transparent" Padding="8,6" Margin="0,0,0,1" SnapsToDevicePixels="True">
-                                    <ContentPresenter/>
+                                    <ContentPresenter x:Name="cp"/>
                                 </Border>
                                 <ControlTemplate.Triggers>
                                     <Trigger Property="IsMouseOver" Value="True">
@@ -158,6 +173,7 @@
                                     </Trigger>
                                     <Trigger Property="IsSelected" Value="True">
                                         <Setter TargetName="bd" Property="Background" Value="{DynamicResource ListSel}"/>
+                                        <Setter TargetName="cp" Property="TextElement.Foreground" Value="{DynamicResource ListSelFg}"/>
                                     </Trigger>
                                 </ControlTemplate.Triggers>
                             </ControlTemplate>
@@ -329,7 +345,7 @@
                         <Setter.Value>
                             <ControlTemplate TargetType="ComboBoxItem">
                                 <Border x:Name="bd" Background="Transparent" Padding="8,4">
-                                    <ContentPresenter HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}" VerticalAlignment="Center"/>
+                                    <ContentPresenter x:Name="cp" HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}" VerticalAlignment="Center"/>
                                 </Border>
                                 <ControlTemplate.Triggers>
                                     <Trigger Property="IsHighlighted" Value="True">
@@ -337,6 +353,7 @@
                                     </Trigger>
                                     <Trigger Property="IsSelected" Value="True">
                                         <Setter TargetName="bd" Property="Background" Value="{DynamicResource ListSel}"/>
+                                        <Setter TargetName="cp" Property="TextElement.Foreground" Value="{DynamicResource ListSelFg}"/>
                                     </Trigger>
                                 </ControlTemplate.Triggers>
                             </ControlTemplate>
@@ -373,12 +390,21 @@
 
     <Style TargetType="TabItem">
         <Setter Property="Foreground" Value="{DynamicResource FgDim}"/>
+        <Setter Property="FontWeight" Value="Normal"/>
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="TabItem">
                     <Border x:Name="bd" Background="Transparent" BorderBrush="Transparent" BorderThickness="1,1,1,0"
                             CornerRadius="4,4,0,0" Padding="14,6" Margin="1,0">
-                        <ContentPresenter ContentSource="Header" TextElement.Foreground="{TemplateBinding Foreground}"/>
+                        <Grid>
+                            <ContentPresenter x:Name="hdr" ContentSource="Header"
+                                              TextElement.Foreground="{TemplateBinding Foreground}"
+                                              TextElement.FontWeight="{TemplateBinding FontWeight}"/>
+                            <!-- Акцентная полоса активной вкладки; обводка не трогается. -->
+                            <Border x:Name="accent" Height="3" VerticalAlignment="Bottom"
+                                    HorizontalAlignment="Stretch" Margin="-14,-6,-14,-6"
+                                    Background="{DynamicResource Accent}" Visibility="Collapsed"/>
+                        </Grid>
                     </Border>
                     <ControlTemplate.Triggers>
                         <Trigger Property="IsMouseOver" Value="True">
@@ -388,6 +414,8 @@
                             <Setter TargetName="bd" Property="Background" Value="{DynamicResource PanelBg}"/>
                             <Setter TargetName="bd" Property="BorderBrush" Value="{DynamicResource BorderCol}"/>
                             <Setter Property="Foreground" Value="{DynamicResource Fg}"/>
+                            <Setter Property="FontWeight" Value="Bold"/>
+                            <Setter TargetName="accent" Property="Visibility" Value="Visible"/>
                         </Trigger>
                     </ControlTemplate.Triggers>
                 </ControlTemplate>

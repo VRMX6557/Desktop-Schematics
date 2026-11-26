@@ -19,7 +19,7 @@
                 <Setter.Value>
                     <ControlTemplate TargetType="ComboBoxItem">
                         <Border x:Name="bd" Background="Transparent" Padding="8,4">
-                            <ContentPresenter TextElement.Foreground="{TemplateBinding Foreground}"/>
+                            <ContentPresenter x:Name="cp" TextElement.Foreground="{TemplateBinding Foreground}"/>
                         </Border>
                         <ControlTemplate.Triggers>
                             <Trigger Property="IsHighlighted" Value="True">
@@ -27,6 +27,7 @@
                             </Trigger>
                             <Trigger Property="IsSelected" Value="True">
                                 <Setter TargetName="bd" Property="Background" Value="{StaticResource ListSel}"/>
+                                <Setter TargetName="cp" Property="TextElement.Foreground" Value="{DynamicResource ListSelFg}"/>
                             </Trigger>
                         </ControlTemplate.Triggers>
                     </ControlTemplate>
@@ -62,7 +63,7 @@
                         <ColumnDefinition Width="*"/>
                     </Grid.ColumnDefinitions>
                     <CheckBox Grid.Column="0" VerticalAlignment="Center" Margin="0,0,4,0"
-                              FocusVisualStyle="{x:Null}" FlowDirection="LeftToRight"
+                              FlowDirection="LeftToRight"
                               IsChecked="{Binding enabled, Mode=TwoWay}"
                               Click="HotkeyEnabled_Click"
                               ToolTipService.Placement="MousePoint">
@@ -101,7 +102,7 @@
                         <ColumnDefinition Width="*"/>
                     </Grid.ColumnDefinitions>
                     <CheckBox Grid.Column="0" VerticalAlignment="Center" Margin="0,0,4,0"
-                              FocusVisualStyle="{x:Null}" FlowDirection="LeftToRight"
+                              FlowDirection="LeftToRight"
                               IsChecked="{Binding enabled, Mode=TwoWay}"
                               Click="EventEnabled_Click"/>
                     <TextBlock x:Name="EventText" Grid.Column="1" Text="{Binding Description}"
@@ -254,6 +255,8 @@
                         </Grid.RowDefinitions>
                         <StackPanel x:Name="PreviewOnlyPanel" Grid.Row="0" Orientation="Horizontal"
                                     Margin="0,0,0,6" VerticalAlignment="Center">
+                            <TextBlock Text="Показать:" Foreground="{DynamicResource FgDim}"
+                                       VerticalAlignment="Center" Margin="0,0,8,0"/>
                             <CheckBox x:Name="PreviewSchemeCheck" Content="Схема" IsChecked="True"
                                       Margin="0,0,12,0" Checked="ProfilePreviewOnly_Changed"/>
                             <CheckBox x:Name="PreviewIconsCheck" Content="Значки" Margin="0,0,12,0"
@@ -263,7 +266,7 @@
                         </StackPanel>
                         <Border Grid.Row="1" BorderBrush="{StaticResource BorderCol}" BorderThickness="1"
                                 CornerRadius="3" Background="{StaticResource PanelBg}">
-                            <ScrollViewer x:Name="ProfilePreviewScroll" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" SizeChanged="ProfilePreviewScroll_SizeChanged">
+                            <ScrollViewer x:Name="ProfilePreviewScroll" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Auto" SizeChanged="ProfilePreviewScroll_SizeChanged">
                                 <Grid Width="{Binding ActualWidth, ElementName=ProfilePreviewScroll}">
                                     <Canvas x:Name="ProfilePreviewCanvas" Width="{Binding ActualWidth, ElementName=ProfilePreviewScroll}"
                                             Cursor="Hand" MouseLeftButtonUp="ProfilePreview_Click"/>
@@ -294,7 +297,8 @@
 
                     <DockPanel Grid.Row="0" Grid.ColumnSpan="2" Margin="0,0,0,8">
                         <Button x:Name="BtnSchemeHelp" Content="?" DockPanel.Dock="Right" Padding="8,4"
-                                Margin="0,0,8,0" ToolTipService.ShowDuration="12000">
+                                Margin="0,0,8,0" ToolTipService.ShowDuration="12000"
+                                ToolTipService.InitialShowDelay="0">
                             <Button.ToolTip>
                                 <ToolTip>
                                     <TextBlock TextWrapping="Wrap">
@@ -569,8 +573,7 @@
                                         <Setter Property="Margin" Value="0"/>
                                         <Setter Property="Background" Value="Transparent"/>
                                         <Setter Property="BorderThickness" Value="0"/>
-                                        <!-- Без пунктирного контура фокуса вокруг карточки -->
-                                        <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+                                        <!-- Фокус рисуется на конкретной карточке (адресный фокус). -->
                                         <!-- Без стандартной синей подсветки при наведении: она рисуется
                                              под карточкой и выходит за её границы. -->
                                         <Setter Property="Template">
@@ -620,8 +623,7 @@
                                         <Setter Property="Margin" Value="0"/>
                                         <Setter Property="Background" Value="Transparent"/>
                                         <Setter Property="BorderThickness" Value="0"/>
-                                        <!-- Без пунктирного контура фокуса вокруг карточки -->
-                                        <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+                                        <!-- Фокус рисуется на конкретной карточке (адресный фокус). -->
                                         <!-- Без стандартной синей подсветки при наведении: она рисуется
                                              под карточкой и выходит за её границы. -->
                                         <Setter Property="Template">

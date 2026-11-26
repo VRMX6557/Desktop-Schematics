@@ -585,6 +585,10 @@ namespace MonitorPresets
             En["Очистить"] = "Clear";
             En["Очистить историю событий?"] = "Clear event history?";
             En["История событий очищена"] = "Event history cleared";
+            // Плитки предпросмотра (проверка GUI 26.11.2026).
+            En["Основной"] = "Primary";
+            En["ВЫКЛЮЧЕН"] = "OFF";
+            En["Нажмите «Добавить», чтобы добавить время"] = "Click \"Add\" to add a time";
             En["Правило события включено"] = "Event rule enabled";
             En["Правило события отключено"] = "Event rule disabled";
 
