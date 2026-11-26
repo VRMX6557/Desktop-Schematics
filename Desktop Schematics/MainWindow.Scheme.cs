@@ -38,9 +38,9 @@ namespace MonitorPresets
 
         // Одна колонка блока «Яркость и затемнение» в карточке монитора.
         // Слева подпись, справа поле точного ввода; ниже ползунок.
-        StackPanel BuildDisplayControl(string title, string hint, bool enabled, int value, Action<int> onValue)
+        StackPanel BuildDisplayControl(string title, string hint, bool enabled, int value, Action<int> onValue, int rightInset)
         {
-            var col = new StackPanel { Margin = new Thickness(0, 8, 8, 0), Width = 160 };
+            var col = new StackPanel { Margin = new Thickness(0, 8, rightInset, 0), Width = 160 };
             var head = new Grid();
             head.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
             head.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
@@ -60,7 +60,7 @@ namespace MonitorPresets
                 Width = 42,
                 Height = 20,
                 Padding = new Thickness(2, 0, 2, 0),
-                Margin = new Thickness(0, 0, 8, 0),
+                Margin = new Thickness(0, 0, rightInset, 0),
                 HorizontalAlignment = HorizontalAlignment.Right,
                 IsEnabled = enabled
             };
@@ -77,7 +77,7 @@ namespace MonitorPresets
                 TickFrequency = 1,
                 IsSnapToTickEnabled = true,
                 Value = ClampDisplayValue(value),
-                Margin = new Thickness(0, 4, 8, 0),
+                Margin = new Thickness(0, 4, rightInset, 0),
                 IsEnabled = enabled
             };
             col.Children.Add(slider);
@@ -691,7 +691,7 @@ namespace MonitorPresets
                     {
                         emLocal.Brightness = v;
                         SetStatus("Яркость " + NameOf(emLocal) + ": " + v + "% (после «Применить»)");
-                    }));
+                    }, 16));
                 displayRow.Children.Add(BuildDisplayControl(
                     "Затемнение",
                     "100 = скрыт",
@@ -700,7 +700,7 @@ namespace MonitorPresets
                     {
                         emLocal.Dimming = v;
                         SetStatus("Затемнение " + NameOf(emLocal) + ": " + v + "% (после «Применить»)");
-                    }));
+                    }, 8));
 
                 Grid.SetColumn(left, 0);
                 Grid.SetColumn(right, 1);

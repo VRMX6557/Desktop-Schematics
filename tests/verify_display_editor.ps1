@@ -25,8 +25,11 @@ Check ($main -match 'Math\.Max\(\s*0\s*,\s*Math\.Min\(\s*100') 'display_editor.c
 Check ($main -match 'BrightnessKind\.None') 'display_editor.noneKind'
 $sliderCount = ([regex]::Matches($main, 'BuildDisplayControl\s*\(')).Count
 Check ($sliderCount -ge 3) 'display_editor.twoSliders'
-Check ($main -match 'Margin\s*=\s*new\s+Thickness\(0,\s*0,\s*8,\s*0\)[\s\S]{0,400}?IsEnabled\s*=\s*enabled') 'display_editor.boxInset'
-Check ($main -match 'Margin\s*=\s*new\s+Thickness\(0,\s*4,\s*8,\s*0\)') 'display_editor.sliderInset'
+Check ($main -match 'BuildDisplayControl\s*\([^)]*int\s+rightInset') 'display_editor.insetParameter'
+Check ($main -match 'Margin\s*=\s*new\s+Thickness\(0,\s*0,\s*rightInset,\s*0\)[\s\S]{0,400}?IsEnabled\s*=\s*enabled') 'display_editor.boxInset'
+Check ($main -match 'Margin\s*=\s*new\s+Thickness\(0,\s*4,\s*rightInset,\s*0\)') 'display_editor.sliderInset'
+Check ($main -match 'brightEnabled,[\s\S]{0,600}?16\)') 'display_editor.brightnessInset16'
+Check ($main -match 'true,\s*em\.Dimming,[\s\S]{0,600}?8\)') 'display_editor.dimmingInset8'
 
 Write-Output ('HARNESS_FAIL=' + $fail)
 Finalize

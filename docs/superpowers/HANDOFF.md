@@ -8,7 +8,7 @@
 - HEAD на момент начала работ: `c56f65f` («Поле кодовой фразы растянуто до края поля команды; релиз 0.0.9.4b»).
   Фактический HEAD смотрите через `git log -1 --oneline`.
 - Дерево Git: изменения подготовлены к коммиту; после коммита должно быть чистое.
-- Версия приложения: **0.0.16b**, `DATE=26.11.2026`, `AssemblyVersion`/`AssemblyFileVersion` = `0.0.16`.
+- Версия приложения: **0.0.16.1b**, `DATE=26.11.2026`, `AssemblyVersion`/`AssemblyFileVersion` = `0.0.16.1`.
   Этап 47 ROADMAP: яркость и искусственное затемнение мониторов; чужие
   изменения параллельной сессии в коммит не входят.
 - Вкладка «Схемы»: поворот монитора отображается эффективными размерами, серый
@@ -18,10 +18,10 @@
   применением 90°/270° прошла, мониторы возвращены в 180°; «Применить» нажимал
   пользователь. Харнесы `tests\verify_scheme_orientation.ps1` и
   `tests\verify_monitor_orientation_apply.ps1`.
-- Установщик: `installer\Output\DS_0.0.16b_setup.exe`, SHA256
-  `72D336D1BEB356710FD4765D9D7D72DFB00A74EF2A909F134F495BFC589AD0C7`.
-- Приложение задеплоено и запущено: `hash match: True 038D26CF55BDBD4919453C840E3D9C8F41489BC5590F118B46075679AF2224A6`,
-  заголовок «Desktop Schematics v0.0.16b».
+- Установщик: `installer\Output\DS_0.0.16.1b_setup.exe`, SHA256
+  `0657C09F32E7C11D83A1EC2FF603F5A472D9BBBA4DFF94559BC2988C34035192`.
+- Приложение задеплоено и запущено: `hash match: True 2A706A2E79C3320FDCC3418EDFFB1F71B8EF067CCE0935151FA0B648D45B51A4`,
+  заголовок «Desktop Schematics v0.0.16.1b».
 - Яркость и затемнение: `Services.Display.cs` (DDC/CI через dxva2.dll, WMI как запасной путь),
   `DimOverlay.cs` (чёрный click-through слой; на мониторе с фокусом временно скрыт),
   новые поля `brightness`/`dimming` в `MonitorRef` и парные TextBox+Slider
@@ -76,7 +76,7 @@
   `graphify-out\GRAPH_REPORT.md`; свежесть проверяется по
   `graphify-out\graph_source_hash.txt` (SHA-256 входного корпуса).
 - Последний полный прогон: `tests\run_verify_all.ps1` → `HARNESS_FAIL=0`, `FILES=19`,
-  `PRESETS_IDENTICAL=True`, `SETUP_NAME=DS_0.0.16b_setup.exe`, `SCHEME_FIELD_FAIL=0`,
+  `PRESETS_IDENTICAL=True`, `SETUP_NAME=DS_0.0.16.1b_setup.exe`, `SCHEME_FIELD_FAIL=0`,
   `STATUS_RESET_FAIL=0`, все `*_FAIL=0`. Граф: 3193 узла / 6454 связи / 288 сообществ, `WARN=0`.
 - Добавлены C# smoke-тесты `tests\UnitTests\PresetLogic.Tests.csproj` и CI
   `.github\workflows\verify.yml`; лог изменений — `CHANGELOG.md`.
