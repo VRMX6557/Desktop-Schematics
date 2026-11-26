@@ -60,6 +60,7 @@ namespace MonitorPresets
                 Width = 42,
                 Height = 20,
                 Padding = new Thickness(2, 0, 2, 0),
+                Margin = new Thickness(0, 0, 8, 0),
                 HorizontalAlignment = HorizontalAlignment.Right,
                 IsEnabled = enabled
             };
@@ -76,7 +77,7 @@ namespace MonitorPresets
                 TickFrequency = 1,
                 IsSnapToTickEnabled = true,
                 Value = ClampDisplayValue(value),
-                Margin = new Thickness(0, 4, 0, 0),
+                Margin = new Thickness(0, 4, 8, 0),
                 IsEnabled = enabled
             };
             col.Children.Add(slider);
