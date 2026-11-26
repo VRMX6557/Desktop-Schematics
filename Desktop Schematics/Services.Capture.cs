@@ -666,6 +666,8 @@ namespace MonitorPresets
         public string summary = "";
         public bool enabled = true;
         public bool primary = false;
+        public int? brightness = null; // optional: real brightness (0..100)
+        public int? dimming = null;    // optional: artificial dimming (0..100)
     }
 
 }

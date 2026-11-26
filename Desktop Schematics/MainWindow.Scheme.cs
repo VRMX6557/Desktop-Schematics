@@ -25,6 +25,103 @@ namespace MonitorPresets
         Scheme editingScheme;   // схема, которая редактируется в редакторе
         string schemePickerPrevious = "-";  // предыдущий выбор в пикере (для отмены «Создать»)
 
+        static int ClampDisplayValue(int value)
+        {
+            return Math.Max(0, Math.Min(100, value));
+        }
+
+        static int CurrentBrightnessOrDefault(MonitorInfo info)
+        {
+            int current = DisplayService.GetBrightness(info);
+            return current >= 0 ? ClampDisplayValue(current) : 100;
+        }
+
+        // Одна колонка блока «Яркость и затемнение» в карточке монитора.
+        // Слева подпись, справа поле точного ввода; ниже ползунок.
+        StackPanel BuildDisplayControl(string title, string hint, bool enabled, int value, Action<int> onValue)
+        {
+            var col = new StackPanel { Margin = new Thickness(0, 8, 8, 0), Width = 160 };
+            var head = new Grid();
+            head.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
+            head.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+            var label = new TextBlock
+            {
+                Text = title,
+                ToolTip = hint,
+                Foreground = (Brush)FindResource("FgDim"),
+                FontSize = 11,
+                VerticalAlignment = VerticalAlignment.Center
+            };
+            Grid.SetColumn(label, 0);
+            head.Children.Add(label);
+            var box = new TextBox
+            {
+                Text = enabled ? value.ToString() : "—",
+                Width = 42,
+                Height = 20,
+                Padding = new Thickness(2, 0, 2, 0),
+                HorizontalAlignment = HorizontalAlignment.Right,
+                IsEnabled = enabled
+            };
+            Grid.SetColumn(box, 1);
+            head.Children.Add(box);
+            col.Children.Add(head);
+
+            var slider = new Slider
+            {
+                Minimum = 0,
+                Maximum = 100,
+                SmallChange = 1,
+                LargeChange = 10,
+                TickFrequency = 1,
+                IsSnapToTickEnabled = true,
+                Value = ClampDisplayValue(value),
+                Margin = new Thickness(0, 4, 0, 0),
+                IsEnabled = enabled
+            };
+            col.Children.Add(slider);
+
+            if (!enabled) return col;
+
+            bool updating = false;
+            slider.ValueChanged += delegate(object s2, RoutedPropertyChangedEventArgs<double> e2)
+            {
+                if (updating) return;
+                updating = true;
+                try
+                {
+                    int v = ClampDisplayValue((int)e2.NewValue);
+                    box.Text = v.ToString();
+                    onValue(v);
+                }
+                finally { updating = false; }
+            };
+            Action<string> commit = delegate(string text)
+            {
+                int v;
+                if (!int.TryParse(text, out v))
+                {
+                    box.Text = ClampDisplayValue((int)slider.Value).ToString();
+                    return;
+                }
+                int clamped = ClampDisplayValue(v);
+                updating = true;
+                try
+                {
+                    box.Text = clamped.ToString();
+                    slider.Value = clamped;
+                    onValue(clamped);
+                }
+                finally { updating = false; }
+            };
+            box.LostFocus += delegate { commit(box.Text); };
+            box.KeyDown += delegate(object s2, KeyEventArgs ke)
+            {
+                if (ke.Key == Key.Enter) commit(box.Text);
+            };
+            return col;
+        }
+
         List<MonitorInfo> CaptureAllMonitors()
         {
             var mons = MonitorService.GetMonitors()
@@ -127,6 +224,8 @@ namespace MonitorPresets
                 em.OrientIndex = oi;
                 em.Primary = mi.Primary;
                 em.Enabled = mi.Active;
+                em.Brightness = CurrentBrightnessOrDefault(mi);
+                em.Dimming = 100;
                 editorMonitors.Add(em);
             }
             if (editorMonitors.All(m => !m.Primary))
@@ -242,6 +341,28 @@ namespace MonitorPresets
                 em.OrientIndex = Math.Max(0, Math.Min(3, cm.OrientIndex));
                 em.Primary = cm.Primary;
                 em.Enabled = cm.Enabled;
+
+                MonitorRef schemeRef = null;
+                if (s.monitors != null)
+                {
+                    schemeRef = s.monitors.FirstOrDefault(r =>
+                        (r.monitorId ?? "").Length > 0 &&
+                        string.Equals(r.monitorId, mi.MonitorId, StringComparison.OrdinalIgnoreCase));
+                    if (schemeRef == null)
+                        schemeRef = s.monitors.FirstOrDefault(r =>
+                            (r.name ?? "").Length > 0 &&
+                            string.Equals(r.name, mi.Name, StringComparison.OrdinalIgnoreCase));
+                    if (schemeRef == null)
+                        schemeRef = s.monitors.FirstOrDefault(r =>
+                            (r.shortId ?? "").Length > 0 &&
+                            string.Equals(r.shortId, cm.ShortId, StringComparison.OrdinalIgnoreCase));
+                }
+                em.Brightness = schemeRef != null && schemeRef.brightness.HasValue
+                    ? ClampDisplayValue(schemeRef.brightness.Value)
+                    : CurrentBrightnessOrDefault(mi);
+                em.Dimming = schemeRef != null && schemeRef.dimming.HasValue
+                    ? ClampDisplayValue(schemeRef.dimming.Value)
+                    : 100;
                 editorMonitors.Add(em);
             }
             schemeZoomFactor = 1.0;
@@ -284,7 +405,9 @@ namespace MonitorPresets
                         id, mi.Width, mi.Height, mi.Freq, mi.PosX, mi.PosY,
                         mi.Primary ? "  [основной]" : ""),
                     enabled = mi.Active,
-                    primary = mi.Primary
+                    primary = mi.Primary,
+                    brightness = CurrentBrightnessOrDefault(mi),
+                    dimming = 100
                 });
             }
             var scheme = new Scheme
@@ -555,6 +678,29 @@ namespace MonitorPresets
                 stateCol.Children.Add(enBox);
                 controlsRow.Children.Add(stateCol);
 
+                // Яркость и затемнение — независимые значения; применение отложено до кнопки «Применить».
+                var brightInfo = DisplayService.GetBrightnessInfo(em.Info);
+                bool brightEnabled = brightInfo.Kind != BrightnessKind.None;
+                var displayRow = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(0, 6, 0, 0) };
+                displayRow.Children.Add(BuildDisplayControl(
+                    "Яркость ⓘ",
+                    "Тип: " + DisplayService.KindText(brightInfo.Kind),
+                    brightEnabled, em.Brightness,
+                    delegate(int v)
+                    {
+                        emLocal.Brightness = v;
+                        SetStatus("Яркость " + NameOf(emLocal) + ": " + v + "% (после «Применить»)");
+                    }));
+                displayRow.Children.Add(BuildDisplayControl(
+                    "Затемнение",
+                    "100 = скрыт",
+                    true, em.Dimming,
+                    delegate(int v)
+                    {
+                        emLocal.Dimming = v;
+                        SetStatus("Затемнение " + NameOf(emLocal) + ": " + v + "% (после «Применить»)");
+                    }));
+
                 Grid.SetColumn(left, 0);
                 Grid.SetColumn(right, 1);
                 grid.Children.Add(left);
@@ -565,6 +711,7 @@ namespace MonitorPresets
                 sp.Children.Add(nameRow);
                 sp.Children.Add(grid);
                 sp.Children.Add(controlsRow);
+                sp.Children.Add(displayRow);
                 box.Child = sp;
                 editorBoxes[em] = box;
                 editorPosBoxes[em] = new TextBox[] { xBox, yBox };
@@ -1220,7 +1367,8 @@ namespace MonitorPresets
             {
                 Info = m.Info, X = m.X, Y = m.Y, Freq = m.Freq,
                 OrientIndex = m.OrientIndex, Primary = m.Primary,
-                Enabled = m.Enabled, CustomName = m.CustomName
+                Enabled = m.Enabled, CustomName = m.CustomName,
+                Brightness = m.Brightness, Dimming = m.Dimming
             }).ToList();
         }
 
@@ -1244,6 +1392,8 @@ namespace MonitorPresets
                     em.Primary ? "  [основной]" : "");
                 mr.enabled = em.Enabled;
                 mr.primary = em.Primary;
+                mr.brightness = ClampDisplayValue(em.Brightness);
+                mr.dimming = ClampDisplayValue(em.Dimming);
                 refs.Add(mr);
             }
             target.monitors = refs;

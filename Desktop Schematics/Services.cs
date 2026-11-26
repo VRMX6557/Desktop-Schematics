@@ -343,6 +343,8 @@ namespace MonitorPresets
         public bool Primary;
         public bool Enabled = true;
         public int DpiScale = 100;   // per-monitor Windows scaling (percent), stored in presets.settings.json
+        public int Brightness = 100; // real brightness (0..100), 100 = unchanged/default
+        public int Dimming = 100;    // artificial dimming (0..100), 100 = overlay hidden
     }
 
 }
