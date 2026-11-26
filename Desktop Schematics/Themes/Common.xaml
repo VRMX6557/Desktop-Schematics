@@ -532,15 +532,29 @@
     </Style>
 
     <!-- Календарь живёт в отдельном Popup: неявные стили из дерева окна до него
-         не доходят. Стили назначаются явно; DarkCalendarItemStyle лежит здесь,
-         на верхнем уровне, потому что DatePicker.OnApplyTemplate подменяет
-         содержимое Popup и ресурсы внутри шаблона были бы недостижимы. -->
+         не доходят. DatePicker.OnApplyTemplate подменяет содержимое Popup своим
+         _calendar, поэтому атрибуты на <Calendar> внутри шаблона не работают.
+         Единственный канал к реальному календарю - CalendarStyle из EventDialog,
+         который задаёт CalendarItemStyle, CalendarDayButtonStyle и т.д. -->
     <Style x:Key="DarkCalendarDayButtonStyle" TargetType="{x:Type CalendarDayButton}">
         <Setter Property="Background" Value="#FF1E1E20"/>
         <Setter Property="Foreground" Value="#FFE0E0E0"/>
         <Setter Property="TextElement.Foreground" Value="#FFE0E0E0"/>
-        <Setter Property="BorderBrush" Value="#FF5F5F64"/>
+        <Setter Property="BorderBrush" Value="#FF8A8A94"/>
         <Setter Property="BorderThickness" Value="1"/>
+        <!-- Глобальный неявный стиль TextBlock задаёт Foreground=Fg. Сгенерированные
+             шаблоном TextBlock'и не имеют логического родителя, поэтому ресурсы
+             сетки до них не доходят. Собственный ContentTemplate явно привязывает
+             число к Foreground кнопки, который триггер IsInactive затемняет. -->
+        <Setter Property="ContentTemplate">
+            <Setter.Value>
+                <DataTemplate>
+                    <TextBlock Text="{Binding}"
+                               Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType={x:Type CalendarDayButton}}}"
+                               HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                </DataTemplate>
+            </Setter.Value>
+        </Setter>
         <Style.Triggers>
             <Trigger Property="IsInactive" Value="True">
                 <Setter Property="Foreground" Value="#FF8A8A92"/>
@@ -572,6 +586,7 @@
         <Setter Property="BorderThickness" Value="0"/>
         <Setter Property="CalendarDayButtonStyle" Value="{StaticResource DarkCalendarDayButtonStyle}"/>
         <Setter Property="CalendarButtonStyle" Value="{StaticResource DarkCalendarButtonStyle}"/>
+        <Setter Property="CalendarItemStyle" Value="{DynamicResource DarkCalendarItemStyle}"/>
     </Style>
 
     <!-- ============ DatePicker ============ -->
