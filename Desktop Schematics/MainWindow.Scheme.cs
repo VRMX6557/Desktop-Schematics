@@ -51,7 +51,7 @@ namespace MonitorPresets
 
         // Одна колонка блока «Яркость и затемнение» в карточке монитора.
         // Слева подпись, справа поле точного ввода; ниже ползунок.
-        StackPanel BuildDisplayControl(string title, string hint, bool enabled, int value, Action<int> onValue, int rightInset)
+        StackPanel BuildDisplayControl(string title, string hint, bool enabled, int value, Action<int> onValue, int rightInset, int leftInset)
         {
             var col = new StackPanel { Margin = new Thickness(0, 8, rightInset, 0), Width = 160 };
             var head = new Grid();
@@ -66,6 +66,7 @@ namespace MonitorPresets
                 VerticalAlignment = VerticalAlignment.Center
             };
             Grid.SetColumn(label, 0);
+            label.Margin = new Thickness(leftInset, 0, 0, 0);
             head.Children.Add(label);
             var box = new TextBox
             {
@@ -90,7 +91,7 @@ namespace MonitorPresets
                 TickFrequency = 1,
                 IsSnapToTickEnabled = true,
                 Value = ClampDisplayValue(value),
-                Margin = new Thickness(0, 4, rightInset, 0),
+                Margin = new Thickness(leftInset, 4, rightInset, 0),
                 IsEnabled = enabled
             };
             col.Children.Add(slider);
@@ -640,7 +641,7 @@ namespace MonitorPresets
                 // Разрешение
                 var resCol = new StackPanel { Margin = new Thickness(0) };
                 resCol.Children.Add(new TextBlock { Text = "Разрешение:", Foreground = (Brush)FindResource("FgDim"), FontSize = 11, Margin = new Thickness(0, 0, 0, 2) });
-                var resBox = new ComboBox { IsEditable = true, Width = 100, Margin = new Thickness(0, 0, 0, 2) };
+                var resBox = new ComboBox { IsEditable = true, Width = 100, Margin = new Thickness(-8, 0, 0, 2) };
                 foreach (string r in DisplayModes.GetResolutions(em.Info.Name)) resBox.Items.Add(r);
                 string curRes = em.Info.Width + "×" + em.Info.Height;
                 if (!resBox.Items.Contains(curRes)) resBox.Items.Insert(0, curRes);
@@ -731,7 +732,7 @@ namespace MonitorPresets
                     {
                         emLocal.Brightness = v;
                         SetStatus("Яркость " + NameOf(emLocal) + ": " + v + "% (после «Применить»)");
-                    }, 0);
+                    }, 0, -6);
                 var dimCol = BuildDisplayControl(
                     "Затемнение",
                     "100 = скрыт",
@@ -740,7 +741,7 @@ namespace MonitorPresets
                     {
                         emLocal.Dimming = v;
                         SetStatus("Затемнение " + NameOf(emLocal) + ": " + v + "% (после «Применить»)");
-                    }, 0);
+                    }, 0, 0);
                 Grid.SetColumn(brightCol, 0);
                 Grid.SetColumn(dimCol, 1);
                 dimCol.HorizontalAlignment = HorizontalAlignment.Left;
