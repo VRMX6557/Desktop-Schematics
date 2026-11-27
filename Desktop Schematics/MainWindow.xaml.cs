@@ -32,6 +32,7 @@ namespace MonitorPresets
         EditableMonitor selectedEm;
         BitmapImage currentShotImage;  // decoded once, reused by the preview
         ShotViewer shotViewer;
+        int _lastMainTabIndex;
         bool _suppress;
         bool _applying;
         bool _applyingScheme;
@@ -181,7 +182,7 @@ namespace MonitorPresets
 
 
         // Дата сборки текущей версии. Меняется вместе с атрибутами сборки.
-        const string BuildDate = "26.11.2026";
+        const string BuildDate = "27.11.2026";
 
         // Версия для пользователя: строковая из AssemblyInformationalVersion,
         // при её отсутствии — числовая версия сборки.

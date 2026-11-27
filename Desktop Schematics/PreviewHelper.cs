@@ -16,11 +16,6 @@ namespace MonitorPresets
     // просмотрщика не дублировались в каждой вкладке.
     public static class PreviewHelper
     {
-        // Путь снимка хранится рядом с самим изображением: по нему определяем,
-        // можно ли переиспользовать уже декодированный и замороженный кадр.
-        static readonly ConditionalWeakTable<BitmapImage, string> ShotPaths =
-            new ConditionalWeakTable<BitmapImage, string>();
-
         public static BitmapImage LoadShot(string path, ref BitmapImage cache)
         {
             if (string.IsNullOrEmpty(path) || !File.Exists(path))
@@ -28,35 +23,15 @@ namespace MonitorPresets
                 cache = null;
                 return null;
             }
-            if (cache != null)
-            {
-                string cached;
-                if (ShotPaths.TryGetValue(cache, out cached) &&
-                    string.Equals(cached, path, StringComparison.OrdinalIgnoreCase)) return cache;
-            }
-            try
-            {
-                BitmapImage img;
-                using (var fs = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.Read))
-                {
-                    img = new BitmapImage();
-                    img.BeginInit();
-                    img.CacheOption = BitmapCacheOption.OnLoad;
-                    img.StreamSource = fs;
-                    img.EndInit();
-                }
-                img.Freeze();
-                cache = img;
-                ShotPaths.Remove(img);
-                ShotPaths.Add(img, path);
-                return img;
-            }
-            catch (Exception ex)
-            {
-                Log.Write("preview shot load: " + ex.Message);
-                cache = null;
-                return null;
-            }
+            cache = ShotCache.Get(path);
+            return cache;
+        }
+
+        public static void ReleaseShot(ref BitmapImage cache)
+        {
+            string path = ShotCache.PathOf(cache);
+            cache = null;
+            ShotCache.Release(path);
         }
 
         static Brush BuildMonitorBrush(CfgMonitor cm, BitmapImage shot, int sx, int sy, int sw, int sh,
@@ -221,7 +196,7 @@ namespace MonitorPresets
             try
             {
                 var v = new ShotViewer(path, name, bounds) { Owner = owner };
-                v.Closed += delegate { setViewer(null); };
+                v.Closed += delegate { setViewer(null); ShotCache.Release(path); };
                 setViewer(v);
                 v.Show();
             }

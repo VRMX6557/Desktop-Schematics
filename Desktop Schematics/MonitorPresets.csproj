@@ -126,6 +126,7 @@
     <Compile Include="Profiles.cs" />
     <Compile Include="BindingProfiles.cs" />
     <Compile Include="PreviewHelper.cs" />
+    <Compile Include="ShotCache.cs" />
     <Compile Include="Profiles.Compatibility.cs" />
     <Compile Include="Scheme.cs" />
     <Compile Include="SchemeStore.cs" />

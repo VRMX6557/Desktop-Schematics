@@ -180,6 +180,16 @@ namespace MonitorPresets
             // SelectionChanged всплывает от вложенных ComboBox/ListBox — без этой
             // проверки выбор пункта пикера снова вызывает RefreshSchemePicker.
             if (e != null && e.OriginalSource != MainTabs) return;
+
+            if (_lastMainTabIndex != MainTabs.SelectedIndex)
+            {
+                int previous = _lastMainTabIndex;
+                if (previous == 0) PreviewHelper.ReleaseShot(ref profileShotImage);
+                else if (previous == 1 || previous == 2) PreviewHelper.ReleaseShot(ref currentShotImage);
+                else if (previous == 3) PreviewHelper.ReleaseShot(ref currentWindowShotImage);
+                _lastMainTabIndex = MainTabs.SelectedIndex;
+            }
+
             if (MainTabs.SelectedIndex != 1)
             {
                 suppressNextSchemeAutoRefresh = false;
@@ -623,7 +633,9 @@ namespace MonitorPresets
                 right.Children.Add(yBox);
 
                 // Нижний ряд: Разрешение, Масштаб, Состояние — в одну линию, одинаковая ширина списков и отступы.
-                var controlsRow = new StackPanel { Orientation = Orientation.Horizontal };
+                var controlsRow = new Grid();
+                controlsRow.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
+                controlsRow.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
 
                 // Разрешение
                 var resCol = new StackPanel { Margin = new Thickness(0, 0, 8, 0) };
@@ -655,12 +667,14 @@ namespace MonitorPresets
                     if (ke.Key == Key.Enter) applyRes(resBox.Text);
                 };
                 resCol.Children.Add(resBox);
+                Grid.SetColumn(resCol, 0);
                 controlsRow.Children.Add(resCol);
 
                 // Масштаб отображения Windows для этого монитора (только запись в настройки).
-                var dpiCol = new StackPanel { Margin = new Thickness(0, 0, 8, 0) };
+                var dpiCol = new StackPanel();
+                dpiCol.Margin = new Thickness(0, 0, 6, 0);
                 dpiCol.Children.Add(new TextBlock { Text = "Масштаб:", Foreground = (Brush)FindResource("FgDim"), FontSize = 11, Margin = new Thickness(0, 0, 0, 2), HorizontalAlignment = HorizontalAlignment.Left });
-                var dpiBox = new ComboBox { Margin = new Thickness(0, 0, 0, 2), Width = 100 };
+                var dpiBox = new ComboBox { Margin = new Thickness(0, 0, 0, 2), HorizontalAlignment = HorizontalAlignment.Stretch };
                 int[] dpiValues = { 100, 125, 150, 175, 200 };
                 foreach (int dv in dpiValues) dpiBox.Items.Add(dv + "%");
                 int sel = 0;
@@ -678,9 +692,10 @@ namespace MonitorPresets
                 controlsRow.Children.Add(dpiCol);
 
                 // Состояние
-                var stateCol = new StackPanel { Margin = new Thickness(0, 0, 8, 0) };
-                stateCol.Children.Add(new TextBlock { Text = "Состояние:", Foreground = (Brush)FindResource("FgDim"), FontSize = 11, Margin = new Thickness(0, 0, 0, 2) });
-                var enBox = new ComboBox { Width = 100, Margin = new Thickness(0, 0, 0, 2) };
+                var stateCol = new StackPanel();
+                stateCol.Margin = new Thickness(0);
+                stateCol.Children.Add(new TextBlock { Text = "Состояние:", Foreground = (Brush)FindResource("FgDim"), FontSize = 11, Margin = new Thickness(0, 0, 0, 2), HorizontalAlignment = HorizontalAlignment.Left });
+                var enBox = new ComboBox { Margin = new Thickness(0, 0, 0, 2), HorizontalAlignment = HorizontalAlignment.Stretch };
                 enBox.Items.Add("Вкл");
                 enBox.Items.Add("Выкл");
                 enBox.SelectedIndex = em.Enabled ? 0 : 1;
@@ -690,17 +705,26 @@ namespace MonitorPresets
                     RenderScheme();
                 };
                 stateCol.Children.Add(enBox);
-                controlsRow.Children.Add(stateCol);
-                resBox.Loaded += delegate
-                {
-                    AlignControlWidths(resBox, dpiBox, enBox, freqBox.ActualWidth);
-                };
+
+                // Масштаб и состояние занимают правую колонку: их левый и правый края
+                // совпадают с краями полей Position X/Y.
+                var rightControls = new Grid();
+                rightControls.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
+                rightControls.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
+                Grid.SetColumn(dpiCol, 0);
+                rightControls.Children.Add(dpiCol);
+                Grid.SetColumn(stateCol, 1);
+                rightControls.Children.Add(stateCol);
+                Grid.SetColumn(rightControls, 1);
+                controlsRow.Children.Add(rightControls);
 
                 // Яркость и затемнение — независимые значения; применение отложено до кнопки «Применить».
                 var brightInfo = DisplayService.GetBrightnessInfo(em.Info);
                 bool brightEnabled = brightInfo.Kind != BrightnessKind.None;
-                var displayRow = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(0, 6, 0, 0) };
-                displayRow.Children.Add(BuildDisplayControl(
+                var displayRow = new Grid { Margin = new Thickness(0, 6, 0, 0) };
+                displayRow.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
+                displayRow.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
+                var brightCol = BuildDisplayControl(
                     "Яркость ⓘ",
                     "Тип: " + DisplayService.KindText(brightInfo.Kind),
                     brightEnabled, em.Brightness,
@@ -708,8 +732,8 @@ namespace MonitorPresets
                     {
                         emLocal.Brightness = v;
                         SetStatus("Яркость " + NameOf(emLocal) + ": " + v + "% (после «Применить»)");
-                    }, 16));
-                displayRow.Children.Add(BuildDisplayControl(
+                    }, 16);
+                var dimCol = BuildDisplayControl(
                     "Затемнение",
                     "100 = скрыт",
                     true, em.Dimming,
@@ -717,7 +741,25 @@ namespace MonitorPresets
                     {
                         emLocal.Dimming = v;
                         SetStatus("Затемнение " + NameOf(emLocal) + ": " + v + "% (после «Применить»)");
-                    }, 8));
+                    }, 0);
+                Grid.SetColumn(brightCol, 0);
+                Grid.SetColumn(dimCol, 1);
+                dimCol.HorizontalAlignment = HorizontalAlignment.Left;
+                displayRow.Children.Add(brightCol);
+                displayRow.Children.Add(dimCol);
+
+                resBox.Loaded += delegate
+                {
+                    double freqWidth = freqBox.ActualWidth;
+                    double positionWidth = yBox.ActualWidth;
+                    resBox.Width = freqWidth;
+                    brightCol.Width = freqWidth;
+                    dimCol.Width = positionWidth;
+                };
+                yBox.Loaded += delegate
+                {
+                    if (yBox.ActualWidth > 0) dimCol.Width = yBox.ActualWidth;
+                };
 
                 Grid.SetColumn(left, 0);
                 Grid.SetColumn(right, 1);

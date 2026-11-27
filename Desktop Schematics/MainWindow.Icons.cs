@@ -69,7 +69,7 @@ namespace MonitorPresets
                         // Файл перезаписан — сбрасываем кэш декодирования, иначе превью
                         // покажет старый снимок.
                         currentShotPath = null;
-                        currentShotImage = null;
+                        PreviewHelper.ReleaseShot(ref currentShotImage);
                         RenderIconPreview();
                     }
                     if (shotOk && !shotSkipped) SetStatus("Значки и снимок рабочего стола сохранены: " + name);
@@ -198,7 +198,7 @@ namespace MonitorPresets
                         LogUi(Loc.T("Раскладка значков сохранена: ") + name);
                         // Снимок перезаписан: сбросить кэш, иначе preview покажет старый файл.
                         currentShotPath = null;
-                        currentShotImage = null;
+                        PreviewHelper.ReleaseShot(ref currentShotImage);
                         RenderIconPreview();
                         ShowIconDetails(name);
                     }

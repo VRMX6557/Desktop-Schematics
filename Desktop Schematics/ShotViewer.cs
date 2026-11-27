@@ -125,17 +125,7 @@ namespace MonitorPresets
         {
             try
             {
-                var bmp = new BitmapImage();
-                bmp.BeginInit();
-                bmp.CacheOption = BitmapCacheOption.OnLoad;
-                using (var fs = new System.IO.FileStream(path, System.IO.FileMode.Open,
-                    System.IO.FileAccess.Read, System.IO.FileShare.Read))
-                {
-                    bmp.StreamSource = fs;
-                    bmp.EndInit();
-                }
-                bmp.Freeze();
-                return bmp;
+                return ShotCache.Get(path);
             }
             catch (Exception ex)
             {
