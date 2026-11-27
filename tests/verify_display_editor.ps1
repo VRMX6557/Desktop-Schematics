@@ -39,8 +39,12 @@ $stateAdds = ([regex]::Matches($main, '\.Children\.Add\(stateCol\)')).Count
 Check ($dpiAdds -eq 1) 'display_editor.dpiSingleParent'
 Check ($stateAdds -eq 1) 'display_editor.stateSingleParent'
 Check ($main -notmatch 'controlsRow\.Children\.Add\(dpiCol\)') 'display_editor.noDuplicateDpiParent'
-Check ($main -match 'var\s+resCol\s*=\s*new\s+StackPanel\s*\{\s*Margin\s*=\s*new\s+Thickness\(0\)\s*\}') 'display_editor.resolutionFlushRight'
-Check ($main -match 'BuildDisplayControl\(\s*"' + [regex]::Escape($bright) + '[\s\S]{0,600}?,\s*0\)\s*;') 'display_editor.brightnessInsetZero'
+Check ($main -match 'resBox\s*=\s*new\s+ComboBox[\s\S]{0,240}?Thickness\(leftInset,\s*0,\s*0,\s*2\)') 'display_editor.resolutionLeftInset'
+Check ($main -match 'BuildDisplayControl\(\s*"' + [regex]::Escape($bright) + '[\s\S]{0,600}?,\s*0,\s*-6\)\s*;') 'display_editor.brightnessLeftInset'
+Check ($main -match 'int\s+leftInset') 'display_editor.leftInsetParameter'
+Check ($main -match 'box\s*=\s*new\s+TextBox[\s\S]{0,360}?Thickness\(leftInset,\s*0,\s*rightInset,\s*0\)') 'display_editor.leftInsetApplied'
+Check ($main -match 'resBox\.Width\s*=\s*freqBox\.ActualWidth\s*-\s*leftInset') 'display_editor.resolutionWidthCompensated'
+Check ($main -match 'slider[\s\S]{0,600}?Thickness\(leftInset,\s*4,\s*rightInset,\s*0\)') 'display_editor.sliderWidthCompensated'
 Check ($main -match 'freqBox\.Loaded\s*\+=') 'display_editor.frequencyWidthBinding'
 
 Write-Output ('HARNESS_FAIL=' + $fail)
