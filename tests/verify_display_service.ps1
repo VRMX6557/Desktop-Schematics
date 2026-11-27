@@ -17,7 +17,9 @@ Check ($src -match 'class\s+DisplayService') 'display_service.serviceType'
 Check ($src -match 'GetPhysicalMonitorsFromHMONITOR') 'display_service.ddcPhysical'
 Check ($src -match 'GetMonitorBrightness') 'display_service.ddcGet'
 Check ($src -match 'SetMonitorBrightness') 'display_service.ddcSet'
-Check ($src -match 'GetMonitorCapabilities') 'display_service.ddcCaps'
+$ddcAvailable = [regex]::Match($src, 'static bool DdcAvailable[\s\S]*?\n        }').Value
+Check ($ddcAvailable -match 'GetMonitorBrightness') 'display_service.ddcProbeByBrightness'
+Check ($ddcAvailable -notmatch 'GetMonitorCapabilities') 'display_service.ddcNoCapabilityGate'
 Check ($src -match 'DestroyPhysicalMonitors') 'display_service.ddcDestroy'
 Check ($src -match 'WmiMonitorBrightness') 'display_service.wmiBrightness'
 Check ($src -match 'WmiMonitorBrightnessMethods') 'display_service.wmiMethods'
@@ -30,6 +32,10 @@ $catchCount = ([regex]::Matches($src, '\bcatch\b')).Count
 Check ($catchCount -ge 4) 'display_service.noCrash'
 Check ($src -match 'return\s+false') 'display_service.falseOnError'
 Check ($proj -match 'System\.Management') 'display_service.managementRef'
+Check ($src -match 'static\s+T\s+WithPhysicalMonitor\s*<T>\s*\(') 'display_service.handleScope'
+Check ($src -match 'DestroyPhysicalMonitors\(count,\s*items\)') 'display_service.handleCleanup'
+Check ($src -match 'WmiNameMatches\s*\(') 'display_service.wmiNameMatcher'
+Check ($src -match 'IndexOf\([^,]+,\s*StringComparison\.OrdinalIgnoreCase\)') 'display_service.wmiShortIdMatch'
 
 Write-Output ('HARNESS_FAIL=' + $fail)
 Finalize

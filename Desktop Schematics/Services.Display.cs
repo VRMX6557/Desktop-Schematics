@@ -130,19 +130,24 @@ namespace MonitorPresets
             return foundMonitor;
         }
 
-        static IntPtr OpenFirstPhysicalMonitor(IntPtr hMonitor)
+        // Дескриптор физического монитора живёт только внутри action:
+        // DestroyPhysicalMonitors делает его недействительным, поэтому нельзя
+        // закрывать его до вызова DDC/CI-функций.
+        static T WithPhysicalMonitor<T>(MonitorInfo info, Func<IntPtr, T> action)
         {
+            IntPtr hMonitor = FindPhysicalHandle(info);
+            if (hMonitor == IntPtr.Zero) return default(T);
             uint count;
-            if (!GetNumberOfPhysicalMonitorsFromHMONITOR(hMonitor, out count) || count == 0) return IntPtr.Zero;
+            if (!GetNumberOfPhysicalMonitorsFromHMONITOR(hMonitor, out count) || count == 0) return default(T);
             var items = new PhysicalMonitor[count];
             try
             {
-                if (!GetPhysicalMonitorsFromHMONITOR(hMonitor, count, items)) return IntPtr.Zero;
-                return items[0].hPhysicalMonitor;
+                if (!GetPhysicalMonitorsFromHMONITOR(hMonitor, count, items)) return default(T);
+                return action(items[0].hPhysicalMonitor);
             }
             catch
             {
-                return IntPtr.Zero;
+                return default(T);
             }
             finally
             {
@@ -156,8 +161,10 @@ namespace MonitorPresets
 
         static bool DdcAvailable(IntPtr physical)
         {
-            uint caps, temps;
-            return GetMonitorCapabilities(physical, out caps, out temps) && (caps & MC_CAPS_BRIGHTNESS) != 0;
+            // Некоторые мониторы не сообщают MC_CAPS_BRIGHTNESS, но успешно
+            // отвечают на запрос яркости — ориентируемся на сам запрос.
+            uint min, current, max;
+            return GetMonitorBrightness(physical, out min, out current, out max);
         }
 
         static int DdcGet(IntPtr physical)
@@ -172,7 +179,19 @@ namespace MonitorPresets
             return SetMonitorBrightness(physical, (uint)value);
         }
 
-        static ManagementObject FindWmiInstance(string className, string wanted)
+        // WMI называет встроенный экран по PNP-идентификатору, а MultiMonitorTool —
+        // по \\.\DISPLAYx. Поэтому сверяем и короткий ID (LGD061E), и имя устройства.
+        static bool WmiNameMatches(string instanceName, MonitorInfo info)
+        {
+            string raw = instanceName ?? "";
+            string shortId = info == null ? "" : Normalize(info.ShortId);
+            string name = info == null ? "" : Normalize(info.Name);
+            if (shortId.Length > 0 && raw.IndexOf(shortId, StringComparison.OrdinalIgnoreCase) >= 0) return true;
+            if (name.Length > 0 && string.Equals(Normalize(raw), name, StringComparison.OrdinalIgnoreCase)) return true;
+            return false;
+        }
+
+        static ManagementObject FindWmiInstance(string className, MonitorInfo info)
         {
             using (var searcher = new ManagementObjectSearcher("root\\wmi", "SELECT * FROM " + className))
             {
@@ -181,8 +200,7 @@ namespace MonitorPresets
                     try
                     {
                         string name = obj["InstanceName"] == null ? "" : obj["InstanceName"].ToString();
-                        string norm = Normalize(name);
-                        if (norm.Length > 0 && string.Equals(norm, wanted, StringComparison.OrdinalIgnoreCase)) return obj;
+                        if (WmiNameMatches(name, info)) return obj;
                     }
                     catch
                     {
@@ -195,9 +213,7 @@ namespace MonitorPresets
 
         static int WmiGet(MonitorInfo info)
         {
-            string wanted = Normalize(info.Name);
-            if (wanted.Length == 0) wanted = Normalize(info.ShortId);
-            using (ManagementObject obj = FindWmiInstance("WmiMonitorBrightness", wanted))
+            using (ManagementObject obj = FindWmiInstance("WmiMonitorBrightness", info))
             {
                 if (obj == null) return -1;
                 try
@@ -211,9 +227,7 @@ namespace MonitorPresets
 
         static bool WmiSet(MonitorInfo info, int value)
         {
-            string wanted = Normalize(info.Name);
-            if (wanted.Length == 0) wanted = Normalize(info.ShortId);
-            using (ManagementObject obj = FindWmiInstance("WmiMonitorBrightnessMethods", wanted))
+            using (ManagementObject obj = FindWmiInstance("WmiMonitorBrightnessMethods", info))
             {
                 if (obj == null) return false;
                 try
@@ -234,12 +248,8 @@ namespace MonitorPresets
                 if (kindCache.TryGetValue(key, out cached)) return cached;
 
                 BrightnessKind kind = BrightnessKind.None;
-                IntPtr hMonitor = FindPhysicalHandle(info);
-                if (hMonitor != IntPtr.Zero)
-                {
-                    IntPtr physical = OpenFirstPhysicalMonitor(hMonitor);
-                    if (physical != IntPtr.Zero && DdcAvailable(physical)) kind = BrightnessKind.DdcCi;
-                }
+                if (WithPhysicalMonitor(info, delegate(IntPtr physical) { return DdcAvailable(physical); }))
+                    kind = BrightnessKind.DdcCi;
                 if (kind == BrightnessKind.None && WmiGet(info) >= 0) kind = BrightnessKind.Wmi;
                 kindCache[key] = kind;
                 return kind;
@@ -255,8 +265,7 @@ namespace MonitorPresets
                 result.Kind = Detect(info);
                 if (result.Kind == BrightnessKind.DdcCi)
                 {
-                    IntPtr physical = OpenFirstPhysicalMonitor(FindPhysicalHandle(info));
-                    if (physical != IntPtr.Zero) result.Current = DdcGet(physical);
+                    result.Current = WithPhysicalMonitor(info, delegate(IntPtr physical) { return DdcGet(physical); });
                     if (result.Current < 0) result.Kind = BrightnessKind.None;
                 }
                 if (result.Kind == BrightnessKind.Wmi) result.Current = WmiGet(info);
@@ -285,8 +294,7 @@ namespace MonitorPresets
                 BrightnessKind kind = Detect(info);
                 if (kind == BrightnessKind.DdcCi)
                 {
-                    IntPtr physical = OpenFirstPhysicalMonitor(FindPhysicalHandle(info));
-                    if (physical != IntPtr.Zero && DdcSet(physical, clamped)) return true;
+                    if (WithPhysicalMonitor(info, delegate(IntPtr physical) { return DdcSet(physical, clamped); })) return true;
                 }
                 if (kind == BrightnessKind.Wmi && WmiSet(info, clamped)) return true;
                 Log.Write("brightness not applied: " + info.ShortId);

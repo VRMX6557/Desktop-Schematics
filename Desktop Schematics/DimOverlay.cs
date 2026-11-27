@@ -57,6 +57,9 @@ namespace MonitorPresets
         [DllImport("user32.dll")]
         static extern bool DestroyWindow(IntPtr hwnd);
 
+        [DllImport("user32.dll", EntryPoint = "GetWindowLongW")]
+        static extern int GetWindowLong(IntPtr hwnd, int index);
+
         [DllImport("user32.dll", EntryPoint = "SetWindowLongW")]
         static extern int SetWindowLong(IntPtr hwnd, int index, IntPtr value);
 
@@ -107,17 +110,31 @@ namespace MonitorPresets
             return anchor;
         }
 
+        // WPF перезаписывает расширенный стиль окна в Show() — layered-флаг
+        // нужно восстановить после показа и перед каждым изменением альфы.
+        static void EnsureLayered(Overlay overlay)
+        {
+            if (overlay == null || overlay.Handle == IntPtr.Zero) return;
+            int ex = GetWindowLong(overlay.Handle, GWL_EXSTYLE);
+            int need = WS_EX_TRANSPARENT | WS_EX_NOACTIVATE | WS_EX_LAYERED | WS_EX_TOOLWINDOW;
+            if ((ex & need) == need) return;
+            SetWindowLong(overlay.Handle, GWL_EXSTYLE, new IntPtr(ex | need));
+        }
+
         static void ApplyAlpha(Overlay overlay)
         {
             if (overlay == null || overlay.Handle == IntPtr.Zero) return;
+            EnsureLayered(overlay);
             bool hidden = overlay.Dimming >= 100 || focusHidden.Contains(overlay.Key);
             if (hidden)
             {
                 overlay.Window.Visibility = Visibility.Collapsed;
+                overlay.Window.Opacity = 0.0;
                 SetLayeredWindowAttributes(overlay.Handle, 0, 0, LWA_ALPHA);
                 return;
             }
             double opacity = 1.0 - overlay.Dimming / 100.0;
+            overlay.Window.Opacity = opacity;
             byte alpha = (byte)Math.Round(opacity * 255.0);
             SetLayeredWindowAttributes(overlay.Handle, 0, alpha, LWA_ALPHA);
             overlay.Window.Visibility = Visibility.Visible;
@@ -161,6 +178,7 @@ namespace MonitorPresets
 
             var window = new Window();
             window.WindowStyle = WindowStyle.None;
+            window.AllowsTransparency = true;
             window.ResizeMode = ResizeMode.NoResize;
             window.ShowInTaskbar = false;
             window.ShowActivated = false;
@@ -188,6 +206,7 @@ namespace MonitorPresets
 
             overlays[key] = overlay;
             window.Show();
+            EnsureLayered(overlay);
             Move(monitor, dimming);
             ApplyAlpha(overlay);
             EnsureTimer();

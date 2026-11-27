@@ -33,6 +33,12 @@ $collapsedCount = ([regex]::Matches($src, 'Visibility\.Collapsed')).Count
 Check ($collapsedCount -ge 2) 'display_overlay.hiddenAt100AndFocus'
 Check ($src -match 'focusHidden') 'display_overlay.focusHiddenState'
 Check ($src -match 'TransformFromDevice') 'display_overlay.dpiAware'
+Check ($src -match 'static\s+void\s+EnsureLayered\s*\(') 'display_overlay.ensureLayeredHelper'
+Check ($src -match 'window\.Show\(\);[\s\S]{0,300}?EnsureLayered\(overlay\)') 'display_overlay.layeredAfterShow'
+$applyAlpha = [regex]::Match($src, 'static void ApplyAlpha[\s\S]*?\n        }').Value
+Check ($applyAlpha -match 'EnsureLayered\(overlay\)') 'display_overlay.layeredInApplyAlpha'
+Check ($applyAlpha -match '\.Opacity\s*=') 'display_overlay.wpfOpacity'
+Check ($src -match 'AllowsTransparency\s*=\s*true') 'display_overlay.allowsTransparency'
 
 Write-Output ('HARNESS_FAIL=' + $fail)
 Finalize
