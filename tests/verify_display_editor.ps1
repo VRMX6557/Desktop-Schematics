@@ -46,14 +46,15 @@ Check ($scheme -match 'dpiBox\s*=\s*new\s+ComboBox[\s\S]{0,240}?HorizontalAlignm
 Check ($scheme -match 'enBox\s*=\s*new\s+ComboBox[\s\S]{0,240}?HorizontalAlignment\s*=\s*HorizontalAlignment\.Stretch') 'display_editor.stateStretch'
 Check ($scheme -match 'right\s*=\s*new\s+StackPanel\s*\{\s*Margin\s*=\s*new\s+Thickness\(12,\s*0,\s*0,\s*0\)') 'display_editor.columnGap'
 Check ($scheme -match 'slider\s*=\s*new\s+Slider[\s\S]{0,600}?Margin\s*=\s*new\s+Thickness\(0,\s*4,\s*0,\s*0\)') 'display_editor.sliderFlush'
-Check ($scheme -match 'var\s+displayRow\s*=\s*new\s+Grid[\s\S]{0,700}?GridLength\(12,\s*GridUnitType\.Pixel\)') 'display_editor.displaySpacer'
+Check ($scheme -match 'var\s+displayRow\s*=\s*new\s+Grid[\s\S]{0,700}?GridLength\(1,\s*GridUnitType\.Star\)[\s\S]{0,700}?GridLength\(1,\s*GridUnitType\.Star\)') 'display_editor.twoStarColumns'
+Check ($scheme -notmatch 'var\s+displayRow\s*=[\s\S]{0,700}?GridLength\(12,\s*GridUnitType\.Pixel\)') 'display_editor.noFixedGapColumn'
 Check ($scheme -match 'Grid\.SetColumn\(brightCol,\s*0\)') 'display_editor.brightnessColumn'
-Check ($scheme -match 'Grid\.SetColumn\(dimCol,\s*2\)') 'display_editor.dimmingColumn'
+Check ($scheme -match 'Grid\.SetColumn\(dimCol,\s*1\)') 'display_editor.dimmingColumn'
 $starCols = ([regex]::Matches($scheme, 'GridLength\(1,\s*GridUnitType\.Star\)')).Count
 Check ($starCols -ge 8) 'display_editor.sharedStarColumns'
 Check ($scheme -match 'var\s+rightControls\s*=\s*new\s+Grid\(\)[\s\S]{0,400}?rightControls\.Margin\s*=\s*new\s+Thickness\(12,\s*0,\s*0,\s*0\)') 'display_editor.controlsRowGap'
 Check ($scheme -notmatch 'brightCol\.Margin\s*=') 'display_editor.noBrightnessMargin'
-Check ($scheme -notmatch 'dimCol\.Margin\s*=') 'display_editor.noDimmingMargin'
+Check ($scheme -match 'dimCol\.Margin\s*=\s*new\s+Thickness\(12,\s*4,\s*0,\s*0\)') 'display_editor.dimmingLeftGap'
 Check ($scheme -notmatch 'dimCol\.HorizontalAlignment\s*=\s*HorizontalAlignment\.Left') 'display_editor.dimmingStretch'
 $dpiAdds = ([regex]::Matches($main, '\.Children\.Add\(dpiCol\)')).Count
 $stateAdds = ([regex]::Matches($main, '\.Children\.Add\(stateCol\)')).Count

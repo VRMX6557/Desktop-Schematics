@@ -43,7 +43,7 @@ namespace MonitorPresets
         {
             var col = new StackPanel
             {
-                Margin = new Thickness(0, 8, 0, 0),
+                Margin = new Thickness(0, 4, 0, 0),
                 HorizontalAlignment = HorizontalAlignment.Stretch
             };
             var head = new Grid();
@@ -720,11 +720,11 @@ namespace MonitorPresets
                 // Яркость и затемнение — независимые значения; применение отложено до кнопки «Применить».
                 var brightInfo = DisplayService.GetBrightnessInfo(em.Info);
                 bool brightEnabled = brightInfo.Kind != BrightnessKind.None;
-                var displayRow = new Grid { Margin = new Thickness(0, 6, 0, 0) };
+                var displayRow = new Grid { Margin = new Thickness(0, 2, 0, 0) };
+                // Две общие Star-колонки, как у полей выше. Зазор целиком слева
+                // от правого блока: левый край «Затемнения» совпадает с
+                // «Масштабом»/«Позицией», правый край «Яркости» — с «Разрешением».
                 displayRow.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
-                // Отдельная колонка-зазор: блоки растягиваются на свои колонки,
-                // правые края числа и дорожки совпадают с полями выше.
-                displayRow.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(12, GridUnitType.Pixel) });
                 displayRow.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
                 var brightCol = BuildDisplayControl(
                     "Яркость ⓘ",
@@ -744,8 +744,11 @@ namespace MonitorPresets
                         emLocal.Dimming = v;
                         SetStatus("Затемнение " + NameOf(emLocal) + ": " + v + "% (после «Применить»)");
                     });
+                // Верхние 8 px — из BuildDisplayControl; левые 12 px — зазор,
+                // идентичный отступу правой колонки полей (right/rightControls).
+                dimCol.Margin = new Thickness(12, 4, 0, 0);
                 Grid.SetColumn(brightCol, 0);
-                Grid.SetColumn(dimCol, 2);
+                Grid.SetColumn(dimCol, 1);
                 displayRow.Children.Add(brightCol);
                 displayRow.Children.Add(dimCol);
 
