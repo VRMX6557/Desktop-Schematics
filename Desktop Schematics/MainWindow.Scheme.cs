@@ -689,7 +689,6 @@ namespace MonitorPresets
                     SetStatus("Масштаб " + NameOf(emLocal) + ": " + emLocal.DpiScale + "% (записано в настройки)");
                 };
                 dpiCol.Children.Add(dpiBox);
-                controlsRow.Children.Add(dpiCol);
 
                 // Состояние
                 var stateCol = new StackPanel();

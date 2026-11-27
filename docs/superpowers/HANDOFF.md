@@ -8,7 +8,7 @@
 - HEAD на момент начала работ: `c56f65f` («Поле кодовой фразы растянуто до края поля команды; релиз 0.0.9.4b»).
   Фактический HEAD смотрите через `git log -1 --oneline`.
 - Дерево Git: изменения подготовлены к коммиту; после коммита должно быть чистое.
-- Версия приложения: **0.0.16.3b**, `DATE=27.11.2026`, `AssemblyVersion`/`AssemblyFileVersion` = `0.0.16.3`.
+- Версия приложения: **0.0.16.4b**, `DATE=27.11.2026`, `AssemblyVersion`/`AssemblyFileVersion` = `0.0.16.4`.
   Этап 47 ROADMAP: яркость и искусственное затемнение мониторов; чужие
   изменения параллельной сессии в коммит не входят.
 - Редактор схем: «Масштаб» и «Состояние» растянуты по ширине и выровнены
@@ -21,10 +21,14 @@
   применением 90°/270° прошла, мониторы возвращены в 180°; «Применить» нажимал
   пользователь. Харнесы `tests\verify_scheme_orientation.ps1` и
   `tests\verify_monitor_orientation_apply.ps1`.
-- Установщик: `installer\Output\DS_0.0.16.3b_setup.exe`, SHA256
-  `FE68FF4D6AE51DD6303A003C5BFCE063126EAC9F2F45530D8AC9D66A9F0E7F16`.
-- Приложение задеплоено и запущено: `hash match: True 66B432947134F68098DED4E7466861FE256298053AB2E53BA070327B5C331AA9`,
-  заголовок «Desktop Schematics v0.0.16.3b».
+- Установщик: `installer\Output\DS_0.0.16.4b_setup.exe`, SHA256
+  `249511A315CB8011C1F43EBE7C54E5AA409A4A22DFDF029D470D027B672F6035`.
+- Приложение задеплоено и запущено: `hash match: True 8D7C16A8160178EDD0C44E1763A3ACC98AC70CFA126B54088C61814E8A2A42F5`,
+  заголовок «Desktop Schematics v0.0.16.4b».
+- Исправлен вылет при открытии вкладки «Схемы»: `dpiCol` дважды добавлялся
+  в визуальное дерево (`controlsRow` и `rightControls`) — `InvalidOperationException`
+  в `BuildEditorPanel`. Харнес `verify_display_editor.ps1` проверяет единственного
+  родителя; GUI-проверка после исправления не проводилась (отдельного разрешения не было).
 - Яркость и затемнение: `Services.Display.cs` (DDC/CI через dxva2.dll, WMI как запасной путь),
   `DimOverlay.cs` (чёрный click-through слой; на мониторе с фокусом временно скрыт),
   новые поля `brightness`/`dimming` в `MonitorRef` и парные TextBox+Slider
@@ -81,7 +85,7 @@
   `graphify-out\GRAPH_REPORT.md`; свежесть проверяется по
   `graphify-out\graph_source_hash.txt` (SHA-256 входного корпуса).
 - Последний полный прогон: `tests\run_verify_all.ps1` → `HARNESS_FAIL=0`, `FILES=19`,
-  `PRESETS_IDENTICAL=True`, `SETUP_NAME=DS_0.0.16.3b_setup.exe`, `SCHEME_FIELD_FAIL=0`,
+  `PRESETS_IDENTICAL=True`, `SETUP_NAME=DS_0.0.16.4b_setup.exe`, `SCHEME_FIELD_FAIL=0`,
   `STATUS_RESET_FAIL=0`, все `*_FAIL=0`. Граф: 3193 узла / 6454 связи / 288 сообществ, `WARN=0`.
 - Добавлены C# smoke-тесты `tests\UnitTests\PresetLogic.Tests.csproj` и CI
   `.github\workflows\verify.yml`; лог изменений — `CHANGELOG.md`.

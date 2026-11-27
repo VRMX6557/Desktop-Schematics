@@ -34,6 +34,11 @@ Check ($main -match 'var\s+displayRow\s*=\s*new\s+Grid') 'display_editor.display
 Check ($main -match 'double\s+positionWidth\s*=\s*yBox\.ActualWidth') 'display_editor.positionWidth'
 Check ($main -match 'dimCol\.Width\s*=\s*positionWidth') 'display_editor.dimmingWidth'
 Check ($main -match 'true,\s*em\.Dimming,[\s\S]{0,600}?0\)') 'display_editor.dimmingInsetZero'
+$dpiAdds = ([regex]::Matches($main, '\.Children\.Add\(dpiCol\)')).Count
+$stateAdds = ([regex]::Matches($main, '\.Children\.Add\(stateCol\)')).Count
+Check ($dpiAdds -eq 1) 'display_editor.dpiSingleParent'
+Check ($stateAdds -eq 1) 'display_editor.stateSingleParent'
+Check ($main -notmatch 'controlsRow\.Children\.Add\(dpiCol\)') 'display_editor.noDuplicateDpiParent'
 
 Write-Output ('HARNESS_FAIL=' + $fail)
 Finalize
