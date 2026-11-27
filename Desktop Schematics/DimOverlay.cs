@@ -125,8 +125,10 @@ namespace MonitorPresets
         {
             if (overlay == null || overlay.Handle == IntPtr.Zero) return;
             EnsureLayered(overlay);
-            bool hidden = overlay.Dimming >= 100 || focusHidden.Contains(overlay.Key);
-            Log.Write("DimOverlay.ApplyAlpha: key=" + overlay.Key + " dimming=" + overlay.Dimming + " hidden=" + hidden + " focusHidden=" + (focusHidden.Contains(overlay.Key) ? "yes" : "no"));
+            // Затемнение должно работать на всех мониторах, включая активный:
+            // ранее слой скрывался на мониторе с фокусом, из-за чего пользователь
+            // не видел затемнения на том мониторе, где работал.
+            bool hidden = overlay.Dimming >= 100;
             if (hidden)
             {
                 overlay.Window.Visibility = Visibility.Collapsed;
@@ -167,7 +169,7 @@ namespace MonitorPresets
         {
             if (monitor == null) return;
             string key = KeyOf(monitor);
-            if (key.Length == 0) { Log.Write("DimOverlay.Show: пустой ключ, monitor=" + (monitor == null ? "null" : monitor.ShortId)); return; }
+            if (key.Length == 0) return;
             Overlay existing;
             if (overlays.TryGetValue(key, out existing))
             {
@@ -208,7 +210,6 @@ namespace MonitorPresets
             overlays[key] = overlay;
             window.Show();
             EnsureLayered(overlay);
-            Log.Write("DimOverlay.Show: key=" + key + " dimming=" + dimming + " handle=" + overlay.Handle + " anchor=" + anchor);
             Move(monitor, dimming);
             ApplyAlpha(overlay);
             EnsureTimer();

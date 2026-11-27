@@ -30,7 +30,7 @@ Check ($src -match 'DispatcherTimer') 'display_overlay.timer'
 Check ($src -match 'FromMilliseconds\(500\)') 'display_overlay.timer500'
 Check ($src -match '1\.0\s*-.*Dimming\s*/\s*100\.0') 'display_overlay.opacityFormula'
 $collapsedCount = ([regex]::Matches($src, 'Visibility\.Collapsed')).Count
-Check ($collapsedCount -ge 2) 'display_overlay.hiddenAt100AndFocus'
+Check ($collapsedCount -ge 1) 'display_overlay.hiddenAt100'
 Check ($src -match 'focusHidden') 'display_overlay.focusHiddenState'
 Check ($src -match 'TransformFromDevice') 'display_overlay.dpiAware'
 Check ($src -match 'static\s+void\s+EnsureLayered\s*\(') 'display_overlay.ensureLayeredHelper'
