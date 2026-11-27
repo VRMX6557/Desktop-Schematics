@@ -755,6 +755,14 @@ namespace MonitorPresets
                     brightCol.Width = freqWidth;
                     dimCol.Width = positionWidth;
                 };
+                // Ширина частоты известна только после её собственной отрисовки:
+                // обновляем привязку ещё и здесь, чтобы край не «уехал» на 3-4 px.
+                freqBox.Loaded += delegate
+                {
+                    if (freqBox.ActualWidth <= 0) return;
+                    resBox.Width = freqBox.ActualWidth;
+                    brightCol.Width = freqBox.ActualWidth;
+                };
                 yBox.Loaded += delegate
                 {
                     if (yBox.ActualWidth > 0) dimCol.Width = yBox.ActualWidth;

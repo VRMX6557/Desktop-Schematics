@@ -41,6 +41,7 @@ Check ($stateAdds -eq 1) 'display_editor.stateSingleParent'
 Check ($main -notmatch 'controlsRow\.Children\.Add\(dpiCol\)') 'display_editor.noDuplicateDpiParent'
 Check ($main -match 'var\s+resCol\s*=\s*new\s+StackPanel\s*\{\s*Margin\s*=\s*new\s+Thickness\(0\)\s*\}') 'display_editor.resolutionFlushRight'
 Check ($main -match 'BuildDisplayControl\(\s*"' + [regex]::Escape($bright) + '[\s\S]{0,600}?,\s*0\)\s*;') 'display_editor.brightnessInsetZero'
+Check ($main -match 'freqBox\.Loaded\s*\+=') 'display_editor.frequencyWidthBinding'
 
 Write-Output ('HARNESS_FAIL=' + $fail)
 Finalize
