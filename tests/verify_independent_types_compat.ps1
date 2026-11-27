@@ -1,4 +1,4 @@
-. "$PSScriptRoot\Verify-Lib.ps1"
+﻿. "$PSScriptRoot\Verify-Lib.ps1"
 
 $hotkeys = Src 'Hotkeys.cs'
 $events = Src 'Events.cs'
@@ -43,8 +43,8 @@ Check (
 ) 'compat.bindingsShape'
 
 Check (
-  $version.Contains('0.0.16.13') -and
-  $version.Contains('ASSEMBLY=0.0.16.13')
+  $version.Contains('0.0.16.16') -and
+  $version.Contains('ASSEMBLY=0.0.16.16')
 ) 'compat.releaseVersion'
 
 Finalize
