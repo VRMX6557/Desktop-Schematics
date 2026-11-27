@@ -39,6 +39,8 @@ $stateAdds = ([regex]::Matches($main, '\.Children\.Add\(stateCol\)')).Count
 Check ($dpiAdds -eq 1) 'display_editor.dpiSingleParent'
 Check ($stateAdds -eq 1) 'display_editor.stateSingleParent'
 Check ($main -notmatch 'controlsRow\.Children\.Add\(dpiCol\)') 'display_editor.noDuplicateDpiParent'
+Check ($main -match 'var\s+resCol\s*=\s*new\s+StackPanel\s*\{\s*Margin\s*=\s*new\s+Thickness\(0\)\s*\}') 'display_editor.resolutionFlushRight'
+Check ($main -match 'BuildDisplayControl\(\s*"' + [regex]::Escape($bright) + '[\s\S]{0,600}?,\s*0\)\s*;') 'display_editor.brightnessInsetZero'
 
 Write-Output ('HARNESS_FAIL=' + $fail)
 Finalize

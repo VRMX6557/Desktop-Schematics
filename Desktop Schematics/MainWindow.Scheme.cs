@@ -638,7 +638,7 @@ namespace MonitorPresets
                 controlsRow.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
 
                 // Разрешение
-                var resCol = new StackPanel { Margin = new Thickness(0, 0, 8, 0) };
+                var resCol = new StackPanel { Margin = new Thickness(0) };
                 resCol.Children.Add(new TextBlock { Text = "Разрешение:", Foreground = (Brush)FindResource("FgDim"), FontSize = 11, Margin = new Thickness(0, 0, 0, 2) });
                 var resBox = new ComboBox { IsEditable = true, Width = 100, Margin = new Thickness(0, 0, 0, 2) };
                 foreach (string r in DisplayModes.GetResolutions(em.Info.Name)) resBox.Items.Add(r);
@@ -731,7 +731,7 @@ namespace MonitorPresets
                     {
                         emLocal.Brightness = v;
                         SetStatus("Яркость " + NameOf(emLocal) + ": " + v + "% (после «Применить»)");
-                    }, 16);
+                    }, 0);
                 var dimCol = BuildDisplayControl(
                     "Затемнение",
                     "100 = скрыт",

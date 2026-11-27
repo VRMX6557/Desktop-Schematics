@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>Выравнивание по краю поля «Частота»</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin:0; background:#141416; color:#d7d7d7; font:12px 'Segoe UI',sans-serif; padding:16px; }
+  .wrap { display:flex; gap:24px; align-items:flex-start; }
+  .panel { width:300px; background:#1e1e20; border:1px solid #3e3e42; padding:14px; position:relative; }
+  .title { color:#fff; font-weight:600; margin-bottom:14px; }
+  .group { position:relative; margin-bottom:18px; }
+  label { display:block; color:#a8a8ad; margin-bottom:4px; }
+  .field { height:24px; background:#252528; border:1px solid #5f5f64; color:#fff; padding:3px 6px; }
+  .freq { width:150px; }
+  .combo { height:24px; background:#252528; border:1px solid #5f5f64; color:#fff; padding:3px 22px 3px 6px; position:relative; }
+  .combo:after { content:'▾'; position:absolute; right:6px; top:2px; color:#a8a8ad; }
+  .bright-head { display:flex; align-items:center; margin-bottom:6px; }
+  .bright-head label { margin:0; }
+  .num { width:42px; height:24px; background:#252528; border:1px solid #5f5f64; color:#fff; text-align:center; padding:3px 0; }
+  .slider { position:relative; height:8px; background:#3a3a3d; margin-top:6px; }
+  .fill { position:absolute; left:0; top:0; bottom:0; width:35%; background:#e5a13a; }
+  .thumb { position:absolute; left:35%; top:-3px; width:10px; height:14px; border-radius:2px; background:#e5a13a; transform:translateX(-50%); }
+  .guide { position:absolute; top:24px; bottom:4px; width:1px; background:#e04848; }
+  .note { color:#e04848; font-size:10px; margin-top:6px; }
+  .ok { color:#52c06a; font-size:10px; margin-top:6px; }
+  .before .combo { width:240px; }
+  .before .num { margin-left:auto; }
+  .before .slider { width:240px; }
+  .after .combo { width:150px; }
+  .after .bright-row { width:150px; }
+  .after .num { margin-left:auto; }
+  .after .slider { width:150px; }
+  .bright-row { display:block; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="panel before">
+    <div class="title">До — края расходятся</div>
+    <div class="group">
+      <label>Частота (Гц):</label>
+      <div class="field freq">120</div>
+    </div>
+    <div class="guide" style="left:164px;"></div>
+    <div class="group">
+      <label>Разрешение:</label>
+      <div class="combo">2560×1080</div>
+    </div>
+    <div class="group">
+      <div class="bright-row">
+        <div class="bright-head"><label>Яркость ⓘ</label><div class="num">35</div></div>
+        <div class="slider"><div class="fill"></div><div class="thumb"></div></div>
+      </div>
+    </div>
+    <div class="note">Правая линия — край поля «Частота»</div>
+  </div>
+
+  <div class="panel after">
+    <div class="title">После — всё по краю частоты</div>
+    <div class="group">
+      <label>Частота (Гц):</label>
+      <div class="field freq">120</div>
+    </div>
+    <div class="guide" style="left:164px;"></div>
+    <div class="group">
+      <label>Разрешение:</label>
+      <div class="combo">2560×1080</div>
+    </div>
+    <div class="group">
+      <div class="bright-row">
+        <div class="bright-head"><label>Яркость ⓘ</label><div class="num">35</div></div>
+        <div class="slider"><div class="fill"></div><div class="thumb"></div></div>
+      </div>
+    </div>
+    <div class="ok">Края: поле частоты = разрешение = число = ползунок</div>
+  </div>
+</div>
+</body>
+</html>

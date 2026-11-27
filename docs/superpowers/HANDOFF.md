@@ -8,7 +8,7 @@
 - HEAD на момент начала работ: `c56f65f` («Поле кодовой фразы растянуто до края поля команды; релиз 0.0.9.4b»).
   Фактический HEAD смотрите через `git log -1 --oneline`.
 - Дерево Git: изменения подготовлены к коммиту; после коммита должно быть чистое.
-- Версия приложения: **0.0.16.5b**, `DATE=27.11.2026`, `AssemblyVersion`/`AssemblyFileVersion` = `0.0.16.5`.
+- Версия приложения: **0.0.16.6b**, `DATE=27.11.2026`, `AssemblyVersion`/`AssemblyFileVersion` = `0.0.16.6`.
   Этап 47 ROADMAP: яркость и искусственное затемнение мониторов; исправлено
   определение яркости и прозрачность слоя затемнения; чужие изменения
   параллельной сессии в коммит не входят.
@@ -22,10 +22,10 @@
   применением 90°/270° прошла, мониторы возвращены в 180°; «Применить» нажимал
   пользователь. Харнесы `tests\verify_scheme_orientation.ps1` и
   `tests\verify_monitor_orientation_apply.ps1`.
-- Установщик: `installer\Output\DS_0.0.16.5b_setup.exe`, SHA256
-  `06EDFFDFAC07B1594EEC8BDA8DDD5ADE00F004496E1EDDEA9529931B1E74A293`.
-- Приложение задеплоено и запущено: `hash match: True AC5F106F459C885C8878B8675A141F7264137E548EF1800E3117F4FCBE31A2B3`,
-  заголовок «Desktop Schematics v0.0.16.5b».
+- Установщик: `installer\Output\DS_0.0.16.6b_setup.exe`, SHA256
+  `CBFA431A3AE9F42D6164BC721927C6AE115E3AE374C5C20D66F4276DEDA00E8F`.
+- Приложение задеплоено и запущено: `hash match: True 511F1076369CD220A52063932AB820199E8FBA9023CC00EFDE6CCD777BA2FA46`,
+  заголовок «Desktop Schematics v0.0.16.6b».
 - Исправлен вылет при открытии вкладки «Схемы»: `dpiCol` дважды добавлялся
   в визуальное дерево (`controlsRow` и `rightControls`) — `InvalidOperationException`
   в `BuildEditorPanel`. Харнес `verify_display_editor.ps1` проверяет единственного
@@ -37,6 +37,9 @@
   «Частоте», «Масштаб» и «Состояние» уменьшены поровну. Харнесы
   `verify_display_*` зелёные; GUI-проверка с разрешения пользователя прошла,
   «Применить» не нажимался.
+- Выравнивание редактора схемы: правые края «Разрешение», поля «Яркость» и
+  ползунка яркости совпадают с правым краем поля «Частота (Гц)». Харнес
+  `tests\verify_display_editor.ps1`; GUI после правки не проверялась.
 - Определение яркости исправлено: ноутбук LGD061E находится через WMI (40%),
   внешний монитор HKM2570 — через DDC/CI (35%), сенсорный RTK0012 не поддерживает
   яркость. Убрана проверка `MC_CAPS_BRIGHTNESS` (монитор её не сообщает), WMI
@@ -93,7 +96,7 @@
   `graphify-out\GRAPH_REPORT.md`; свежесть проверяется по
   `graphify-out\graph_source_hash.txt` (SHA-256 входного корпуса).
 - Последний полный прогон: `tests\run_verify_all.ps1` → `HARNESS_FAIL=0`, `FILES=19`,
-  `PRESETS_IDENTICAL=True`, `SETUP_NAME=DS_0.0.16.5b_setup.exe`, `SCHEME_FIELD_FAIL=0`,
+  `PRESETS_IDENTICAL=True`, `SETUP_NAME=DS_0.0.16.6b_setup.exe`, `SCHEME_FIELD_FAIL=0`,
   `STATUS_RESET_FAIL=0`, все `*_FAIL=0`. Граф: 3193 узла / 6454 связи / 288 сообществ, `WARN=0`.
 - Добавлены C# smoke-тесты `tests\UnitTests\PresetLogic.Tests.csproj` и CI
   `.github\workflows\verify.yml`; лог изменений — `CHANGELOG.md`.
