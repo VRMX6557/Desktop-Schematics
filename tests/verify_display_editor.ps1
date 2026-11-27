@@ -25,18 +25,15 @@ Check ($main -match 'Math\.Max\(\s*0\s*,\s*Math\.Min\(\s*100') 'display_editor.c
 Check ($main -match 'BrightnessKind\.None') 'display_editor.noneKind'
 $sliderCount = ([regex]::Matches($main, 'BuildDisplayControl\s*\(')).Count
 Check ($sliderCount -ge 3) 'display_editor.twoSliders'
-Check ($main -match 'BuildDisplayControl\s*\([^)]*int\s+rightInset') 'display_editor.insetParameter'
-Check ($main -match 'Margin\s*=\s*new\s+Thickness\(0,\s*0,\s*rightInset,\s*0\)[\s\S]{0,400}?IsEnabled\s*=\s*enabled') 'display_editor.boxInset'
-Check ($main -match 'Margin\s*=\s*new\s+Thickness\(0,\s*4,\s*rightInset,\s*0\)') 'display_editor.sliderInset'
-Check ($main -match 'brightEnabled,[\s\S]{0,600}?16\)') 'display_editor.brightnessInset16'
-Check ($main -match 'true,\s*em\.Dimming,[\s\S]{0,600}?8\)') 'display_editor.dimmingInset8'
-Check ($main -match 'static\s+void\s+AlignControlWidths\s*\(') 'display_editor.widthHelper'
-Check ($main -match 'resBox\.Width\s*=\s*freqWidth') 'display_editor.resolutionWidth'
-Check ($main -match 'extra\s*=\s*Math\.Max\(\s*0,\s*freqWidth\s*-\s*100') 'display_editor.widthExtra'
-Check ($main -match 'narrow\s*=\s*Math\.Max\(\s*60,\s*100\s*-\s*extra\s*/\s*2') 'display_editor.widthEqualReduction'
-Check ($main -match 'dpiBox\.Width\s*=\s*narrow') 'display_editor.scaleWidth'
-Check ($main -match 'enBox\.Width\s*=\s*narrow') 'display_editor.stateWidth'
-Check ($main -match 'AlignControlWidths\s*\(\s*resBox,\s*dpiBox,\s*enBox,\s*freqBox\.ActualWidth\s*\)') 'display_editor.widthHelperCall'
+Check ($main -match 'var\s+rightControls\s*=\s*new\s+Grid') 'display_editor.rightControlsGrid'
+Check ($main -match 'dpiCol\.Margin\s*=\s*new\s+Thickness\(0,\s*0,\s*6,\s*0\)') 'display_editor.scaleLeftGap'
+Check ($main -match 'stateCol\.Margin\s*=\s*new\s+Thickness\(0\)') 'display_editor.stateFlushRight'
+Check ($main -match 'var\s+dpiBox\s*=\s*new\s+ComboBox\s*\{[^}]*HorizontalAlignment\s*=\s*HorizontalAlignment\.Stretch') 'display_editor.scaleStretch'
+Check ($main -match 'var\s+enBox\s*=\s*new\s+ComboBox\s*\{[^}]*HorizontalAlignment\s*=\s*HorizontalAlignment\.Stretch') 'display_editor.stateStretch'
+Check ($main -match 'var\s+displayRow\s*=\s*new\s+Grid') 'display_editor.displayGrid'
+Check ($main -match 'double\s+positionWidth\s*=\s*yBox\.ActualWidth') 'display_editor.positionWidth'
+Check ($main -match 'dimCol\.Width\s*=\s*positionWidth') 'display_editor.dimmingWidth'
+Check ($main -match 'true,\s*em\.Dimming,[\s\S]{0,600}?0\)') 'display_editor.dimmingInsetZero'
 
 Write-Output ('HARNESS_FAIL=' + $fail)
 Finalize
