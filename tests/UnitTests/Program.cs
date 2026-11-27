@@ -1,5 +1,4 @@
 using System;
-using System.Collections.Generic;
 using System.Diagnostics;
 using MonitorPresets;
 
@@ -13,14 +12,6 @@ internal static class Program
     {
         if (ok) Console.WriteLine("PASS " + name);
         else { Console.WriteLine("FAIL " + name); failures++; }
-    }
-
-    static EventBinding Voice(string mode, string wake, string command)
-    {
-        EventBinding b = new EventBinding();
-        b.type = "voice"; b.enabled = true;
-        b.voiceMode = mode; b.wakeWord = wake; b.param = command;
-        return b;
     }
 
     static int Main()
@@ -44,49 +35,12 @@ internal static class Program
         sw.Stop();
         Check(delayed && sw.ElapsedMilliseconds < 500, "waitUntil.eventualSuccess");
 
-        EventBinding[] bindings = new EventBinding[] {
-            Voice("wake", "wakeword", "cmd one"),
-            Voice("continuous", "", "cmd two")
-        };
-        List<string> commands = VoiceTriggerService.CollectVoicePhrases(bindings, false);
-        Check(commands.Count == 2, "voicePhrases.commandsOnly");
-        Check(commands.Contains("cmd one") && commands.Contains("cmd two"), "voicePhrases.allCommands");
-        Check(!commands.Contains("wakeword"), "voicePhrases.noWake");
-        List<string> all = VoiceTriggerService.CollectVoicePhrases(bindings, true);
-        Check(all.Count == 3 && all.Contains("wakeword"), "voicePhrases.withWake");
-        EventBinding[] dup = new EventBinding[] { Voice("continuous", "", "cmd one"), Voice("wake", "", "CMD ONE") };
-        Check(VoiceTriggerService.CollectVoicePhrases(dup, false).Count == 1, "voicePhrases.caseInsensitiveDedup");
-        EventBinding off = Voice("continuous", "", "off cmd"); off.enabled = false;
-        EventBinding empty = Voice("continuous", "", "   ");
-        EventBinding[] filtered = new EventBinding[] { off, empty, Voice("continuous", "", "ok cmd") };
-        List<string> filteredPhrases = VoiceTriggerService.CollectVoicePhrases(filtered, false);
-        Check(filteredPhrases.Count == 1 && filteredPhrases.Contains("ok cmd"), "voicePhrases.disabledSkipped");
-        Check(filteredPhrases.Count == 1, "voicePhrases.emptySkipped");
-        Check(VoiceTriggerService.IsContinuousCommand(bindings, "cmd two"), "voiceContinuous.yes");
-        Check(!VoiceTriggerService.IsContinuousCommand(bindings, "cmd one"), "voiceContinuous.no");
-        Check(!VoiceTriggerService.IsContinuousCommand(bindings, "wakeword"), "voiceContinuous.wakeIsNotCommand");
-
-        EventBinding b1 = Voice("wake", "wakeword", "go");
-        EventBinding b2 = Voice("continuous", "", "go");
-        EventBinding b3 = Voice("continuous", "", "other");
-        EventBinding offRule = Voice("continuous", "", "go"); offRule.enabled = false;
-        EventBinding foreign = new EventBinding(); foreign.type = "hotkey"; foreign.param = "go";
-        EventBinding[] rulesAll = new EventBinding[] { b1, b2, b3, offRule, foreign };
-        Check(EventManager.FindVoiceRules(rulesAll, " GO ").Count == 2, "voiceRules.allMatches");
-        Check(EventManager.FindVoiceRules(rulesAll, "wakeword").Count == 0, "voiceRules.wakeNotCommand");
-        Check(EventManager.FindVoiceRules(rulesAll, "missing").Count == 0, "voiceRules.noMatch");
-        Check(EventManager.FindVoiceRules(rulesAll, "").Count == 0, "voiceRules.emptyPhrase");
-
-        Check(VoiceTriggerService.NormalizeDictationText("  privet   mir  ") == "privet mir", "voiceDictation.collapse");
-        Check(VoiceTriggerService.NormalizeDictationText("Privet") == "Privet", "voiceDictation.case");
-        Check(VoiceTriggerService.NormalizeDictationText("   ") == "", "voiceDictation.empty");
-        Check(VoiceTriggerService.NormalizeDictationText(null) == "", "voiceDictation.null");
-        Check(VoiceTriggerService.DictationGrammarTypeName() == "System.Speech.Recognition.DictationGrammar", "voiceDictation.grammarType");
-        Check(VoiceTriggerService.DictationEngineForLanguage("ru") == "vosk", "voiceDictation.engineRu");
-        Check(VoiceTriggerService.DictationEngineForLanguage("en") == "system", "voiceDictation.engineEn");
-        Check(VoiceTriggerService.DictationEngineForLanguage("de") == "system", "voiceDictation.engineOther");
-        Check(VoiceTriggerService.VoskTextFromResult("{\"text\" : \"привет мир\"}") == "привет мир", "voiceDictation.voskResultText");
-        Check(VoiceTriggerService.VoskTextFromResult("{\"text\" : \"\"}") == "", "voiceDictation.voskResultEmpty");
+        string[] types = EventStore.Types;
+        Check(types.Length == 6, "eventTypes.six");
+        bool hasVoice = false;
+        foreach (string type in types) { if (type == "voice") hasVoice = true; }
+        Check(!hasVoice, "eventTypes.noVoice");
+        Check(EventStore.TypeName("schedule").Length > 0, "eventTypes.typeNameWorks");
 
         Console.WriteLine("CSHARP_TESTS_FAIL=" + failures);
         return failures;

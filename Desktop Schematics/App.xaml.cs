@@ -262,14 +262,6 @@ namespace MonitorPresets
             }
             catch (Exception ex) { Log.Write("events init error: " + ex); }
 
-            // Голосовые правила работают только в фоновом режиме. Сервис сам
-            // проверит разрешение микрофона и наличие распознавателя ru-RU/en-US.
-            try
-            {
-                VoiceTriggerService.Instance.ApplySettings(VoiceStore.Load(), EventStore.Load().rules);
-                VoiceTriggerService.Instance.Start();
-            }
-            catch (Exception ex) { Log.Write("voice init error: " + ex); }
             return failures;
         }
 
@@ -297,7 +289,6 @@ namespace MonitorPresets
         // Остановка фоновых менеджеров: безопасна при повторном вызове.
         static void StopBackgroundManagers()
         {
-            VoiceTriggerService.Instance.Stop();
             if (!managersStarted) return;
             managersStarted = false;
             App current = Application.Current as App;

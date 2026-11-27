@@ -48,7 +48,7 @@ Check ($svc.Contains('checksums[')) 'manifest.checksumsWritten'
 Check ($svc.Contains('TryParseExact')) 'manifest.createdParsed'
 Check ($svc.Contains('InvalidDataException')) 'manifest.invalidData'
 Check ($svc.Contains('v != "2"') -and -not $svc.Contains('"1"')) 'manifest.v1Rejected'
-Check ($svc.Contains('"app.voice.json"')) 'dataFiles.voiceIncluded'
+Check (-not $svc.Contains('"app.voice.json"')) 'dataFiles.noVoiceFile'
 
 # ---------- 2. Limits + checksum verification on import ----------
 Check ($svc.Contains('MaxEntries')) 'limits.entries'

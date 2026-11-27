@@ -41,7 +41,7 @@ if (Test-Path -LiteralPath $svcPath) {
   Check ($svc.Contains('catch')) 'backup.service.catch'
   Check ($svc.Contains('Log.Write')) 'backup.service.logWrite'
   Check ($svc.Contains('JavaScriptSerializer')) 'backup.service.javaScriptSerializer'
-  Check ($svc.Contains('"app.voice.json"')) 'backup.service.dataFilesVoice'
+  Check (-not $svc.Contains('"app.voice.json"')) 'backup.service.noVoiceFile'
 }
 
 # --- MainWindow.Backup.cs ---

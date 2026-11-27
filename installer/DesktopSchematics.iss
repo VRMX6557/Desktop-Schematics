@@ -1,12 +1,12 @@
 ﻿; Desktop Schematics - Inno Setup script
-; Defaults come from build\version.txt (VERSION=0.0.16.24, SUFFIX=b).
-; build_installer.ps1 overrides them: /dAppVersion=<FileVersion> /dSetupSuffix=0.0.16.24b.
+; Defaults come from build\version.txt (VERSION=0.0.16.25, SUFFIX=b).
+; build_installer.ps1 overrides them: /dAppVersion=<FileVersion> /dSetupSuffix=0.0.16.25b.
 ; The defaults let the script be compiled from the IDE without /d switches.
 #ifndef AppVersion
-  #define AppVersion 0.0.16.24
+  #define AppVersion 0.0.16.25
 #endif
 #ifndef SetupSuffix
-  #define SetupSuffix 0.0.16.24b
+  #define SetupSuffix 0.0.16.25b
 #endif
 
 [Setup]
@@ -39,12 +39,6 @@ russian.ProgramFilesError=Установка в Program Files невозможн
 
 [Files]
 Source: "Desktop Schematics.exe"; DestDir: "{app}"; Flags: ignoreversion
-; Vosk: нативные DLL и русская модель для голосового ввода
-Source: "Desktop Schematics\bin\libvosk.dll"; DestDir: "{app}"; Flags: ignoreversion
-Source: "Desktop Schematics\bin\libgcc_s_seh-1.dll"; DestDir: "{app}"; Flags: ignoreversion
-Source: "Desktop Schematics\bin\libstdc++-6.dll"; DestDir: "{app}"; Flags: ignoreversion
-Source: "Desktop Schematics\bin\libwinpthread-1.dll"; DestDir: "{app}"; Flags: ignoreversion
-Source: "Desktop Schematics\model\vosk-model-small-ru-0.22\*"; DestDir: "{app}\model\vosk-model-small-ru-0.22"; Flags: ignoreversion recursesubdirs createallsubdirs
 Source: "MultiMonitorTool.exe"; DestDir: "{app}"; Flags: ignoreversion
 Source: "DesktopOK.exe"; DestDir: "{app}"; Flags: ignoreversion
 ; Пользовательские данные не хранятся в git — установщик берёт чистые шаблоны из installer\templates.

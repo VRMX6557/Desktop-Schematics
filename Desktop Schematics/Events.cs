@@ -23,10 +23,6 @@ namespace MonitorPresets
         public string param { get; set; }
         // Задержка в секундах; для расписания не используется, но сохраняется в модели.
         public int delay { get; set; }
-        // Режим голосового правила: "wake" (с кодовой фразой) или "continuous".
-        public string voiceMode { get; set; }
-        // Кодовая фраза wake-word; команда хранится в param.
-        public string wakeWord { get; set; }
         // Отключённое правило остаётся в списке, но не регистрируется и не срабатывает.
         public bool enabled { get; set; }
         public bool profileMode { get; set; }
@@ -49,8 +45,6 @@ namespace MonitorPresets
             param = "";
             delay = 0;
             windows = "-";
-            voiceMode = "wake";
-            wakeWord = "";
             profileMode = false;
             profile = "-";
             profileScheme = true;
@@ -206,9 +200,9 @@ namespace MonitorPresets
         // со старыми привязками; формат JSON не меняется.
         public const string FromPreset = "fromPreset";
 
-        // Шесть новых типов правил. Старые записи из app.events.json остаются
-        // доступны для удаления, но новых типов в списке нет.
-        public static readonly string[] Types = new string[] { "schedule", "idle", "power", "monitor", "foreground", "process", "voice" };
+        // Шесть типов правил. Голосовые правила больше не поддерживаются:
+        // старые записи игнорируются при загрузке, но остаются на диске.
+        public static readonly string[] Types = new string[] { "schedule", "idle", "power", "monitor", "foreground", "process" };
 
         // Старый файл остаётся на диске как резерв; новые правила лежат по одному
         // в events\ev-*.json, история — в одном events\history.json.
@@ -254,7 +248,15 @@ namespace MonitorPresets
                     EventFile old = ReadFile();
                     if (old != null)
                     {
-                        if (old.rules != null) result.rules = old.rules;
+                        if (old.rules != null)
+                        {
+                            foreach (EventBinding b in old.rules)
+                            {
+                                if (b == null) continue;
+                                if (b.type == "voice") { Log.Write("events legacy voice rule ignored"); continue; }
+                                result.rules.Add(b);
+                            }
+                        }
                         if (old.history != null) result.history = old.history;
                     }
                     Save(result.rules, result.history);
@@ -267,7 +269,11 @@ namespace MonitorPresets
                     {
                         string json = File.ReadAllText(file).TrimStart('\uFEFF');
                         var rule = js.Deserialize<EventBinding>(Tools.NormalizeBindingJson(json));
-                        if (rule != null) result.rules.Add(rule);
+                        if (rule != null)
+                        {
+                            if (rule.type == "voice") { Log.Write("events legacy voice rule ignored"); continue; }
+                            result.rules.Add(rule);
+                        }
                     }
                     catch (Exception ex) { Log.Write("events rule " + file + ": " + ex.Message); }
                 }
@@ -369,7 +375,6 @@ namespace MonitorPresets
                 case "monitor": return Loc.T("Подключение монитора");
                 case "foreground": return Loc.T("Запуск приложения");
                 case "process": return Loc.T("Процесс");
-                case "voice": return Loc.T("Голосовая команда");
                 default: return type ?? "";
             }
         }
@@ -487,12 +492,6 @@ namespace MonitorPresets
                         if (string.IsNullOrEmpty(proc)) return Loc.T("Укажите имя процесса");
                         break;
                     }
-                case "voice":
-                    if (string.IsNullOrEmpty(b.param)) return Loc.T("Укажите голосовую команду");
-                    string voiceMode = string.IsNullOrEmpty(b.voiceMode) ? "wake" : b.voiceMode;
-                    if (voiceMode == "wake" && string.IsNullOrEmpty(b.wakeWord))
-                        return Loc.T("Укажите кодовую фразу");
-                    break;
             }
             return null;
         }
@@ -549,7 +548,6 @@ namespace MonitorPresets
         public static void Init(Action<EventBinding> callback)
         {
             onFired = callback;
-            VoiceTriggerService.Instance.CommandRecognized += OnVoiceCommand;
             lastState = new Dictionary<string, bool>();
             pending = new Dictionary<string, DateTime>();
             applying = false;
@@ -654,47 +652,6 @@ namespace MonitorPresets
             }
         }
 
-        // Голос приходит из потока распознавания, поэтому вызов колбэка
-        // переводится на UI-поток таймера — туда же, где работает обычный опрос.
-        static void OnVoiceCommand(string phrase)
-        {
-            NotifyVoice(phrase);
-        }
-
-        public static void NotifyVoice(string phrase)
-        {
-            if (string.IsNullOrEmpty(phrase)) return;
-            if (applying) { Log.Write("voice command ignored while applying: " + phrase); return; }
-            List<EventBinding> rules = EventStore.Load().rules;
-            List<EventBinding> found = FindVoiceRules(rules, phrase);
-            foreach (EventBinding match in found)
-            {
-                EventBinding fired = match;
-                if (timer != null && timer.Dispatcher != null)
-                    timer.Dispatcher.BeginInvoke(new Action(delegate { Fire(fired); }));
-                else Fire(fired);
-            }
-            if (found.Count == 0) Log.Write("voice command has no matching rule: " + phrase);
-        }
-
-        // Ищет все активные голосовые правила с такой командой. Кодовая фраза
-        // командой не является — её обрабатывает VoiceTriggerService.
-        public static List<EventBinding> FindVoiceRules(IEnumerable<EventBinding> rules, string phrase)
-        {
-            List<EventBinding> result = new List<EventBinding>();
-            if (rules == null || string.IsNullOrEmpty(phrase)) return result;
-            string spoken = phrase.Trim();
-            if (spoken.Length == 0) return result;
-            foreach (EventBinding b in rules)
-            {
-                if (b == null || !EventStore.IsEnabled(b) || b.type != "voice") continue;
-                string command = (b.param ?? "").Trim();
-                if (command.Length == 0) continue;
-                if (string.Equals(command, spoken, StringComparison.OrdinalIgnoreCase)) result.Add(b);
-            }
-            return result;
-        }
-
         static void Fire(EventBinding b)
         {
             if (applying) return;
@@ -711,7 +668,6 @@ namespace MonitorPresets
 
         public static void Dispose()
         {
-            VoiceTriggerService.Instance.CommandRecognized -= OnVoiceCommand;
             if (timer != null) { timer.Stop(); timer.Tick -= Tick; timer = null; }
             if (notifyWindow != null)
             {

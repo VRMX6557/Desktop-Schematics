@@ -56,15 +56,15 @@ $typesBody = ''
 $tm = [regex]::Match($events, '(?s)Types\s*=\s*new string\[\]\s*\{([^}]*)\}')
 if ($tm.Success) { $typesBody = $tm.Groups[1].Value }
 Check ($tm.Success) 'model.typesInitializer'
-$ids = @('schedule','idle','power','monitor','foreground','process','voice')
+$ids = @('schedule','idle','power','monitor','foreground','process')
 foreach ($t in $ids) { Check ($typesBody.Contains('"' + $t + '"')) ('model.type.' + $t) }
 Check (-not $typesBody.Contains('"device"')) 'model.noDevice'
-Check ([regex]::Matches($typesBody, '"[a-z-]+"').Count -eq 7) 'model.typesCount'
+Check ([regex]::Matches($typesBody, '"[a-z-]+"').Count -eq 6) 'model.typesCount'
 foreach ($old in @('display-change','unlock','device-change','process-start','device')) {
     Check (-not $typesBody.Contains('"' + $old + '"')) ('model.noOld.' + $old)
 }
 
-# --- TypeName: seven cases, seven Russian keys, raw type as default ---
+# --- TypeName: six cases, six Russian keys, raw type as default ---
 $tn = ''
 $nm = [regex]::Match($events, '(?s)public static string TypeName\(string type\)\s*\{(.*?)public static string Validate')
 if ($nm.Success) { $tn = $nm.Groups[1].Value }
@@ -76,8 +76,7 @@ $typeNames = @{
     'power'      = @(0x041F,0x0438,0x0442,0x0430,0x043D,0x0438,0x0435);
     'monitor'    = @(0x041F,0x043E,0x0434,0x043A,0x043B,0x044E,0x0447,0x0435,0x043D,0x0438,0x0435,0x0020,0x043C,0x043E,0x043D,0x0438,0x0442,0x043E,0x0440,0x0430);
     'foreground' = @(0x0417,0x0430,0x043F,0x0443,0x0441,0x043A,0x0020,0x043F,0x0440,0x0438,0x043B,0x043E,0x0436,0x0435,0x043D,0x0438,0x044F);
-    'process'    = @(0x041F,0x0440,0x043E,0x0446,0x0435,0x0441,0x0441);
-    'voice'      = @(0x0413,0x043E,0x043B,0x043E,0x0441,0x043E,0x0432,0x0430,0x044F,0x0020,0x043A,0x043E,0x043C,0x0430,0x043D,0x0434,0x0430)
+    'process'    = @(0x041F,0x0440,0x043E,0x0446,0x0435,0x0441,0x0441)
 }
 foreach ($t in $ids) {
     Check ($tn.Contains('case "' + $t + '":')) ('model.typeName.case.' + $t)

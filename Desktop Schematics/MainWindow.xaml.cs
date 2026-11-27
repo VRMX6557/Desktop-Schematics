@@ -53,10 +53,6 @@ namespace MonitorPresets
         bool selShowLog;
         bool selBackground;
         bool selForbidScreenshots;
-        bool baseVoiceAllow;
-        int baseVoiceDevice;
-        bool selVoiceAllow;
-        int selVoiceDevice;
         Point _dragStart;
         bool _dragPending;
         // Одноразовый шлагбаум: гасит отложенное SelectionChanged после загрузки схемы пресета.
@@ -108,9 +104,6 @@ namespace MonitorPresets
             baseShowLog = AppUiSettings.ShowLog;
             baseBackground = AppUiSettings.RunInBackground;
             baseForbidScreenshots = AppUiSettings.ForbidScreenshots;
-            VoiceSettings savedVoice = VoiceStore.Load();
-            baseVoiceAllow = savedVoice.allowRecording;
-            baseVoiceDevice = savedVoice.deviceIndex;
             selTheme = baseTheme;
             selLang = baseLang;
             selAutostart = baseAutostart;
@@ -118,8 +111,6 @@ namespace MonitorPresets
             selShowLog = baseShowLog;
             selBackground = baseBackground;
             selForbidScreenshots = baseForbidScreenshots;
-            selVoiceAllow = baseVoiceAllow;
-            selVoiceDevice = baseVoiceDevice;
             RefreshSettingsUi();
             try { RefreshIconLibrary(); }
             catch (Exception ex) { Log.Write("icon library refresh error: " + ex); }

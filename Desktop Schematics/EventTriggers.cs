@@ -14,7 +14,6 @@ namespace MonitorPresets
                 case "monitor": return MonitorTrigger.IsTrue(b);
                 case "foreground": return ForegroundTrigger.IsTrue(b);
                 case "process": return ProcessTrigger.IsTrue(b);
-                case "voice": return VoiceTrigger.IsTrue(b);
                 default: return false;
             }
         }

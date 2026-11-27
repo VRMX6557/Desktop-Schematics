@@ -130,51 +130,6 @@
             <ComboBox x:Name="ProcessModeCombo" Width="90" Height="26"/>
         </StackPanel>
 
-        <!-- Голосовая команда: режим, кодовая фраза и сама команда. -->
-        <StackPanel x:Name="VoicePanel" Grid.Row="8" Grid.ColumnSpan="3" Visibility="Collapsed" Margin="0,8,0,8">
-            <Grid Margin="0,0,0,6">
-                <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="Auto"/>
-                    <ColumnDefinition Width="Auto"/>
-                    <ColumnDefinition Width="*"/>
-                    <ColumnDefinition Width="36"/>
-                </Grid.ColumnDefinitions>
-                <Label Grid.Column="0" Content="Режим:" Padding="0" VerticalAlignment="Center" Margin="0,0,8,0"/>
-                <ComboBox Grid.Column="1" x:Name="VoiceModeCombo" Width="160" Height="26"/>
-                <Grid x:Name="WakeWordPanel" Grid.Column="2" Margin="16,0,0,0">
-                    <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="*"/>
-                    </Grid.ColumnDefinitions>
-                    <TextBox Grid.Column="0" x:Name="WakeWordBox" Height="26" VerticalContentAlignment="Center" HorizontalAlignment="Stretch"
-                             TextChanged="WakeWordBox_TextChanged" GotFocus="WakeWordBox_GotFocus" LostFocus="WakeWordBox_LostFocus"/>
-                    <TextBlock Grid.Column="0" x:Name="WakeWordHint" Text="Введите кодовую фразу"
-                               IsHitTestVisible="False" VerticalAlignment="Center" HorizontalAlignment="Left"
-                               Foreground="{DynamicResource FgDim}" FontStyle="Italic" Margin="4,0,0,0" Padding="0"/>
-                </Grid>
-                <Button Grid.Column="3" x:Name="WakeWordMicButton" Width="28" Height="28"
-                        Margin="8,0,0,0" Padding="0" ToolTip="Записать голосом"
-                        Click="WakeWordMicButton_Click">
-                    <Path Stretch="Uniform" Width="14" Height="14" Fill="{DynamicResource Fg}"
-                          Data="M12,14a3,3 0 0,0 3,-3V5a3,3 0 0,0 -6,0v6a3,3 0 0,0 3,3z M18,11a6,6 0 0,1 -12,0h2a4,4 0 0,0 8,0h2z M11,18h2v3h-2z"/>
-                </Button>
-            </Grid>
-            <Grid Margin="0,0,0,0">
-                <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="Auto"/>
-                    <ColumnDefinition Width="*"/>
-                    <ColumnDefinition Width="36"/>
-                </Grid.ColumnDefinitions>
-                <Label Grid.Column="0" Content="Команда:" Padding="0" VerticalAlignment="Center" Margin="0,0,8,0"/>
-                <TextBox Grid.Column="1" x:Name="CommandBox" Height="26" VerticalContentAlignment="Center" HorizontalAlignment="Stretch"/>
-                <Button Grid.Column="2" x:Name="CommandMicButton" Width="28" Height="28"
-                        Margin="8,0,0,0" Padding="0" ToolTip="Записать голосом"
-                        Click="CommandMicButton_Click">
-                    <Path Stretch="Uniform" Width="14" Height="14" Fill="{DynamicResource Fg}"
-                          Data="M12,14a3,3 0 0,0 3,-3V5a3,3 0 0,0 -6,0v6a3,3 0 0,0 3,3z M18,11a6,6 0 0,1 -12,0h2a4,4 0 0,0 8,0h2z M11,18h2v3h-2z"/>
-                </Button>
-            </Grid>
-        </StackPanel>
-
         <StackPanel x:Name="DelayPanel" Grid.Row="9" Grid.ColumnSpan="3" Orientation="Horizontal"
                     Visibility="Collapsed" Margin="0,0,0,4">
             <Label x:Name="DelayLabel" Content="Задержка:" Padding="0" VerticalAlignment="Center" Margin="0,0,6,0"/>

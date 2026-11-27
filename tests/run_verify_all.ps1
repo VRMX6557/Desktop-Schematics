@@ -6,12 +6,6 @@ $dir = $PSScriptRoot
 $harnesses = @(
   'verify_no_old_triggers.ps1',
   'verify_events_model.ps1',
-  'verify_voice_model.ps1',
-  'verify_voice_service.ps1',
-  'verify_voice_ui.ps1',
-  'verify_voice_mic_buttons.ps1',
-  'verify_voice_integration.ps1',
-  'verify_voice_commands_fix.ps1',
   'verify_window_binding_model.ps1',
   'verify_new_triggers_model.ps1',
   'verify_events_manager.ps1',

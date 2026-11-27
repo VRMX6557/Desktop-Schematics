@@ -640,17 +640,7 @@ namespace MonitorPresets
             En["Выберите монитор"] = "Select a monitor";
             En["не подключён"] = "not connected";
             En["Укажите имя процесса"] = "Specify a process name";
-            En["Голосовая команда"] = "Voice command";
-            En["Укажите голосовую команду"] = "Specify a voice command";
-            En["Укажите кодовую фразу"] = "Specify a wake word";
-            En["С кодовой фразой"] = "With a wake word";
-            En["Без кодовой фразы"] = "Without a wake word";
-            En["Кодовая фраза:"] = "Wake word:";
-            En["Команда:"] = "Command:";
             En["Режим:"] = "Mode:";
-            En["Разрешить записывать голос"] = "Allow voice recording";
-            En["Устройство по умолчанию"] = "Default device";
-            En["Устройство:"] = "Device:";
             En["Выберите пресет, значки или окна"] = "Select a preset, icons or windows";
             En["Окна не найдена"] = "Window layout not found";
             En["Открытие"] = "Start";

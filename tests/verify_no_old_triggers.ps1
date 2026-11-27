@@ -34,11 +34,11 @@ $typesBody = ''
 $tm = [regex]::Match($events, '(?s)Types\s*=\s*new string\[\]\s*\{([^}]*)\}')
 Check ($tm.Success) 'trig.typesInitializer'
 if ($tm.Success) { $typesBody = $tm.Groups[1].Value }
-foreach ($t in @('schedule','idle','power','monitor','foreground','process','voice')) {
+foreach ($t in @('schedule','idle','power','monitor','foreground','process')) {
     Check ($typesBody.Contains('"' + $t + '"')) ('trig.type.' + $t)
 }
 Check (-not $typesBody.Contains('"device"')) 'trig.noDevice'
-Check ([regex]::Matches($typesBody, '"[a-z-]+"').Count -eq 7) 'trig.typesCountSeven'
+Check ([regex]::Matches($typesBody, '"[a-z-]+"').Count -eq 6) 'trig.typesCountSix'
 
 # --- Old trigger types gone (quoted literals, whole file and the Types array) ---
 foreach ($old in @('display-change','unlock','device-change','process-start','device')) {

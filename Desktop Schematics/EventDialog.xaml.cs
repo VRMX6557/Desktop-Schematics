@@ -124,13 +124,6 @@ namespace MonitorPresets
             AddChoice(ProcessModeCombo, Loc.T("Закрытие"), "close", false);
             SelectByTag(ProcessModeCombo, "open");
 
-            // Голосовая команда: кодовая фраза (wake) или постоянное прослушивание.
-            AddChoice(VoiceModeCombo, Loc.T("С кодовой фразой"), "wake", false);
-            AddChoice(VoiceModeCombo, Loc.T("Без кодовой фразы"), "continuous", false);
-            SelectByTag(VoiceModeCombo, "wake");
-            VoiceModeCombo.SelectionChanged += VoiceModeCombo_SelectionChanged;
-            UpdateWakeHint();
-
             SelectByTag(TypeCombo, binding == null ? EventStore.None : binding.type);
             if (binding != null)
             {
@@ -223,13 +216,6 @@ namespace MonitorPresets
                         SelectByTag(ProcessModeCombo, mode);
                         break;
                     }
-                    case "voice":
-                    {
-                        CommandBox.Text = param;
-                        WakeWordBox.Text = binding.wakeWord ?? "";
-                        SelectByTag(VoiceModeCombo, string.IsNullOrEmpty(binding.voiceMode) ? "wake" : binding.voiceMode);
-                        break;
-                    }
                 }
                 DelayBox.Text = binding.delay.ToString();
             }
@@ -237,8 +223,6 @@ namespace MonitorPresets
             loading = false;
             UpdateEditorVisibility();
             Localizer.Apply(this);
-            VoiceTriggerService.Instance.DictationFinished += VoiceDictationFinished;
-            Closing += delegate { VoiceTriggerService.Instance.DictationFinished -= VoiceDictationFinished; };
         }
 
         static void AddChoice(ComboBox combo, string text, string tag, bool dim)
@@ -296,11 +280,6 @@ namespace MonitorPresets
             MonitorPanel.Visibility = type == "monitor" ? Visibility.Visible : Visibility.Collapsed;
             ForegroundPanel.Visibility = type == "foreground" ? Visibility.Visible : Visibility.Collapsed;
             ProcessPanel.Visibility = type == "process" ? Visibility.Visible : Visibility.Collapsed;
-            VoicePanel.Visibility = type == "voice" ? Visibility.Visible : Visibility.Collapsed;
-            WakeWordPanel.Visibility = type == "voice" && SelectedTag(VoiceModeCombo) == "wake"
-                ? Visibility.Visible : Visibility.Collapsed;
-            WakeWordMicButton.Visibility = WakeWordPanel.Visibility;
-
             // Для расписания и бездействия задержка не используется.
             bool noDelay = type == "schedule" || type == "idle";
             DelayPanel.Visibility = noDelay ? Visibility.Collapsed : Visibility.Visible;
@@ -401,8 +380,6 @@ namespace MonitorPresets
                     if (string.IsNullOrEmpty(proc)) return "";
                     return proc + "|" + mode;
                 }
-                case "voice":
-                    return CommandBox.Text.Trim();
             }
             return "";
         }
@@ -411,95 +388,6 @@ namespace MonitorPresets
         {
             UpdateEditorVisibility();
             SetError("");
-        }
-
-        void VoiceModeCombo_SelectionChanged(object sender, SelectionChangedEventArgs e)
-        {
-            UpdateEditorVisibility();
-        }
-
-        // Серый watermark виден, пока поле кодовой фразы пусто. При фокусе он скрывается,
-        // чтобы не мешать вводу. Сам текст в WakeWordBox не пишется — в данные попадает
-        // только введённое значение.
-        void UpdateWakeHint()
-        {
-            WakeWordHint.Visibility = string.IsNullOrEmpty(WakeWordBox.Text)
-                ? Visibility.Visible : Visibility.Collapsed;
-        }
-
-        void WakeWordBox_TextChanged(object sender, TextChangedEventArgs e) { UpdateWakeHint(); }
-        void WakeWordBox_GotFocus(object sender, RoutedEventArgs e) { WakeWordHint.Visibility = Visibility.Collapsed; }
-        void WakeWordBox_LostFocus(object sender, RoutedEventArgs e) { UpdateWakeHint(); }
-
-        // Голосовой ввод в текстовые поля: повторное нажатие отменяет запись.
-        void WakeWordMicButton_Click(object sender, RoutedEventArgs e)
-        {
-            ToggleDictation(WakeWordBox, WakeWordMicButton);
-        }
-
-        void CommandMicButton_Click(object sender, RoutedEventArgs e)
-        {
-            ToggleDictation(CommandBox, CommandMicButton);
-        }
-
-        void ToggleDictation(TextBox target, Button button)
-        {
-            VoiceTriggerService voice = VoiceTriggerService.Instance;
-            if (voice.IsDictating)
-            {
-                voice.CancelDictation();
-                ResetMicButtons();
-                return;
-            }
-            SetMicRecording(button);
-            if (!voice.CapturePhrase(delegate(string phrase)
-            {
-                Dispatcher.BeginInvoke(new Action(delegate
-                {
-                    target.Text = phrase;
-                    UpdateWakeHint();
-                    ResetMicButtons();
-                }));
-            }))
-                ResetMicButtons();
-        }
-
-        // Векторный значок микрофона — не зависит от системного шрифта (emoji 🎤
-        // отрисовывался мелким и обрезанным).
-        object MicIcon()
-        {
-            Path icon = new Path();
-            icon.Stretch = Stretch.Uniform;
-            icon.Width = 14;
-            icon.Height = 14;
-            icon.Fill = (Brush)FindResource("Fg");
-            icon.Data = Geometry.Parse("M12,14a3,3 0 0,0 3,-3V5a3,3 0 0,0 -6,0v6a3,3 0 0,0 3,3z M18,11a6,6 0 0,1 -12,0h2a4,4 0 0,0 8,0h2z M11,18h2v3h-2z");
-            return icon;
-        }
-
-        void SetMicRecording(Button active)
-        {
-            WakeWordMicButton.Content = active == WakeWordMicButton ? (object)"⏹" : MicIcon();
-            CommandMicButton.Content = active == CommandMicButton ? (object)"⏹" : MicIcon();
-            WakeWordMicButton.ToolTip = active == WakeWordMicButton ? "Остановить запись" : "Записать голосом";
-            CommandMicButton.ToolTip = active == CommandMicButton ? "Остановить запись" : "Записать голосом";
-            WakeWordMicButton.IsEnabled = active == WakeWordMicButton;
-            CommandMicButton.IsEnabled = active == CommandMicButton;
-        }
-
-        void ResetMicButtons()
-        {
-            WakeWordMicButton.Content = MicIcon();
-            CommandMicButton.Content = MicIcon();
-            WakeWordMicButton.ToolTip = "Записать голосом";
-            CommandMicButton.ToolTip = "Записать голосом";
-            WakeWordMicButton.IsEnabled = true;
-            CommandMicButton.IsEnabled = true;
-        }
-
-        void VoiceDictationFinished()
-        {
-            Dispatcher.BeginInvoke(new Action(ResetMicButtons));
         }
 
         void PowerModeCombo_SelectionChanged(object sender, SelectionChangedEventArgs e)
@@ -612,8 +500,6 @@ namespace MonitorPresets
                 windows = SelectedTag(WindowCombo),
                 enabled = EnabledCheck.IsChecked == true
             };
-            b.voiceMode = SelectedTag(VoiceModeCombo);
-            b.wakeWord = WakeWordBox.Text.Trim();
 
             b.param = BuildParam();
             ComboBoxItem repeatItem = RepeatCombo.SelectedItem as ComboBoxItem;
