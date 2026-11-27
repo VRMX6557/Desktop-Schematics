@@ -30,6 +30,13 @@ namespace MonitorPresets
         private Task wakeTask;
         private volatile bool running = true;
         private bool trayApplying;
+        // Принудительный фоновый режим действует только в текущей сессии и не пишется в настройки.
+        public static bool ForceBackgroundSession;
+        // Эффективный режим: сохранённая настройка либо флаг текущей сессии.
+        public static bool BackgroundActive
+        {
+            get { return AppUiSettings.RunInBackground || ForceBackgroundSession; }
+        }
         // Сериализация записи истории событий: колбэки триггеров приходят из разных потоков.
         static readonly object EventHistorySync = new object();
         private ToolStripMenuItem exitItem;
@@ -106,10 +113,15 @@ namespace MonitorPresets
             wake = new EventWaitHandle(false, EventResetMode.AutoReset, WakeName);
             this.DispatcherUnhandledException += OnUnhandled;
             Log.Write("=== app started ===");
+            // Автозапуск с флагом --tray открывает только трей; старые записи реестра
+            // без флага переписываются явно, чтобы следующий запуск был тоже в трей.
+            bool trayLaunch = AutoStart.IsTrayLaunch(e.Args);
+            if (trayLaunch) AutoStart.UpgradeLegacyCommand();
+            if (trayLaunch && !AppUiSettings.RunInBackground) ForceBackgroundSession = true;
             // Фоновый режим: трей, горячие клавиши и события работают только при включении.
             // При выключении окно закрывает программу (ShutdownMode.OnMainWindowClose).
             List<string> hotkeyFailures = new List<string>();
-            if (AppUiSettings.RunInBackground)
+            if (BackgroundActive)
             {
                 hotkeyFailures = StartBackgroundManagers();
             }
@@ -117,7 +129,7 @@ namespace MonitorPresets
             {
                 ShutdownMode = ShutdownMode.OnMainWindowClose;
             }
-            ShowMain();
+            if (!trayLaunch) ShowMain();
             // Окно создано — показываем комбинации, занятые при запуске.
             if (hotkeyFailures.Count > 0)
             {
@@ -521,7 +533,7 @@ namespace MonitorPresets
             }
             finally
             {
-                ShutdownMode = AppUiSettings.RunInBackground
+                ShutdownMode = BackgroundActive
                     ? ShutdownMode.OnExplicitShutdown
                     : ShutdownMode.OnMainWindowClose;
             }
@@ -775,6 +787,8 @@ namespace MonitorPresets
         // Включение поднимает трей и менеджеры в той же сессии, выключение — останавливает.
         public static void SetRunInBackground(bool on)
         {
+            // Явное действие пользователя сбрасывает принуждение текущей сессии.
+            ForceBackgroundSession = false;
             AppUiSettings.RunInBackground = on;
             if (Application.Current != null)
                 Application.Current.ShutdownMode = on

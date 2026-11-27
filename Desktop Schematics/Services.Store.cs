@@ -150,6 +150,7 @@ namespace MonitorPresets
     {
         const string Key = @"Software\Microsoft\Windows\CurrentVersion\Run";
         const string Val = "MonitorPresetsApp";
+        public const string TrayArg = "--tray";
 
         public static bool IsEnabled()
         {
@@ -161,6 +162,41 @@ namespace MonitorPresets
             catch { return false; }
         }
 
+        static string Command()
+        {
+            try
+            {
+                using (var k = Microsoft.Win32.Registry.CurrentUser.OpenSubKey(Key, false))
+                    return k == null ? null : k.GetValue(Val) as string;
+            }
+            catch (Exception ex) { Log.Write("autostart command error: " + ex.Message); return null; }
+        }
+
+        public static bool IsTrayLaunch(string[] args)
+        {
+            if (args == null) return false;
+            for (int i = 0; i < args.Length; i++)
+                if (string.Equals(args[i], TrayArg, StringComparison.OrdinalIgnoreCase)) return true;
+            return false;
+        }
+
+        public static void UpgradeLegacyCommand()
+        {
+            try
+            {
+                string cmd = Command();
+                if (string.IsNullOrEmpty(cmd) ||
+                    cmd.IndexOf(TrayArg, StringComparison.OrdinalIgnoreCase) >= 0) return;
+                string exe = System.Reflection.Assembly.GetExecutingAssembly().Location;
+                string quoted = "\"" + exe + "\"";
+                if (!string.Equals(cmd, exe, StringComparison.OrdinalIgnoreCase) &&
+                    !string.Equals(cmd, quoted, StringComparison.OrdinalIgnoreCase)) return;
+                Log.Write("autostart legacy command upgraded");
+                Set(true);
+            }
+            catch (Exception ex) { Log.Write("autostart upgrade error: " + ex.Message); }
+        }
+
         public static void Set(bool on)
         {
             try
@@ -169,7 +205,7 @@ namespace MonitorPresets
                                ?? Microsoft.Win32.Registry.CurrentUser.CreateSubKey(Key))
                 {
                     if (k == null) return;
-                    if (on) k.SetValue(Val, "\"" + System.Reflection.Assembly.GetExecutingAssembly().Location + "\"");
+                    if (on) k.SetValue(Val, "\"" + System.Reflection.Assembly.GetExecutingAssembly().Location + "\" " + TrayArg);
                     else k.DeleteValue(Val, false);
                 }
                 Log.Write("autostart = " + on);

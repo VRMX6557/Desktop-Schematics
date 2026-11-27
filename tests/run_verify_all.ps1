@@ -86,6 +86,7 @@ $harnesses = @(
   'verify_csharp_unit.ps1',
   'verify_backup_v2.ps1',
   'verify_behavior.ps1',
+  'verify_autostart_tray.ps1',
   'verify_tray_layouts.ps1',
   'verify_screenshot_settings.ps1',
   'verify_scheme_contact.ps1',
