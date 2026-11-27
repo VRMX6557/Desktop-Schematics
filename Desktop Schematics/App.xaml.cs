@@ -116,7 +116,7 @@ namespace MonitorPresets
             // Автозапуск с флагом --tray открывает только трей; старые записи реестра
             // без флага переписываются явно, чтобы следующий запуск был тоже в трей.
             bool trayLaunch = AutoStart.IsTrayLaunch(e.Args);
-            if (trayLaunch) AutoStart.UpgradeLegacyCommand();
+            AutoStart.UpgradeLegacyCommand();
             if (trayLaunch && !AppUiSettings.RunInBackground) ForceBackgroundSession = true;
             // Фоновый режим: трей, горячие клавиши и события работают только при включении.
             // При выключении окно закрывает программу (ShutdownMode.OnMainWindowClose).

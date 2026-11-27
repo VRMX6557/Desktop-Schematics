@@ -48,6 +48,9 @@ Check ($store.Contains('IsTrayLaunch(string[] args)')) 'autostart.args.helper'
 # Startup detects the flag, self-heals the record, and never opens a window on that path.
 Check ($startup.Contains('AutoStart.IsTrayLaunch(e.Args)') -and
        $startup.Contains('AutoStart.UpgradeLegacyCommand()')) 'autostart.startup.detect'
+# A legacy Run record has no flag, so the upgrade must run on every launch,
+# not only when the flag was already present.
+Check ([regex]::IsMatch($startup, '(?m)^\s*AutoStart\.UpgradeLegacyCommand\(\);\s*$')) 'autostart.legacy.unconditional'
 Check ($startup.Contains('if (!trayLaunch) ShowMain();')) 'autostart.manual.window'
 
 # A tray launch forces background mode for this session only, without persisting it.
