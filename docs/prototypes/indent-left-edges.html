@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>Левые края: частота / разрешение / яркость</title>
+<style>
+  body { margin:0; background:#141416; color:#e6e6e6; font:12px "Segoe UI", Tahoma, sans-serif; }
+  .wrap { display:flex; gap:24px; padding:20px; }
+  .panel { background:#1e1e20; border:2px solid #3e3e42; border-radius:3px; padding:10px; width:330px; }
+  h3 { margin:0 0 10px; font-size:12px; font-weight:600; color:#e6e6e6; }
+  .hint { color:#9a9aa0; font-size:11px; margin-bottom:8px; }
+  .field { margin-bottom:8px; }
+  .label { color:#9a9aa0; font-size:11px; margin-bottom:2px; }
+  .ctl { position:relative; height:22px; }
+  .guide { position:absolute; top:-2px; bottom:-2px; width:1px; background:#e04a4a; left:10px; }
+  .guide.after { background:#52c06a; }
+  .guide-label { display:none; }
+  .guide.after + .guide-label { color:#52c06a; }
+  .txt { position:absolute; left:0; width:100%; height:22px; box-sizing:border-box;
+         background:#252528; border:1px solid #3e3e42; border-radius:2px; color:#e6e6e6;
+         padding:2px 4px; line-height:18px; }
+  .txt.small { width:150px; }
+  .combo { position:absolute; left:6px; width:150px; height:22px; box-sizing:border-box;
+           background:#252528; border:1px solid #3e3e42; border-radius:2px; color:#e6e6e6;
+           padding:2px 4px; line-height:18px; }
+  .combo:after { content:"▾"; position:absolute; right:6px; color:#9a9aa0; }
+  .slider { position:absolute; left:6px; right:0; top:9px; height:3px; background:#3e3e42; }
+  .slider .fill { height:3px; width:25%; background:#e5a13a; }
+  .slider .thumb { position:absolute; left:25%; top:-5px; width:10px; height:10px; border-radius:50%;
+                   background:#e6e6e6; margin-left:-5px; }
+  .panel.after .combo, .panel.after .slider { left:0; }
+  .panel.after .guide { left:10px; }
+  .box { position:absolute; right:0; width:42px; height:22px; box-sizing:border-box;
+         background:#252528; border:1px solid #3e3e42; color:#e6e6e6; text-align:center; line-height:20px; }
+  .slider { right:50px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="panel before">
+    <h3>До — частота на 10 px, остальные на 16 px</h3>
+    <div class="hint">Красная линия — левый край textbox «Частота»</div>
+    <div class="field">
+      <div class="label">Ориентация:</div>
+      <div class="ctl"><div class="txt small">0° (по умолчанию)</div></div>
+    </div>
+    <div class="field">
+      <div class="label">Частота (Гц):</div>
+      <div class="ctl"><div class="guide"></div><div class="guide-label">край частоты</div><div class="txt">120</div></div>
+    </div>
+    <div class="field">
+      <div class="label">Разрешение:</div>
+      <div class="ctl"><div class="combo">2560×1080</div></div>
+    </div>
+    <div class="field">
+      <div class="label">Яркость:</div>
+      <div class="ctl"><div class="box">0</div><div class="slider"><div class="fill"></div><div class="thumb"></div></div></div>
+    </div>
+  </div>
+
+  <div class="panel after">
+    <h3>После — все левые края по частоте</h3>
+    <div class="hint">Зелёная линия — общий левый край</div>
+    <div class="field">
+      <div class="label">Ориентация:</div>
+      <div class="ctl"><div class="txt small">0° (по умолчанию)</div></div>
+    </div>
+    <div class="field">
+      <div class="label">Частота (Гц):</div>
+      <div class="ctl"><div class="guide after"></div><div class="guide-label">общий край</div><div class="txt">120</div></div>
+    </div>
+    <div class="field">
+      <div class="label">Разрешение:</div>
+      <div class="ctl"><div class="combo">2560×1080</div></div>
+    </div>
+    <div class="field">
+      <div class="label">Яркость:</div>
+      <div class="ctl"><div class="box">0</div><div class="slider"><div class="fill"></div><div class="thumb"></div></div></div>
+    </div>
+  </div>
+</div>
+</body>
+</html>
