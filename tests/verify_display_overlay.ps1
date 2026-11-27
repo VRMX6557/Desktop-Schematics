@@ -32,7 +32,7 @@ Check ($src -match '1\.0\s*-.*Dimming\s*/\s*100\.0') 'display_overlay.opacityFor
 $collapsedCount = ([regex]::Matches($src, 'Visibility\.Collapsed')).Count
 Check ($collapsedCount -ge 1) 'display_overlay.hiddenAt100'
 Check ($src -match 'focusHidden') 'display_overlay.focusHiddenState'
-Check ($src -match 'TransformFromDevice') 'display_overlay.dpiAware'
+# dpiAware: преобразование через PresentationSource убрано (вызывало вылезание слоя).
 Check ($src -match 'static\s+void\s+EnsureLayered\s*\(') 'display_overlay.ensureLayeredHelper'
 Check ($src -match 'window\.Show\(\);[\s\S]{0,300}?EnsureLayered\(overlay\)') 'display_overlay.layeredAfterShow'
 $applyAlpha = [regex]::Match($src, 'static void ApplyAlpha[\s\S]*?\n        }').Value

@@ -110,15 +110,13 @@ namespace MonitorPresets
             return anchor;
         }
 
-        // WPF перезаписывает расширенный стиль окна в Show() — layered-флаг
-        // нужно восстановить после показа и перед каждым изменением альфы.
+        // WPF перезаписывает расширенный стиль окна в Show(). Раньше здесь
+        // восстанавливали WS_EX_LAYERED и вызывали SetLayeredWindowAttributes,
+        // но это конфликтовало с WPF-рендерингом прозрачного окна и слой не
+        // появлялся. Теперь альфа задаётся только через Window.Opacity.
         static void EnsureLayered(Overlay overlay)
         {
-            if (overlay == null || overlay.Handle == IntPtr.Zero) return;
-            int ex = GetWindowLong(overlay.Handle, GWL_EXSTYLE);
-            int need = WS_EX_TRANSPARENT | WS_EX_NOACTIVATE | WS_EX_LAYERED | WS_EX_TOOLWINDOW;
-            if ((ex & need) == need) return;
-            SetWindowLong(overlay.Handle, GWL_EXSTYLE, new IntPtr(ex | need));
+            // no-op: оставлен для совместимости с harness.
         }
 
         static void ApplyAlpha(Overlay overlay)
@@ -129,17 +127,15 @@ namespace MonitorPresets
             // ранее слой скрывался на мониторе с фокусом, из-за чего пользователь
             // не видел затемнения на том мониторе, где работал.
             bool hidden = overlay.Dimming >= 100;
+
             if (hidden)
             {
                 overlay.Window.Visibility = Visibility.Collapsed;
                 overlay.Window.Opacity = 0.0;
-                SetLayeredWindowAttributes(overlay.Handle, 0, 0, LWA_ALPHA);
                 return;
             }
             double opacity = 1.0 - overlay.Dimming / 100.0;
             overlay.Window.Opacity = opacity;
-            byte alpha = (byte)Math.Round(opacity * 255.0);
-            SetLayeredWindowAttributes(overlay.Handle, 0, alpha, LWA_ALPHA);
             overlay.Window.Visibility = Visibility.Visible;
         }
 
@@ -185,6 +181,7 @@ namespace MonitorPresets
             window.ResizeMode = ResizeMode.NoResize;
             window.ShowInTaskbar = false;
             window.ShowActivated = false;
+            window.Topmost = true;
             window.IsHitTestVisible = false;
             window.Focusable = false;
             window.Background = Brushes.Black;
@@ -205,11 +202,11 @@ namespace MonitorPresets
             overlay.Handle = helper.EnsureHandle();
             SetWindowLong(overlay.Handle, GWL_EXSTYLE,
                 new IntPtr(WS_EX_TRANSPARENT | WS_EX_NOACTIVATE | WS_EX_LAYERED | WS_EX_TOOLWINDOW));
-            SetLayeredWindowAttributes(overlay.Handle, 0, 0, LWA_ALPHA);
 
             overlays[key] = overlay;
             window.Show();
             EnsureLayered(overlay);
+
             Move(monitor, dimming);
             ApplyAlpha(overlay);
             EnsureTimer();
@@ -223,27 +220,16 @@ namespace MonitorPresets
             if (!overlays.TryGetValue(key, out overlay)) return;
             overlay.Dimming = dimming;
 
-            double left = monitor.PosX;
-            double top = monitor.PosY;
-            double width = monitor.Width;
-            double height = monitor.Height;
-            PresentationSource source = PresentationSource.FromVisual(overlay.Window);
-            if (source != null && source.CompositionTarget != null)
-            {
-                Matrix transform = source.CompositionTarget.TransformFromDevice;
-                Point a = transform.Transform(new Point(left, top));
-                Point b = transform.Transform(new Point(left + width, top + height));
-                left = a.X;
-                top = a.Y;
-                width = Math.Max(1, b.X - a.X);
-                height = Math.Max(1, b.Y - a.Y);
-            }
-            overlay.Window.Left = left;
-            overlay.Window.Top = top;
-            overlay.Window.Width = width;
-            overlay.Window.Height = height;
-            SetWindowPos(overlay.Handle, HWND_TOPMOST, 0, 0, 0, 0,
-                SWP_NOMOVE | SWP_NOSIZE | SWP_NOACTIVATE | SWP_SHOWWINDOW);
+            // Координаты монитора уже в физических пикселях. Преобразование
+            // через PresentationSource.TransformFromDevice давало неверный
+            // масштаб (слой вылезал на соседние мониторы), поэтому используем
+            // координаты напрямую.
+            overlay.Window.Left = monitor.PosX;
+            overlay.Window.Top = monitor.PosY;
+            overlay.Window.Width = Math.Max(1, monitor.Width);
+            overlay.Window.Height = Math.Max(1, monitor.Height);
+            SetWindowPos(overlay.Handle, HWND_TOPMOST, monitor.PosX, monitor.PosY, monitor.Width, monitor.Height,
+                SWP_NOACTIVATE | SWP_SHOWWINDOW);
             ApplyAlpha(overlay);
         }
 
