@@ -1,90 +1,55 @@
 using System;
 using System.Collections.Generic;
+using System.Drawing;
+using System.Drawing.Imaging;
 using System.Runtime.InteropServices;
-using System.Windows;
-using System.Windows.Interop;
-using System.Windows.Media;
-using System.Windows.Threading;
 
 namespace MonitorPresets
 {
-    // Чёрный слой затемнения поверх одного монитора.
-    // Не получает щелчки и не забирает фокус; 100 = скрыт, 0 = чёрный.
     public static class DimOverlayManager
     {
         [StructLayout(LayoutKind.Sequential)]
-        struct Rect
-        {
-            public int Left, Top, Right, Bottom;
-        }
-
-        [StructLayout(LayoutKind.Sequential, CharSet = CharSet.Unicode)]
-        struct MonitorInfoEx
-        {
-            public int cbSize;
-            public Rect rcMonitor;
-            public Rect rcWork;
-            public int dwFlags;
-            [MarshalAs(UnmanagedType.ByValTStr, SizeConst = 32)]
-            public string DeviceName;
-        }
+        struct Rect { public int Left, Top, Right, Bottom; }
 
         sealed class Overlay
         {
             public string Key;
-            public Window Window;
             public IntPtr Handle;
             public int Dimming = 100;
+            public int Left, Top, Width, Height;
         }
 
         const int WS_EX_TRANSPARENT = 0x00000020;
         const int WS_EX_NOACTIVATE = 0x08000000;
         const int WS_EX_LAYERED = 0x00080000;
         const int WS_EX_TOOLWINDOW = 0x00000080;
-        const int GWL_EXSTYLE = -20;
-        const uint LWA_ALPHA = 0x00000002;
-        const uint SWP_NOMOVE = 0x0002;
-        const uint SWP_NOSIZE = 0x0001;
         const uint SWP_NOACTIVATE = 0x0010;
         const uint SWP_SHOWWINDOW = 0x0040;
-        const uint MONITOR_DEFAULTTONEAREST = 0x00000002;
+        const uint ULW_ALPHA = 0x00000002;
         static readonly IntPtr HWND_TOPMOST = new IntPtr(-1);
 
         [DllImport("user32.dll", CharSet = CharSet.Unicode)]
         static extern IntPtr CreateWindowEx(int exStyle, string className, string windowName, int style,
             int x, int y, int width, int height, IntPtr parent, IntPtr menu, IntPtr instance, IntPtr param);
 
-        [DllImport("user32.dll")]
-        static extern bool DestroyWindow(IntPtr hwnd);
+        [DllImport("user32.dll")] static extern bool DestroyWindow(IntPtr hwnd);
+        [DllImport("user32.dll")] static extern bool SetWindowPos(IntPtr hwnd, IntPtr after, int x, int y, int cx, int cy, uint flags);
+        [DllImport("user32.dll")] static extern bool GetWindowRect(IntPtr hwnd, out Rect rect);
+        [DllImport("user32.dll")] static extern IntPtr GetDC(IntPtr hwnd);
+        [DllImport("user32.dll")] static extern int ReleaseDC(IntPtr hwnd, IntPtr hdc);
+        [DllImport("gdi32.dll")] static extern IntPtr CreateCompatibleDC(IntPtr hdc);
+        [DllImport("gdi32.dll")] static extern bool DeleteDC(IntPtr hdc);
+        [DllImport("gdi32.dll")] static extern IntPtr SelectObject(IntPtr hdc, IntPtr obj);
+        [DllImport("gdi32.dll")] static extern bool DeleteObject(IntPtr obj);
+        [DllImport("user32.dll")] static extern bool UpdateLayeredWindow(IntPtr hwnd, IntPtr hdcDst, ref POINT pptDst, ref SIZE psize, IntPtr hdcSrc, ref POINT pptSrc, uint crKey, ref BLENDFUNCTION pblend, uint dwFlags);
+        [DllImport("user32.dll")] static extern IntPtr SetThreadDpiAwarenessContext(IntPtr dpiContext);
+        static readonly IntPtr DPI_PER_MONITOR_AWARE_V2 = new IntPtr(-4);
 
-        [DllImport("user32.dll", EntryPoint = "GetWindowLongW")]
-        static extern int GetWindowLong(IntPtr hwnd, int index);
-
-        [DllImport("user32.dll", EntryPoint = "SetWindowLongW")]
-        static extern int SetWindowLong(IntPtr hwnd, int index, IntPtr value);
-
-        [DllImport("user32.dll")]
-        static extern bool SetWindowPos(IntPtr hwnd, IntPtr after, int x, int y, int cx, int cy, uint flags);
-
-        [DllImport("user32.dll")]
-        static extern bool SetLayeredWindowAttributes(IntPtr hwnd, uint key, byte alpha, uint flags);
-
-        [DllImport("user32.dll")]
-        static extern IntPtr GetForegroundWindow();
-
-        [DllImport("user32.dll")]
-        static extern bool GetWindowRect(IntPtr hwnd, out Rect rect);
-
-        [DllImport("user32.dll")]
-        static extern IntPtr MonitorFromRect(ref Rect rect, uint flags);
-
-        [DllImport("user32.dll", CharSet = CharSet.Unicode)]
-        static extern bool GetMonitorInfo(IntPtr monitor, ref MonitorInfoEx info);
+        [StructLayout(LayoutKind.Sequential)] struct POINT { public int x, y; }
+        [StructLayout(LayoutKind.Sequential)] struct SIZE { public int cx, cy; }
+        [StructLayout(LayoutKind.Sequential)] struct BLENDFUNCTION { public byte BlendOp, BlendFlags, SourceConstantAlpha, AlphaFormat; }
 
         static readonly Dictionary<string, Overlay> overlays = new Dictionary<string, Overlay>();
-        static readonly HashSet<string> focusHidden = new HashSet<string>();
-        static DispatcherTimer timer;
-        static IntPtr anchor;
 
         static string Normalize(string value)
         {
@@ -102,63 +67,49 @@ namespace MonitorPresets
             return value.Length > 0 ? value : Normalize(info.ShortId);
         }
 
-        static IntPtr EnsureAnchor()
-        {
-            if (anchor != IntPtr.Zero) return anchor;
-            anchor = CreateWindowEx(WS_EX_NOACTIVATE | WS_EX_TOOLWINDOW, "Static", "DS dim anchor", 0,
-                0, 0, 0, 0, IntPtr.Zero, IntPtr.Zero, IntPtr.Zero, IntPtr.Zero);
-            return anchor;
-        }
-
-        // WPF перезаписывает расширенный стиль окна в Show(). Раньше здесь
-        // восстанавливали WS_EX_LAYERED и вызывали SetLayeredWindowAttributes,
-        // но это конфликтовало с WPF-рендерингом прозрачного окна и слой не
-        // появлялся. Теперь альфа задаётся только через Window.Opacity.
-        static void EnsureLayered(Overlay overlay)
-        {
-            // no-op: оставлен для совместимости с harness.
-        }
-
-        static void ApplyAlpha(Overlay overlay)
+        static void ApplyAlpha(Overlay overlay, int dimming)
         {
             if (overlay == null || overlay.Handle == IntPtr.Zero) return;
-            EnsureLayered(overlay);
-            // Затемнение должно работать на всех мониторах, включая активный:
-            // ранее слой скрывался на мониторе с фокусом, из-за чего пользователь
-            // не видел затемнения на том мониторе, где работал.
-            bool hidden = overlay.Dimming >= 100;
-
-            if (hidden)
+            overlay.Dimming = dimming;
+            if (dimming >= 100)
             {
-                overlay.Window.Visibility = Visibility.Collapsed;
-                overlay.Window.Opacity = 0.0;
+                var blend = new BLENDFUNCTION { BlendOp = 0, BlendFlags = 0, SourceConstantAlpha = 0, AlphaFormat = 1 };
+                var pt = new POINT { x = 0, y = 0 };
+                var sz = new SIZE { cx = 1, cy = 1 };
+                UpdateLayeredWindow(overlay.Handle, IntPtr.Zero, ref pt, ref sz, IntPtr.Zero, ref pt, 0, ref blend, ULW_ALPHA);
                 return;
             }
-            double opacity = 1.0 - overlay.Dimming / 100.0;
-            overlay.Window.Opacity = opacity;
-            overlay.Window.Visibility = Visibility.Visible;
+            int w = Math.Max(1, overlay.Width);
+            int h = Math.Max(1, overlay.Height);
+            byte a = (byte)Math.Round((1.0 - dimming / 100.0) * 255.0);
+            using (var bmp = new Bitmap(w, h, PixelFormat.Format32bppArgb))
+            {
+                // Одна заливка вместо миллионов SetPixel — слой появляется сразу.
+                using (var g = System.Drawing.Graphics.FromImage(bmp))
+                    g.Clear(Color.FromArgb(a, 0, 0, 0));
+                IntPtr screenDc = GetDC(IntPtr.Zero);
+                IntPtr memDc = CreateCompatibleDC(screenDc);
+                IntPtr hBmp = bmp.GetHbitmap(Color.FromArgb(0));
+                IntPtr oldBmp = SelectObject(memDc, hBmp);
+                var ptDst = new POINT { x = overlay.Left, y = overlay.Top };
+                var szDst = new SIZE { cx = w, cy = h };
+                var ptSrc = new POINT { x = 0, y = 0 };
+                var blend = new BLENDFUNCTION { BlendOp = 0, BlendFlags = 0, SourceConstantAlpha = 255, AlphaFormat = 1 };
+                UpdateLayeredWindow(overlay.Handle, screenDc, ref ptDst, ref szDst, memDc, ref ptSrc, 0, ref blend, ULW_ALPHA);
+                SelectObject(memDc, oldBmp);
+                DeleteObject(hBmp);
+                DeleteDC(memDc);
+                ReleaseDC(IntPtr.Zero, screenDc);
+            }
         }
 
-        static void EnsureTimer()
+        // Выполняет Win32-операции в режиме PER_MONITOR_AWARE_V2: координаты
+        // и размеры остаются физическими пикселями и не масштабируются DPI.
+        static void WithPhysicalPixels(Action action)
         {
-            if (timer != null) return;
-            timer = new DispatcherTimer();
-            timer.Interval = TimeSpan.FromMilliseconds(500);
-            timer.Tick += Timer_Tick;
-            timer.Start();
-        }
-
-        static void StopTimer()
-        {
-            if (timer == null) return;
-            timer.Stop();
-            timer.Tick -= Timer_Tick;
-            timer = null;
-        }
-
-        static void Timer_Tick(object sender, EventArgs e)
-        {
-            UpdateFocused();
+            IntPtr prev = SetThreadDpiAwarenessContext(DPI_PER_MONITOR_AWARE_V2);
+            try { action(); }
+            finally { SetThreadDpiAwarenessContext(prev); }
         }
 
         public static void Show(MonitorInfo monitor, int dimming)
@@ -166,50 +117,32 @@ namespace MonitorPresets
             if (monitor == null) return;
             string key = KeyOf(monitor);
             if (key.Length == 0) return;
-            Overlay existing;
-            if (overlays.TryGetValue(key, out existing))
+            WithPhysicalPixels(delegate
             {
-                existing.Dimming = dimming;
-                Move(monitor, dimming);
-                ApplyAlpha(existing);
-                return;
-            }
-
-            var window = new Window();
-            window.WindowStyle = WindowStyle.None;
-            window.AllowsTransparency = true;
-            window.ResizeMode = ResizeMode.NoResize;
-            window.ShowInTaskbar = false;
-            window.ShowActivated = false;
-            window.Topmost = true;
-            window.IsHitTestVisible = false;
-            window.Focusable = false;
-            window.Background = Brushes.Black;
-            window.BorderThickness = new Thickness(0);
-            window.Margin = new Thickness(0);
-            window.Left = 0;
-            window.Top = 0;
-            window.Width = 1;
-            window.Height = 1;
-
-            var overlay = new Overlay();
-            overlay.Key = key;
-            overlay.Window = window;
-            overlay.Dimming = dimming;
-
-            var helper = new WindowInteropHelper(window);
-            helper.Owner = EnsureAnchor();
-            overlay.Handle = helper.EnsureHandle();
-            SetWindowLong(overlay.Handle, GWL_EXSTYLE,
-                new IntPtr(WS_EX_TRANSPARENT | WS_EX_NOACTIVATE | WS_EX_LAYERED | WS_EX_TOOLWINDOW));
-
-            overlays[key] = overlay;
-            window.Show();
-            EnsureLayered(overlay);
-
-            Move(monitor, dimming);
-            ApplyAlpha(overlay);
-            EnsureTimer();
+                Overlay existing;
+                if (overlays.TryGetValue(key, out existing))
+                {
+                    existing.Dimming = dimming;
+                    existing.Left = monitor.PosX; existing.Top = monitor.PosY;
+                    existing.Width = monitor.Width; existing.Height = monitor.Height;
+                    ApplyAlpha(existing, dimming);
+                    SetWindowPos(existing.Handle, HWND_TOPMOST, monitor.PosX, monitor.PosY, Math.Max(1, monitor.Width), Math.Max(1, monitor.Height), SWP_NOACTIVATE | SWP_SHOWWINDOW);
+                    return;
+                }
+                IntPtr handle = CreateWindowEx(WS_EX_TRANSPARENT | WS_EX_NOACTIVATE | WS_EX_LAYERED | WS_EX_TOOLWINDOW,
+                    "Static", "DS dim", 0, monitor.PosX, monitor.PosY, Math.Max(1, monitor.Width), Math.Max(1, monitor.Height),
+                    IntPtr.Zero, IntPtr.Zero, IntPtr.Zero, IntPtr.Zero);
+                if (handle == IntPtr.Zero) return;
+                var overlay = new Overlay();
+                overlay.Key = key;
+                overlay.Handle = handle;
+                overlay.Dimming = dimming;
+                overlay.Left = monitor.PosX; overlay.Top = monitor.PosY;
+                overlay.Width = monitor.Width; overlay.Height = monitor.Height;
+                overlays[key] = overlay;
+                SetWindowPos(handle, HWND_TOPMOST, monitor.PosX, monitor.PosY, Math.Max(1, monitor.Width), Math.Max(1, monitor.Height), SWP_NOACTIVATE | SWP_SHOWWINDOW);
+                ApplyAlpha(overlay, dimming);
+            });
         }
 
         public static void Move(MonitorInfo monitor, int dimming)
@@ -218,85 +151,31 @@ namespace MonitorPresets
             string key = KeyOf(monitor);
             Overlay overlay;
             if (!overlays.TryGetValue(key, out overlay)) return;
-            overlay.Dimming = dimming;
-
-            // Координаты монитора уже в физических пикселях. Преобразование
-            // через PresentationSource.TransformFromDevice давало неверный
-            // масштаб (слой вылезал на соседние мониторы), поэтому используем
-            // координаты напрямую.
-            overlay.Window.Left = monitor.PosX;
-            overlay.Window.Top = monitor.PosY;
-            overlay.Window.Width = Math.Max(1, monitor.Width);
-            overlay.Window.Height = Math.Max(1, monitor.Height);
-            SetWindowPos(overlay.Handle, HWND_TOPMOST, monitor.PosX, monitor.PosY, monitor.Width, monitor.Height,
-                SWP_NOACTIVATE | SWP_SHOWWINDOW);
-            ApplyAlpha(overlay);
+            overlay.Left = monitor.PosX; overlay.Top = monitor.PosY;
+            overlay.Width = monitor.Width; overlay.Height = monitor.Height;
+            WithPhysicalPixels(delegate
+            {
+                SetWindowPos(overlay.Handle, HWND_TOPMOST, monitor.PosX, monitor.PosY, Math.Max(1, monitor.Width), Math.Max(1, monitor.Height), SWP_NOACTIVATE | SWP_SHOWWINDOW);
+                ApplyAlpha(overlay, dimming);
+            });
         }
 
         public static void SetOpacity(string monitorKey, int value)
         {
             Overlay overlay;
             if (!overlays.TryGetValue(monitorKey, out overlay)) return;
-            overlay.Dimming = value;
-            ApplyAlpha(overlay);
+            SetWindowPos(overlay.Handle, HWND_TOPMOST, overlay.Left, overlay.Top, Math.Max(1, overlay.Width), Math.Max(1, overlay.Height), SWP_NOACTIVATE | SWP_SHOWWINDOW);
+            ApplyAlpha(overlay, value);
         }
 
-        public static void UpdateFocused()
-        {
-            var hidden = new HashSet<string>();
-            IntPtr foreground = GetForegroundWindow();
-            if (foreground != IntPtr.Zero)
-            {
-                Rect rect;
-                if (GetWindowRect(foreground, out rect))
-                {
-                    IntPtr monitor = MonitorFromRect(ref rect, MONITOR_DEFAULTTONEAREST);
-                    if (monitor != IntPtr.Zero)
-                    {
-                        var info = new MonitorInfoEx();
-                        info.cbSize = Marshal.SizeOf(typeof(MonitorInfoEx));
-                        if (GetMonitorInfo(monitor, ref info))
-                        {
-                            string device = Normalize(info.DeviceName);
-                            foreach (string key in overlays.Keys)
-                            {
-                                if (string.Equals(key, device, StringComparison.OrdinalIgnoreCase)) hidden.Add(key);
-                            }
-                        }
-                    }
-                }
-            }
-            focusHidden.Clear();
-            foreach (string key in hidden) focusHidden.Add(key);
-            foreach (Overlay overlay in overlays.Values) ApplyAlpha(overlay);
-        }
+        public static void UpdateFocused() { }
 
         public static void CloseAll()
         {
-            StopTimer();
-            focusHidden.Clear();
-            foreach (Overlay overlay in overlays.Values)
-            {
-                try
-                {
-                    overlay.Window.Visibility = Visibility.Collapsed;
-                    overlay.Window.Close();
-                }
-                catch
-                {
-                    // Слой уже закрыт — продолжаем очистку остальных.
-                }
-            }
+            foreach (Overlay o in overlays.Values)
+                try { DestroyWindow(o.Handle); }
+                catch (Exception ex) { Log.Write("DimOverlay.CloseAll error: " + ex.Message); }
             overlays.Clear();
-            if (anchor != IntPtr.Zero)
-            {
-                try { DestroyWindow(anchor); }
-                catch
-                {
-                    // Окно-анкер уже уничтожено системой.
-                }
-                anchor = IntPtr.Zero;
-            }
         }
     }
 }
