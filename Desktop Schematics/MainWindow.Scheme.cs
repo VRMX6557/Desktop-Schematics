@@ -51,7 +51,7 @@ namespace MonitorPresets
 
         // Одна колонка блока «Яркость и затемнение» в карточке монитора.
         // Слева подпись, справа поле точного ввода; ниже ползунок.
-        StackPanel BuildDisplayControl(string title, string hint, bool enabled, int value, Action<int> onValue, int rightInset, int leftInset)
+        StackPanel BuildDisplayControl(string title, string hint, bool enabled, int value, Action<int> onValue, int rightInset)
         {
             var col = new StackPanel { Margin = new Thickness(0, 8, rightInset, 0), Width = 160 };
             var head = new Grid();
@@ -73,7 +73,7 @@ namespace MonitorPresets
                 Width = 42,
                 Height = 20,
                 Padding = new Thickness(2, 0, 2, 0),
-                Margin = new Thickness(leftInset, 0, rightInset, 0),
+                Margin = new Thickness(0, 0, rightInset, 0),
                 HorizontalAlignment = HorizontalAlignment.Right,
                 IsEnabled = enabled
             };
@@ -90,7 +90,7 @@ namespace MonitorPresets
                 TickFrequency = 1,
                 IsSnapToTickEnabled = true,
                 Value = ClampDisplayValue(value),
-                Margin = new Thickness(leftInset, 4, rightInset, 0),
+                Margin = new Thickness(0, 4, rightInset, 0),
                 IsEnabled = enabled
             };
             col.Children.Add(slider);
@@ -638,10 +638,9 @@ namespace MonitorPresets
                 controlsRow.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
 
                 // Разрешение
-                const int leftInset = -6;
                 var resCol = new StackPanel { Margin = new Thickness(0) };
                 resCol.Children.Add(new TextBlock { Text = "Разрешение:", Foreground = (Brush)FindResource("FgDim"), FontSize = 11, Margin = new Thickness(0, 0, 0, 2) });
-                var resBox = new ComboBox { IsEditable = true, Width = 100, Margin = new Thickness(leftInset, 0, 0, 2) };
+                var resBox = new ComboBox { IsEditable = true, Width = 100, Margin = new Thickness(0, 0, 0, 2) };
                 foreach (string r in DisplayModes.GetResolutions(em.Info.Name)) resBox.Items.Add(r);
                 string curRes = em.Info.Width + "×" + em.Info.Height;
                 if (!resBox.Items.Contains(curRes)) resBox.Items.Insert(0, curRes);
@@ -732,7 +731,7 @@ namespace MonitorPresets
                     {
                         emLocal.Brightness = v;
                         SetStatus("Яркость " + NameOf(emLocal) + ": " + v + "% (после «Применить»)");
-                    }, 0, -6);
+                    }, 0);
                 var dimCol = BuildDisplayControl(
                     "Затемнение",
                     "100 = скрыт",
@@ -741,7 +740,7 @@ namespace MonitorPresets
                     {
                         emLocal.Dimming = v;
                         SetStatus("Затемнение " + NameOf(emLocal) + ": " + v + "% (после «Применить»)");
-                    }, 0, 0);
+                    }, 0);
                 Grid.SetColumn(brightCol, 0);
                 Grid.SetColumn(dimCol, 1);
                 dimCol.HorizontalAlignment = HorizontalAlignment.Left;
@@ -752,7 +751,7 @@ namespace MonitorPresets
                 {
                     double freqWidth = freqBox.ActualWidth;
                     double positionWidth = yBox.ActualWidth;
-                    resBox.Width = freqWidth - leftInset;
+                    resBox.Width = freqWidth;
                     brightCol.Width = freqWidth;
                     dimCol.Width = positionWidth;
                 };
@@ -761,7 +760,7 @@ namespace MonitorPresets
                 freqBox.Loaded += delegate
                 {
                     if (freqBox.ActualWidth <= 0) return;
-                    resBox.Width = freqBox.ActualWidth - leftInset;
+                    resBox.Width = freqBox.ActualWidth;
                     brightCol.Width = freqBox.ActualWidth;
                 };
                 yBox.Loaded += delegate
