@@ -227,6 +227,23 @@ namespace MonitorPresets
         }
 
         public override string ToString() { return Text; }
+
+        public static implicit operator string(MarkedName value)
+        {
+            return value == null ? null : value.Text;
+        }
+
+        public override bool Equals(object obj)
+        {
+            MarkedName other = obj as MarkedName;
+            return other != null && other.Kind == Kind &&
+                   string.Equals(other.Name, Name, StringComparison.Ordinal);
+        }
+
+        public override int GetHashCode()
+        {
+            return ((int)Kind * 397) ^ (Name == null ? 0 : Name.GetHashCode());
+        }
     }
 
     public static class NameMarks

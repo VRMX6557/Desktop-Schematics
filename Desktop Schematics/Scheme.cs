@@ -22,7 +22,7 @@ namespace MonitorPresets
         public bool ApplyDimming { get { return !applyDimming.HasValue || applyDimming.Value; } }
 
         [ScriptIgnore]
-        public string DisplayName { get { return NameMarks.SchemeName(name); } }
+        public MarkedName DisplayName { get { return NameMarks.SchemeName(name); } }
 
         public Scheme()
         {

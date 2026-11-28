@@ -23,7 +23,7 @@ namespace MonitorPresets
     public partial class MainWindow : Window
     {
         Scheme editingScheme;   // схема, которая редактируется в редакторе
-        string schemePickerPrevious = "-";  // предыдущий выбор в пикере (для отмены «Создать»)
+        object schemePickerPrevious = "-";  // предыдущий выбор в пикере (для отмены «Создать»)
         bool schemeApplyBrightness = true;  // применять ли яркость из редактора схемы
         bool schemeApplyDimming = true;     // применять ли затемнение из редактора схемы
 
@@ -282,19 +282,19 @@ namespace MonitorPresets
             if (SchemePicker == null || BtnRenameScheme == null) return;
             _pickerSync = true;
             SchemePicker.Items.Clear();
-            SchemePicker.Items.Add("-");
+            SchemePicker.Items.Add(new MarkedName(NameKind.Scheme, "-"));
             foreach (Scheme sc in SchemeStore.LoadAll())
                 SchemePicker.Items.Add(NameMarks.SchemeName(sc.name));
-            SchemePicker.Items.Add(PickerCreateText);
+            SchemePicker.Items.Add(new MarkedName(NameKind.Scheme, PickerCreateText));
 
-            string target = editingScheme == null ? "-" : NameMarks.SchemeName(editingScheme.name);
-            if (!SchemePicker.Items.Contains(target)) target = "-";
+            object target = editingScheme == null ? SchemePicker.Items[0] : NameMarks.SchemeName(editingScheme.name);
+            if (!SchemePicker.Items.Contains(target)) target = SchemePicker.Items[0];
             SchemePicker.SelectedItem = target;
             schemePickerPrevious = target;
 
             string raw = RawSchemeName(SchemePicker.SelectedItem);
             BtnRenameScheme.IsEnabled = raw != null && raw != "-" &&
-                !string.Equals(SchemePicker.SelectedItem as string, PickerCreateText, StringComparison.Ordinal);
+                !string.Equals(raw, PickerCreateText, StringComparison.Ordinal);
             _pickerSync = false;
         }
 
@@ -305,7 +305,7 @@ namespace MonitorPresets
             string raw = RawSchemeName(selected);
             if (raw == null) return;
 
-            bool isCreate = string.Equals(selected as string, PickerCreateText, StringComparison.Ordinal);
+            bool isCreate = string.Equals(raw, PickerCreateText, StringComparison.Ordinal);
             if (isCreate)
             {
                 _pickerSync = true;
@@ -315,9 +315,9 @@ namespace MonitorPresets
                 return;
             }
 
-            schemePickerPrevious = selected as string;
+            schemePickerPrevious = selected;
             BtnRenameScheme.IsEnabled = raw != "-" &&
-                !string.Equals(selected as string, PickerCreateText, StringComparison.Ordinal);
+                !string.Equals(raw, PickerCreateText, StringComparison.Ordinal);
             if (raw == "-") { BtnRefreshScheme_Click(this, null); return; }
 
             Scheme sc = SchemeStore.LoadAll().FirstOrDefault(x => x.name == raw);
@@ -471,7 +471,7 @@ namespace MonitorPresets
             object selected = SchemePicker.SelectedItem;
             string raw = RawSchemeName(selected);
             if (raw == null || raw == "-" ||
-                string.Equals(selected as string, PickerCreateText, StringComparison.Ordinal))
+                string.Equals(raw, PickerCreateText, StringComparison.Ordinal))
             { Warn("Сначала выберите схему в списке."); return; }
 
             var all = SchemeStore.LoadAll();

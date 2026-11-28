@@ -21,5 +21,18 @@ Check ($common.Contains('M1.2,2.2') -and $common.Contains('M4.6,4.6') -and $comm
 Check ([regex]::IsMatch($settings, '(?s)public override string ToString\(\)\s*\{\s*return Text;\s*\}')) 'icons.plainToString'
 Check ([regex]::IsMatch($settings, '(?s)public string Text\s*\{\s*get\s*\{\s*return Name \?\? "";\s*\}\s*\}')) 'icons.textProperty'
 
+# Task 2: typed names feed icon+text templates in the three main lists and preview.
+$main = Src 'MainWindow.xaml'
+$mainCode = Src 'MainWindow.xaml.cs'
+$profiles = Src 'MainWindow.Profiles.cs'
+$scheme = Src 'Scheme.cs'
+Check ($main.Contains('local:MarkIconConverter') -and $main.Contains('x:Key="MarkIcon"')) 'icons.converterResource'
+Check ($main.Contains('BooleanToVisibilityConverter') -and $main.Contains('x:Key="MarksVisible"')) 'icons.visibilityResource'
+Check ([regex]::Matches($main, [regex]::Escape('{Binding DisplayName.Kind, Converter={StaticResource MarkIcon}}')).Count -ge 3) 'icons.threeListIcons'
+Check ($main.Contains('{Binding DisplayName.Text}') -and $main.Contains('Source={x:Static local:AppUiSettings.Marks}')) 'icons.listTextAndToggle'
+Check ($main.Contains('x:Name="ProfilePreviewCaptionIcon"') -and $main.Contains('x:Name="ProfilePreviewCaptionText"')) 'icons.previewCaption'
+Check ($scheme.Contains('public MarkedName DisplayName') -and $mainCode.Contains('public MarkedName DisplayName') -and $profiles.Contains('public MarkedName DisplayName')) 'icons.displayNameType'
+Check ($profiles.Contains('ProfilePreviewCaptionIcon.Data') -and $profiles.Contains('ProfilePreviewCaptionText.Text')) 'icons.previewCode'
+
 Write-Output ('HARNESS_FAIL=' + $fail)
 exit $fail

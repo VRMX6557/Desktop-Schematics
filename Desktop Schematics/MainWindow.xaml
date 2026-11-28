@@ -12,6 +12,8 @@
     <Window.Resources>
         <local:HotkeyTooltipConverter x:Key="HotkeyTooltip"/>
         <local:EventTypeNameConverter x:Key="EventTypeName"/>
+        <local:MarkIconConverter x:Key="MarkIcon"/>
+        <BooleanToVisibilityConverter x:Key="MarksVisible"/>
         <!-- Переключатели яркости/затемнения и иконки применяемых типов профиля:
              цвета включенного состояния заданы темой, выключенного - тоже. -->
         <PathGeometry x:Key="SunIconGeometry"
@@ -331,7 +333,12 @@
                             <ListBox.ItemTemplate>
                                 <DataTemplate>
                                     <StackPanel x:Name="ProfileCard">
-                                        <TextBlock Text="{Binding DisplayName}" FontWeight="SemiBold"/>
+                                        <StackPanel Orientation="Horizontal">
+                                            <Path Style="{StaticResource ListMarkIcon}" Margin="0,0,4,0"
+                                                  Data="{Binding DisplayName.Kind, Converter={StaticResource MarkIcon}}"
+                                                  Visibility="{Binding Source={x:Static local:AppUiSettings.Marks}, Converter={StaticResource MarksVisible}}"/>
+                                            <TextBlock Text="{Binding DisplayName.Text}" FontWeight="SemiBold"/>
+                                        </StackPanel>
                                         <TextBlock Text="{Binding Info}" Foreground="{StaticResource FgDim}"
                                                    FontSize="11"/>
                                     </StackPanel>
@@ -407,9 +414,13 @@
                                             Cursor="Hand" MouseLeftButtonUp="ProfilePreview_Click"/>
                                     <Image x:Name="ProfilePreviewImage" Stretch="Uniform" Margin="8"
                                            IsHitTestVisible="False"/>
-                                    <TextBlock x:Name="ProfilePreviewCaption" Foreground="#8B8B95" FontSize="11"
-                                               HorizontalAlignment="Left" VerticalAlignment="Top"
-                                               Margin="6,4,0,0" IsHitTestVisible="False"/>
+                                    <StackPanel x:Name="ProfilePreviewCaption" Orientation="Horizontal"
+                                                HorizontalAlignment="Left" VerticalAlignment="Top"
+                                                Margin="6,4,0,0" IsHitTestVisible="False">
+                                        <Path x:Name="ProfilePreviewCaptionIcon" Style="{StaticResource ListMarkIcon}"
+                                              Width="12" Height="12" Margin="0,0,4,0"/>
+                                        <TextBlock x:Name="ProfilePreviewCaptionText" Foreground="#8B8B95" FontSize="11"/>
+                                    </StackPanel>
                                 </Grid>
                             </ScrollViewer>
                         </Border>
@@ -465,7 +476,18 @@
                             <ComboBox x:Name="SchemePicker" Width="130" Margin="8,0,8,0" MaxDropDownHeight="320"
                                       ItemContainerStyle="{StaticResource PresetPickerItemStyle}"
                                       SelectionChanged="SchemePicker_SelectionChanged"
-                                      ToolTip="Загрузить выбранную схему в редактор, не применяя её к мониторам"/>
+                                      ToolTip="Загрузить выбранную схему в редактор, не применяя её к мониторам">
+                                <ComboBox.ItemTemplate>
+                                    <DataTemplate>
+                                        <StackPanel Orientation="Horizontal">
+                                            <Path Style="{StaticResource ListMarkIcon}" Margin="0,0,4,0"
+                                                  Data="{Binding Kind, Converter={StaticResource MarkIcon}}"
+                                                  Visibility="{Binding Source={x:Static local:AppUiSettings.Marks}, Converter={StaticResource MarksVisible}}"/>
+                                            <TextBlock Text="{Binding Text}"/>
+                                        </StackPanel>
+                                    </DataTemplate>
+                                </ComboBox.ItemTemplate>
+                            </ComboBox>
                             <Button x:Name="BtnRenameScheme" Content="Переименовать" Click="BtnRenameScheme_Click"
                                     IsEnabled="False" Padding="8,4" Margin="0,0,8,0"
                                     ToolTip="Переименовать выбранную схему вместе с её файлами"/>
@@ -549,7 +571,12 @@
                                 <ListBox.ItemTemplate>
                                     <DataTemplate>
                                         <StackPanel>
-                                            <TextBlock Text="{Binding DisplayName}" FontWeight="SemiBold"/>
+                                            <StackPanel Orientation="Horizontal">
+                                                 <Path Style="{StaticResource ListMarkIcon}" Margin="0,0,4,0"
+                                                       Data="{Binding DisplayName.Kind, Converter={StaticResource MarkIcon}}"
+                                                       Visibility="{Binding Source={x:Static local:AppUiSettings.Marks}, Converter={StaticResource MarksVisible}}"/>
+                                                 <TextBlock Text="{Binding DisplayName.Text}" FontWeight="SemiBold"/>
+                                             </StackPanel>
                                             <TextBlock Text="{Binding Saved}" Foreground="{StaticResource FgDim}" FontSize="11"/>
                                         </StackPanel>
                                     </DataTemplate>
@@ -637,7 +664,12 @@
                                 <ListBox.ItemTemplate>
                                     <DataTemplate>
                                         <StackPanel>
-                                            <TextBlock Text="{Binding DisplayName}" FontWeight="SemiBold"/>
+                                            <StackPanel Orientation="Horizontal">
+                                                 <Path Style="{StaticResource ListMarkIcon}" Margin="0,0,4,0"
+                                                       Data="{Binding DisplayName.Kind, Converter={StaticResource MarkIcon}}"
+                                                       Visibility="{Binding Source={x:Static local:AppUiSettings.Marks}, Converter={StaticResource MarksVisible}}"/>
+                                                 <TextBlock Text="{Binding DisplayName.Text}" FontWeight="SemiBold"/>
+                                             </StackPanel>
                                             <TextBlock Text="{Binding Saved}" Foreground="{StaticResource FgDim}" FontSize="11"/>
                                         </StackPanel>
                                     </DataTemplate>

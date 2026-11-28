@@ -14,7 +14,7 @@ namespace MonitorPresets
         class ProfileItem
         {
             public ProfileBinding Profile;
-            public string DisplayName { get { return Profile == null ? "" : NameMarks.ProfileName(Profile.name); } }
+            public MarkedName DisplayName { get { return Profile == null ? new MarkedName(NameKind.Profile, "") : NameMarks.ProfileName(Profile.name); } }
             public string Info { get { return Profile == null ? "" : Profile.Description; } }
         }
 
@@ -185,10 +185,9 @@ namespace MonitorPresets
             bool scheme = PreviewSchemeCheck.IsChecked == true;
             ProfilePreviewCanvas.Visibility = scheme ? Visibility.Visible : Visibility.Collapsed;
             ProfilePreviewImage.Visibility = scheme ? Visibility.Collapsed : Visibility.Visible;
-            string name = "";
             if (p == null)
             {
-                ProfilePreviewCaption.Text = "";
+                SetPreviewCaption(NameKind.Profile, "", "");
                 return;
             }
             string path = ProfilePreviewPath(p);
@@ -199,15 +198,28 @@ namespace MonitorPresets
                 if (pr == null) pr = new Scheme { name = s };
                 PreviewHelper.RenderMonitors(ProfilePreviewCanvas, pr, path,
                     true, ref profileShotImage, delegate(string key) { return (Brush)FindResource(key); });
-                ProfilePreviewCaption.Text = "Схема: " + NameMarks.SchemeName(s == ProfileStore.None ? "−" : s);
+                SetPreviewCaption(NameKind.Scheme, "Схема: ", s == ProfileStore.None ? "−" : s);
             }
             else
             {
                 BitmapImage img = PreviewHelper.LoadShot(path, ref profileShotImage);
                 ProfilePreviewImage.Source = img;
-                ProfilePreviewCaption.Text = (PreviewIconsCheck.IsChecked == true ? "Значки: " : "Окна: ")
-                    + NameMarks.IconName(img == null ? "−" : Path.GetFileNameWithoutExtension(path));
+                bool iconsPreview = PreviewIconsCheck.IsChecked == true;
+                SetPreviewCaption(iconsPreview ? NameKind.Icon : NameKind.Window,
+                    iconsPreview ? "Значки: " : "Окна: ",
+                    img == null ? "−" : Path.GetFileNameWithoutExtension(path));
             }
+        }
+
+        void SetPreviewCaption(NameKind kind, string prefix, string name)
+        {
+            if (ProfilePreviewCaptionIcon == null || ProfilePreviewCaptionText == null) return;
+            string key = kind == NameKind.Scheme ? "SchemeMarkGeometry"
+                : kind == NameKind.Icon ? "IconMarkGeometry"
+                : kind == NameKind.Window ? "WindowMarkGeometry"
+                : "ProfileMarkGeometry";
+            ProfilePreviewCaptionIcon.Data = string.IsNullOrEmpty(name) ? null : (Geometry)FindResource(key);
+            ProfilePreviewCaptionText.Text = prefix + name;
         }
 
         // Первая отрисовка профилей происходит до измерения ScrollViewer, поэтому

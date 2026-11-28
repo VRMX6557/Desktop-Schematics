@@ -72,7 +72,7 @@ namespace MonitorPresets
         {
             public string Name { get; set; }
             public string Saved { get; set; }
-            public string DisplayName
+            public MarkedName DisplayName
             {
                 get { return NameMarks.IconName(Name); }
             }
@@ -154,7 +154,7 @@ namespace MonitorPresets
             public string Name { get; set; }
             public string Saved { get; set; }
             // В списке имя показывается с меткой, в файлах хранится без неё.
-            public string DisplayName { get { return NameMarks.WindowName(Name); } }
+            public MarkedName DisplayName { get { return NameMarks.WindowName(Name); } }
         }
 
 
