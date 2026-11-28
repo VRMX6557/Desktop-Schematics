@@ -36,3 +36,4 @@ Check (-not ($code.Contains('ApplySchemeCheck') -or $code.Contains('ApplyIconsCh
 
 Finalize $fail
 Write-Output ('HARNESS_FAIL=' + $fail)
+exit $fail

@@ -51,10 +51,10 @@ Check ($previewHelper.Contains('Canvas.SetRight(watermark, 8)') -and $previewHel
 $tabProfiles = Slice $main ('Header="' + $profilesTabName + '"') ('Header="' + $schemes + '"')
 Check ($tabProfiles.Contains('<Grid Grid.Column="0" Margin="0,0,10,0">') -and -not $tabProfiles.Contains('Margin="0,0,10,8"')) 'ui.applyAlign'
 
-# 4a. Compact Apply button; checkboxes centered in the remaining space.
+# 4a. Compact Apply button; icon toggles sit next to it with a small gap.
 $applyBlock = Slice $tabProfiles '<StackPanel Grid.Row="1"' '</Grid>'
 $applyBtn = TagOf $main 'x:Name="BtnProfileApply"'
-Check ($applyBlock.Contains('<Grid>') -and $applyBlock.Contains('ColumnDefinition Width="100"') -and $applyBlock.Contains('HorizontalAlignment="Center"') -and $applyBtn.Contains('Width="100"') -and -not $applyBtn.Contains('HorizontalAlignment="Stretch"')) 'ui.applyCompact'
+Check ($applyBlock.Contains('<Grid>') -and $applyBlock.Contains('ColumnDefinition Width="100"') -and $applyBlock.Contains('HorizontalAlignment="Left"') -and $applyBlock.Contains('Margin="6,0,0,0"') -and $applyBtn.Contains('Width="100"') -and -not $applyBtn.Contains('HorizontalAlignment="Stretch"')) 'ui.applyCompact'
 
 # 5/6. Compact mode row: no stray left margins in either dialog.
 $hotModeRow = Slice $hotkey '<Grid Grid.Row="3"' 'x:Name="ProfilePanel"'
