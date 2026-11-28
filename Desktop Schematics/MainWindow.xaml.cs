@@ -182,7 +182,7 @@ namespace MonitorPresets
 
 
         // Дата сборки текущей версии. Меняется вместе с атрибутами сборки.
-        const string BuildDate = "28.11.2026";
+        const string BuildDate = "29.11.2026";
 
         // Версия для пользователя: строковая из AssemblyInformationalVersion,
         // при её отсутствии — числовая версия сборки.

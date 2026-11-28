@@ -3,6 +3,68 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         Title="Профиль" Height="360" Width="680"
         WindowStartupLocation="CenterOwner" Background="{StaticResource WindowBg}">
+    <Window.Resources>
+        <PathGeometry x:Key="SunIconGeometry"
+                      Figures="M12,2 L12,5 M12,19 L12,22 M2,12 L5,12 M19,12 L22,12 M4.9,4.9 L7,7 M17,17 L19.1,19.1 M19.1,4.9 L17,7 M7,17 L4.9,19.1 M12,6 A6,6 0 1 1 11.99,6"/>
+        <PathGeometry x:Key="MoonIconGeometry"
+                      Figures="M16,3 A9,9 0 1 0 21,18 A7,7 0 1 1 16,3"/>
+        <Style x:Key="DisplaySmallSunIconToggle" TargetType="ToggleButton">
+            <Setter Property="OverridesDefaultStyle" Value="True"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Width" Value="20"/>
+            <Setter Property="Height" Value="20"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="ToggleButton">
+                        <Border x:Name="iconBd" Width="20" Height="20" CornerRadius="3"
+                                Background="{DynamicResource DisplayOffBg}"
+                                BorderBrush="{DynamicResource DisplayOffBorder}" BorderThickness="1">
+                            <Path x:Name="iconGlyph" Data="{StaticResource SunIconGeometry}"
+                                  Stroke="{DynamicResource DisplayOffGlyph}" StrokeThickness="2"
+                                  StrokeLineJoin="Round" Stretch="Uniform" Width="14" Height="14"
+                                  Fill="Transparent"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsChecked" Value="True">
+                                <Setter TargetName="iconBd" Property="Background" Value="{DynamicResource DisplaySunBg}"/>
+                                <Setter TargetName="iconBd" Property="BorderBrush" Value="{DynamicResource DisplaySunBorder}"/>
+                                <Setter TargetName="iconGlyph" Property="Stroke" Value="{DynamicResource DisplaySunGlyph}"/>
+                            </Trigger>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="iconBd" Property="BorderBrush" Value="{DynamicResource Accent}"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+        <Style x:Key="DisplaySmallMoonIconToggle" TargetType="ToggleButton" BasedOn="{StaticResource DisplaySmallSunIconToggle}">
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="ToggleButton">
+                        <Border x:Name="iconBd" Width="20" Height="20" CornerRadius="3"
+                                Background="{DynamicResource DisplayOffBg}"
+                                BorderBrush="{DynamicResource DisplayOffBorder}" BorderThickness="1">
+                            <Path x:Name="iconGlyph" Data="{StaticResource MoonIconGeometry}"
+                                  Stroke="{DynamicResource DisplayOffGlyph}" StrokeThickness="2"
+                                  StrokeLineJoin="Round" Stretch="Uniform" Width="14" Height="14"
+                                  Fill="Transparent"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsChecked" Value="True">
+                                <Setter TargetName="iconBd" Property="Background" Value="{DynamicResource DisplayMoonBg}"/>
+                                <Setter TargetName="iconBd" Property="BorderBrush" Value="{DynamicResource DisplayMoonBorder}"/>
+                                <Setter TargetName="iconGlyph" Property="Stroke" Value="{DynamicResource DisplayMoonGlyph}"/>
+                            </Trigger>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="iconBd" Property="BorderBrush" Value="{DynamicResource Accent}"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+    </Window.Resources>
     <Grid Margin="14">
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto"/>
@@ -25,9 +87,13 @@
                 <ColumnDefinition Width="*"/>
             </Grid.ColumnDefinitions>
             <StackPanel Grid.Column="0" Margin="0,0,8,0">
-                <CheckBox x:Name="ApplySchemeCheck" Content="Схема" Margin="0,0,0,6"/>
-                <CheckBox x:Name="ApplyBrightnessCheck" Content="Яркость" Margin="0,0,0,6"/>
-                <CheckBox x:Name="ApplyDimmingCheck" Content="Затемнение" Margin="0,0,0,6"/>
+                <StackPanel Orientation="Horizontal" Margin="0,0,0,6">
+                    <CheckBox x:Name="ApplySchemeCheck" Content="Схема" VerticalAlignment="Center"/>
+                    <ToggleButton x:Name="ApplyBrightnessIcon" Style="{StaticResource DisplaySmallSunIconToggle}"
+                                  IsChecked="True" ToolTip="Яркость" Margin="8,0,0,0" VerticalAlignment="Center"/>
+                    <ToggleButton x:Name="ApplyDimmingIcon" Style="{StaticResource DisplaySmallMoonIconToggle}"
+                                  ToolTip="Затемнение" Margin="4,0,0,0" VerticalAlignment="Center"/>
+                </StackPanel>
                 <ComboBox x:Name="SchemeList" Height="28" VerticalAlignment="Top"/>
             </StackPanel>
             <StackPanel Grid.Column="1" Margin="8,0,8,0">

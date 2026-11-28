@@ -1,12 +1,12 @@
 ﻿; Desktop Schematics - Inno Setup script
-; Defaults come from build\version.txt (VERSION=0.0.17.6, SUFFIX=b).
-; build_installer.ps1 overrides them: /dAppVersion=<FileVersion> /dSetupSuffix=0.0.17.6b.
+; Defaults come from build\version.txt (VERSION=0.0.17.7, SUFFIX=b).
+; build_installer.ps1 overrides them: /dAppVersion=<FileVersion> /dSetupSuffix=0.0.17.7b.
 ; The defaults let the script be compiled from the IDE without /d switches.
 #ifndef AppVersion
-  #define AppVersion 0.0.17.6
+  #define AppVersion 0.0.17.7
 #endif
 #ifndef SetupSuffix
-  #define SetupSuffix 0.0.17.6b
+  #define SetupSuffix 0.0.17.7b
 #endif
 
 [Setup]

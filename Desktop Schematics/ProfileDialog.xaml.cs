@@ -46,8 +46,8 @@ namespace MonitorPresets
                 ApplySchemeCheck.IsChecked = editing.applyScheme;
                 ApplyIconsCheck.IsChecked = editing.applyIcons;
                 ApplyWindowsCheck.IsChecked = editing.applyWindows;
-                ApplyBrightnessCheck.IsChecked = editing.ApplyBrightness;
-                ApplyDimmingCheck.IsChecked = editing.ApplyDimming;
+                ApplyBrightnessIcon.IsChecked = editing.ApplyBrightness;
+                ApplyDimmingIcon.IsChecked = editing.ApplyDimming;
             }
         }
 
@@ -98,8 +98,8 @@ namespace MonitorPresets
                 ApplyScheme = ApplySchemeCheck.IsChecked == true,
                 ApplyIcons = ApplyIconsCheck.IsChecked == true,
                 ApplyWindows = ApplyWindowsCheck.IsChecked == true,
-                ApplyBrightness = ApplyBrightnessCheck.IsChecked == true,
-                ApplyDimming = ApplyDimmingCheck.IsChecked == true
+                ApplyBrightness = ApplyBrightnessIcon.IsChecked == true,
+                ApplyDimming = ApplyDimmingIcon.IsChecked == true
             };
             DialogResult = true;
             Close();
