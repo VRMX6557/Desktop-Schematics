@@ -204,10 +204,35 @@ namespace MonitorPresets
     // Минимальный словарь интерфейса. Логи и имена файлов остаются на русском —
     // это диагностика и совместимость с уже сохранёнными пресетами.
     // Метки в интерфейсе: профиль, схема мониторов, значки и окна могут
-    // называться одинаково, поэтому имена показываются разными символами.
-    // В файлы метки не пишутся.
+    // называться одинаково, поэтому имена показываются разными значками.
+    // В файлы метки не пишутся: ToString() возвращает чистое имя.
+    public enum NameKind
+    {
+        Profile,
+        Scheme,
+        Icon,
+        Window
+    }
+
+    public sealed class MarkedName
+    {
+        public NameKind Kind { get; private set; }
+        public string Name { get; private set; }
+        public string Text { get { return Name ?? ""; } }
+
+        public MarkedName(NameKind kind, string name)
+        {
+            Kind = kind;
+            Name = name ?? "";
+        }
+
+        public override string ToString() { return Text; }
+    }
+
     public static class NameMarks
     {
+        // Старые символьные константы оставлены для совместимости диалогов
+        // переименования и существующих харнесов. В UI они больше не пишутся.
         public const string Profile = "\u25A3 ";
         public const string Scheme = "\u25A4 ";
         public const string Icon = "\u25C6 ";
@@ -226,15 +251,11 @@ namespace MonitorPresets
             return text.StartsWith(mark, StringComparison.Ordinal) ? text.Substring(mark.Length) : text;
         }
 
-        public static string ProfileName(string name) { return With(Profile, name); }
-        public static string SchemeName(string name) { return With(Scheme, name); }
-        public static string PresetName(string name) { return SchemeName(name); }
-        public static string IconName(string name) { return With(Icon, name); }
-
-        public static string WindowName(string name)
-        {
-            return With(Window, name);
-        }
+        public static MarkedName ProfileName(string name) { return new MarkedName(NameKind.Profile, name); }
+        public static MarkedName SchemeName(string name) { return new MarkedName(NameKind.Scheme, name); }
+        public static MarkedName PresetName(string name) { return SchemeName(name); }
+        public static MarkedName IconName(string name) { return new MarkedName(NameKind.Icon, name); }
+        public static MarkedName WindowName(string name) { return new MarkedName(NameKind.Window, name); }
     }
 
     public static class Loc

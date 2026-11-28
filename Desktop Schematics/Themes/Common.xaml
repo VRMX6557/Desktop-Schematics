@@ -3,6 +3,28 @@
 
     <!-- Общие стили. Кисти задаются темой, поэтому ссылки на них DynamicResource. -->
 
+    <!-- Векторные знаки типов вместо текстовых меток ▣/▤/◆/◧. -->
+    <PathGeometry x:Key="ProfileMarkGeometry"
+                  Figures="M1.2,2.2 L4.6,2.2 L4.6,9.8 L1.2,9.8 Z M7.4,2.2 L10.8,2.2 L10.8,9.8 L7.4,9.8 Z M4.6,4.6 L6,6 L7.4,4.6 M4.6,7.4 L6,6 L7.4,7.4"/>
+    <PathGeometry x:Key="SchemeMarkGeometry"
+                  Figures="M1,1.5 L11,1.5 L11,8.5 L1,8.5 Z M4,10.5 L8,10.5 M6,8.5 L6,10.5"/>
+    <PathGeometry x:Key="IconMarkGeometry"
+                  Figures="M1,1 L5,1 L5,5 L1,5 Z M7,1 L11,1 L11,5 L7,5 Z M1,7 L5,7 L5,11 L1,11 Z M7,7 L11,7 L11,11 L7,11 Z"/>
+    <PathGeometry x:Key="WindowMarkGeometry"
+                  Figures="M4.5,1 L11,1 L11,7.5 L4.5,7.5 Z M1,4.5 L1,11 L7.5,11"/>
+
+    <Style x:Key="ListMarkIcon" TargetType="Path">
+        <Setter Property="Width" Value="14"/>
+        <Setter Property="Height" Value="14"/>
+        <Setter Property="Stroke" Value="{DynamicResource ApplyIconGlyph}"/>
+        <Setter Property="StrokeThickness" Value="1.2"/>
+        <Setter Property="StrokeLineJoin" Value="Round"/>
+        <Setter Property="Fill" Value="Transparent"/>
+        <Setter Property="Stretch" Value="Uniform"/>
+        <Setter Property="VerticalAlignment" Value="Center"/>
+        <Setter Property="Margin" Value="0,0,4,0"/>
+    </Style>
+
     <!-- Адресный фокус: рамка рисуется на самом контроле, а не на контейнере. -->
     <Style x:Key="FocusVisualBorder" TargetType="Control">
         <Setter Property="Template">

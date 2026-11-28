@@ -136,6 +136,7 @@
     <Compile Include="EventTriggers.Foreground.cs" />
     <Compile Include="EventTriggers.Process.cs" />
     <Compile Include="Settings.cs" />
+    <Compile Include="MarkIconConverter.cs" />
     <Compile Include="AssemblyInfo.cs" />
     <Compile Include="Hotkeys.cs" />
     <Compile Include="HotkeyManager.cs" />
