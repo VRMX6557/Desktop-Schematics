@@ -20,8 +20,10 @@ Check ($code -match 'ApplyDimming\s*=\s*ApplyDimmingIcon\.IsChecked == true') 'i
 # The icon row must match the 22 px checkbox row in the other columns.
 Check ($xaml -match 'Orientation="Horizontal"[^>]*Height="22"[^>]*Margin="0,0,0,6"') 'iconToggles.iconRowHeight'
 
-Check ($xaml.Contains('Height="210"')) 'iconToggles.compactWindowHeight'
+Check ($xaml.Contains('Height="230"')) 'iconToggles.compactWindowHeight'
 Check ($xaml.Contains('Margin="0,6,0,0"')) 'iconToggles.compactButtonMargin'
+Check (-not $xaml.Contains('Height="*"')) 'iconToggles.noSqueezedRow'
+Check ($xaml -match 'ApplySchemeCheck[^>]*Height="22"' -and $xaml -match 'ApplyIconsCheck[^>]*Height="22"' -and $xaml -match 'ApplyWindowsCheck[^>]*Height="22"') 'iconToggles.alignedCheckRows'
 
 Write-Output ('HARNESS_FAIL=' + $fail)
 Finalize
