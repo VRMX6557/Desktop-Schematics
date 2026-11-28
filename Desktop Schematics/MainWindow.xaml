@@ -360,23 +360,23 @@
                                         <ToggleButton x:Name="ProfileSchemeToggle"
                                                       Style="{StaticResource ProfileSchemeIconToggle}" IsChecked="True"
                                                       Click="ProfileApplyFlag_Changed"
-                                                      ToolTip="Применять схему из профиля"/>
+                                                      ToolTip="Схема — применять схему из профиля"/>
                                         <ToggleButton x:Name="ProfileIconsToggle"
                                                       Style="{StaticResource ProfileIconsIconToggle}" IsChecked="True"
                                                       Click="ProfileApplyFlag_Changed"
-                                                      ToolTip="Применять значки из профиля"/>
+                                                      ToolTip="Значки — применять значки из профиля"/>
                                         <ToggleButton x:Name="ProfileWindowsToggle"
                                                       Style="{StaticResource ProfileWindowsIconToggle}" IsChecked="True"
                                                       Click="ProfileApplyFlag_Changed"
-                                                      ToolTip="Применять окна из профиля"/>
+                                                      ToolTip="Окна — применять окна из профиля"/>
                                         <ToggleButton x:Name="ProfileBrightnessToggle"
                                                       Style="{StaticResource DisplayIconToggle}" IsChecked="True"
                                                       Click="ProfileBrightnessToggle_Click"
-                                                      ToolTip="Применять яркость из схемы профиля"/>
+                                                      ToolTip="Яркость — применять яркость из схемы профиля"/>
                                         <ToggleButton x:Name="ProfileDimmingToggle"
                                                       Style="{StaticResource DisplayMoonIconToggle}" IsChecked="True"
                                                       Click="ProfileDimmingToggle_Click"
-                                                      ToolTip="Применять затемнение из схемы профиля"/>
+                                                      ToolTip="Затемнение — применять затемнение из схемы профиля"/>
                                     </StackPanel>
                                 </Grid>
                             </Border>
