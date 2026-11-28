@@ -17,6 +17,11 @@ Check ($code.Contains('ApplyBrightnessIcon.IsChecked = editing.ApplyBrightness')
 Check ($code.Contains('ApplyDimmingIcon.IsChecked = editing.ApplyDimming')) 'iconToggles.loadDimming'
 Check ($code -match 'ApplyBrightness\s*=\s*ApplyBrightnessIcon\.IsChecked == true') 'iconToggles.saveBrightness'
 Check ($code -match 'ApplyDimming\s*=\s*ApplyDimmingIcon\.IsChecked == true') 'iconToggles.saveDimming'
+# The icon row must match the 22 px checkbox row in the other columns.
+Check ($xaml -match 'Orientation="Horizontal"[^>]*Height="22"[^>]*Margin="0,0,0,6"') 'iconToggles.iconRowHeight'
+
+Check ($xaml.Contains('Height="210"')) 'iconToggles.compactWindowHeight'
+Check ($xaml.Contains('Margin="0,6,0,0"')) 'iconToggles.compactButtonMargin'
 
 Write-Output ('HARNESS_FAIL=' + $fail)
 Finalize
