@@ -47,5 +47,16 @@ $compare = Src 'ShotViewer.Compare.cs'
 $viewer = Src 'ShotViewer.cs'
 Check ($compare.Contains('MarkVisual.Label') -and $compare.Contains('public MarkedName DisplayName') -and $viewer.Contains('static MarkedName DisplayOf')) 'icons.shotViewerIcons'
 
+# Review Focus: five behavior classes named by the plan, pinned with their ids.
+Check ($settings.Contains('ProfileName(string name) { return new MarkedName(NameKind.Profile, name); }') -and $settings.Contains('SchemeName(string name) { return new MarkedName(NameKind.Scheme, name); }') -and $settings.Contains('IconName(string name) { return new MarkedName(NameKind.Icon, name); }') -and $settings.Contains('WindowName(string name) { return new MarkedName(NameKind.Window, name); }')) 'icons.distinctKinds'
+Check ($converter.Contains('if (AppUiSettings.Marks)') -and $main.Contains('Source={x:Static local:AppUiSettings.Marks}')) 'icons.marksToggle'
+$testsDir = Split-Path -Parent $PSCommandPath
+$legacyFiles = @('verify_compare_menu.ps1','verify_profile_marks.ps1','verify_windows_model.ps1','verify_scheme_picker.ps1','verify_settings_marks_label.ps1')
+$legacy = ''
+foreach ($f in $legacyFiles) { $lp = Join-Path $testsDir $f; if (Test-Path $lp) { $legacy += [System.IO.File]::ReadAllText($lp) } }
+Check ($legacy.Contains('MarkedName') -and $legacy.Contains('DisplayName.Text')) 'icons.legacyHarnesses'
+Check ($settings.Contains('public override string ToString() { return Text; }') -and $settings.Contains('public static MarkedName ProfileName(string name)')) 'icons.noMarksInData'
+Check ($dark.Contains('#FF58B6FF') -and $light.Contains('#FF0E6FAE') -and $common.Contains('ProfileMarkGeometry') -and $common.Contains('WindowMarkGeometry')) 'icons.themeResources'
+
 Write-Output ('HARNESS_FAIL=' + $fail)
 exit $fail
