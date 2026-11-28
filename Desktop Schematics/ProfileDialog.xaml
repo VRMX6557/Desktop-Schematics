@@ -1,7 +1,7 @@
 <Window x:Class="MonitorPresets.ProfileDialog"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        Title="Профиль" Height="320" Width="680"
+        Title="Профиль" Height="360" Width="680"
         WindowStartupLocation="CenterOwner" Background="{StaticResource WindowBg}">
     <Grid Margin="14">
         <Grid.RowDefinitions>
@@ -24,6 +24,8 @@
             </Grid.ColumnDefinitions>
             <StackPanel Grid.Column="0" Margin="0,0,8,0">
                 <CheckBox x:Name="ApplySchemeCheck" Content="Схема" Margin="0,0,0,6"/>
+                <CheckBox x:Name="ApplyBrightnessCheck" Content="Яркость" Margin="0,0,0,6"/>
+                <CheckBox x:Name="ApplyDimmingCheck" Content="Затемнение" Margin="0,0,0,6"/>
                 <ComboBox x:Name="SchemeList" Height="28" VerticalAlignment="Top"/>
             </StackPanel>
             <StackPanel Grid.Column="1" Margin="8,0,8,0">

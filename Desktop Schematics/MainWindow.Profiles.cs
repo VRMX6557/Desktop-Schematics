@@ -45,7 +45,7 @@ namespace MonitorPresets
 
         void ProfilesList_SelectionChanged(object sender, SelectionChangedEventArgs e)
         {
-            if (_suppress || ProfilesList == null || ApplySchemeCheck == null) return;
+            if (_suppress || ProfilesList == null || ApplySchemeCheck == null || ProfileBrightnessToggle == null) return;
             ProfileBinding p = SelectedProfile;
             _suppress = true;
             try
@@ -53,6 +53,8 @@ namespace MonitorPresets
                 ApplySchemeCheck.IsChecked = p != null && p.applyScheme;
                 ApplyIconsCheck.IsChecked = p != null && p.applyIcons;
                 ApplyWindowsCheck.IsChecked = p != null && p.applyWindows;
+                ProfileBrightnessToggle.IsChecked = p != null && p.ApplyBrightness;
+                ProfileDimmingToggle.IsChecked = p != null && p.ApplyDimming;
             }
             finally { _suppress = false; }
             RenderProfilePreview();
@@ -83,6 +85,28 @@ namespace MonitorPresets
             p.applyScheme = ApplySchemeCheck.IsChecked == true;
             p.applyIcons = ApplyIconsCheck.IsChecked == true;
             p.applyWindows = ApplyWindowsCheck.IsChecked == true;
+            if (ProfileBrightnessToggle != null)
+                p.applyBrightness = ProfileBrightnessToggle.IsChecked == true;
+            if (ProfileDimmingToggle != null)
+                p.applyDimming = ProfileDimmingToggle.IsChecked == true;
+            ProfileStore.Save(profiles);
+        }
+
+        void ProfileBrightnessToggle_Click(object sender, RoutedEventArgs e)
+        {
+            if (_suppress || ProfileBrightnessToggle == null) return;
+            ProfileBinding p = SelectedProfile;
+            if (p == null) return;
+            p.applyBrightness = ProfileBrightnessToggle.IsChecked == true;
+            ProfileStore.Save(profiles);
+        }
+
+        void ProfileDimmingToggle_Click(object sender, RoutedEventArgs e)
+        {
+            if (_suppress || ProfileDimmingToggle == null) return;
+            ProfileBinding p = SelectedProfile;
+            if (p == null) return;
+            p.applyDimming = ProfileDimmingToggle.IsChecked == true;
             ProfileStore.Save(profiles);
         }
 
@@ -220,7 +244,8 @@ namespace MonitorPresets
             {
                 name = p.name + " (копия)",
                 scheme = p.scheme, icons = p.icons, windows = p.windows,
-                applyScheme = p.applyScheme, applyIcons = p.applyIcons, applyWindows = p.applyWindows
+                applyScheme = p.applyScheme, applyIcons = p.applyIcons, applyWindows = p.applyWindows,
+                applyBrightness = p.applyBrightness, applyDimming = p.applyDimming
             };
             profiles.Add(copy);
             ProfileStore.Save(profiles);
@@ -258,6 +283,8 @@ namespace MonitorPresets
             target.applyScheme = dlg.Chosen.ApplyScheme;
             target.applyIcons = dlg.Chosen.ApplyIcons;
             target.applyWindows = dlg.Chosen.ApplyWindows;
+            target.applyBrightness = dlg.Chosen.ApplyBrightness;
+            target.applyDimming = dlg.Chosen.ApplyDimming;
             ProfileStore.Save(profiles);
             RefreshProfiles();
         }
@@ -291,7 +318,8 @@ namespace MonitorPresets
             _applying = true;
             try
             {
-                bool ok = App.ApplyBinding(scheme, icons, windows, "Профиль: " + p.name, delegate(string s) { LogUi(s); });
+                bool ok = App.ApplyBinding(scheme, icons, windows, "Профиль: " + p.name,
+                    p.ApplyBrightness, p.ApplyDimming, delegate(string s) { LogUi(s); });
                 SetStatus(ok ? "Профиль применён: " + p.name : "Не удалось применить профиль");
                 return ok;
             }

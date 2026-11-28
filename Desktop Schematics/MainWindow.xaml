@@ -302,12 +302,29 @@
                             <Border BorderBrush="{StaticResource Accent}" BorderThickness="1"
                                     CornerRadius="3" Padding="4">
                                 <Grid>
+                                    <Grid.RowDefinitions>
+                                        <RowDefinition Height="Auto"/>
+                                        <RowDefinition Height="Auto"/>
+                                    </Grid.RowDefinitions>
                                     <Grid.ColumnDefinitions>
                                         <ColumnDefinition Width="100"/>
                                         <ColumnDefinition Width="*"/>
                                     </Grid.ColumnDefinitions>
-                                    <StackPanel Grid.Column="1" Orientation="Horizontal"
-                                                HorizontalAlignment="Center" VerticalAlignment="Center">
+                                    <Button Grid.Row="0" Grid.Column="0" x:Name="BtnProfileApply" Content="Применить" FontWeight="SemiBold"
+                                            Width="100" HorizontalAlignment="Left" Click="BtnProfileApply_Click"/>
+                                    <StackPanel Grid.Row="0" Grid.Column="1" Orientation="Horizontal"
+                                                HorizontalAlignment="Left" VerticalAlignment="Center" Margin="6,0,0,0">
+                                        <ToggleButton x:Name="ProfileBrightnessToggle"
+                                                      Style="{StaticResource DisplayIconToggle}" IsChecked="True"
+                                                      Click="ProfileBrightnessToggle_Click"
+                                                      ToolTip="Применять яркость из схемы профиля"/>
+                                        <ToggleButton x:Name="ProfileDimmingToggle"
+                                                      Style="{StaticResource DisplayMoonIconToggle}" IsChecked="True"
+                                                      Click="ProfileDimmingToggle_Click"
+                                                      ToolTip="Применять затемнение из схемы профиля"/>
+                                    </StackPanel>
+                                    <StackPanel Grid.Row="1" Grid.ColumnSpan="2" Orientation="Horizontal"
+                                                HorizontalAlignment="Center" Margin="0,4,0,0">
                                         <CheckBox x:Name="ApplySchemeCheck" Content="Схема" Margin="0,0,6,0"
                                                   Checked="ProfileApplyFlag_Changed" Unchecked="ProfileApplyFlag_Changed"/>
                                         <CheckBox x:Name="ApplyIconsCheck" Content="Значки" Margin="0,0,6,0"
@@ -315,8 +332,6 @@
                                         <CheckBox x:Name="ApplyWindowsCheck" Content="Окна"
                                                   Checked="ProfileApplyFlag_Changed" Unchecked="ProfileApplyFlag_Changed"/>
                                     </StackPanel>
-                                    <Button Grid.Column="0" x:Name="BtnProfileApply" Content="Применить" FontWeight="SemiBold"
-                                            Width="100" HorizontalAlignment="Left" Click="BtnProfileApply_Click"/>
                                 </Grid>
                             </Border>
                         </StackPanel>

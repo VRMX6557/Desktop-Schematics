@@ -17,6 +17,8 @@ namespace MonitorPresets
             public bool ApplyScheme = true;
             public bool ApplyIcons = true;
             public bool ApplyWindows = true;
+            public bool ApplyBrightness = true;
+            public bool ApplyDimming = true;
         }
 
         public Result Chosen { get; private set; }
@@ -42,6 +44,8 @@ namespace MonitorPresets
                 ApplySchemeCheck.IsChecked = editing.applyScheme;
                 ApplyIconsCheck.IsChecked = editing.applyIcons;
                 ApplyWindowsCheck.IsChecked = editing.applyWindows;
+                ApplyBrightnessCheck.IsChecked = editing.ApplyBrightness;
+                ApplyDimmingCheck.IsChecked = editing.ApplyDimming;
             }
         }
 
@@ -79,7 +83,9 @@ namespace MonitorPresets
                 Windows = Pick(WindowsList),
                 ApplyScheme = ApplySchemeCheck.IsChecked == true,
                 ApplyIcons = ApplyIconsCheck.IsChecked == true,
-                ApplyWindows = ApplyWindowsCheck.IsChecked == true
+                ApplyWindows = ApplyWindowsCheck.IsChecked == true,
+                ApplyBrightness = ApplyBrightnessCheck.IsChecked == true,
+                ApplyDimming = ApplyDimmingCheck.IsChecked == true
             };
             DialogResult = true;
             Close();
