@@ -11,6 +11,15 @@ namespace MonitorPresets
         public string created;
         public int order;
         public List<MonitorRef> monitors;
+        // null означает совместимость со старыми схемами: применять оба значения.
+        public bool? applyBrightness;
+        public bool? applyDimming;
+
+        [ScriptIgnore]
+        public bool ApplyBrightness { get { return !applyBrightness.HasValue || applyBrightness.Value; } }
+
+        [ScriptIgnore]
+        public bool ApplyDimming { get { return !applyDimming.HasValue || applyDimming.Value; } }
 
         [ScriptIgnore]
         public string DisplayName { get { return NameMarks.SchemeName(name); } }

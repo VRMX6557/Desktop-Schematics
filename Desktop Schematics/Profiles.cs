@@ -17,6 +17,15 @@ namespace MonitorPresets
         public bool applyScheme { get; set; }
         public bool applyIcons { get; set; }
         public bool applyWindows { get; set; }
+        // null означает совместимость со старыми профилями: применять оба значения.
+        public bool? applyBrightness { get; set; }
+        public bool? applyDimming { get; set; }
+
+        [System.Web.Script.Serialization.ScriptIgnore]
+        public bool ApplyBrightness { get { return !applyBrightness.HasValue || applyBrightness.Value; } }
+
+        [System.Web.Script.Serialization.ScriptIgnore]
+        public bool ApplyDimming { get { return !applyDimming.HasValue || applyDimming.Value; } }
 
         public ProfileBinding()
         {

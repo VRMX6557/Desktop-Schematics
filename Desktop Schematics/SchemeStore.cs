@@ -50,6 +50,8 @@ namespace MonitorPresets
             d["name"] = s.name;
             d["created"] = s.created;
             d["order"] = s.order;
+            if (s.applyBrightness.HasValue) d["applyBrightness"] = s.applyBrightness.Value;
+            if (s.applyDimming.HasValue) d["applyDimming"] = s.applyDimming.Value;
             List<object> monitors = new List<object>();
             foreach (MonitorRef m in s.monitors)
             {
@@ -60,6 +62,8 @@ namespace MonitorPresets
                 md["summary"] = m.summary;
                 md["enabled"] = m.enabled;
                 md["primary"] = m.primary;
+                if (m.brightness.HasValue) md["brightness"] = m.brightness.Value;
+                if (m.dimming.HasValue) md["dimming"] = m.dimming.Value;
                 monitors.Add(md);
             }
             d["monitors"] = monitors;
@@ -125,6 +129,8 @@ namespace MonitorPresets
             {
                 int o; if (int.TryParse(v.ToString(), out o)) s.order = o;
             }
+            if (d.TryGetValue("applyBrightness", out v) && v != null) s.applyBrightness = Convert.ToBoolean(v);
+            if (d.TryGetValue("applyDimming", out v) && v != null) s.applyDimming = Convert.ToBoolean(v);
             object ms;
             if (d.TryGetValue("monitors", out ms) && ms != null)
             {
@@ -143,6 +149,8 @@ namespace MonitorPresets
                         if (md.TryGetValue("summary", out mv) && mv != null) m.summary = mv.ToString();
                         if (md.TryGetValue("enabled", out mv) && mv != null) m.enabled = Convert.ToBoolean(mv);
                         if (md.TryGetValue("primary", out mv) && mv != null) m.primary = Convert.ToBoolean(mv);
+                        if (md.TryGetValue("brightness", out mv) && mv != null) m.brightness = Convert.ToInt32(mv);
+                        if (md.TryGetValue("dimming", out mv) && mv != null) m.dimming = Convert.ToInt32(mv);
                         s.monitors.Add(m);
                     }
                 }
