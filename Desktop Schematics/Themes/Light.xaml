@@ -22,5 +22,9 @@
     <SolidColorBrush x:Key="TileFg"    Color="#FF1E1E22"/>
     <SolidColorBrush x:Key="ListSelFg" Color="#FF1E1E22"/>
     <SolidColorBrush x:Key="FgDimStrong" Color="#FF404048"/>
+    <!-- Выключенные переключатели яркости и затемнения. -->
+    <SolidColorBrush x:Key="DisplayOffBg" Color="#FFE9E9EC"/>
+    <SolidColorBrush x:Key="DisplayOffBorder" Color="#FF9A9AA0"/>
+    <SolidColorBrush x:Key="DisplayOffGlyph" Color="#FF6F6F76"/>
 
 </ResourceDictionary>

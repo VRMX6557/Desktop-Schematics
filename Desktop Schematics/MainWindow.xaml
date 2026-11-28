@@ -12,6 +12,80 @@
     <Window.Resources>
         <local:HotkeyTooltipConverter x:Key="HotkeyTooltip"/>
         <local:EventTypeNameConverter x:Key="EventTypeName"/>
+        <!-- Переключатели яркости и затемнения: цвета включенного состояния
+             одинаковы в обеих темах, выключенного - заданы темой. -->
+        <SolidColorBrush x:Key="DisplaySunBg" Color="#FFFFF6D9"/>
+        <SolidColorBrush x:Key="DisplaySunFg" Color="#FFE9B824"/>
+        <SolidColorBrush x:Key="DisplayMoonBg" Color="#FFF1EAFB"/>
+        <SolidColorBrush x:Key="DisplayMoonFg" Color="#FF8B62D6"/>
+        <PathGeometry x:Key="SunIconGeometry"
+                      Figures="M12,2 L12,5 M12,19 L12,22 M2,12 L5,12 M19,12 L22,12 M4.9,4.9 L7,7 M17,17 L19.1,19.1 M19.1,4.9 L17,7 M7,17 L4.9,19.1 M12,6 A6,6 0 1 1 11.99,6"/>
+        <PathGeometry x:Key="MoonIconGeometry"
+                      Figures="M16,3 A9,9 0 1 0 21,18 A7,7 0 1 1 16,3"/>
+        <Style x:Key="DisplayIconToggle" TargetType="ToggleButton">
+            <Setter Property="OverridesDefaultStyle" Value="True"/>
+            <Setter Property="FocusVisualStyle" Value="{StaticResource FocusVisualBorder}"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Width" Value="30"/>
+            <Setter Property="Height" Value="26"/>
+            <Setter Property="Margin" Value="0,0,6,0"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="ToggleButton">
+                        <Border x:Name="iconBd" Width="30" Height="26" CornerRadius="5"
+                                Background="{DynamicResource DisplayOffBg}"
+                                BorderBrush="{DynamicResource DisplayOffBorder}" BorderThickness="1">
+                            <Path x:Name="iconGlyph" Data="{StaticResource SunIconGeometry}"
+                                  Stroke="{DynamicResource DisplayOffGlyph}" StrokeThickness="2"
+                                  StrokeLineJoin="Round" Stretch="Uniform"
+                                  Width="18" Height="18" Fill="Transparent"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsChecked" Value="True">
+                                <Setter TargetName="iconBd" Property="Background" Value="{StaticResource DisplaySunBg}"/>
+                                <Setter TargetName="iconBd" Property="BorderBrush" Value="{StaticResource DisplaySunFg}"/>
+                                <Setter TargetName="iconGlyph" Property="Stroke" Value="{StaticResource DisplaySunFg}"/>
+                            </Trigger>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="iconBd" Property="BorderBrush" Value="{DynamicResource Accent}"/>
+                            </Trigger>
+                            <Trigger Property="IsKeyboardFocused" Value="True">
+                                <Setter TargetName="iconBd" Property="BorderBrush" Value="{DynamicResource Accent}"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+        <Style x:Key="DisplayMoonIconToggle" TargetType="ToggleButton" BasedOn="{StaticResource DisplayIconToggle}">
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="ToggleButton">
+                        <Border x:Name="iconBd" Width="30" Height="26" CornerRadius="5"
+                                Background="{DynamicResource DisplayOffBg}"
+                                BorderBrush="{DynamicResource DisplayOffBorder}" BorderThickness="1">
+                            <Path x:Name="iconGlyph" Data="{StaticResource MoonIconGeometry}"
+                                  Stroke="{DynamicResource DisplayOffGlyph}" StrokeThickness="2"
+                                  StrokeLineJoin="Round" Stretch="Uniform"
+                                  Width="18" Height="18" Fill="Transparent"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsChecked" Value="True">
+                                <Setter TargetName="iconBd" Property="Background" Value="{StaticResource DisplayMoonBg}"/>
+                                <Setter TargetName="iconBd" Property="BorderBrush" Value="{StaticResource DisplayMoonFg}"/>
+                                <Setter TargetName="iconGlyph" Property="Stroke" Value="{StaticResource DisplayMoonFg}"/>
+                            </Trigger>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="iconBd" Property="BorderBrush" Value="{DynamicResource Accent}"/>
+                            </Trigger>
+                            <Trigger Property="IsKeyboardFocused" Value="True">
+                                <Setter TargetName="iconBd" Property="BorderBrush" Value="{DynamicResource Accent}"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
         <!-- Пункт «Создать» выделяется только полужирным шрифтом -->
         <Style x:Key="PresetPickerItemStyle" TargetType="ComboBoxItem">
             <Setter Property="Foreground" Value="{StaticResource Fg}"/>
@@ -352,6 +426,14 @@
                         <Button x:Name="BtnApplyScheme" Content="Применить" Click="BtnApplyScheme_Click"
                                 FontWeight="SemiBold" Margin="0,0,6,0"
                                 ToolTip="Применить схему из редактора к мониторам"/>
+                        <ToggleButton x:Name="SchemeBrightnessToggle"
+                                      Style="{StaticResource DisplayIconToggle}" IsChecked="True"
+                                      Click="SchemeBrightnessToggle_Click"
+                                      ToolTip="Применять яркость из схемы"/>
+                        <ToggleButton x:Name="SchemeDimmingToggle"
+                                      Style="{StaticResource DisplayMoonIconToggle}" IsChecked="True"
+                                      Click="SchemeDimmingToggle_Click"
+                                      ToolTip="Применять затемнение из схемы"/>
                         <Button x:Name="BtnSaveScheme" Content="Сохранить" Click="BtnSaveScheme_Click"
                                 Margin="0,0,10,0"
                                 ToolTip="Сохранить схему, не меняя расположение мониторов"/>

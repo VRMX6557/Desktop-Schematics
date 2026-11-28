@@ -24,6 +24,18 @@ namespace MonitorPresets
     {
         Scheme editingScheme;   // схема, которая редактируется в редакторе
         string schemePickerPrevious = "-";  // предыдущий выбор в пикере (для отмены «Создать»)
+        bool schemeApplyBrightness = true;  // применять ли яркость из редактора схемы
+        bool schemeApplyDimming = true;     // применять ли затемнение из редактора схемы
+
+        void SchemeBrightnessToggle_Click(object sender, RoutedEventArgs e)
+        {
+            schemeApplyBrightness = SchemeBrightnessToggle.IsChecked == true;
+        }
+
+        void SchemeDimmingToggle_Click(object sender, RoutedEventArgs e)
+        {
+            schemeApplyDimming = SchemeDimmingToggle.IsChecked == true;
+        }
 
         static int ClampDisplayValue(int value)
         {
@@ -380,6 +392,10 @@ namespace MonitorPresets
                     : 100;
                 editorMonitors.Add(em);
             }
+            schemeApplyBrightness = s.ApplyBrightness;
+            schemeApplyDimming = s.ApplyDimming;
+            SchemeBrightnessToggle.IsChecked = s.ApplyBrightness;
+            SchemeDimmingToggle.IsChecked = s.ApplyDimming;
             schemeZoomFactor = 1.0;
             schemePanX = 0;
             schemePanY = 0;
@@ -1448,6 +1464,8 @@ namespace MonitorPresets
                 refs.Add(mr);
             }
             target.monitors = refs;
+            target.applyBrightness = schemeApplyBrightness;
+            target.applyDimming = schemeApplyDimming;
             try
             {
                 SchemeStore.Save(target);
@@ -1508,6 +1526,11 @@ namespace MonitorPresets
             _applyingScheme = true;
 
             bool brightnessFailed = false;
+            bool notApplied = !schemeApplyBrightness || !schemeApplyDimming;
+            string skipped = !schemeApplyBrightness && !schemeApplyDimming
+                ? "яркость и затемнение не применялись"
+                : !schemeApplyBrightness ? "яркость не применялась"
+                : !schemeApplyDimming ? "затемнение не применялось" : "";
             Task.Run(delegate
             {
                 bool applied = false;
@@ -1544,21 +1567,25 @@ namespace MonitorPresets
                         catch (Exception ex) { Log.Write("SetMonitors error: " + ex); }
                     }
                     // Яркость — отдельное действие: отказ DDC/CI или WMI не отменяет схему.
-                    foreach (EditableMonitor m in snapshot)
+                    // Выключенный переключатель оставляет текущее значение монитора нетронутым.
+                    if (schemeApplyBrightness)
                     {
-                        if (!m.Enabled || m.Brightness < 0) continue;
-                        try
+                        foreach (EditableMonitor m in snapshot)
                         {
-                            if (!DisplayService.SetBrightness(m.Info, ClampDisplayValue(m.Brightness)))
+                            if (!m.Enabled || m.Brightness < 0) continue;
+                            try
+                            {
+                                if (!DisplayService.SetBrightness(m.Info, ClampDisplayValue(m.Brightness)))
+                                {
+                                    brightnessFailed = true;
+                                    Log.Write("apply brightness failed: " + DisplayId(m.Info));
+                                }
+                            }
+                            catch (Exception ex)
                             {
                                 brightnessFailed = true;
-                                Log.Write("apply brightness failed: " + DisplayId(m.Info));
+                                Log.Write("apply brightness error: " + ex);
                             }
-                        }
-                        catch (Exception ex)
-                        {
-                            brightnessFailed = true;
-                            Log.Write("apply brightness error: " + ex);
                         }
                     }
                 }
@@ -1573,16 +1600,24 @@ namespace MonitorPresets
                 {
                     BtnApplyScheme.IsEnabled = true;
                     _applyingScheme = false;
-                    foreach (EditableMonitor m in snapshot)
+                    if (schemeApplyDimming)
                     {
-                        if (!m.Enabled) continue;
-                        DimOverlayManager.Show(m.Info, ClampDisplayValue(m.Dimming));
+                        foreach (EditableMonitor m in snapshot)
+                        {
+                            if (!m.Enabled) continue;
+                            DimOverlayManager.Show(m.Info, ClampDisplayValue(m.Dimming));
+                        }
                     }
                     DimOverlayManager.UpdateFocused();
                     if (ok && brightnessFailed)
                     {
                         SetStatus("Схема применена, но яркость выставить не удалось — проверьте поддержку DDC/CI или WMI.");
                         LogUi("Схема применена; яркость не выставлена.");
+                    }
+                    else if (ok && notApplied)
+                    {
+                        SetStatus("Схема применена; " + skipped + ".");
+                        LogUi("Схема применена; " + skipped + ".");
                     }
                     else if (ok)
                     {
