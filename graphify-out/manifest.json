@@ -1,8 +1,8 @@
 {
   "README_DesktopSchematics.txt": {
-    "mtime": 1795867147.121797,
-    "seen": 1795867532.5641508,
-    "ast_hash": "bb820c1625bc99767c9863615f541cf6",
+    "mtime": 1795869833.2870767,
+    "seen": 1795869922.0015533,
+    "ast_hash": "d662b46875e9291b8dc4a2f9d9d0e279",
     "semantic_hash": ""
   },
   "docs/superpowers/plans/2026-11-19-hotkey-dialog-two-choices.md": {
@@ -180,14 +180,14 @@
     "semantic_hash": ""
   },
   "Desktop Schematics/MainWindow.xaml": {
-    "mtime": 1795866923.6388228,
-    "seen": 1795867532.5641508,
-    "ast_hash": "8db6f20d0bdea6c5878865c58f8949d4",
+    "mtime": 1795869811.2163546,
+    "seen": 1795869922.0015533,
+    "ast_hash": "e62b96158fc98ce6eb69b8900aae610b",
     "semantic_hash": ""
   },
   "Desktop Schematics/MainWindow.xaml.cs": {
-    "mtime": 1795867165.267061,
-    "seen": 1795867532.5641508,
+    "mtime": 1795869841.1418178,
+    "seen": 1795869922.0015533,
     "ast_hash": "94868a92d531d76984469358297a5bd6",
     "semantic_hash": ""
   },
@@ -330,9 +330,9 @@
     "semantic_hash": ""
   },
   "Desktop Schematics/AssemblyInfo.cs": {
-    "mtime": 1795867165.265836,
-    "seen": 1795867532.5641508,
-    "ast_hash": "7f8b397b1ccf15ab9844c689eff8275d",
+    "mtime": 1795869841.140812,
+    "seen": 1795869922.0015533,
+    "ast_hash": "361b7da4ba5639e2e8d7a6f5541d49d2",
     "semantic_hash": ""
   },
   "Desktop Schematics/MainWindow.Converters.cs": {
@@ -432,9 +432,9 @@
     "semantic_hash": ""
   },
   "installer/DesktopSchematics.iss": {
-    "mtime": 1795867147.121797,
-    "seen": 1795867532.5641508,
-    "ast_hash": "75936a7cbde68f761587c68937952119",
+    "mtime": 1795869833.2870767,
+    "seen": 1795869922.0015533,
+    "ast_hash": "12d4d97767b2e91859a239978f216220",
     "semantic_hash": ""
   },
   "Desktop Schematics/ShotViewer.Bounds.cs": {
@@ -486,9 +486,9 @@
     "semantic_hash": ""
   },
   "tests/verify_app_version.ps1": {
-    "mtime": 1795867147.121797,
-    "seen": 1795867532.5641508,
-    "ast_hash": "c42ce3e98af29b1c85c1b5860b71eae9",
+    "mtime": 1795869833.2870767,
+    "seen": 1795869922.0015533,
+    "ast_hash": "db9346d525b160c2990108542a09a829",
     "semantic_hash": ""
   },
   "tests/verify_backup_package.ps1": {
@@ -600,9 +600,9 @@
     "semantic_hash": ""
   },
   "tests/verify_installer.ps1": {
-    "mtime": 1795867147.1224446,
-    "seen": 1795867532.5641508,
-    "ast_hash": "d22fff3af242de09e5b48a53af407abf",
+    "mtime": 1795869833.2870767,
+    "seen": 1795869922.0015533,
+    "ast_hash": "945fee2bd8a530363abf2fdcf961583b",
     "semantic_hash": ""
   },
   "tests/verify_localization.ps1": {
@@ -774,9 +774,9 @@
     "semantic_hash": ""
   },
   "docs/superpowers/specs/2026-11-21-data-policy-and-release.md": {
-    "mtime": 1795867147.1224446,
-    "seen": 1795867532.5641508,
-    "ast_hash": "543ef506da81dc27b187dc939abbb55c",
+    "mtime": 1795869833.2870767,
+    "seen": 1795869922.0015533,
+    "ast_hash": "a23dfd62c2ef4d80537eef33352eea2d",
     "semantic_hash": ""
   },
   "tests/presets_before_icon.txt": {
@@ -1158,9 +1158,9 @@
     "semantic_hash": ""
   },
   "tests/verify_independent_types_compat.ps1": {
-    "mtime": 1795867147.1224446,
-    "seen": 1795867532.5641508,
-    "ast_hash": "9bf9a05b559490c85110f03e6847a5e8",
+    "mtime": 1795869833.2890778,
+    "seen": 1795869922.0015533,
+    "ast_hash": "ba086f484e4ee05436c9a3cebfe40bcb",
     "semantic_hash": ""
   },
   "tests/verify_independent_types_scheme.ps1": {
@@ -2706,9 +2706,9 @@
     "semantic_hash": ""
   },
   "tests/verify_profile_apply_icons.ps1": {
-    "mtime": 1795867395.6229432,
-    "seen": 1795867532.5641508,
-    "ast_hash": "f3114997ad04179a18e653d3b2e89005",
+    "mtime": 1795869796.2808075,
+    "seen": 1795869922.0015533,
+    "ast_hash": "00707c94ed27b7c2648007e3c5e0b6e7",
     "semantic_hash": ""
   },
   "docs/prototypes/icons-near-apply-dark-adapt.html": {
@@ -2730,9 +2730,9 @@
     "semantic_hash": ""
   },
   "docs/superpowers/specs/2026-11-28-profile-apply-icons-design.md": {
-    "mtime": 1795866613.2335489,
-    "seen": 1795867532.5641508,
-    "ast_hash": "501815300658ddbed803c86533107e8d",
+    "mtime": 1795869878.6108556,
+    "seen": 1795869922.0025828,
+    "ast_hash": "87dd192f559e1533b4c008b9b1cc83d8",
     "semantic_hash": ""
   },
   "docs/prototypes/icons-near-apply-dark-adapt.png": {

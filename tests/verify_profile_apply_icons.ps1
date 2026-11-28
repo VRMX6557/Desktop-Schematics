@@ -24,6 +24,11 @@ Check (-not ($xaml.Contains('StaticResource DisplaySunBg') -or $xaml.Contains('S
 Check ($xaml.Contains('DynamicResource ApplyIconBg') -and $xaml.Contains('DynamicResource ApplyIconBorder') -and $xaml.Contains('DynamicResource ApplyIconGlyph')) 'icons.applyDynamic'
 Check ($xaml.Contains('MonitorIconGeometry') -and $xaml.Contains('GridIconGeometry') -and $xaml.Contains('WindowsIconGeometry')) 'icons.pathGeometry'
 
+# The approved mockup shows two overlapping windows (front top-right, back bottom-left),
+# not two rectangles standing side by side.
+Check ($xaml.Contains('Figures="M2,8 L2,21 L15,21 M6,2 L22,2 L22,15 L6,15 Z"')) 'icons.windowsOverlap'
+Check (-not $xaml.Contains('Figures="M2,4 L10,4 L10,11 L2,11 Z M14,4 L22,4 L22,20 L14,20 Z"')) 'icons.noSideBySideWindows'
+
 # Task 2: three icon toggles replace the text checkboxes in the Profiles apply frame.
 Check ($xaml.Contains('ProfileSchemeToggle') -and $xaml.Contains('ProfileIconsToggle') -and $xaml.Contains('ProfileWindowsToggle')) 'icons.profileToggles'
 Check (-not ($xaml.Contains('ApplySchemeCheck') -or $xaml.Contains('ApplyIconsCheck') -or $xaml.Contains('ApplyWindowsCheck'))) 'icons.noApplyChecks'
