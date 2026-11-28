@@ -169,10 +169,12 @@ namespace MonitorPresets
                 string schemeName;
                 string iconsName;
                 string windowsName;
+                bool brightness = true, dimming = true;
                 if (h.profileMode)
                 {
                     BindingProfiles.Resolve(h.profile, h.profileScheme, h.profileIcons, h.profileWindows,
                                             out schemeName, out iconsName, out windowsName);
+                    ProfileDisplayFlags(h.profile, out brightness, out dimming);
                 }
                 else
                 {
@@ -185,7 +187,7 @@ namespace MonitorPresets
                 {
                     source = Loc.T("Профиль") + ": " + h.profile + " (" + source + ")";
                 }
-                ApplyBinding(schemeName, iconsName, windowsName, source, HotkeyStatus);
+                ApplyBinding(schemeName, iconsName, windowsName, source, brightness, dimming, HotkeyStatus);
             });
             App current = Application.Current as App;
             if (current != null) current.CreateTray();
@@ -205,10 +207,12 @@ namespace MonitorPresets
                     string schemeName;
                     string iconsName;
                     string windowsName;
+                    bool brightness = true, dimming = true;
                     if (e.profileMode)
                     {
                         BindingProfiles.Resolve(e.profile, e.profileScheme, e.profileIcons, e.profileWindows,
                                                 out schemeName, out iconsName, out windowsName);
+                        ProfileDisplayFlags(e.profile, out brightness, out dimming);
                     }
                     else
                     {
@@ -222,7 +226,7 @@ namespace MonitorPresets
                     {
                         label = Loc.T("Профиль") + ": " + historyProfileName + " (" + label + ")";
                     }
-                    bool ok = ApplyBinding(schemeName, iconsName, windowsName, label, null);
+                    bool ok = ApplyBinding(schemeName, iconsName, windowsName, label, brightness, dimming, null);
                     string result = ok ? Loc.T("Применено") : Loc.T("Не удалось");
                     lock (EventHistorySync)
                     {
@@ -297,9 +301,37 @@ namespace MonitorPresets
             HotkeyManager.Dispose();
         }
 
+        // Старые профили и привязки без новых полей применяют оба значения.
+        public static void ProfileDisplayFlags(string profileName, out bool brightness, out bool dimming)
+        {
+            brightness = true;
+            dimming = true;
+            if (string.IsNullOrEmpty(profileName)) return;
+            foreach (ProfileBinding p in ProfileStore.Load())
+            {
+                if (!string.Equals(p.name, profileName, StringComparison.Ordinal)) continue;
+                brightness = p.ApplyBrightness;
+                dimming = p.ApplyDimming;
+                return;
+            }
+        }
+
+        static int ClampDisplayValue(int value)
+        {
+            if (value < 0) return 0;
+            if (value > 100) return 100;
+            return value;
+        }
+
         public static bool ApplyBinding(string preset, string icons, string sourceLabel, Action<string> status)
         {
-            return ApplyBinding(preset, icons, "-", sourceLabel, status);
+            return ApplyBinding(preset, icons, "-", sourceLabel, true, true, status);
+        }
+
+        public static bool ApplyBinding(string preset, string icons, string sourceLabel,
+                                        bool applyBrightness, bool applyDimming, Action<string> status)
+        {
+            return ApplyBinding(preset, icons, "-", sourceLabel, applyBrightness, applyDimming, status);
         }
 
         // Общий путь применения привязки: горячие клавиши и системные события
@@ -307,6 +339,12 @@ namespace MonitorPresets
         // привязки имена ("-" = не выбрано, "fromPreset" = устаревшее значение:
         // значки из схемы, оставлено для совместимости со старыми привязками).
         public static bool ApplyBinding(string preset, string icons, string windows, string sourceLabel, Action<string> status)
+        {
+            return ApplyBinding(preset, icons, windows, sourceLabel, true, true, status);
+        }
+
+        public static bool ApplyBinding(string preset, string icons, string windows, string sourceLabel,
+                                        bool applyBrightness, bool applyDimming, Action<string> status)
         {
             string presetName = string.IsNullOrEmpty(preset) ? "-" : preset;
             string iconName = string.IsNullOrEmpty(icons) ? "-" : icons;
@@ -349,7 +387,8 @@ namespace MonitorPresets
                 }
                 layout = iconName;
             }
-            if (!ApplySchemeInBackground(found, sourceLabel, legacyFromSchemeIcons, layout, windowName, null))
+            if (!ApplySchemeInBackground(found, sourceLabel, legacyFromSchemeIcons, layout, windowName,
+                                         applyBrightness, applyDimming, null))
             {
                 Log.Write("apply binding skipped (busy): " + sourceLabel);
                 if (status != null) status(Loc.T("Применение уже выполняется, подождите."));
@@ -389,20 +428,29 @@ namespace MonitorPresets
 
         public static bool ApplySchemeInBackground(Scheme p, string source, bool withIcons, Action<string> onFinished)
         {
-            return ApplySchemeInBackground(p, source, withIcons, null, "-", onFinished);
+            return ApplySchemeInBackground(p, source, withIcons, null, "-", true, true, onFinished);
         }
 
         public static bool ApplySchemeInBackground(Scheme p, string source, bool withIcons,
                                                    string iconLayout, Action<string> onFinished)
         {
-            return ApplySchemeInBackground(p, source, withIcons, iconLayout, "-", onFinished);
+            return ApplySchemeInBackground(p, source, withIcons, iconLayout, "-", true, true, onFinished);
+        }
+
+        public static bool ApplySchemeInBackground(Scheme p, string source, bool withIcons,
+                                                   string iconLayout, string windowLayout, Action<string> onFinished)
+        {
+            return ApplySchemeInBackground(p, source, withIcons, iconLayout, windowLayout, true, true, onFinished);
         }
 
         // iconLayout — явная раскладка из библиотеки; загружается после пресета.
         // windowLayout — раскладка окон; "-" означает «окна не трогать».
-        // Если пресета нет (p == null), применяются значки и/или окна.
+        // Если схемы нет (p == null), применяются значки и/или окна.
+        // applyBrightness/applyDimming — независимые переключатели; выключенный
+        // переключатель оставляет текущее состояние монитора без изменений.
         public static bool ApplySchemeInBackground(Scheme p, string source, bool withIcons,
-                                                   string iconLayout, string windowLayout, Action<string> onFinished)
+                                                   string iconLayout, string windowLayout,
+                                                   bool applyBrightness, bool applyDimming, Action<string> onFinished)
         {
             string wl = string.IsNullOrEmpty(windowLayout) ? "-" : windowLayout;
             if (p == null && string.IsNullOrEmpty(iconLayout) && wl == "-") return false;
@@ -420,15 +468,55 @@ namespace MonitorPresets
                         var ap = new Scheme
                         {
                             name = p.name, created = p.created,
+                            applyBrightness = p.applyBrightness, applyDimming = p.applyDimming,
                             monitors = new List<MonitorRef>()
                         };
                         foreach (MonitorRef m in p.monitors)
                             ap.monitors.Add(new MonitorRef
                             {
                                 name = m.name, shortId = m.shortId, monitorId = m.monitorId,
-                                summary = m.summary, enabled = m.enabled, primary = m.primary
+                                summary = m.summary, enabled = m.enabled, primary = m.primary,
+                                brightness = m.brightness, dimming = m.dimming
                             });
                         result = MonitorService.ApplyScheme(ap);
+                        // Геометрия применена; теперь выборочно переносим значения
+                        // яркости и затемнения на актуальные мониторы.
+                        List<MonitorInfo> current = MonitorService.GetMonitors();
+                        foreach (MonitorRef m in ap.monitors)
+                        {
+                            MonitorInfo mi = null;
+                            if (!string.IsNullOrEmpty(m.monitorId))
+                            {
+                                foreach (MonitorInfo info in current)
+                                    if (string.Equals(info.MonitorId, m.monitorId, StringComparison.Ordinal)) { mi = info; break; }
+                            }
+                            if (mi == null && !string.IsNullOrEmpty(m.name))
+                            {
+                                foreach (MonitorInfo info in current)
+                                    if (string.Equals(info.Name, m.name, StringComparison.Ordinal)) { mi = info; break; }
+                            }
+                            if (mi == null && !string.IsNullOrEmpty(m.shortId))
+                            {
+                                foreach (MonitorInfo info in current)
+                                    if (string.Equals(info.ShortId, m.shortId, StringComparison.Ordinal)) { mi = info; break; }
+                            }
+                            if (mi == null) continue;
+                            if (applyBrightness)
+                            {
+                                if (m.brightness.HasValue)
+                                    DisplayService.SetBrightness(mi, ClampDisplayValue(m.brightness.Value));
+                            }
+                            if (applyDimming)
+                            {
+                                if (m.dimming.HasValue)
+                                {
+                                    int dim = ClampDisplayValue(m.dimming.Value);
+                                    if (Application.Current != null)
+                                        Application.Current.Dispatcher.Invoke(delegate { DimOverlayManager.Show(mi, dim); });
+                                }
+                            }
+                        }
+                        if (applyDimming) DimOverlayManager.UpdateFocused();
                     }
                     if (!string.IsNullOrEmpty(iconLayout))
                     {
@@ -749,6 +837,7 @@ namespace MonitorPresets
             }
             if (compat.Warning) Log.Write("tray profile warning: " + name + " " + compat.Message);
             bool ok = ApplyBinding(scheme, icons, windows, "Профиль (трей): " + name,
+                                   found.ApplyBrightness, found.ApplyDimming,
                                    delegate(string s) { Log.Write(s); });
             Log.Write("tray profile applied: " + name + " " + ok);
         }
