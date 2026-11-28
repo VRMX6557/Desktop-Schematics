@@ -1,0 +1,406 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>Этап 100 — размещение векторных значков вместо меток</title>
+<style>
+  :root {
+    --bg:#1b1b1d; --wire:#252528; --title:#111113; --border:#3d3d44;
+    --text:#e8e8ea; --muted:#a6a6ad; --accent:#58b6ff; --sel:#2d2d33; --field:#1e1e21;
+  }
+  body.light {
+    --bg:#f3f3f5; --wire:#ffffff; --title:#e8e8ec; --border:#c9c9d0;
+    --text:#1d1d20; --muted:#5f5f67; --accent:#0e75bc; --sel:#e6e6ee; --field:#ffffff;
+  }
+  * { box-sizing:border-box; }
+  body { margin:0; padding:18px; background:var(--bg); color:var(--text);
+         font:13px "Segoe UI", Tahoma, sans-serif; }
+  h1 { font-size:18px; margin:0 0 4px; }
+  h2 { font-size:14px; margin:22px 0 8px; color:var(--text); }
+  .note { color:var(--muted); font-size:12px; margin-bottom:14px; }
+  .grid { display:flex; flex-wrap:wrap; gap:12px; }
+  .wire { background:var(--wire); border:1px solid var(--border); border-radius:5px; padding:10px; min-width:260px; }
+  .wire.wide { min-width:520px; }
+  .cap { font-size:11px; color:var(--muted); margin-bottom:6px; }
+  .titlebar { background:var(--title); border:1px solid var(--border); border-radius:3px;
+              padding:5px 8px; font-weight:600; margin-bottom:8px; }
+  .tabs { display:flex; gap:4px; border-bottom:1px solid var(--border); padding-bottom:6px; margin-bottom:8px; }
+  .tab { padding:4px 9px; border:1px solid transparent; border-radius:3px; color:var(--muted); }
+  .tab.on { border-color:var(--accent); color:var(--text); }
+  .list { border:1px solid var(--border); border-radius:3px; width:240px; overflow:hidden; }
+  .row { display:flex; align-items:center; gap:6px; padding:5px 7px; }
+  .row.sel { background:var(--sel); }
+  .row small { display:flex; align-items:center; gap:4px; color:var(--muted); font-size:11px; }
+  .btn { border:1px solid var(--border); border-radius:3px; padding:3px 9px; background:var(--field); color:var(--text); }
+  .btn.accent { border-color:var(--accent); }
+  .field { border:1px solid var(--border); border-radius:3px; background:var(--field); color:var(--text);
+           padding:5px 7px; display:flex; align-items:center; gap:6px; min-width:220px; }
+  .formrow { display:flex; align-items:center; gap:8px; margin:6px 0; }
+  .formrow label { width:110px; color:var(--muted); }
+  .combo { border:1px solid var(--border); border-radius:3px; background:var(--field);
+           padding:5px 7px; display:flex; align-items:center; gap:6px; min-width:190px; }
+  .captionline { display:flex; align-items:center; gap:6px; padding:4px 7px; border:1px dashed var(--border);
+                 border-radius:3px; margin-top:6px; }
+  .status { border:1px solid var(--border); border-radius:3px; padding:7px 9px; color:var(--muted); }
+  .legend { display:flex; gap:14px; flex-wrap:wrap; margin-bottom:10px; }
+  .chip { display:flex; align-items:center; gap:5px; padding:4px 7px; border:1px solid var(--border);
+          border-radius:3px; background:var(--field); }
+  svg.i { width:14px; height:14px; flex:none; color:var(--accent); }
+  .checkbox { display:flex; align-items:center; gap:7px; }
+  .box { width:13px; height:13px; border:1px solid var(--accent); border-radius:2px; display:inline-block; }
+  .box.on { background:var(--accent); }
+  .src { color:var(--muted); font-size:11px; }
+</style>
+</head>
+<body>
+<svg style="position:absolute;width:0;height:0;overflow:hidden" aria-hidden="true">
+  <symbol id="i-profile" viewBox="0 0 12 12"><rect x="1.5" y="1.5" width="9" height="9" rx="2" fill="none" stroke="currentColor" stroke-width="1.3"/><circle cx="6" cy="6" r="1.8" fill="currentColor"/></symbol>
+  <symbol id="i-profile-alt1" viewBox="0 0 12 12"><path d="M3 1.5h6v9L6 8.2 3 10.5z" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/></symbol>
+  <symbol id="i-profile-alt2" viewBox="0 0 12 12"><circle cx="2.2" cy="3" r="0.9" fill="currentColor"/><circle cx="2.2" cy="6" r="0.9" fill="currentColor"/><circle cx="2.2" cy="9" r="0.9" fill="currentColor"/><path d="M4.2 3h5.6M4.2 6h5.6M4.2 9h4" fill="none" stroke="currentColor" stroke-width="1.2"/></symbol>
+  <symbol id="i-profile-g" viewBox="0 0 12 12"><circle cx="6" cy="4" r="2.2" fill="none" stroke="currentColor" stroke-width="1.3"/><path d="M2 10.5c0-2.2 1.8-3.5 4-3.5s4 1.3 4 3.5" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></symbol>
+  <symbol id="i-profile-d" viewBox="0 0 12 12"><circle cx="6" cy="6" r="4.2" fill="none" stroke="currentColor" stroke-width="1.3"/><path d="M6 6 8.4 3.6" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/><circle cx="6" cy="6" r="0.9" fill="currentColor"/></symbol>
+  <symbol id="i-profile-e" viewBox="0 0 12 12"><path d="M2.5 1.5h5l2 2v7h-7z" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/><path d="M7.5 1.5v2h2" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/><path d="M4 6h4" fill="none" stroke="currentColor" stroke-width="1.2"/></symbol>
+  <symbol id="i-profile-zh" viewBox="0 0 12 12"><circle cx="6" cy="6" r="4.2" fill="none" stroke="currentColor" stroke-width="0.9" opacity="0.55"/><path d="M6 1.8a4.2 4.2 0 0 1 4.2 4.2" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></symbol>
+  <symbol id="i-profile-z" viewBox="0 0 12 12"><path d="M6 1.4 10.5 4v4L6 10.6 1.5 8V4z" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round"/><path d="M1.5 4 6 6.6 10.5 4M6 6.6v4" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round"/></symbol>
+  <symbol id="i-profile-link" viewBox="0 0 12 12"><rect x="1" y="4.6" width="6" height="3" rx="1.5" transform="rotate(-35 4 6.1)" fill="none" stroke="currentColor" stroke-width="1.2"/><rect x="5" y="4.6" width="6" height="3" rx="1.5" transform="rotate(35 8 6.1)" fill="none" stroke="currentColor" stroke-width="1.2"/></symbol>
+  <symbol id="i-profile-merge" viewBox="0 0 12 12"><path d="M1 3.2 5.6 6M1 8.8 5.6 6" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/><path d="M5.6 6H10.4M8.6 4.4 10.4 6 8.6 7.6" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-profile-union" viewBox="0 0 12 12"><circle cx="4.5" cy="6" r="3.4" fill="none" stroke="currentColor" stroke-width="1.2"/><circle cx="7.5" cy="6" r="3.4" fill="none" stroke="currentColor" stroke-width="1.2"/><path d="M6 3.05a3.4 3.4 0 0 0 0 5.9 3.4 3.4 0 0 0 0-5.9z" fill="currentColor" opacity="0.4"/></symbol>
+  <symbol id="i-profile-bond" viewBox="0 0 12 12"><circle cx="2.6" cy="6" r="1.7" fill="none" stroke="currentColor" stroke-width="1.2"/><circle cx="9.4" cy="6" r="1.7" fill="none" stroke="currentColor" stroke-width="1.2"/><path d="M4.3 6h3.4" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/></symbol>
+  <symbol id="i-profile-join" viewBox="0 0 12 12"><rect x="5" y="5" width="2" height="2" rx="0.5" fill="currentColor"/><path d="M1.2 6h2.6M2.2 4.8 3.8 6 2.2 7.2M10.8 6H8.2M9.8 4.8 8.2 6 9.8 7.2" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-profile-bridge" viewBox="0 0 12 12"><path d="M1.2 9.4V6a4.8 4.8 0 0 1 9.6 0v3.4" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/><path d="M1 6.4h10" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/></symbol>
+  <symbol id="i-profile-clip" viewBox="0 0 12 12"><path d="M8.4 4.6a2 2 0 0 0-2-2H4a2 2 0 0 0 0 4h3.8a2 2 0 0 1 0 4H3.6a2 2 0 0 1 0-4h1.6" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-profile-infinity" viewBox="0 0 12 12"><path d="M6 6C4.4 3.8 1.6 3.8 1.6 6S4.4 8.2 6 6C7.6 3.8 10.4 3.8 10.4 6S7.6 8.2 6 6z" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-profile-hub" viewBox="0 0 12 12"><circle cx="6" cy="6" r="1.4" fill="currentColor"/><circle cx="2.2" cy="2.6" r="1" fill="currentColor"/><circle cx="9.8" cy="2.6" r="1" fill="currentColor"/><circle cx="6" cy="10" r="1" fill="currentColor"/><path d="M3 3.4 5 4.8M9 3.4 7 4.8M6 7.4v1.6" fill="none" stroke="currentColor" stroke-width="1.1" stroke-linecap="round"/></symbol>
+  <symbol id="i-profile-plug" viewBox="0 0 12 12"><rect x="3.5" y="1.4" width="5" height="2.4" rx="0.6" fill="none" stroke="currentColor" stroke-width="1.2"/><path d="M4.8 3.8v2.2M7.2 3.8v2.2" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/><path d="M2.6 6h6.8v4.2H2.6z" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round"/></symbol>
+  <symbol id="i-profile-stitch" viewBox="0 0 12 12"><path d="M1.2 2.2h3.4v7.6H1.2zM7.4 2.2h3.4v7.6H7.4z" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round"/><path d="M4.6 4.6 6 6 7.4 4.6M4.6 7.4 6 6 7.4 7.4" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-profile-bracket" viewBox="0 0 12 12"><path d="M2.4 3.2h2.6a1.4 1.4 0 0 1 0 2.8H2.4M9.6 3.2H7a1.4 1.4 0 0 0 0 2.8h2.6" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/><path d="M5.5 4.6h1" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/></symbol>
+  <symbol id="i-profile-tie" viewBox="0 0 12 12"><path d="M6 6 2.2 3.2v5.6zM6 6l3.8-2.8v5.6z" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round"/><circle cx="6" cy="6" r="1" fill="currentColor"/></symbol>
+  <symbol id="i-profile-funnel" viewBox="0 0 12 12"><path d="M1.4 2.4h9.2L7.4 6v3.6H4.6V6z" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round"/></symbol>
+  <symbol id="i-profile-weave" viewBox="0 0 12 12"><path d="M2 2.2C5 3.6 7 8.4 10 9.8M10 2.2C7 3.6 5 8.4 2 9.8" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/></symbol>
+  <symbol id="i-scheme" viewBox="0 0 12 12"><rect x="1" y="1.5" width="10" height="7" rx="1" fill="none" stroke="currentColor" stroke-width="1.3"/><path d="M4 10.5h4M6 8.5v2" fill="none" stroke="currentColor" stroke-width="1.3"/></symbol>
+  <symbol id="i-icons" viewBox="0 0 12 12"><rect x="1" y="1" width="4" height="4" rx="0.6" fill="none" stroke="currentColor" stroke-width="1.2"/><rect x="7" y="1" width="4" height="4" rx="0.6" fill="none" stroke="currentColor" stroke-width="1.2"/><rect x="1" y="7" width="4" height="4" rx="0.6" fill="none" stroke="currentColor" stroke-width="1.2"/><rect x="7" y="7" width="4" height="4" rx="0.6" fill="none" stroke="currentColor" stroke-width="1.2"/></symbol>
+  <symbol id="i-windows" viewBox="0 0 12 12"><path d="M4.5 1h6.5v6.5H4.5z" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/><path d="M1 4.5v6.5h6.5" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/></symbol>
+</svg>
+
+<h1>Этап 100 — все места, где сейчас используются текстовые метки</h1>
+<div class="note">
+  Схематичные макеты, не 1:1 — по твоей просьбе. Показано размещение значков во всех местах, где сегодня пишутся
+  `▣ / ▤ / ◆ / ◧`. Формы здесь — пример на семантическом наборе; окончательный набор ещё не утверждён.
+  Имена файлов и данные не меняются: метки остаются только в UI.
+</div>
+
+<div class="legend">
+  <div class="chip"><svg class="i"><use href="#i-profile-stitch"/></svg> Профиль</div>
+  <div class="chip"><svg class="i"><use href="#i-scheme"/></svg> Схема</div>
+  <div class="chip"><svg class="i"><use href="#i-icons"/></svg> Значки</div>
+  <div class="chip"><svg class="i"><use href="#i-windows"/></svg> Окна</div>
+</div>
+
+<h2>0. Замена иконки профиля — была слишком похожа на «Окна»</h2>
+<div class="note">
+  В макетах дальше применён выбранный пользователем знак <b>«Шов»</b> — две сшиваемые части с перекрещивающимися стежками.
+  Он явно отличается от перекрывающихся прямоугольников «Окон», монитора, сетки и всех ранее показанных кандидатов.
+</div>
+<div class="grid">
+  <div class="wire">
+    <div class="cap">А — квадрат с точкой (отклонён)</div>
+    <div class="chip"><svg class="i"><use href="#i-profile"/></svg> Профиль</div>
+  </div>
+  <div class="wire">
+    <div class="cap">Б — закладка</div>
+    <div class="chip"><svg class="i"><use href="#i-profile-alt1"/></svg> Профиль</div>
+  </div>
+  <div class="wire">
+    <div class="cap">В — список настроек</div>
+    <div class="chip"><svg class="i"><use href="#i-profile-alt2"/></svg> Профиль</div>
+  </div>
+</div>
+<div class="note" style="margin-top:12px">
+  Ещё пять кандидатов. Все — контурные, 12×12, в цвете темы; ни один не повторяет «Окна», монитор, сетку,
+  квадрат с точкой, закладку или список. В остальных макетах по-прежнему применён вариант А.
+</div>
+<div class="grid">
+  <div class="wire">
+    <div class="cap">Г — пользователь</div>
+    <div class="chip"><svg class="i"><use href="#i-profile-g"/></svg> Профиль</div>
+  </div>
+  <div class="wire">
+    <div class="cap">Д — диск пресетов</div>
+    <div class="chip"><svg class="i"><use href="#i-profile-d"/></svg> Профиль</div>
+  </div>
+  <div class="wire">
+    <div class="cap">Е — карточка с загибом</div>
+    <div class="chip"><svg class="i"><use href="#i-profile-e"/></svg> Профиль</div>
+  </div>
+  <div class="wire">
+    <div class="cap">Ж — активный сегмент</div>
+    <div class="chip"><svg class="i"><use href="#i-profile-zh"/></svg> Профиль</div>
+  </div>
+  <div class="wire">
+    <div class="cap">З — куб</div>
+    <div class="chip"><svg class="i"><use href="#i-profile-z"/></svg> Профиль</div>
+  </div>
+</div>
+<div class="note" style="margin-top:12px">
+  Новое направление: <b>связывать / объединять</b>. Предыдущие пять кандидатов отклонены. Ниже — пять знаков со смыслом связи, слияния и объединения; остальные три иконки не меняются.
+</div>
+<div class="grid">
+  <div class="wire">
+    <div class="cap">Цепочка — связь</div>
+    <div class="chip"><svg class="i"><use href="#i-profile-link"/></svg> Профиль</div>
+  </div>
+  <div class="wire">
+    <div class="cap">Слияние — два в одно</div>
+    <div class="chip"><svg class="i"><use href="#i-profile-merge"/></svg> Профиль</div>
+  </div>
+  <div class="wire">
+    <div class="cap">Объединение — пересечение</div>
+    <div class="chip"><svg class="i"><use href="#i-profile-union"/></svg> Профиль</div>
+  </div>
+  <div class="wire">
+    <div class="cap">Связь узлов</div>
+    <div class="chip"><svg class="i"><use href="#i-profile-bond"/></svg> Профиль</div>
+  </div>
+  <div class="wire">
+    <div class="cap">Соединение — встречные стрелки</div>
+    <div class="chip"><svg class="i"><use href="#i-profile-join"/></svg> Профиль</div>
+  </div>
+</div>
+<div class="note" style="margin-top:12px">
+  Ещё десять вариантов всё в том же смысле — <b>связать, соединить, объединить</b>. Ни один не повторяет показанные ранее знаки; остальные три иконки (Схема, Значки, Окна) не меняются.
+</div>
+<div class="grid">
+  <div class="wire">
+    <div class="cap">Мост — соединяет берега</div>
+    <div class="chip"><svg class="i"><use href="#i-profile-bridge"/></svg> Профиль</div>
+  </div>
+  <div class="wire">
+    <div class="cap">Скрепка — удерживает вместе</div>
+    <div class="chip"><svg class="i"><use href="#i-profile-clip"/></svg> Профиль</div>
+  </div>
+  <div class="wire">
+    <div class="cap">Бесконечность — непрерывная связь</div>
+    <div class="chip"><svg class="i"><use href="#i-profile-infinity"/></svg> Профиль</div>
+  </div>
+  <div class="wire">
+    <div class="cap">Узел сети — центр и три связи</div>
+    <div class="chip"><svg class="i"><use href="#i-profile-hub"/></svg> Профиль</div>
+  </div>
+  <div class="wire">
+    <div class="cap">Штекер — подключение</div>
+    <div class="chip"><svg class="i"><use href="#i-profile-plug"/></svg> Профиль</div>
+  </div>
+  <div class="wire">
+    <div class="cap">Шов — сшивает две части (ПРИМЕНЁН)</div>
+    <div class="chip"><svg class="i"><use href="#i-profile-stitch"/></svg> Профиль</div>
+  </div>
+  <div class="wire">
+    <div class="cap">Скобы — встречное соединение</div>
+    <div class="chip"><svg class="i"><use href="#i-profile-bracket"/></svg> Профиль</div>
+  </div>
+  <div class="wire">
+    <div class="cap">Узел-бантик — связывает концы</div>
+    <div class="chip"><svg class="i"><use href="#i-profile-tie"/></svg> Профиль</div>
+  </div>
+  <div class="wire">
+    <div class="cap">Воронка — два потока в одно</div>
+    <div class="chip"><svg class="i"><use href="#i-profile-funnel"/></svg> Профиль</div>
+  </div>
+  <div class="wire">
+    <div class="cap">Переплетение — две нити</div>
+    <div class="chip"><svg class="i"><use href="#i-profile-weave"/></svg> Профиль</div>
+  </div>
+</div>
+
+<h2>1. Главное окно — четыре списка, превью профиля и выбор схемы</h2>
+<div class="grid">
+  <div class="wire">
+    <div class="titlebar">Профили</div>
+    <div class="tabs"><span class="tab on">Профили</span><span class="tab">Схемы</span><span class="tab">Значки</span><span class="tab">Окна</span></div>
+    <div class="list">
+      <div class="row sel"><svg class="i"><use href="#i-profile-stitch"/></svg><div><div>Все три</div><small><svg class="i"><use href="#i-scheme"/></svg>Основной <svg class="i"><use href="#i-icons"/></svg>Рабочий <svg class="i"><use href="#i-windows"/></svg>Окна1</small></div></div>
+      <div class="row"><svg class="i"><use href="#i-profile-stitch"/></svg><div><div>Стриминг</div><small><svg class="i"><use href="#i-scheme"/></svg>Широкий</small></div></div>
+    </div>
+    <div class="captionline">Схема: <svg class="i"><use href="#i-scheme"/></svg> Основной</div>
+    <div class="captionline">Значки: <svg class="i"><use href="#i-icons"/></svg> Рабочий</div>
+    <div class="formrow"><span class="btn accent">Применить</span></div>
+    <div class="src">MainWindow.Profiles.cs:17,202,209 · Profiles.cs:49–51</div>
+  </div>
+
+  <div class="wire">
+    <div class="titlebar">Схемы</div>
+    <div class="tabs"><span class="tab">Профили</span><span class="tab on">Схемы</span><span class="tab">Значки</span><span class="tab">Окна</span></div>
+    <div class="list">
+      <div class="row sel"><svg class="i"><use href="#i-scheme"/></svg> Основной</div>
+      <div class="row"><svg class="i"><use href="#i-scheme"/></svg> Широкий</div>
+      <div class="row"><svg class="i"><use href="#i-scheme"/></svg> Ноутбук</div>
+    </div>
+    <div class="formrow"><label>Схема:</label><span class="combo"><svg class="i"><use href="#i-scheme"/></svg> Основной</span></div>
+    <div class="src">Scheme.cs:25 · MainWindow.Scheme.cs:277,287,290</div>
+  </div>
+
+  <div class="wire">
+    <div class="titlebar">Значки</div>
+    <div class="tabs"><span class="tab">Профили</span><span class="tab">Схемы</span><span class="tab on">Значки</span><span class="tab">Окна</span></div>
+    <div class="list">
+      <div class="row sel"><svg class="i"><use href="#i-icons"/></svg> Рабочий</div>
+      <div class="row"><svg class="i"><use href="#i-icons"/></svg> Игровой</div>
+    </div>
+    <div class="src">MainWindow.xaml.cs:77</div>
+  </div>
+
+  <div class="wire">
+    <div class="titlebar">Окна</div>
+    <div class="tabs"><span class="tab">Профили</span><span class="tab">Схемы</span><span class="tab">Значки</span><span class="tab on">Окна</span></div>
+    <div class="list">
+      <div class="row sel"><svg class="i"><use href="#i-windows"/></svg> Окна1</div>
+      <div class="row"><svg class="i"><use href="#i-windows"/></svg> Мониторинг</div>
+    </div>
+    <div class="src">MainWindow.xaml.cs:157</div>
+  </div>
+</div>
+
+<h2>2. Диалог профиля — поле имени</h2>
+<div class="grid">
+  <div class="wire">
+    <div class="cap">Новый профиль</div>
+    <div class="formrow"><label>Имя:</label><span class="field"><svg class="i"><use href="#i-profile-stitch"/></svg> Новый профиль</span></div>
+    <div class="formrow"><label></label><span class="btn accent">ОК</span><span class="btn">Отмена</span></div>
+    <div class="src">ProfileDialog.xaml.cs:39,43,71</div>
+  </div>
+</div>
+
+<h2>3. Переименование схемы / значков / окон</h2>
+<div class="grid">
+  <div class="wire">
+    <div class="cap">Схема</div>
+    <div class="field"><svg class="i"><use href="#i-scheme"/></svg> Основной</div>
+    <div class="src">RenameDialog.cs:63,83 · префикс NameMarks.Scheme</div>
+  </div>
+  <div class="wire">
+    <div class="cap">Значки</div>
+    <div class="field"><svg class="i"><use href="#i-icons"/></svg> Рабочий</div>
+    <div class="src">RenameDialog.cs · префикс NameMarks.Icon</div>
+  </div>
+  <div class="wire">
+    <div class="cap">Окна</div>
+    <div class="field"><svg class="i"><use href="#i-windows"/></svg> Окна1</div>
+    <div class="src">RenameDialog.cs · префикс NameMarks.Window</div>
+  </div>
+</div>
+
+<h2>4. События — диалог и список</h2>
+<div class="grid">
+  <div class="wire wide">
+    <div class="titlebar">Событие</div>
+    <div class="formrow"><label>Схема:</label><span class="combo"><svg class="i"><use href="#i-scheme"/></svg> Основной</span></div>
+    <div class="formrow"><label>Значки:</label><span class="combo"><svg class="i"><use href="#i-icons"/></svg> Рабочий</span></div>
+    <div class="formrow"><label>Окна:</label><span class="combo"><svg class="i"><use href="#i-windows"/></svg> Окна1</span></div>
+    <div class="formrow"><label>Профиль:</label><span class="combo"><svg class="i"><use href="#i-profile-stitch"/></svg> Стриминг</span></div>
+    <div class="src">EventDialog.xaml.cs:42,49,53,57</div>
+  </div>
+  <div class="wire wide">
+    <div class="cap">Список событий — строка описания</div>
+    <div class="list" style="width:360px">
+      <div class="row sel">09:00 <svg class="i"><use href="#i-scheme"/></svg>Основной · <svg class="i"><use href="#i-icons"/></svg>Рабочий · <svg class="i"><use href="#i-windows"/></svg>Окна1</div>
+      <div class="row">18:30 <svg class="i"><use href="#i-profile-stitch"/></svg>Стриминг</div>
+    </div>
+    <div class="src">Events.cs:84–89</div>
+  </div>
+</div>
+
+<h2>5. Горячие клавиши — диалог и список</h2>
+<div class="grid">
+  <div class="wire wide">
+    <div class="titlebar">Горячая клавиша</div>
+    <div class="formrow"><label>Схема:</label><span class="combo"><svg class="i"><use href="#i-scheme"/></svg> Основной</span></div>
+    <div class="formrow"><label>Значки:</label><span class="combo"><svg class="i"><use href="#i-icons"/></svg> Рабочий</span></div>
+    <div class="formrow"><label>Окна:</label><span class="combo"><svg class="i"><use href="#i-windows"/></svg> Окна1</span></div>
+    <div class="formrow"><label>Профиль:</label><span class="combo"><svg class="i"><use href="#i-profile-stitch"/></svg> Стриминг</span></div>
+    <div class="src">HotkeyDialog.xaml.cs:103,108,112,116</div>
+  </div>
+  <div class="wire wide">
+    <div class="cap">Список горячих клавиш — описание</div>
+    <div class="list" style="width:360px">
+      <div class="row sel">Ctrl+1 · <svg class="i"><use href="#i-scheme"/></svg>Основной · <svg class="i"><use href="#i-icons"/></svg>Значки из схемы</div>
+      <div class="row">Ctrl+2 · <svg class="i"><use href="#i-profile-stitch"/></svg>Стриминг</div>
+    </div>
+    <div class="src">Hotkeys.cs:52–58 · BindingProfiles.cs:71</div>
+  </div>
+</div>
+
+<h2>6. Статусная строка и трей</h2>
+<div class="grid">
+  <div class="wire wide">
+    <div class="cap">Статус применения</div>
+    <div class="status">Применение: <svg class="i"><use href="#i-scheme"/></svg>Основной → <svg class="i"><use href="#i-icons"/></svg>Рабочий + <svg class="i"><use href="#i-windows"/></svg>Окна1</div>
+    <div class="src">App.xaml.cs:400 · Events.cs / Hotkeys.cs / Profiles.cs описания</div>
+  </div>
+</div>
+
+<h2>7. Просмотр снимков</h2>
+<div class="grid">
+  <div class="wire">
+    <div class="cap">Схемы</div>
+    <div class="list">
+      <div class="row sel"><svg class="i"><use href="#i-scheme"/></svg> Основной</div>
+      <div class="row"><svg class="i"><use href="#i-scheme"/></svg> Широкий</div>
+    </div>
+    <div class="src">ShotViewer.Compare.cs:103</div>
+  </div>
+  <div class="wire">
+    <div class="cap">Значки</div>
+    <div class="list">
+      <div class="row sel"><svg class="i"><use href="#i-icons"/></svg> Рабочий</div>
+      <div class="row"><svg class="i"><use href="#i-icons"/></svg> Игровой</div>
+    </div>
+    <div class="src">ShotViewer.Compare.cs:123</div>
+  </div>
+  <div class="wire">
+    <div class="cap">Окна</div>
+    <div class="list">
+      <div class="row sel"><svg class="i"><use href="#i-windows"/></svg> Окна1</div>
+      <div class="row"><svg class="i"><use href="#i-windows"/></svg> Мониторинг</div>
+    </div>
+    <div class="src">ShotViewer.Compare.cs:143 · ShotViewer.cs:322–325</div>
+  </div>
+</div>
+
+<h2>8. Настройки — включение меток</h2>
+<div class="grid">
+  <div class="wire">
+    <div class="titlebar">Настройки</div>
+    <div class="checkbox"><span class="box on"></span> Метки
+      <svg class="i"><use href="#i-profile-stitch"/></svg>
+      <svg class="i"><use href="#i-scheme"/></svg>
+      <svg class="i"><use href="#i-icons"/></svg>
+      <svg class="i"><use href="#i-windows"/></svg>
+    </div>
+    <div class="src">MainWindow.xaml:832 · Settings.cs:481 · AppUiSettings.Marks</div>
+  </div>
+</div>
+
+<h2>9. Светлая тема — фрагменты</h2>
+<div class="grid">
+  <div class="wire light" style="background:#fff;color:#1d1d20;border-color:#c9c9d0;--accent:#0e75bc;--muted:#5f5f67;--sel:#e6e6ee;--field:#fff;--border:#c9c9d0">
+    <div class="cap">Список «Схемы»</div>
+    <div class="list">
+      <div class="row sel"><svg class="i"><use href="#i-scheme"/></svg> Основной</div>
+      <div class="row"><svg class="i"><use href="#i-scheme"/></svg> Широкий</div>
+    </div>
+  </div>
+  <div class="wire light" style="background:#fff;color:#1d1d20;border-color:#c9c9d0;--accent:#0e75bc;--muted:#5f5f67;--field:#fff;--border:#c9c9d0">
+    <div class="cap">Превью профиля</div>
+    <div class="captionline"><svg class="i"><use href="#i-scheme"/></svg> Основной</div>
+    <div class="captionline"><svg class="i"><use href="#i-icons"/></svg> Рабочий</div>
+  </div>
+  <div class="wire light" style="background:#fff;color:#1d1d20;border-color:#c9c9d0;--accent:#0e75bc;--muted:#5f5f67;--field:#fff;--border:#c9c9d0">
+    <div class="cap">Настройка «Метки»</div>
+    <div class="checkbox"><span class="box on"></span> Метки
+      <svg class="i"><use href="#i-profile-stitch"/></svg><svg class="i"><use href="#i-scheme"/></svg>
+      <svg class="i"><use href="#i-icons"/></svg><svg class="i"><use href="#i-windows"/></svg>
+    </div>
+  </div>
+</div>
+</body>
+</html>
