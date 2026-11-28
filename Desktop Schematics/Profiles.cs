@@ -18,8 +18,10 @@ namespace MonitorPresets
         public bool applyIcons { get; set; }
         public bool applyWindows { get; set; }
         // null означает совместимость со старыми профилями: применять оба значения.
-        public bool? applyBrightness { get; set; }
-        public bool? applyDimming { get; set; }
+        // Поля, а не свойства: JavaScriptSerializer ищет свойства без учёта регистра,
+        // и пары applyBrightness/ApplyBrightness давали AmbiguousMatchException.
+        public bool? applyBrightness;
+        public bool? applyDimming;
 
         [System.Web.Script.Serialization.ScriptIgnore]
         public bool ApplyBrightness { get { return !applyBrightness.HasValue || applyBrightness.Value; } }

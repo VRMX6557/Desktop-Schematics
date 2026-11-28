@@ -24,8 +24,8 @@ Check ($store -match 'TryGetValue\("brightness"') 'flags_model.loadBrightnessVal
 Check ($store -match 'TryGetValue\("dimming"') 'flags_model.loadDimmingValue'
 Check ($store -match 'Convert\.ToBoolean\(mv\)') 'flags_model.parseBool'
 
-Check ($profiles -match 'public\s+bool\?\s+applyBrightness\s*\{\s*get;') 'flags_model.profileBrightnessFlag'
-Check ($profiles -match 'public\s+bool\?\s+applyDimming\s*\{\s*get;') 'flags_model.profileDimmingFlag'
+Check ($profiles -match 'public\s+bool\?\s+applyBrightness\s*;') 'flags_model.profileBrightnessFlag'
+Check ($profiles -match 'public\s+bool\?\s+applyDimming\s*;') 'flags_model.profileDimmingFlag'
 Check ($profiles -notmatch 'apply(Brightness|Dimming)\s*=\s*(true|false)') 'flags_model.profileFlagsDefaultToNull'
 
 Write-Output ('HARNESS_FAIL=' + $fail)
