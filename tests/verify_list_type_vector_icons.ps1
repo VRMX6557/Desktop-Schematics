@@ -58,5 +58,14 @@ Check ($legacy.Contains('MarkedName') -and $legacy.Contains('DisplayName.Text'))
 Check ($settings.Contains('public override string ToString() { return Text; }') -and $settings.Contains('public static MarkedName ProfileName(string name)')) 'icons.noMarksInData'
 Check ($dark.Contains('#FF58B6FF') -and $light.Contains('#FF0E6FAE') -and $common.Contains('ProfileMarkGeometry') -and $common.Contains('WindowMarkGeometry')) 'icons.themeResources'
 
+# Bug 1: the converter passes a null owner, so GeometryOf must resolve resources
+# through Application.Current instead of returning null immediately.
+Check ($converter.Contains('GeometryOf(null,') -and -not $converter.Contains('if (owner == null || !kind.HasValue) return null;')) 'icons.converterReturnsGeometry'
+
+# Bug 2: Description is computed and serialized into app.profiles.json; on load
+# JavaScriptSerializer tries to assign the read-only property and throws.
+$profilesModel = Src 'Profiles.cs'
+Check ([regex]::IsMatch($profilesModel, '(?s)\[ScriptIgnore\]\s*public string Description')) 'icons.profileDescriptionIgnored'
+
 Write-Output ('HARNESS_FAIL=' + $fail)
 exit $fail

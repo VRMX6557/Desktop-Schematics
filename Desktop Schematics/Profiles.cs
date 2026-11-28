@@ -38,6 +38,7 @@ namespace MonitorPresets
             applyWindows = true;
         }
 
+        [ScriptIgnore]
         public string Description
         {
             get

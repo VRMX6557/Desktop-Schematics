@@ -1,8 +1,8 @@
 {
   "README_DesktopSchematics.txt": {
-    "mtime": 1795876704.0573559,
-    "seen": 1795876854.6716273,
-    "ast_hash": "fe4aa5ffbf3a0cbb1bd473d3a815803f",
+    "mtime": 1795896905.4555776,
+    "seen": 1795897060.4781039,
+    "ast_hash": "2ec6e45c7387909b22d660686b6f26a1",
     "semantic_hash": ""
   },
   "docs/superpowers/plans/2026-11-19-hotkey-dialog-two-choices.md": {
@@ -186,8 +186,8 @@
     "semantic_hash": ""
   },
   "Desktop Schematics/MainWindow.xaml.cs": {
-    "mtime": 1795876745.1843977,
-    "seen": 1795876854.6716273,
+    "mtime": 1795896925.974156,
+    "seen": 1795897060.4781039,
     "ast_hash": "13a56020734a0314bdbb43448db9fb1e",
     "semantic_hash": ""
   },
@@ -330,9 +330,9 @@
     "semantic_hash": ""
   },
   "Desktop Schematics/AssemblyInfo.cs": {
-    "mtime": 1795876745.1824062,
-    "seen": 1795876854.6716273,
-    "ast_hash": "a830d6e37ac58df5042925ca11c5a1dd",
+    "mtime": 1795896925.974156,
+    "seen": 1795897060.4771037,
+    "ast_hash": "8bf1f0fd230d72228548bf5229d466e8",
     "semantic_hash": ""
   },
   "Desktop Schematics/MainWindow.Converters.cs": {
@@ -432,9 +432,9 @@
     "semantic_hash": ""
   },
   "installer/DesktopSchematics.iss": {
-    "mtime": 1795876704.0568287,
-    "seen": 1795876854.6716273,
-    "ast_hash": "63d75795d27068b0c921d789e9f5c047",
+    "mtime": 1795896905.4555776,
+    "seen": 1795897060.4781039,
+    "ast_hash": "2f0b7e36c448dfaa3bd93453948288ae",
     "semantic_hash": ""
   },
   "Desktop Schematics/ShotViewer.Bounds.cs": {
@@ -486,9 +486,9 @@
     "semantic_hash": ""
   },
   "tests/verify_app_version.ps1": {
-    "mtime": 1795876704.0568287,
-    "seen": 1795876854.6716273,
-    "ast_hash": "6d9d363767c30f0040113aa907f52f48",
+    "mtime": 1795896905.456584,
+    "seen": 1795897060.4781039,
+    "ast_hash": "6fffc5291917fcd7247fa9b1ab8024a6",
     "semantic_hash": ""
   },
   "tests/verify_backup_package.ps1": {
@@ -600,9 +600,9 @@
     "semantic_hash": ""
   },
   "tests/verify_installer.ps1": {
-    "mtime": 1795876704.0579178,
-    "seen": 1795876854.6716273,
-    "ast_hash": "0f02f4673e224fe268a5d8d05e563f01",
+    "mtime": 1795896905.4575927,
+    "seen": 1795897060.4781039,
+    "ast_hash": "e773875a7ff0b3fa2e45000dd07487f5",
     "semantic_hash": ""
   },
   "tests/verify_localization.ps1": {
@@ -774,9 +774,9 @@
     "semantic_hash": ""
   },
   "docs/superpowers/specs/2026-11-21-data-policy-and-release.md": {
-    "mtime": 1795876736.911089,
-    "seen": 1795876854.6726372,
-    "ast_hash": "1d02fd96a0317eab801ba4024284f226",
+    "mtime": 1795896917.2581644,
+    "seen": 1795897060.4781039,
+    "ast_hash": "86dba71334617f7789e61e47aa7264f7",
     "semantic_hash": ""
   },
   "tests/presets_before_icon.txt": {
@@ -1056,9 +1056,9 @@
     "semantic_hash": ""
   },
   "Desktop Schematics/Profiles.cs": {
-    "mtime": 1795863705.213878,
-    "seen": 1795865015.9358113,
-    "ast_hash": "c7ec4bcc27c71d3fa704251036fd1351",
+    "mtime": 1795896857.0706766,
+    "seen": 1795897060.4781039,
+    "ast_hash": "4bc7a80bba86957b7313e29314d37e4b",
     "semantic_hash": ""
   },
   "tests/verify_profile_marks.ps1": {
@@ -1158,9 +1158,9 @@
     "semantic_hash": ""
   },
   "tests/verify_independent_types_compat.ps1": {
-    "mtime": 1795876704.0573559,
-    "seen": 1795876854.6716273,
-    "ast_hash": "d33c5ccb74bb69eb568edf45beff62d7",
+    "mtime": 1795896905.4575927,
+    "seen": 1795897060.4781039,
+    "ast_hash": "275a8e28fedcc44b54f7e3585893ef60",
     "semantic_hash": ""
   },
   "tests/verify_independent_types_scheme.ps1": {
@@ -1392,9 +1392,9 @@
     "semantic_hash": ""
   },
   "docs/superpowers/ROADMAP.md": {
-    "mtime": 1795876718.8641548,
-    "seen": 1795876854.6716273,
-    "ast_hash": "05fc72e8c644db6d02d4b53e1a826aba",
+    "mtime": 1795896905.4555776,
+    "seen": 1795897060.4781039,
+    "ast_hash": "ec57b4fded1a99bde63702b06317be02",
     "semantic_hash": ""
   },
   "docs/superpowers/plans/2026-11-23-create-buttons-icons-windows.md": {
@@ -2820,15 +2820,15 @@
     "semantic_hash": ""
   },
   "Desktop Schematics/MarkIconConverter.cs": {
-    "mtime": 1795876115.8803914,
-    "seen": 1795876854.6716273,
-    "ast_hash": "06c7be3669c92d16a603a9031a839309",
+    "mtime": 1795896857.0706766,
+    "seen": 1795897060.4781039,
+    "ast_hash": "21d6ee05bd3cc73ec4e4c3d9d976c4ab",
     "semantic_hash": ""
   },
   "tests/verify_list_type_vector_icons.ps1": {
-    "mtime": 1795875812.9138794,
-    "seen": 1795876854.6716273,
-    "ast_hash": "72605db22f31ff285c34ae3f0cc893cd",
+    "mtime": 1795896787.7472446,
+    "seen": 1795897060.4781039,
+    "ast_hash": "f25f52051db937c9413c74055738beec",
     "semantic_hash": ""
   },
   "docs/prototypes/all-mark-placement-mockups.html": {

@@ -32,7 +32,7 @@ namespace MonitorPresets
 
         internal static Geometry GeometryOf(FrameworkElement owner, NameKind? kind)
         {
-            if (owner == null || !kind.HasValue) return null;
+            if (!kind.HasValue) return null;
             Application app = Application.Current;
             if (app == null) return null;
             switch (kind.Value)
