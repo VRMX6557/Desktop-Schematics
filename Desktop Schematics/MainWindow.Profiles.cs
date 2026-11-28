@@ -45,14 +45,14 @@ namespace MonitorPresets
 
         void ProfilesList_SelectionChanged(object sender, SelectionChangedEventArgs e)
         {
-            if (_suppress || ProfilesList == null || ApplySchemeCheck == null || ProfileBrightnessToggle == null) return;
+            if (_suppress || ProfilesList == null || ProfileSchemeToggle == null || ProfileBrightnessToggle == null) return;
             ProfileBinding p = SelectedProfile;
             _suppress = true;
             try
             {
-                ApplySchemeCheck.IsChecked = p != null && p.applyScheme;
-                ApplyIconsCheck.IsChecked = p != null && p.applyIcons;
-                ApplyWindowsCheck.IsChecked = p != null && p.applyWindows;
+                ProfileSchemeToggle.IsChecked = p != null && p.applyScheme;
+                ProfileIconsToggle.IsChecked = p != null && p.applyIcons;
+                ProfileWindowsToggle.IsChecked = p != null && p.applyWindows;
                 ProfileBrightnessToggle.IsChecked = p != null && p.ApplyBrightness;
                 ProfileDimmingToggle.IsChecked = p != null && p.ApplyDimming;
             }
@@ -79,12 +79,21 @@ namespace MonitorPresets
 
         void ProfileApplyFlag_Changed(object sender, RoutedEventArgs e)
         {
-            if (_suppress || ApplySchemeCheck == null) return;
+            if (_suppress || ProfileSchemeToggle == null) return;
             ProfileBinding p = SelectedProfile;
             if (p == null) return;
-            p.applyScheme = ApplySchemeCheck.IsChecked == true;
-            p.applyIcons = ApplyIconsCheck.IsChecked == true;
-            p.applyWindows = ApplyWindowsCheck.IsChecked == true;
+            if (ReferenceEquals(sender, ProfileSchemeToggle))
+                p.applyScheme = ProfileSchemeToggle.IsChecked == true;
+            else if (ReferenceEquals(sender, ProfileIconsToggle))
+                p.applyIcons = ProfileIconsToggle.IsChecked == true;
+            else if (ReferenceEquals(sender, ProfileWindowsToggle))
+                p.applyWindows = ProfileWindowsToggle.IsChecked == true;
+            else
+            {
+                p.applyScheme = ProfileSchemeToggle.IsChecked == true;
+                p.applyIcons = ProfileIconsToggle.IsChecked == true;
+                p.applyWindows = ProfileWindowsToggle.IsChecked == true;
+            }
             if (ProfileBrightnessToggle != null)
                 p.applyBrightness = ProfileBrightnessToggle.IsChecked == true;
             if (ProfileDimmingToggle != null)

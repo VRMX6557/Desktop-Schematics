@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>Включённые иконки в тёмной теме — варианты</title>
+<style>
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; padding: 32px 38px 44px;
+    background: #1e1e20; color: #f0f0f2;
+    font: 14px/1.45 "Segoe UI", Tahoma, sans-serif; min-width: 1040px;
+  }
+  h1 { margin: 0 0 6px; font-size: 25px; font-weight: 600; }
+  .lead { margin: 0 0 24px; font-size: 15px; color: #9c9ca2; max-width: 950px; }
+  .group { margin-bottom: 22px; }
+  .group-title { font-size: 13px; color: #9c9ca2; margin-bottom: 10px; letter-spacing: .3px; }
+  .card {
+    background: #262628; border: 1px solid #353538; border-radius: 7px;
+    padding: 14px 16px 16px; margin-bottom: 12px; max-width: 960px;
+  }
+  .cap { font-size: 12px; color: #9c9ca2; margin-bottom: 10px; }
+  .panel {
+    background: #1e1e20; border: 1px solid #3a3a3e; border-radius: 5px;
+    padding: 10px 12px; display: flex; align-items: center; gap: 8px; min-height: 58px;
+  }
+  .panel.profiles { box-shadow: 0 0 0 1px #0e8cd5 inset; border-color: #0e8cd5; }
+  button {
+    font: 13px "Segoe UI", sans-serif; padding: 7px 12px; border-radius: 4px;
+    background: #3e3e42; border: 1px solid #5a5a60; color: #f0f0f2;
+  }
+  button.primary { font-weight: 600; }
+  .badge {
+    width: 30px; height: 28px; border-radius: 5px; border: 1px solid;
+    display: inline-flex; align-items: center; justify-content: center; flex: 0 0 auto;
+  }
+  .badge svg { width: 18px; height: 18px; }
+  /* До: светлые плашки, как сейчас */
+  .old.sun { background: #fff6d9; border-color: #e9b824; color: #e9b824; }
+  .old.moon { background: #f1eafb; border-color: #8b62d6; color: #8b62d6; }
+  /* Вариант А: тёмная плашка, яркий символ */
+  .a.sun { background: #3a3121; border-color: #b98a22; color: #ffd35c; }
+  .a.moon { background: #2c2540; border-color: #8b62d6; color: #c9aeff; }
+  /* Вариант Б: прозрачная плашка только с контуром */
+  .b.sun { background: transparent; border-color: #b98a22; color: #ffd35c; }
+  .b.moon { background: transparent; border-color: #8b62d6; color: #c9aeff; }
+  .off { background: #2a2a2e; border-color: #5f5f64; color: #8a8a92; }
+  .cb { display: inline-flex; align-items: center; gap: 5px; font-size: 13px; }
+  .box { width: 14px; height: 14px; border: 1px solid #4a86b8; background: #3a9ae0;
+         color: #fff; font-size: 11px; line-height: 12px; text-align: center; border-radius: 2px; }
+  .box.empty { background: transparent; border-color: #8a8a92; }
+  .hint { margin-left: auto; font-size: 12px; color: #9c9ca2; white-space: nowrap; }
+  .note { font-size: 12px; color: #9c9ca2; margin: 8px 0 0; }
+  .legend { display: flex; align-items: center; gap: 10px; font-size: 12px; color: #9c9ca2; margin-top: 8px; }
+  .legend .badge { width: 26px; height: 25px; }
+  .legend span { margin-right: 14px; }
+</style>
+</head>
+<body>
+  <h1>Включённые иконки яркости и затемнения в тёмной теме</h1>
+  <p class="lead">Сейчас включённые плашки светлые и выделяются на тёмном окне. Ниже — «до» и два варианта адаптации. Выключенное состояние во всех вариантах остаётся серым и не меняется.</p>
+
+  <div class="group">
+    <div class="group-title">ДО — как сейчас</div>
+    <div class="card">
+      <div class="cap">ВКЛАДКА «СХЕМЫ»</div>
+      <div class="panel">
+        <button class="primary">Применить</button>
+        <span class="badge old sun"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.6" fill="currentColor"/><g stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 1.5v3M12 19.5v3M1.5 12h3M19.5 12h3M4.6 4.6l2.1 2.1M17.3 17.3l2.1 2.1M19.4 4.6l-2.1 2.1M6.7 17.3l-2.1 2.1"/></g></svg></span>
+        <span class="badge off"><svg viewBox="0 0 24 24"><path d="M15.3 3.4a8.6 8.6 0 1 0 5.3 11.1A8.7 8.7 0 0 1 15.3 3.4z" fill="none" stroke="currentColor" stroke-width="2"/></svg></span>
+        <button>Сохранить</button>
+        <span class="cb"><span class="box">✓</span>Прилипание</span>
+        <span class="hint">Обновите схему, чтобы загрузить мониторы</span>
+      </div>
+    </div>
+    <div class="card">
+      <div class="cap">ВКЛАДКА «ПРОФИЛИ»</div>
+      <div class="panel profiles">
+        <button class="primary">Применить</button>
+        <span class="badge old sun"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.6" fill="currentColor"/><g stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 1.5v3M12 19.5v3M1.5 12h3M19.5 12h3M4.6 4.6l2.1 2.1M17.3 17.3l2.1 2.1M19.4 4.6l-2.1 2.1M6.7 17.3l-2.1 2.1"/></g></svg></span>
+        <span class="badge old moon"><svg viewBox="0 0 24 24"><path d="M15.3 3.4a8.6 8.6 0 1 0 5.3 11.1A8.7 8.7 0 0 1 15.3 3.4z" fill="currentColor"/></svg></span>
+        <span class="cb"><span class="box">✓</span>Схема</span>
+        <span class="cb"><span class="box">✓</span>Значки</span>
+        <span class="cb"><span class="box empty"></span>Окна</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="group">
+    <div class="group-title">ВАРИАНТ А (рекомендую) — тёмная плашка с ярким символом</div>
+    <div class="card">
+      <div class="cap">Схемы: яркость вкл, затемнение выкл</div>
+      <div class="panel">
+        <button class="primary">Применить</button>
+        <span class="badge a sun"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.6" fill="currentColor"/><g stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 1.5v3M12 19.5v3M1.5 12h3M19.5 12h3M4.6 4.6l2.1 2.1M17.3 17.3l2.1 2.1M19.4 4.6l-2.1 2.1M6.7 17.3l-2.1 2.1"/></g></svg></span>
+        <span class="badge off"><svg viewBox="0 0 24 24"><path d="M15.3 3.4a8.6 8.6 0 1 0 5.3 11.1A8.7 8.7 0 0 1 15.3 3.4z" fill="none" stroke="currentColor" stroke-width="2"/></svg></span>
+        <button>Сохранить</button><span class="cb"><span class="box">✓</span>Прилипание</span>
+        <span class="hint">Обновите схему, чтобы загрузить мониторы</span>
+      </div>
+    </div>
+    <div class="card">
+      <div class="cap">Профили: оба включены</div>
+      <div class="panel profiles">
+        <button class="primary">Применить</button>
+        <span class="badge a sun"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.6" fill="currentColor"/><g stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 1.5v3M12 19.5v3M1.5 12h3M19.5 12h3M4.6 4.6l2.1 2.1M17.3 17.3l2.1 2.1M19.4 4.6l-2.1 2.1M6.7 17.3l-2.1 2.1"/></g></svg></span>
+        <span class="badge a moon"><svg viewBox="0 0 24 24"><path d="M15.3 3.4a8.6 8.6 0 1 0 5.3 11.1A8.7 8.7 0 0 1 15.3 3.4z" fill="currentColor"/></svg></span>
+        <span class="cb"><span class="box">✓</span>Схема</span><span class="cb"><span class="box">✓</span>Значки</span><span class="cb"><span class="box empty"></span>Окна</span>
+      </div>
+    </div>
+    <p class="note">Солнце: плашка #3A3121, контур #B98A22, символ #FFD35C. Луна: плашка #2C2540, контур #8B62D6, символ #C9AEFF.</p>
+  </div>
+
+  <div class="group">
+    <div class="group-title">ВАРИАНТ Б — прозрачная плашка только с цветным контуром</div>
+    <div class="card">
+      <div class="cap">Профили: оба включены</div>
+      <div class="panel profiles">
+        <button class="primary">Применить</button>
+        <span class="badge b sun"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.6" fill="currentColor"/><g stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 1.5v3M12 19.5v3M1.5 12h3M19.5 12h3M4.6 4.6l2.1 2.1M17.3 17.3l2.1 2.1M19.4 4.6l-2.1 2.1M6.7 17.3l-2.1 2.1"/></g></svg></span>
+        <span class="badge b moon"><svg viewBox="0 0 24 24"><path d="M15.3 3.4a8.6 8.6 0 1 0 5.3 11.1A8.7 8.7 0 0 1 15.3 3.4z" fill="currentColor"/></svg></span>
+        <span class="cb"><span class="box">✓</span>Схема</span><span class="cb"><span class="box">✓</span>Значки</span><span class="cb"><span class="box empty"></span>Окна</span>
+      </div>
+    </div>
+    <div class="legend">
+      <span class="badge off"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="5" fill="none" stroke="currentColor" stroke-width="2"/></svg></span><span>выключено — серый</span>
+      <span class="badge a sun"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="5" fill="currentColor"/></svg></span><span>яркость</span>
+      <span class="badge a moon"><svg viewBox="0 0 24 24"><path d="M15.3 3.4a8.6 8.6 0 1 0 5.3 11.1A8.7 8.7 0 0 1 15.3 3.4z" fill="currentColor"/></svg></span><span>затемнение</span>
+    </div>
+  </div>
+</body>
+</html>

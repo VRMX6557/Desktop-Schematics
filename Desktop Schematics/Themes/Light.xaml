@@ -27,4 +27,17 @@
     <SolidColorBrush x:Key="DisplayOffBorder" Color="#FF9A9AA0"/>
     <SolidColorBrush x:Key="DisplayOffGlyph" Color="#FF6F6F76"/>
 
+    <!-- Включённые переключатели яркости и затемнения (светлая тема). -->
+    <SolidColorBrush x:Key="DisplaySunBg" Color="#FFFFF6D9"/>
+    <SolidColorBrush x:Key="DisplaySunBorder" Color="#FFE9B824"/>
+    <SolidColorBrush x:Key="DisplaySunGlyph" Color="#FFE9B824"/>
+    <SolidColorBrush x:Key="DisplayMoonBg" Color="#FFF1EAFB"/>
+    <SolidColorBrush x:Key="DisplayMoonBorder" Color="#FF8B62D6"/>
+    <SolidColorBrush x:Key="DisplayMoonGlyph" Color="#FF8B62D6"/>
+
+    <!-- Включённые иконки применения схемы, значков и окон (светлая тема). -->
+    <SolidColorBrush x:Key="ApplyIconBg" Color="#FFE6F2FB"/>
+    <SolidColorBrush x:Key="ApplyIconBorder" Color="#FF0E75BC"/>
+    <SolidColorBrush x:Key="ApplyIconGlyph" Color="#FF0E6FAE"/>
+
 </ResourceDictionary>

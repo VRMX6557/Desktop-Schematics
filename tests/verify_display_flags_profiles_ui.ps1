@@ -8,13 +8,13 @@ $dlgXaml = try { Src 'ProfileDialog.xaml' } catch { '' }
 $dlgCode = try { Src 'ProfileDialog.xaml.cs' } catch { '' }
 $code = try { Src 'MainWindow.Profiles.cs' } catch { '' }
 
-# Icons next to the profile Apply button; checkboxes in a second row of the same frame.
-Check ($xaml -match 'x:Name="BtnProfileApply"[\s\S]{0,700}x:Name="ProfileBrightnessToggle"') 'flags_profiles_ui.brightnessNearApply'
+# Icon toggles next to the profile Apply button, in a single row of the same frame.
+Check ($xaml -match 'x:Name="BtnProfileApply"[\s\S]{0,1600}x:Name="ProfileBrightnessToggle"') 'flags_profiles_ui.brightnessNearApply'
 Check ($xaml -match 'x:Name="ProfileBrightnessToggle"[\s\S]{0,400}x:Name="ProfileDimmingToggle"') 'flags_profiles_ui.dimmingNearBrightness'
 Check ($xaml -match 'x:Name="ProfileBrightnessToggle"[\s\S]{0,300}ToolTip=') 'flags_profiles_ui.brightnessTooltip'
 Check ($xaml -match 'x:Name="ProfileDimmingToggle"[\s\S]{0,300}ToolTip=') 'flags_profiles_ui.dimmingTooltip'
-Check ($xaml -match '<Grid.RowDefinitions>\s*<RowDefinition Height="Auto"/>\s*<RowDefinition Height="Auto"/>[\s\S]{0,3000}ApplySchemeCheck') 'flags_profiles_ui.twoRows'
-Check ($xaml -match 'Grid.Row="1"[\s\S]{0,300}ApplySchemeCheck[\s\S]{0,500}ApplyWindowsCheck') 'flags_profiles_ui.checkboxSecondRow'
+Check ($xaml -match 'BtnProfileApply[\s\S]{0,1600}ProfileSchemeToggle[\s\S]{0,700}ProfileIconsToggle[\s\S]{0,700}ProfileWindowsToggle') 'flags_profiles_ui.applyIcons'
+Check ($xaml -notmatch 'ApplySchemeCheck|ApplyIconsCheck|ApplyWindowsCheck') 'flags_profiles_ui.noApplyCheckboxes'
 
 # Profile dialog exposes both flags.
 Check ($dlgXaml -match 'x:Name="ApplyBrightnessCheck"') 'flags_profiles_ui.dialogBrightnessCheck'

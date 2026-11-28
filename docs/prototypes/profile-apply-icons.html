@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>Иконки применения профиля — тёмная и светлая темы</title>
+<style>
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; padding: 32px; background: #141416; color: #e8e8ea;
+    font: 14px/1.5 "Segoe UI", Tahoma, sans-serif;
+  }
+  h1 { margin: 0 0 6px; font-size: 24px; font-weight: 600; }
+  .lead { margin: 0 0 24px; color: #9a9aa0; max-width: 840px; }
+  .section-title { margin: 26px 0 10px; font-size: 13px; color: #9a9aa0; text-transform: uppercase; letter-spacing: .08em; }
+  .card { border-radius: 10px; padding: 18px 20px; margin-bottom: 14px; border: 1px solid #35353a; }
+  .card.dark { background: #1e1e20; }
+  .card.light { background: #f3f3f5; color: #202024; border-color: #d3d3d9; }
+  .card.before { background: #1e1e20; }
+  .caption { font-size: 12px; color: #8a8a92; margin-bottom: 12px; }
+  .card.light .caption { color: #6f6f76; }
+  .panel {
+    border: 1px solid #0e8cd5; border-radius: 4px; padding: 10px;
+    display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
+  }
+  .card.light .panel { border-color: #0e75bc; }
+  .apply { padding: 7px 16px; border: 1px solid #5f5f64; border-radius: 3px; background: #3e3e42; color: #f0f0f2; font-weight: 600; }
+  .card.light .apply { border-color: #b0b0b8; background: linear-gradient(#fff, #ededf0); color: #202024; }
+  .badge {
+    width: 30px; height: 26px; border-radius: 5px; border: 1px solid;
+    display: inline-flex; align-items: center; justify-content: center;
+  }
+  .badge svg { width: 16px; height: 16px; }
+  .sep { width: 1px; height: 24px; background: #3a3a40; margin: 0 4px; }
+  .card.light .sep { background: #d3d3d9; }
+
+  /* выключено — одинаково серое в обеих темах */
+  .off { background: #2a2a2e; border-color: #5f5f64; color: #8a8a92; }
+  .card.light .off { background: #e9e9ec; border-color: #9a9aa0; color: #6f6f76; }
+
+  /* одобренный вариант А для яркости/затемнения в тёмной теме */
+  .sun-on { background: #3a3121; border-color: #b98a22; color: #ffd35c; }
+  .moon-on { background: #2c2540; border-color: #8b62d6; color: #c9aeff; }
+  /* светлая тема — прежние одобренные цвета */
+  .card.light .sun-on { background: #fff6d9; border-color: #e9b824; color: #c08e12; }
+  .card.light .moon-on { background: #f1eafb; border-color: #8b62d6; color: #7650bd; }
+
+  /* новые синие иконки «Схема / Значки / Окна» */
+  .blue-on { background: #1b3446; border-color: #2a78ad; color: #58b6ff; }
+  .card.light .blue-on { background: #e6f2fb; border-color: #0e75bc; color: #0e6fae; }
+
+  .oldchecks { display: inline-flex; align-items: center; gap: 12px; color: #d0d0d4; }
+  .card.light .oldchecks { color: #303034; }
+  .box { width: 15px; height: 15px; border: 1px solid #0e8cd5; border-radius: 2px; background: #0e8cd5; color: #fff; display: inline-flex; align-items: center; justify-content: center; font-size: 11px; line-height: 1; }
+  .card.light .box { border-color: #0e75bc; background: #0e75bc; }
+  .box.empty { background: transparent; }
+
+  .legend { display: flex; flex-wrap: wrap; gap: 18px; align-items: center; color: #9a9aa0; font-size: 12px; margin-top: 8px; }
+  .legend > span { display: inline-flex; align-items: center; gap: 7px; }
+  .note { color: #8a8a92; font-size: 12px; margin-top: 18px; max-width: 840px; }
+  .note b { color: #c9c9cf; font-weight: 600; }
+</style>
+</head>
+<body>
+<svg style="position:absolute;width:0;height:0;overflow:hidden" aria-hidden="true">
+  <symbol id="i-scheme" viewBox="0 0 20 20">
+    <rect x="1.5" y="2.5" width="17" height="11" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.6"/>
+    <path d="M7 17h6M10 13.5V17" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+  </symbol>
+  <symbol id="i-icons" viewBox="0 0 20 20">
+    <rect x="2" y="2" width="6" height="6" rx="1" fill="none" stroke="currentColor" stroke-width="1.6"/>
+    <rect x="12" y="2" width="6" height="6" rx="1" fill="none" stroke="currentColor" stroke-width="1.6"/>
+    <rect x="2" y="12" width="6" height="6" rx="1" fill="none" stroke="currentColor" stroke-width="1.6"/>
+    <rect x="12" y="12" width="6" height="6" rx="1" fill="none" stroke="currentColor" stroke-width="1.6"/>
+  </symbol>
+  <symbol id="i-windows" viewBox="0 0 20 20">
+    <rect x="5" y="2" width="13" height="11" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.6"/>
+    <path d="M2 7v10a1 1 0 0 0 1 1h10" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+  </symbol>
+  <symbol id="i-sun" viewBox="0 0 20 20">
+    <circle cx="10" cy="10" r="3.4" fill="none" stroke="currentColor" stroke-width="1.7"/>
+    <g stroke="currentColor" stroke-width="1.7" stroke-linecap="round">
+      <path d="M10 1.5v2M10 16.5v2M1.5 10h2M16.5 10h2M4 4l1.4 1.4M14.6 14.6L16 16M16 4l-1.4 1.4M5.4 14.6L4 16"/>
+    </g>
+  </symbol>
+  <symbol id="i-moon" viewBox="0 0 20 20">
+    <path d="M15.5 13.2A6.4 6.4 0 0 1 6.8 4.5a6.5 6.5 0 1 0 8.7 8.7z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/>
+  </symbol>
+</svg>
+
+<h1>Профили: чекбоксы → иконки рядом с «Применить»</h1>
+<p class="lead">Три текстовых чекбокса заменяются компактными иконками без подписей: монитор — схема, сетка — значки, два прямоугольника — окна. Включено — синий акцент темы, выключено — серый. Яркость/затемнение показаны в одобренном тёмном варианте А.</p>
+
+<div class="section-title">До — сейчас</div>
+<div class="card before">
+  <div class="caption">Вкладка «Профили», тёмная тема</div>
+  <div class="panel">
+    <button class="apply" type="button">Применить</button>
+    <span class="badge sun-on"><svg><use href="#i-sun"/></svg></span>
+    <span class="badge moon-on"><svg><use href="#i-moon"/></svg></span>
+    <span class="oldchecks">
+      <span><span class="box">✓</span> Схема</span>
+      <span><span class="box">✓</span> Значки</span>
+      <span><span class="box empty"></span> Окна</span>
+    </span>
+  </div>
+</div>
+
+<div class="section-title">После — тёмная тема</div>
+<div class="card dark">
+  <div class="caption">Все три включены</div>
+  <div class="panel">
+    <button class="apply" type="button">Применить</button>
+    <span class="badge sun-on" title="Яркость"><svg><use href="#i-sun"/></svg></span>
+    <span class="badge moon-on" title="Затемнение"><svg><use href="#i-moon"/></svg></span>
+    <span class="sep"></span>
+    <span class="badge blue-on" title="Применять схему"><svg><use href="#i-scheme"/></svg></span>
+    <span class="badge blue-on" title="Применять значки"><svg><use href="#i-icons"/></svg></span>
+    <span class="badge blue-on" title="Применять окна"><svg><use href="#i-windows"/></svg></span>
+  </div>
+  <div class="caption" style="margin-top:12px">Окна выключено</div>
+  <div class="panel">
+    <button class="apply" type="button">Применить</button>
+    <span class="badge sun-on"><svg><use href="#i-sun"/></svg></span>
+    <span class="badge moon-on"><svg><use href="#i-moon"/></svg></span>
+    <span class="sep"></span>
+    <span class="badge blue-on"><svg><use href="#i-scheme"/></svg></span>
+    <span class="badge blue-on"><svg><use href="#i-icons"/></svg></span>
+    <span class="badge off"><svg><use href="#i-windows"/></svg></span>
+  </div>
+</div>
+
+<div class="section-title">После — светлая тема</div>
+<div class="card light">
+  <div class="caption">Все три включены</div>
+  <div class="panel">
+    <button class="apply" type="button">Применить</button>
+    <span class="badge sun-on"><svg><use href="#i-sun"/></svg></span>
+    <span class="badge moon-on"><svg><use href="#i-moon"/></svg></span>
+    <span class="sep"></span>
+    <span class="badge blue-on"><svg><use href="#i-scheme"/></svg></span>
+    <span class="badge blue-on"><svg><use href="#i-icons"/></svg></span>
+    <span class="badge blue-on"><svg><use href="#i-windows"/></svg></span>
+  </div>
+  <div class="caption" style="margin-top:12px">Окна выключено</div>
+  <div class="panel">
+    <button class="apply" type="button">Применить</button>
+    <span class="badge sun-on"><svg><use href="#i-sun"/></svg></span>
+    <span class="badge moon-on"><svg><use href="#i-moon"/></svg></span>
+    <span class="sep"></span>
+    <span class="badge blue-on"><svg><use href="#i-scheme"/></svg></span>
+    <span class="badge blue-on"><svg><use href="#i-icons"/></svg></span>
+    <span class="badge off"><svg><use href="#i-windows"/></svg></span>
+  </div>
+</div>
+
+<div class="legend">
+  <span><span class="badge off"><svg><use href="#i-windows"/></svg></span> выключено — серый</span>
+  <span><span class="badge blue-on"><svg><use href="#i-scheme"/></svg></span> схема</span>
+  <span><span class="badge blue-on"><svg><use href="#i-icons"/></svg></span> значки</span>
+  <span><span class="badge blue-on"><svg><use href="#i-windows"/></svg></span> окна</span>
+  <span><span class="badge sun-on"><svg><use href="#i-sun"/></svg></span> яркость</span>
+  <span><span class="badge moon-on"><svg><use href="#i-moon"/></svg></span> затемнение</span>
+</div>
+
+<p class="note"><b>Цвета.</b> Синие иконки: тёмная тема — фон <code>#1B3446</code>, контур <code>#2A78AD</code>, символ <code>#58B6FF</code>; светлая — фон <code>#E6F2FB</code>, контур/символ <code>#0E75BC</code>. Выключенные — серые плашки обеих тем. В приложении у иконок останутся подсказки и видимый фокус.</p>
+</body>
+</html>
