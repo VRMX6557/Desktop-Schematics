@@ -81,6 +81,10 @@ namespace MonitorPresets
         public MainWindow()
         {
             InitializeComponent();
+            MarksProfile.Data = MarkVisual.GeometryFor(this, NameKind.Profile);
+            MarksScheme.Data = MarkVisual.GeometryFor(this, NameKind.Scheme);
+            MarksIcon.Data = MarkVisual.GeometryFor(this, NameKind.Icon);
+            MarksWindow.Data = MarkVisual.GeometryFor(this, NameKind.Window);
             Localizer.Apply(this);
             Title = "Desktop Schematics v" + AppVersion();
             Loaded += delegate { Localizer.Apply(this); };
@@ -144,7 +148,12 @@ namespace MonitorPresets
             LogBox.ScrollToEnd();
             Log.Write(s);
         }
-        void SetStatus(string s) { StatusText.Text = Loc.Msg(s); }
+        void SetStatus(string s, NameKind? kind = null)
+        {
+            StatusMark.Data = kind.HasValue ? MarkVisual.GeometryFor(StatusMark, kind.Value) : null;
+            StatusMark.Visibility = kind.HasValue && AppUiSettings.Marks ? Visibility.Visible : Visibility.Collapsed;
+            StatusLabel.Text = Loc.Msg(s);
+        }
         public void SetStatusExternal(string s) { SetStatus(s); }
         public void LogUiExternal(string s) { LogUi(s); }
 

@@ -15,14 +15,14 @@ namespace MonitorPresets
         class CompareShot
         {
             public string Name { get; set; }
-            public string DisplayName { get; set; }
+            public MarkedName DisplayName { get; set; }
             public string Path { get; set; }
             public string Category { get; set; }
             public bool IsEnabled { get; set; }
             public CompareShot(string name, string path)
             {
                 Name = name;
-                DisplayName = name;
+                DisplayName = new MarkedName(NameKind.Scheme, name);
                 Path = path;
                 IsEnabled = true;
             }
@@ -74,10 +74,10 @@ namespace MonitorPresets
             foreach (CompareShot s in shots)
             {
                 s.Category = header;
-                string label = string.IsNullOrEmpty(s.DisplayName) ? s.Name : s.DisplayName;
+                string label = s.DisplayName == null || string.IsNullOrEmpty(s.DisplayName.Text) ? s.Name : s.DisplayName.Text;
                 var item = new MenuItem
                 {
-                    Header = label,
+                    Header = MarkVisual.Label(group, s.DisplayName.Kind, label),
                     Tag = s,
                     Padding = new Thickness(12, 4, 24, 4),
                     HorizontalContentAlignment = HorizontalAlignment.Stretch
@@ -174,7 +174,7 @@ namespace MonitorPresets
                 diffCheck.IsEnabled = true;
                 diffCheck.IsChecked = false;
                 diff = null;
-                string shotName = string.IsNullOrEmpty(shot.DisplayName) ? shot.Name : shot.DisplayName;
+                string shotName = shot.DisplayName == null || string.IsNullOrEmpty(shot.DisplayName.Text) ? shot.Name : shot.DisplayName.Text;
                 string pair = originalCategory + " — " + originalDisplayName + "  ⇄  " +
                     (string.IsNullOrEmpty(shot.Category) ? Loc.T("Снимок") : shot.Category) +
                     " — " + shotName;

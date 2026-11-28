@@ -516,7 +516,7 @@ namespace MonitorPresets
             { "Настройки", "Settings" },
             { "Программа", "Program" },
             { "Разработчик", "Developer" },
-            { "Метки ▣/▤/◆/◧", "Marks ▣/▤/◆/◧" },
+            { "Метки", "Marks" },
             { "Открыть папку", "Open folder" },
             { "Открыть журнал", "Open log" },
             { "Показать журнал", "Show log" },

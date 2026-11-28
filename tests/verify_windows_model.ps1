@@ -73,8 +73,8 @@ foreach ($m in @('List()', 'Load(string', 'Save(WindowLayout', 'Rename(string', 
 # --- name mark: U+25E7, UI only ---
 Check ($settings.Contains('public const string Window = "\u25E7 "')) 'mark.char'
 Check ((U @(0x25E7)).Length -eq 1) 'mark.codepoint'
-Check ($settings.Contains('public static string WindowName(string name)')) 'mark.windowName'
-Check ($settings.Contains('return With(Window, name);')) 'mark.usesWith'
+Check ($settings.Contains('public static MarkedName WindowName(string name)')) 'mark.windowName'
+Check ($settings.Contains('return new MarkedName(NameKind.Window, name);')) 'mark.usesWith'
 
 # --- localization keys ---
 $okna       = U @(0x041E,0x043A,0x043D,0x0430)

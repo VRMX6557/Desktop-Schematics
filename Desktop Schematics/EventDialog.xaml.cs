@@ -225,6 +225,13 @@ namespace MonitorPresets
             Localizer.Apply(this);
         }
 
+        static void AddChoice(ComboBox combo, MarkedName name, string tag, bool dim)
+        {
+            var item = new ComboBoxItem { Content = MarkVisual.Label(combo, name.Kind, name.Text), Tag = tag };
+            if (dim) item.Foreground = (Brush)combo.FindResource("FgDim");
+            combo.Items.Add(item);
+        }
+
         static void AddChoice(ComboBox combo, string text, string tag, bool dim)
         {
             var item = new ComboBoxItem { Content = text, Tag = tag };

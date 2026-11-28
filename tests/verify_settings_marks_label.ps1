@@ -15,17 +15,16 @@ $root=(Join-Path $repo 'Desktop Schematics')
 $xaml=ReadText (Join-Path $root 'MainWindow.xaml')
 $st=ReadText (Join-Path $root 'Settings.cs')
 
-# Russian label and "Marks" with the third window mark.
+# Russian label is plain text; four vector icons are rendered by name.
 $sLabels=U @(0x041C,0x0435,0x0442,0x043A,0x0438)  # Russian label
-$sOldRu=$sLabels + (U @(0x20,0x25A3,0x2F,0x25C6))
-$sNewRu=$sLabels + (U @(0x20,0x25A3,0x2F,0x25A4,0x2F,0x25C6,0x2F,0x25E7))
-$sNewEn=(U @(0x4D,0x61,0x72,0x6B,0x73,0x20)) + (U @(0x25A3,0x2F,0x25A4,0x2F,0x25C6,0x2F,0x25E7))
+$sMarksEn=U @(0x4D,0x61,0x72,0x6B,0x73)  # Marks
+$sComment=U @(0x043C,0x0435,0x0442,0x043A,0x0438,0x20,0x0432,0x0438,0x043D,0x0442,0x0435,0x0440,0x0444,0x0435,0x0439,0x0441,0x0435)
 
-Check ($xaml.Contains('Content="' + $sNewRu + '"')) 'marks.xamlLabel'
-Check (-not $xaml.Contains('Content="' + $sOldRu + '"')) 'marks.xamlNoOld'
-Check ($st.Contains('{ "' + $sNewRu + '", "' + $sNewEn + '" }')) 'marks.locKey'
-Check (-not $st.Contains('{ "' + $sOldRu + '"')) 'marks.locNoOld'
-Check ($st.Contains((U @(0x043C,0x0435,0x0442,0x043A,0x0438,0x20)) + (U @(0x25A3,0x2F,0x25A4,0x2F,0x25C6,0x2F,0x25E7)))) 'marks.comment'
+Check ($xaml.Contains('Text="' + $sLabels + '"') -and $xaml.Contains('x:Name="MarksProfile"') -and $xaml.Contains('x:Name="MarksScheme"') -and $xaml.Contains('x:Name="MarksIcon"') -and $xaml.Contains('x:Name="MarksWindow"')) 'marks.xamlLabel'
+Check (-not $xaml.Contains('&#x25A3;') -and -not $xaml.Contains('&#x25E7;')) 'marks.xamlNoOld'
+Check ($st.Contains('{ "' + $sLabels + '", "' + $sMarksEn + '" }')) 'marks.locKey'
+Check (-not $st.Contains('{ "' + $sLabels + ' 0x25A3')) 'marks.locNoOld'
+Check ($st.Contains('// ' + $sLabels)) 'marks.comment'
 
 Write-Output ("RESULT=" + $(if ($script:fail -eq 0) { 'PASS' } else { 'FAIL' }))
 Write-Output ("FAIL=" + $script:fail)

@@ -316,7 +316,7 @@ namespace MonitorPresets
         }
 
         // Имя с меткой той вкладки, из которой открыт снимок. Метка только для UI.
-        static string DisplayOf(string category, string name)
+        static MarkedName DisplayOf(string category, string name)
         {
             if (string.Equals(category, Loc.T("Значки"), StringComparison.OrdinalIgnoreCase))
                 return NameMarks.IconName(name);

@@ -222,6 +222,14 @@ namespace MonitorPresets
                    vk == VK_MENU || vk == VK_LMENU || vk == VK_RMENU;
         }
 
+        static void AddChoice(ComboBox combo, MarkedName name, string tag, bool dim, bool bold)
+        {
+            var item = new ComboBoxItem { Content = MarkVisual.Label(combo, name.Kind, name.Text), Tag = tag };
+            if (dim) item.Foreground = (Brush)combo.FindResource("FgDim");
+            if (bold) item.FontWeight = FontWeights.Bold;
+            combo.Items.Add(item);
+        }
+
         static void AddChoice(ComboBox combo, string text, string tag, bool dim, bool bold)
         {
             var item = new ComboBoxItem { Content = text, Tag = tag };

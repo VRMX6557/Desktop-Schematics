@@ -31,16 +31,18 @@ namespace MonitorPresets
             // Схемы приходят из SchemeStore.LoadAll() через вызывающую вкладку.
             System.Collections.Generic.List<Scheme> allSchemes = SchemeStore.LoadAll();
             InitializeComponent();
-            Fill(SchemeList, schemes, editing == null ? ProfileStore.None : editing.scheme);
-            Fill(IconsList, icons, editing == null ? ProfileStore.None : editing.icons);
-            Fill(WindowsList, windows, editing == null ? ProfileStore.None : editing.windows);
+            Fill(SchemeList, NameKind.Scheme, schemes, editing == null ? ProfileStore.None : editing.scheme);
+            Fill(IconsList, NameKind.Icon, icons, editing == null ? ProfileStore.None : editing.icons);
+            Fill(WindowsList, NameKind.Window, windows, editing == null ? ProfileStore.None : editing.windows);
+            NameMarkIcon.Data = MarkVisual.GeometryFor(this, NameKind.Profile);
+            NameMarkIcon.Visibility = AppUiSettings.Marks ? Visibility.Visible : Visibility.Collapsed;
             if (editing == null)
             {
-                NameBox.Text = NameMarks.Profile;
+                NameBox.Text = "";
             }
             else
             {
-                NameBox.Text = NameMarks.ProfileName(editing.name);
+                NameBox.Text = NameMarks.ProfileName(editing.name).Text;
                 ApplySchemeCheck.IsChecked = editing.applyScheme;
                 ApplyIconsCheck.IsChecked = editing.applyIcons;
                 ApplyWindowsCheck.IsChecked = editing.applyWindows;
@@ -49,26 +51,38 @@ namespace MonitorPresets
             }
         }
 
-        static void Fill(ComboBox box, IEnumerable<string> names, string selected)
+        static void Fill(ComboBox box, NameKind kind, IEnumerable<string> names, string selected)
         {
             box.Items.Clear();
-            box.Items.Add(Dash);
+            box.Items.Add(new ComboBoxItem { Content = Dash, Tag = Dash });
             if (names != null)
                 foreach (string n in names.Where(x => !string.IsNullOrEmpty(x)).Distinct().OrderBy(x => x))
-                    box.Items.Add(n);
-            box.SelectedItem = string.IsNullOrEmpty(selected) ? Dash : selected;
-            if (box.SelectedItem == null) box.SelectedItem = Dash;
+                    box.Items.Add(new ComboBoxItem { Content = MarkVisual.Label(box, kind, n), Tag = n });
+            box.SelectedIndex = 0;
+            if (!string.IsNullOrEmpty(selected))
+            {
+                foreach (object item in box.Items)
+                {
+                    ComboBoxItem boxItem = item as ComboBoxItem;
+                    if (boxItem != null && string.Equals(boxItem.Tag as string, selected, StringComparison.Ordinal))
+                    {
+                        box.SelectedItem = boxItem;
+                        break;
+                    }
+                }
+            }
         }
 
         static string Pick(ComboBox box)
         {
-            string s = box.SelectedItem as string;
+            ComboBoxItem item = box.SelectedItem as ComboBoxItem;
+            string s = item == null ? null : item.Tag as string;
             return string.IsNullOrEmpty(s) || s == Dash ? ProfileStore.None : s;
         }
 
         void OkButton_Click(object sender, RoutedEventArgs e)
         {
-            string name = NameMarks.Strip(NameMarks.Profile, (NameBox.Text ?? "").Trim());
+            string name = (NameBox.Text ?? "").Trim();
             string error = ProfileStore.Validate(new ProfileBinding { name = name });
             if (!string.IsNullOrEmpty(error))
             {

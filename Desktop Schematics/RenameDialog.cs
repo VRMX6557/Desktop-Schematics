@@ -6,6 +6,7 @@ using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
+using System.Windows.Shapes;
 
 namespace MonitorPresets
 {
@@ -58,12 +59,28 @@ namespace MonitorPresets
                 Foreground = (Brush)FindResource("Fg"),
                 Margin = new Thickness(0, 0, 0, 8)
             });
+            NameKind kind = prefix == NameMarks.Scheme ? NameKind.Scheme
+                : prefix == NameMarks.Icon ? NameKind.Icon : NameKind.Window;
+            StackPanel nameRow = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(0, 0, 0, 14) };
+            if (AppUiSettings.Marks)
+            {
+                nameRow.Children.Add(new System.Windows.Shapes.Path
+                {
+                    Data = MarkVisual.GeometryFor(this, kind),
+                    Style = FindResource("ListMarkIcon") as Style,
+                    Margin = new Thickness(0, 0, 6, 4),
+                    VerticalAlignment = VerticalAlignment.Center,
+                    IsHitTestVisible = false
+                });
+            }
             box = new TextBox
             {
-                Text = prefix == null ? current : NameMarks.With(prefix, current),
-                Padding = new Thickness(6, 4, 6, 4), Margin = new Thickness(0, 0, 0, 14)
+                Text = current ?? "",
+                Padding = new Thickness(6, 4, 6, 4),
+                VerticalAlignment = VerticalAlignment.Center
             };
-            sp.Children.Add(box);
+            nameRow.Children.Add(box);
+            sp.Children.Add(nameRow);
 
             var row = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Right };
             var ok = new Button { Content = "ОК", Width = 84, Margin = new Thickness(0, 0, 8, 0), IsDefault = true };
@@ -80,13 +97,13 @@ namespace MonitorPresets
 
         void Ok_Click(object sender, RoutedEventArgs e)
         {
-            string name = NameMarks.Strip(prefix, (box.Text ?? "").Trim());
+            string name = (box.Text ?? "").Trim();
             if (name.Length == 0)
             {
                 MessageBox.Show(this, emptyMessage, messageTitle, MessageBoxButton.OK, MessageBoxImage.Warning);
                 return;
             }
-            if (name.IndexOfAny(Path.GetInvalidFileNameChars()) >= 0)
+            if (name.IndexOfAny(System.IO.Path.GetInvalidFileNameChars()) >= 0)
             {
                 MessageBox.Show(this, Loc.T("Имя содержит недопустимые для файла символы."), messageTitle, MessageBoxButton.OK, MessageBoxImage.Warning);
                 return;

@@ -34,5 +34,18 @@ Check ($main.Contains('x:Name="ProfilePreviewCaptionIcon"') -and $main.Contains(
 Check ($scheme.Contains('public MarkedName DisplayName') -and $mainCode.Contains('public MarkedName DisplayName') -and $profiles.Contains('public MarkedName DisplayName')) 'icons.displayNameType'
 Check ($profiles.Contains('ProfilePreviewCaptionIcon.Data') -and $profiles.Contains('ProfilePreviewCaptionText.Text')) 'icons.previewCode'
 
+# Task 3: dialogs, settings label, status and shot viewer all use typed marks.
+$eventDlg = Src 'EventDialog.xaml.cs'
+$hotkeyDlg = Src 'HotkeyDialog.xaml.cs'
+$profileDlg = Src 'ProfileDialog.xaml.cs'
+$renameDlg = Src 'RenameDialog.cs'
+Check ($eventDlg.Contains('MarkVisual.Label') -and $hotkeyDlg.Contains('MarkVisual.Label') -and $profileDlg.Contains('MarkVisual.GeometryFor') -and $renameDlg.Contains('MarkVisual.GeometryFor')) 'icons.dialogIcons'
+$marksLabel = [string]::Concat([char]0x041C, [char]0x0435, [char]0x0442, [char]0x043A, [char]0x0438)
+Check ($main.Contains($marksLabel)) 'icons.settingsLabel'
+Check ($main.Contains('x:Name="StatusMark"') -and $main.Contains('x:Name="StatusLabel"') -and [regex]::IsMatch($mainCode, 'SetStatus\(string s,\s*NameKind\? kind') -and $mainCode.Contains('StatusMark.Data')) 'icons.statusIcon'
+$compare = Src 'ShotViewer.Compare.cs'
+$viewer = Src 'ShotViewer.cs'
+Check ($compare.Contains('MarkVisual.Label') -and $compare.Contains('public MarkedName DisplayName') -and $viewer.Contains('static MarkedName DisplayOf')) 'icons.shotViewerIcons'
+
 Write-Output ('HARNESS_FAIL=' + $fail)
 exit $fail

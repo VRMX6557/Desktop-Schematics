@@ -47,7 +47,7 @@ Check (
 ) 'sp.handlers'
 
 Check (
-  ($refreshBody.Contains('SchemePicker.Items.Add("-")') -or $refreshBody.Contains('SchemePicker.Items.Insert(0, "-")')) -and
+  ($refreshBody.Contains('SchemePicker.Items.Add(new MarkedName(NameKind.Scheme, "-"))') -or $refreshBody.Contains('SchemePicker.Items.Insert(0, new MarkedName(NameKind.Scheme, "-"))')) -and
   $refreshBody.Contains('PickerCreateText') -and
   $refreshBody.Contains('SchemeStore.LoadAll()')
 ) 'sp.itemsOrder'

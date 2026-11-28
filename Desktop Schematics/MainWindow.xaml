@@ -861,8 +861,15 @@
                                     </ComboBox>
                                 </StackPanel>
                                 <StackPanel Orientation="Horizontal" Margin="0,2">
-                                    <CheckBox x:Name="SettingsMarks" Content="Метки ▣/▤/◆/◧"
-                                              Checked="SettingsMarks_Changed" Unchecked="SettingsMarks_Changed"/>
+                                    <CheckBox x:Name="SettingsMarks" Checked="SettingsMarks_Changed" Unchecked="SettingsMarks_Changed">
+                                        <StackPanel Orientation="Horizontal">
+                                            <TextBlock Text="Метки" Margin="0,0,6,0" VerticalAlignment="Center"/>
+                                            <Path x:Name="MarksProfile" Style="{StaticResource ListMarkIcon}" Margin="0,0,4,0"/>
+                                            <Path x:Name="MarksScheme" Style="{StaticResource ListMarkIcon}" Margin="0,0,4,0"/>
+                                            <Path x:Name="MarksIcon" Style="{StaticResource ListMarkIcon}" Margin="0,0,4,0"/>
+                                            <Path x:Name="MarksWindow" Style="{StaticResource ListMarkIcon}"/>
+                                        </StackPanel>
+                                    </CheckBox>
                                 </StackPanel>
                             </StackPanel>
                         </Border>
@@ -959,7 +966,11 @@
         <Border Grid.Row="1" Background="{StaticResource PanelBg}"
                 BorderBrush="{StaticResource BorderCol}" BorderThickness="0,1,0,0" Padding="14,7">
             <DockPanel LastChildFill="False">
-                <TextBlock x:Name="StatusText" DockPanel.Dock="Left" Foreground="{StaticResource FgDim}"/>
+                <StackPanel x:Name="StatusText" DockPanel.Dock="Left" Orientation="Horizontal">
+                    <Path x:Name="StatusMark" Style="{StaticResource ListMarkIcon}" Margin="0,0,5,0"
+                          Visibility="Collapsed" VerticalAlignment="Center"/>
+                    <TextBlock x:Name="StatusLabel" Foreground="{StaticResource FgDim}" VerticalAlignment="Center"/>
+                </StackPanel>
             </DockPanel>
         </Border>
     </Grid>
