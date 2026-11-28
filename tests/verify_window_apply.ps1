@@ -17,7 +17,7 @@ Check ($app.Contains('found == null && (iconName == "-" || legacyFromSchemeIcons
 Check ($app.Contains('if (windowName != "-")')) 'apply.windowValidation'
 Check ($app.Contains('WindowLayoutStore.List().Contains(windowName)')) 'apply.windowExists'
 Check ($app.Contains('Loc.T("' + $emptyChoice + '")')) 'apply.emptyMessage'
-Check ($app.Contains('ApplySchemeInBackground(found, sourceLabel, legacyFromSchemeIcons, layout, windowName, null)')) 'apply.bindingCall'
+Check ($app.Contains('ApplySchemeInBackground(found, sourceLabel, legacyFromSchemeIcons, layout, windowName,') -and $app.Contains('applyBrightness, applyDimming, null))')) 'apply.bindingCall'
 Check ($app.Contains('string windowLayout, Action<string> onFinished')) 'apply.overloadSignature'
 Check ($app.Contains('WindowLayoutStore.Load(wl)')) 'apply.windowLoad'
 Check ($app.Contains('WindowLayoutStore.Restore(')) 'apply.windowRestore'

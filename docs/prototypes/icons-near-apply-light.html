@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>Иконки рядом с «Применить» — светлая тема</title>
+<link rel="stylesheet" href="icons-near-apply-theme.css">
+</head>
+<body class="theme-light">
+  <h1>Иконки рядом с «Применить» — светлая тема</h1>
+  <p class="lead">Вариант C. Серые = выключено (значение монитора не трогаем); жёлтая плашка с солнцем и фиолетовая с луной = включено.</p>
+
+  <div class="card">
+    <div class="cap">ВКЛАДКА «СХЕМЫ» — нижняя панель</div>
+    <div class="panel">
+      <button class="primary">Применить</button>
+      <span class="badge sun-on" title="Яркость из схемы">
+        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.6" fill="currentColor"/>
+        <g stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+          <path d="M12 1.5v3M12 19.5v3M1.5 12h3M19.5 12h3M4.6 4.6l2.1 2.1M17.3 17.3l2.1 2.1M19.4 4.6l-2.1 2.1M6.7 17.3l-2.1 2.1"/>
+        </g></svg>
+      </span>
+      <span class="badge moon-off" title="Затемнение не применять">
+        <svg viewBox="0 0 24 24"><path d="M15.3 3.4a8.6 8.6 0 1 0 5.3 11.1A8.7 8.7 0 0 1 15.3 3.4z"
+          fill="none" stroke="currentColor" stroke-width="2"/></svg>
+      </span>
+      <button>Сохранить</button>
+      <span class="cb"><span class="box">✓</span>Прилипание</span>
+      <span class="hint">Обновите схему, чтобы загрузить мониторы</span>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="cap">ВКЛАДКА «ПРОФИЛИ» — строка применения</div>
+    <div class="panel profiles">
+      <button class="primary">Применить</button>
+      <span class="badge sun-off" title="Яркость не применять">
+        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.6" fill="none" stroke="currentColor" stroke-width="2"/>
+        <g stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+          <path d="M12 1.5v3M12 19.5v3M1.5 12h3M19.5 12h3M4.6 4.6l2.1 2.1M17.3 17.3l2.1 2.1M19.4 4.6l-2.1 2.1M6.7 17.3l-2.1 2.1"/>
+        </g></svg>
+      </span>
+      <span class="badge moon-on" title="Затемнение из профиля">
+        <svg viewBox="0 0 24 24"><path d="M15.3 3.4a8.6 8.6 0 1 0 5.3 11.1A8.7 8.7 0 0 1 15.3 3.4z" fill="currentColor"/></svg>
+      </span>
+      <span class="cb"><span class="box">✓</span>Схема</span>
+      <span class="cb"><span class="box">✓</span>Значки</span>
+      <span class="cb"><span class="box empty"></span>Окна</span>
+    </div>
+  </div>
+
+  <div class="legend">
+    <span class="badge sun-off"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="5" fill="none" stroke="currentColor" stroke-width="2"/></svg></span>
+    <span>серое — не применять</span>
+    <span class="badge sun-on"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="5" fill="currentColor"/></svg></span>
+    <span>жёлтое — яркость из схемы</span>
+    <span class="badge moon-on"><svg viewBox="0 0 24 24"><path d="M15.3 3.4a8.6 8.6 0 1 0 5.3 11.1A8.7 8.7 0 0 1 15.3 3.4z" fill="currentColor"/></svg></span>
+    <span>фиолетовое — затемнение из схемы</span>
+  </div>
+</body>
+</html>

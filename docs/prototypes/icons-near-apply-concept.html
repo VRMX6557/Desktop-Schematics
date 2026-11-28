@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>Иконки рядом с «Применить» — концептуальный макет</title>
+<style>
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    padding: 34px 40px 48px;
+    background: #222326;
+    color: #eee;
+    font: 14px/1.45 "Segoe UI", Tahoma, sans-serif;
+    min-width: 980px;
+  }
+  h1 { margin: 0 0 6px; font-size: 25px; font-weight: 600; letter-spacing: .2px; }
+  .lead { margin: 0 0 22px; color: #9c9ca2; font-size: 15px; }
+  .card {
+    background: #f7f7f8;
+    border: 1px solid #e2e2e5;
+    border-radius: 7px;
+    padding: 14px 16px 16px;
+    margin-bottom: 16px;
+    color: #232326;
+    max-width: 910px;
+  }
+  .cap { font-size: 12px; color: #6f6f76; margin-bottom: 10px; }
+  .panel {
+    border: 1px solid #cfcfd4;
+    border-radius: 5px;
+    background: #fff;
+    padding: 10px 12px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 58px;
+  }
+  .panel.profiles { border-color: #2f98d6; box-shadow: 0 0 0 1px #2f98d6 inset; }
+  button {
+    font: 13px "Segoe UI", sans-serif;
+    padding: 7px 12px;
+    border: 1px solid #b9b9be;
+    border-radius: 4px;
+    background: linear-gradient(#fff, #ececee);
+    color: #222;
+    cursor: default;
+  }
+  button.primary { font-weight: 600; }
+  .badge {
+    width: 30px; height: 28px;
+    border-radius: 5px;
+    display: inline-flex; align-items: center; justify-content: center;
+    border: 1px solid;
+    flex: 0 0 auto;
+  }
+  .badge.sun-on  { background: #fff6d9; border-color: #e9b824; }
+  .badge.sun-off { background: #2a2a2e; border-color: #5f5f64; }
+  .badge.moon-on  { background: #f1eafb; border-color: #8b62d6; }
+  .badge.moon-off { background: #2a2a2e; border-color: #5f5f64; }
+  .badge svg { width: 18px; height: 18px; }
+  .cb { display: inline-flex; align-items: center; gap: 5px; font-size: 13px; }
+  .box { width: 14px; height: 14px; border: 1px solid #4a86b8; background: #3a9ae0;
+         color: #fff; font-size: 11px; line-height: 12px; text-align: center; border-radius: 2px; }
+  .box.empty { background: #fff; border-color: #9a9aa0; }
+  .hint { margin-left: auto; color: #8b8b92; font-size: 12px; white-space: nowrap; }
+  .legend { display: flex; align-items: center; gap: 10px; margin-top: 20px; color: #8c8c93; font-size: 12px; }
+  .legend .badge { width: 26px; height: 25px; }
+  .legend span { margin-right: 16px; }
+</style>
+</head>
+<body>
+  <h1>Иконки рядом с «Применить»</h1>
+  <p class="lead">Вариант C. Серые = выключено (значение монитора не трогаем); жёлтая плашка с солнцем и фиолетовая с луной = включено.</p>
+
+  <div class="card">
+    <div class="cap">ВКЛАДКА «СХЕМЫ» — нижняя панель</div>
+    <div class="panel">
+      <button class="primary">Применить</button>
+      <span class="badge sun-on" title="Яркость из схемы">
+        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.6" fill="#e9b824"/>
+        <g stroke="#e9b824" stroke-width="2.2" stroke-linecap="round">
+          <path d="M12 1.5v3M12 19.5v3M1.5 12h3M19.5 12h3M4.6 4.6l2.1 2.1M17.3 17.3l2.1 2.1M19.4 4.6l-2.1 2.1M6.7 17.3l-2.1 2.1"/>
+        </g></svg>
+      </span>
+      <span class="badge moon-off" title="Затемнение не применять">
+        <svg viewBox="0 0 24 24"><path d="M15.3 3.4a8.6 8.6 0 1 0 5.3 11.1A8.7 8.7 0 0 1 15.3 3.4z"
+          fill="none" stroke="#8a8a92" stroke-width="2"/></svg>
+      </span>
+      <button>Сохранить</button>
+      <span class="cb"><span class="box">✓</span>Прилипание</span>
+      <span class="hint">Обновите схему, чтобы загрузить мониторы</span>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="cap">ВКЛАДКА «ПРОФИЛИ» — строка применения</div>
+    <div class="panel profiles">
+      <button class="primary">Применить</button>
+      <span class="badge sun-off" title="Яркость не применять">
+        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.6" fill="none" stroke="#8a8a92" stroke-width="2"/>
+        <g stroke="#8a8a92" stroke-width="2.2" stroke-linecap="round">
+          <path d="M12 1.5v3M12 19.5v3M1.5 12h3M19.5 12h3M4.6 4.6l2.1 2.1M17.3 17.3l2.1 2.1M19.4 4.6l-2.1 2.1M6.7 17.3l-2.1 2.1"/>
+        </g></svg>
+      </span>
+      <span class="badge moon-on" title="Затемнение из профиля">
+        <svg viewBox="0 0 24 24"><path d="M15.3 3.4a8.6 8.6 0 1 0 5.3 11.1A8.7 8.7 0 0 1 15.3 3.4z" fill="#8b62d6"/></svg>
+      </span>
+      <span class="cb"><span class="box">✓</span>Схема</span>
+      <span class="cb"><span class="box">✓</span>Значки</span>
+      <span class="cb"><span class="box empty"></span>Окна</span>
+    </div>
+  </div>
+
+  <div class="legend">
+    <span class="badge sun-off"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="5" fill="none" stroke="#8a8a92" stroke-width="2"/></svg></span>
+    <span>серое — не применять</span>
+    <span class="badge sun-on"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="5" fill="#e9b824"/></svg></span>
+    <span>жёлтое — яркость из схемы</span>
+    <span class="badge moon-on"><svg viewBox="0 0 24 24"><path d="M15.3 3.4a8.6 8.6 0 1 0 5.3 11.1A8.7 8.7 0 0 1 15.3 3.4z" fill="#8b62d6"/></svg></span>
+    <span>фиолетовое — затемнение из схемы</span>
+  </div>
+</body>
+</html>
