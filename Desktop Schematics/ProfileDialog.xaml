@@ -64,11 +64,6 @@
                 </Setter.Value>
             </Setter>
         </Style>
-        <Style x:Key="AccentButton" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
-            <Setter Property="Background" Value="{DynamicResource Accent}"/>
-            <Setter Property="BorderBrush" Value="{DynamicResource Accent}"/>
-            <Setter Property="Foreground" Value="{DynamicResource Fg}"/>
-        </Style>
     </Window.Resources>
     <Grid Margin="14">
         <Grid.RowDefinitions>
@@ -87,16 +82,18 @@
                    Foreground="{StaticResource FgDim}" Margin="0,0,0,16" TextWrapping="Wrap"/>
         <Grid Grid.Row="2">
             <Grid.ColumnDefinitions>
-                <ColumnDefinition Width="196"/>
+                <ColumnDefinition Width="184"/>
+                <ColumnDefinition Width="12"/>
                 <ColumnDefinition Width="124"/>
+                <ColumnDefinition Width="12"/>
                 <ColumnDefinition Width="124"/>
             </Grid.ColumnDefinitions>
-            <StackPanel Grid.Column="0" Margin="0,0,12,0">
+            <StackPanel Grid.Column="0">
                 <StackPanel Orientation="Horizontal" Height="28" Margin="0,0,0,16">
                     <ToggleButton x:Name="ApplyBrightnessIcon" Style="{StaticResource DisplaySmallSunIconToggle}"
-                                  IsChecked="True" ToolTip="Яркость" Margin="0,0,8,0" VerticalAlignment="Center"/>
+                                  IsChecked="True" ToolTip="Яркость" Margin="0,0,2,0" VerticalAlignment="Center"/>
                     <ToggleButton x:Name="ApplyDimmingIcon" Style="{StaticResource DisplaySmallMoonIconToggle}"
-                                  ToolTip="Затемнение" Margin="0,0,8,0" VerticalAlignment="Center"/>
+                                  ToolTip="Затемнение" Margin="0,0,2,0" VerticalAlignment="Center"/>
                     <Grid Width="124" Height="28">
                         <ComboBox x:Name="SchemeList" Width="124" Height="28" VerticalAlignment="Top"
                                   Padding="8,4,24,4"/>
@@ -106,16 +103,15 @@
                     </Grid>
                 </StackPanel>
             </StackPanel>
-            <StackPanel Grid.Column="1" Margin="0,0,12,0">
+            <StackPanel Grid.Column="2">
                 <ComboBox x:Name="IconsList" Width="124" Height="28" Margin="0,0,0,16" VerticalAlignment="Top"/>
             </StackPanel>
-            <StackPanel Grid.Column="2" Margin="0,0,0,0">
+            <StackPanel Grid.Column="4">
                 <ComboBox x:Name="WindowsList" Width="124" Height="28" Margin="0,0,0,16" VerticalAlignment="Top"/>
             </StackPanel>
         </Grid>
         <StackPanel Grid.Row="3" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,8,0,0">
-            <Button x:Name="OkButton" Content="ОК" Width="90" Click="OkButton_Click" Margin="0,0,8,0"
-                    Style="{StaticResource AccentButton}"/>
+            <Button x:Name="OkButton" Content="ОК" Width="90" Click="OkButton_Click" Margin="0,0,8,0"/>
             <Button x:Name="CancelButton" Content="Отмена" Width="90" Click="CancelButton_Click"/>
         </StackPanel>
     </Grid>

@@ -23,15 +23,19 @@ Check ([regex]::IsMatch($xaml, 'x:Name="NameBox" Width="350"')) 'pd.nameBox350'
 
 $colMatches = [regex]::Matches($xaml, '<ColumnDefinition Width="([^"]+)"/>')
 $fixedCols = $false
-if ($colMatches.Count -ge 3) {
-  $fixedCols = $colMatches[0].Groups[1].Value -eq '196' -and
-               $colMatches[1].Groups[1].Value -eq '124' -and
-               $colMatches[2].Groups[1].Value -eq '124'
+if ($colMatches.Count -ge 5) {
+  $fixedCols = $colMatches[0].Groups[1].Value -eq '184' -and
+               $colMatches[1].Groups[1].Value -eq '12' -and
+               $colMatches[2].Groups[1].Value -eq '124' -and
+               $colMatches[3].Groups[1].Value -eq '12' -and
+               $colMatches[4].Groups[1].Value -eq '124'
 }
-Check $fixedCols 'pd.fixedColumns'
+Check $fixedCols 'pd.spacerColumns'
+Check ([regex]::IsMatch($xaml, 'x:Name="ApplyBrightnessIcon"[^>]*Margin="0,0,2,0"') -and
+       [regex]::IsMatch($xaml, 'x:Name="ApplyDimmingIcon"[^>]*Margin="0,0,2,0"')) 'pd.toggleMargins2'
 
-Check ($xaml.Contains('x:Key="AccentButton"') -and
-       $xaml.Contains('Style="{StaticResource AccentButton}"')) 'pd.accentOk'
+Check (-not $xaml.Contains('x:Key="AccentButton"') -and
+       -not $xaml.Contains('Style="{StaticResource AccentButton}"')) 'pd.noAccentOk'
 Check ($xaml.Contains('x:Name="SchemeChevron"') -and
        $xaml.Contains('Data="M0,0 L4,4 L8,0"') -and
        $xaml.Contains('IsHitTestVisible="False"')) 'pd.schemeChevron'

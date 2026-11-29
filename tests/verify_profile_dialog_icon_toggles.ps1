@@ -35,7 +35,10 @@ Check (-not $xaml.Contains('Content="' + $saveCaption + '"')) 'iconToggles.saveC
 $brightnessTip = U @(1071,1088,1082,1086,1089,1090,1100)
 $dimmingTip = U @(1047,1072,1090,1077,1084,1085,1077,1085,1080,1077)
 Check ($xaml.Contains('ToolTip="' + $brightnessTip + '"') -and $xaml.Contains('ToolTip="' + $dimmingTip + '"')) 'iconToggles.tooltipsKept'
-Check ($xaml -match 'ColumnDefinition Width="196"' -and $xaml -match 'ColumnDefinition Width="124"') 'iconToggles.fixedColumns'
+Check ($xaml -match 'ColumnDefinition Width="184"' -and $xaml -match 'ColumnDefinition Width="12"' -and $xaml -match 'ColumnDefinition Width="124"') 'iconToggles.spacerColumns'
+Check ([regex]::IsMatch($xaml, 'x:Name="ApplyBrightnessIcon"[^>]*Margin="0,0,2,0"') -and
+       [regex]::IsMatch($xaml, 'x:Name="ApplyDimmingIcon"[^>]*Margin="0,0,2,0"')) 'iconToggles.toggleMargins2'
+Check (-not $xaml.Contains('x:Key="AccentButton"') -and -not $xaml.Contains('Style="{StaticResource AccentButton}"')) 'iconToggles.noAccentOk'
 
 Write-Output ('HARNESS_FAIL=' + $fail)
 Finalize
