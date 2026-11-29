@@ -354,7 +354,7 @@
                         </Border>
                         <StackPanel Grid.Row="1" Margin="0,8,0,0">
                             <Border BorderBrush="{StaticResource Accent}" BorderThickness="1"
-                                    CornerRadius="3" Padding="4">
+                                    CornerRadius="3" Padding="6">
                                 <Grid>
                                     <Grid.ColumnDefinitions>
                                         <ColumnDefinition Width="100"/>
@@ -363,25 +363,30 @@
                                     <Button Grid.Column="0" x:Name="BtnProfileApply" Content="Применить" FontWeight="SemiBold"
                                             Width="100" HorizontalAlignment="Left" Click="BtnProfileApply_Click"/>
                                     <StackPanel Grid.Column="1" Orientation="Horizontal"
-                                                HorizontalAlignment="Left" VerticalAlignment="Center" Margin="6,0,0,0">
+                                                HorizontalAlignment="Left" VerticalAlignment="Center" Margin="8,0,0,0">
                                         <ToggleButton x:Name="ProfileSchemeToggle"
                                                       Style="{StaticResource ProfileSchemeIconToggle}" IsChecked="True"
+                                                      Margin="0,0,8,0"
                                                       Click="ProfileApplyFlag_Changed"
                                                       ToolTip="Схема — применять схему из профиля"/>
                                         <ToggleButton x:Name="ProfileIconsToggle"
                                                       Style="{StaticResource ProfileIconsIconToggle}" IsChecked="True"
+                                                      Margin="0,0,8,0"
                                                       Click="ProfileApplyFlag_Changed"
                                                       ToolTip="Значки — применять значки из профиля"/>
                                         <ToggleButton x:Name="ProfileWindowsToggle"
                                                       Style="{StaticResource ProfileWindowsIconToggle}" IsChecked="True"
+                                                      Margin="0,0,8,0"
                                                       Click="ProfileApplyFlag_Changed"
                                                       ToolTip="Окна — применять окна из профиля"/>
                                         <ToggleButton x:Name="ProfileBrightnessToggle"
                                                       Style="{StaticResource DisplayIconToggle}" IsChecked="True"
+                                                      Margin="0,0,8,0"
                                                       Click="ProfileBrightnessToggle_Click"
                                                       ToolTip="Яркость — применять яркость из схемы профиля"/>
                                         <ToggleButton x:Name="ProfileDimmingToggle"
                                                       Style="{StaticResource DisplayMoonIconToggle}" IsChecked="True"
+                                                      Margin="0"
                                                       Click="ProfileDimmingToggle_Click"
                                                       ToolTip="Затемнение — применять затемнение из схемы профиля"/>
                                     </StackPanel>

@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>Панель профиля — варианты симметрии</title>
+<style>
+  html,body { margin:0; padding:0; background:#000; color:#E1E1E1;
+              font-family:"Segoe UI",Arial,sans-serif; font-size:12px; }
+  .page { width:900px; padding:18px 20px 26px; box-sizing:border-box; }
+  h1 { font-size:16px; font-weight:600; margin:0 0 4px; }
+  .sub { color:#9A9A9A; margin:0 0 16px; }
+  .section { margin-bottom:16px; }
+  .label { color:#9A9A9A; margin-bottom:6px; }
+  .bar { display:inline-flex; align-items:center; border:1px solid #0E8CD5; border-radius:3px;
+         padding:4px; background:#18181B; }
+  .btn { width:100px; height:26px; box-sizing:border-box; display:flex; align-items:center;
+         justify-content:center; background:#3E3E42; border:1px solid #5F5F64;
+         border-radius:3px; color:#E1E1E1; font-size:12px; }
+  .icons { display:inline-flex; align-items:center; }
+  .ico { width:30px; height:26px; box-sizing:border-box; display:flex; align-items:center;
+         justify-content:center; background:#1B3446; border:1px solid #2A78AD;
+         border-radius:5px; }
+  .ico svg { width:18px; height:18px; stroke:#58B6FF; stroke-width:2; fill:none;
+             stroke-linecap:round; stroke-linejoin:round; }
+  .ico.sun { background:#3A3121; border-color:#B98A22; }
+  .ico.sun svg { stroke:#FFD35C; }
+  .ico.moon { background:#2C2540; border-color:#8B62D6; }
+  .ico.moon svg { stroke:#C9AEFF; }
+  /* Сейчас: кнопка 100, зазор 6, иконки 30x26 через 6, рамка 4 */
+  .now .btn { margin-right:6px; }
+  .now .ico { margin-right:6px; }
+  .now .ico:last-child { margin-right:0; }
+  /* A: одинаковый зазор 8 между всеми элементами, рамка 6 */
+  .a { padding:6px; }
+  .a .btn { margin-right:8px; }
+  .a .ico { margin-right:8px; }
+  .a .ico:last-child { margin-right:0; }
+  /* B: три иконки типа + две иконки яркости, между группами 14 */
+  .b { padding:6px; }
+  .b .btn { margin-right:10px; }
+  .b .ico { margin-right:6px; }
+  .b .ico:nth-of-type(3) { margin-right:14px; }
+  .b .ico:last-child { margin-right:0; }
+  /* C: квадратные иконки 26x26, зазор 8 */
+  .c { padding:6px; }
+  .c .btn { margin-right:8px; }
+  .c .ico { width:26px; height:26px; margin-right:8px; border-radius:5px; }
+  .c .ico:last-child { margin-right:0; }
+  /* D: шире рамка, вся группа центрируется, зазор 8 */
+  .d { width:370px; padding:6px; }
+  .d .btn { margin-right:8px; }
+  .d .icons { margin:0 auto; }
+  .d .ico { margin-right:8px; }
+  .d .ico:last-child { margin-right:0; }
+  .desc { color:#9A9A9A; margin-top:5px; font-size:11px; }
+  .card { border:1px solid #2E2E33; border-radius:4px; padding:10px 12px; margin-bottom:10px;
+          background:#1B1B1E; }
+  .card h2 { font-size:13px; font-weight:600; margin:0 0 8px; }
+</style>
+</head>
+<body>
+<div class="page">
+  <h1>Панель «Применить» — варианты симметрии</h1>
+  <p class="sub">Макет собран на реальных контролах и метриках XAML; фон-скриншот не используется.</p>
+
+  <div class="section">
+    <div class="label">Сейчас (0.0.17.9b)</div>
+    <div class="bar now">
+      <div class="btn">Применить</div>
+      <div class="icons">
+        <div class="ico"><svg viewBox="0 0 24 24"><path d="M2,4 L22,4 L22,17 L2,17 Z M9,20 L15,20 M12,17 L12,20"/></svg></div>
+        <div class="ico"><svg viewBox="0 0 24 24"><path d="M3,3 L10,3 L10,10 L3,10 Z M14,3 L21,3 L21,10 L14,10 Z M3,14 L10,14 L10,21 L3,21 Z M14,14 L21,14 L21,21 L14,21 Z"/></svg></div>
+        <div class="ico"><svg viewBox="0 0 24 24"><path d="M2,8 L2,21 L15,21 M6,2 L22,2 L22,15 L6,15 Z"/></svg></div>
+        <div class="ico sun"><svg viewBox="0 0 24 24"><path d="M12,2 L12,5 M12,19 L12,22 M2,12 L5,12 M19,12 L22,12 M4.9,4.9 L7,7 M17,17 L19.1,19.1 M19.1,4.9 L17,7 M7,17 L4.9,19.1 M12,6 A6,6 0 1 1 11.99,6"/></svg></div>
+        <div class="ico moon"><svg viewBox="0 0 24 24"><path d="M16,3 A9,9 0 1 0 21,18 A7,7 0 1 1 16,3"/></svg></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>Вариант A — ровный ритм 8 px</h2>
+    <div class="bar a">
+      <div class="btn">Применить</div>
+      <div class="icons">
+        <div class="ico"><svg viewBox="0 0 24 24"><path d="M2,4 L22,4 L22,17 L2,17 Z M9,20 L15,20 M12,17 L12,20"/></svg></div>
+        <div class="ico"><svg viewBox="0 0 24 24"><path d="M3,3 L10,3 L10,10 L3,10 Z M14,3 L21,3 L21,10 L14,10 Z M3,14 L10,14 L10,21 L3,21 Z M14,14 L21,14 L21,21 L14,21 Z"/></svg></div>
+        <div class="ico"><svg viewBox="0 0 24 24"><path d="M2,8 L2,21 L15,21 M6,2 L22,2 L22,15 L6,15 Z"/></svg></div>
+        <div class="ico sun"><svg viewBox="0 0 24 24"><path d="M12,2 L12,5 M12,19 L12,22 M2,12 L5,12 M19,12 L22,12 M4.9,4.9 L7,7 M17,17 L19.1,19.1 M19.1,4.9 L17,7 M7,17 L4.9,19.1 M12,6 A6,6 0 1 1 11.99,6"/></svg></div>
+        <div class="ico moon"><svg viewBox="0 0 24 24"><path d="M16,3 A9,9 0 1 0 21,18 A7,7 0 1 1 16,3"/></svg></div>
+      </div>
+    </div>
+    <div class="desc">Одинаковый зазор 8 px между кнопкой и каждой иконкой; рамка 6 px. Самый простой и предсказуемый вариант.</div>
+  </div>
+
+  <div class="card">
+    <h2>Вариант B — две группы 3 + 2</h2>
+    <div class="bar b">
+      <div class="btn">Применить</div>
+      <div class="icons">
+        <div class="ico"><svg viewBox="0 0 24 24"><path d="M2,4 L22,4 L22,17 L2,17 Z M9,20 L15,20 M12,17 L12,20"/></svg></div>
+        <div class="ico"><svg viewBox="0 0 24 24"><path d="M3,3 L10,3 L10,10 L3,10 Z M14,3 L21,3 L21,10 L14,10 Z M3,14 L10,14 L10,21 L3,21 Z M14,14 L21,14 L21,21 L14,21 Z"/></svg></div>
+        <div class="ico"><svg viewBox="0 0 24 24"><path d="M2,8 L2,21 L15,21 M6,2 L22,2 L22,15 L6,15 Z"/></svg></div>
+        <div class="ico sun"><svg viewBox="0 0 24 24"><path d="M12,2 L12,5 M12,19 L12,22 M2,12 L5,12 M19,12 L22,12 M4.9,4.9 L7,7 M17,17 L19.1,19.1 M19.1,4.9 L17,7 M7,17 L4.9,19.1 M12,6 A6,6 0 1 1 11.99,6"/></svg></div>
+        <div class="ico moon"><svg viewBox="0 0 24 24"><path d="M16,3 A9,9 0 1 0 21,18 A7,7 0 1 1 16,3"/></svg></div>
+      </div>
+    </div>
+    <div class="desc">Три иконки категорий и две иконки отображения разделены зазором 14 px: группы читаются симметрично.</div>
+  </div>
+
+  <div class="card">
+    <h2>Вариант C — квадратные иконки 26×26</h2>
+    <div class="bar c">
+      <div class="btn">Применить</div>
+      <div class="icons">
+        <div class="ico"><svg viewBox="0 0 24 24"><path d="M2,4 L22,4 L22,17 L2,17 Z M9,20 L15,20 M12,17 L12,20"/></svg></div>
+        <div class="ico"><svg viewBox="0 0 24 24"><path d="M3,3 L10,3 L10,10 L3,10 Z M14,3 L21,3 L21,10 L14,10 Z M3,14 L10,14 L10,21 L3,21 Z M14,14 L21,14 L21,21 L14,21 Z"/></svg></div>
+        <div class="ico"><svg viewBox="0 0 24 24"><path d="M2,8 L2,21 L15,21 M6,2 L22,2 L22,15 L6,15 Z"/></svg></div>
+        <div class="ico sun"><svg viewBox="0 0 24 24"><path d="M12,2 L12,5 M12,19 L12,22 M2,12 L5,12 M19,12 L22,12 M4.9,4.9 L7,7 M17,17 L19.1,19.1 M19.1,4.9 L17,7 M7,17 L4.9,19.1 M12,6 A6,6 0 1 1 11.99,6"/></svg></div>
+        <div class="ico moon"><svg viewBox="0 0 24 24"><path d="M16,3 A9,9 0 1 0 21,18 A7,7 0 1 1 16,3"/></svg></div>
+      </div>
+    </div>
+    <div class="desc">Все иконки стали квадратными 26×26, как высота кнопки; ритм 8 px. Убирает вытянутость 30×26.</div>
+  </div>
+
+  <div class="card">
+    <h2>Вариант D — центрированная группа в широкой рамке</h2>
+    <div class="bar d">
+      <div class="btn">Применить</div>
+      <div class="icons">
+        <div class="ico"><svg viewBox="0 0 24 24"><path d="M2,4 L22,4 L22,17 L2,17 Z M9,20 L15,20 M12,17 L12,20"/></svg></div>
+        <div class="ico"><svg viewBox="0 0 24 24"><path d="M3,3 L10,3 L10,10 L3,10 Z M14,3 L21,3 L21,10 L14,10 Z M3,14 L10,14 L10,21 L3,21 Z M14,14 L21,14 L21,21 L14,21 Z"/></svg></div>
+        <div class="ico"><svg viewBox="0 0 24 24"><path d="M2,8 L2,21 L15,21 M6,2 L22,2 L22,15 L6,15 Z"/></svg></div>
+        <div class="ico sun"><svg viewBox="0 0 24 24"><path d="M12,2 L12,5 M12,19 L12,22 M2,12 L5,12 M19,12 L22,12 M4.9,4.9 L7,7 M17,17 L19.1,19.1 M19.1,4.9 L17,7 M7,17 L4.9,19.1 M12,6 A6,6 0 1 1 11.99,6"/></svg></div>
+        <div class="ico moon"><svg viewBox="0 0 24 24"><path d="M16,3 A9,9 0 1 0 21,18 A7,7 0 1 1 16,3"/></svg></div>
+      </div>
+    </div>
+    <div class="desc">Рамка шире (370 px), группа иконок центрирована в оставшемся пространстве. Требует расширения панели.</div>
+  </div>
+</div>
+</body>
+</html>
