@@ -19,20 +19,25 @@ Check (
 Check ($xaml.Contains('Title="' + $profileWord + '"')) 'pd.title'
 Check ([regex]::IsMatch($xaml, 'Width="500"')) 'pd.windowWidth'
 Check ($xaml.Contains('Text="' + $hint + '"')) 'pd.hintText'
+Check ([regex]::IsMatch($xaml, 'Height="178"')) 'pd.windowHeight178'
+Check ([regex]::IsMatch($xaml, '<Grid Margin="8">')) 'pd.outerMargin8'
 Check ([regex]::IsMatch($xaml, 'x:Name="NameBox" Width="350"')) 'pd.nameBox350'
+Check ([regex]::IsMatch($xaml, 'Width="350"[^>]*Margin="0,0,0,8"')) 'pd.nameRowMargin8'
 
 $colMatches = [regex]::Matches($xaml, '<ColumnDefinition Width="([^"]+)"/>')
 $fixedCols = $false
 if ($colMatches.Count -ge 5) {
-  $fixedCols = $colMatches[0].Groups[1].Value -eq '184' -and
+  $fixedCols = $colMatches[0].Groups[1].Value -eq '196' -and
                $colMatches[1].Groups[1].Value -eq '12' -and
                $colMatches[2].Groups[1].Value -eq '124' -and
                $colMatches[3].Groups[1].Value -eq '12' -and
                $colMatches[4].Groups[1].Value -eq '124'
 }
 Check $fixedCols 'pd.spacerColumns'
-Check ([regex]::IsMatch($xaml, 'x:Name="ApplyBrightnessIcon"[^>]*Margin="0,0,2,0"') -and
-       [regex]::IsMatch($xaml, 'x:Name="ApplyDimmingIcon"[^>]*Margin="0,0,2,0"')) 'pd.toggleMargins2'
+Check ([regex]::IsMatch($xaml, 'x:Name="ApplyBrightnessIcon"[^>]*Margin="0,0,8,0"') -and
+       [regex]::IsMatch($xaml, 'x:Name="ApplyDimmingIcon"[^>]*Margin="0,0,8,0"')) 'pd.toggleMargins8'
+Check ([regex]::IsMatch($xaml, 'Text="' + $hint + '"[^>]*Margin="0,0,0,8"')) 'pd.hintMargin8'
+Check ([regex]::Matches($xaml, 'Margin="0,0,0,0"').Count -ge 3) 'pd.comboMargins0'
 
 Check (-not $xaml.Contains('x:Key="AccentButton"') -and
        -not $xaml.Contains('Style="{StaticResource AccentButton}"')) 'pd.noAccentOk'

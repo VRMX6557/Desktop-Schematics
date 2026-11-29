@@ -19,9 +19,10 @@ Check ($code.Contains('ApplyDimmingIcon.IsChecked = editing.ApplyDimming')) 'ico
 Check ($code -match 'ApplyBrightness\s*=\s*ApplyBrightnessIcon\.IsChecked == true') 'iconToggles.saveBrightness'
 Check ($code -match 'ApplyDimming\s*=\s*ApplyDimmingIcon\.IsChecked == true') 'iconToggles.saveDimming'
 # The icon row and all three combos share the same 28 px / 16 px rhythm.
-Check ($xaml -match 'Orientation="Horizontal"[^>]*Height="28"[^>]*Margin="0,0,0,16"') 'iconToggles.iconRowHeight'
+Check ($xaml -match 'Orientation="Horizontal"[^>]*Height="28"[^>]*Margin="0,0,0,0"') 'iconToggles.iconRowHeight'
 
-Check ($xaml.Contains('Height="230"')) 'iconToggles.compactWindowHeight'
+Check ($xaml.Contains('Height="178"')) 'iconToggles.compactWindowHeight'
+Check ($xaml.Contains('<Grid Margin="8">')) 'iconToggles.outerMargin8'
 Check ($xaml -match 'Grid.Row="3"[^>]*Margin="0,8,0,0"') 'iconToggles.buttonMargin8'
 Check (-not $xaml.Contains('Height="*"')) 'iconToggles.noSqueezedRow'
 Check ($xaml -match 'ComboBox x:Name="SchemeList"[^>]*Width="124"' -and $xaml -match 'ComboBox x:Name="IconsList"[^>]*Width="124"' -and $xaml -match 'ComboBox x:Name="WindowsList"[^>]*Width="124"') 'iconToggles.comboWidths124'
@@ -35,9 +36,9 @@ Check (-not $xaml.Contains('Content="' + $saveCaption + '"')) 'iconToggles.saveC
 $brightnessTip = U @(1071,1088,1082,1086,1089,1090,1100)
 $dimmingTip = U @(1047,1072,1090,1077,1084,1085,1077,1085,1080,1077)
 Check ($xaml.Contains('ToolTip="' + $brightnessTip + '"') -and $xaml.Contains('ToolTip="' + $dimmingTip + '"')) 'iconToggles.tooltipsKept'
-Check ($xaml -match 'ColumnDefinition Width="184"' -and $xaml -match 'ColumnDefinition Width="12"' -and $xaml -match 'ColumnDefinition Width="124"') 'iconToggles.spacerColumns'
-Check ([regex]::IsMatch($xaml, 'x:Name="ApplyBrightnessIcon"[^>]*Margin="0,0,2,0"') -and
-       [regex]::IsMatch($xaml, 'x:Name="ApplyDimmingIcon"[^>]*Margin="0,0,2,0"')) 'iconToggles.toggleMargins2'
+Check ($xaml -match 'ColumnDefinition Width="196"' -and $xaml -match 'ColumnDefinition Width="12"' -and $xaml -match 'ColumnDefinition Width="124"') 'iconToggles.spacerColumns'
+Check ([regex]::IsMatch($xaml, 'x:Name="ApplyBrightnessIcon"[^>]*Margin="0,0,8,0"') -and
+       [regex]::IsMatch($xaml, 'x:Name="ApplyDimmingIcon"[^>]*Margin="0,0,8,0"')) 'iconToggles.toggleMargins8'
 Check (-not $xaml.Contains('x:Key="AccentButton"') -and -not $xaml.Contains('Style="{StaticResource AccentButton}"')) 'iconToggles.noAccentOk'
 
 Write-Output ('HARNESS_FAIL=' + $fail)
