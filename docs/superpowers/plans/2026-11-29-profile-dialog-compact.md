@@ -136,7 +136,7 @@ Expected: все `pd.*` PASS, `HARNESS_FAIL=0`.
 
 **Interfaces:**
 - Consumes: GREEN-код Tasks 2–3.
-- Produces: собранный/deployed exe, установщик 0.0.17.18b, скриншоты для пяти субагентов.
+- Produces: собранный/deployed exe, установщик 0.0.17.19b, скриншоты для пяти субагентов.
 
 - [ ] **Step 1: Build**
 
@@ -148,10 +148,10 @@ Expected: `MSBUILD_EXIT=0`.
 Run: `tests\run_verify_all.ps1`
 Expected: `HARNESS_FAIL=0` либо только известные провалы по чужим userdata; все `pd.*` PASS.
 
-- [ ] **Step 3: Bump version to 0.0.17.18b**
+- [ ] **Step 3: Bump version to 0.0.17.19b**
 
-Заменить `0.0.17.14` → `0.0.17.18` в указанных файлах, запустить `build\set_version.ps1`, пересобрать exe, затем `build\deploy_restart.ps1`, затем `build\build_installer.ps1`.
-Expected: `hash match: True`, `SETUP_NAME=DS_0.0.17.18b_setup.exe`.
+Заменить `0.0.17.14` → `0.0.17.19` в указанных файлах, запустить `build\set_version.ps1`, пересобрать exe, затем `build\deploy_restart.ps1`, затем `build\build_installer.ps1`.
+Expected: `hash match: True`, `SETUP_NAME=DS_0.0.17.19b_setup.exe`.
 
 - [ ] **Step 4: GUI check**
 

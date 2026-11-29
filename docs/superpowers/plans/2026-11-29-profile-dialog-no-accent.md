@@ -17,7 +17,7 @@
 - Не трогать `userdata\`, `app.*.json`, `events\`, `hotkeys\`.
 - Два провала в suite по чужим userdata — не исправлять без разрешения.
 - GUI-проверка только после отдельного разрешения и с `impeccable`; разрешение пользователя есть.
-- Версия 0.0.17.18b, суффикс слитно, установщик `DS_0.0.17.18b_setup.exe`.
+- Версия 0.0.17.19b, суффикс слитно, установщик `DS_0.0.17.19b_setup.exe`.
 
 ## Review Focus
 
@@ -78,13 +78,13 @@
 
 **Interfaces:**
 - Consumes: GREEN-код из Task 2.
-- Produces: версия 0.0.17.18b, установщик, граф, suite, GUI-скриншот, коммит.
+- Produces: версия 0.0.17.19b, установщик, граф, suite, GUI-скриншот, коммит.
 
-- [ ] **Step 1: Поднять версию до 0.0.17.18b**
-  Байтовая замена `0.0.17.17` → `0.0.17.18` во всех файлах со ссылками; `build\set_version.ps1`.
+- [ ] **Step 1: Поднять версию до 0.0.17.19b**
+  Байтовая замена `0.0.17.17` → `0.0.17.19` во всех файлах со ссылками; `build\set_version.ps1`.
 
 - [ ] **Step 2: Сборка и деплой**
-  `build\build_task12.ps1` → `MSBUILD_EXIT=0`; `build\deploy_restart.ps1` → `hash match: True`; `build\build_installer.ps1` → `SETUP_NAME=DS_0.0.17.18b_setup.exe`.
+  `build\build_task12.ps1` → `MSBUILD_EXIT=0`; `build\deploy_restart.ps1` → `hash match: True`; `build\build_installer.ps1` → `SETUP_NAME=DS_0.0.17.19b_setup.exe`.
 
 - [ ] **Step 3: Граф и полный suite**
   Пересобрать граф uv-tool python, записать хеш, удалить служебные файлы; `tests\run_verify_all.ps1` — ожидаем `HARNESS_FAIL=2` только по чужим userdata.

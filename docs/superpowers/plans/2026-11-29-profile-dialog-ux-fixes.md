@@ -16,7 +16,7 @@
 - `.ps1` only ASCII; Russian strings via `U()` or char codes.
 - Do not touch `userdata\`, `app.*.json`, other people's untracked files.
 - GUI check only with explicit permission (given: 10 subagents + `impeccable`).
-- Version format: minimum three numeric components; next version `0.0.17.18b`.
+- Version format: minimum three numeric components; next version `0.0.17.19b`.
 - Harness success: all `*_FAIL=0`; aggregate has two known failures from foreign userdata changes, do not fix them.
 
 ## Review Focus
@@ -77,9 +77,9 @@ Expected: all checks in both harnesses PASS.
 
 Run `build\build_task12.ps1`; expect `MSBUILD_EXIT=0`.
 
-- [ ] **Step 2: Bump version to 0.0.17.18b**
+- [ ] **Step 2: Bump version to 0.0.17.19b**
 
-Replace `0.0.17.16` → `0.0.17.18` in the 11 known files; run `build\set_version.ps1`.
+Replace `0.0.17.16` → `0.0.17.19` in the 11 known files; run `build\set_version.ps1`.
 
 - [ ] **Step 3: Deploy, installer, graph, full suite**
 
