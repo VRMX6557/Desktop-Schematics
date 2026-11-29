@@ -26,6 +26,7 @@ namespace MonitorPresets
         const uint SWP_NOACTIVATE = 0x0010;
         const uint SWP_SHOWWINDOW = 0x0040;
         const uint ULW_ALPHA = 0x00000002;
+        const int SW_HIDE = 0;
         static readonly IntPtr HWND_TOPMOST = new IntPtr(-1);
 
         [DllImport("user32.dll", CharSet = CharSet.Unicode)]
@@ -33,6 +34,7 @@ namespace MonitorPresets
             int x, int y, int width, int height, IntPtr parent, IntPtr menu, IntPtr instance, IntPtr param);
 
         [DllImport("user32.dll")] static extern bool DestroyWindow(IntPtr hwnd);
+        [DllImport("user32.dll")] static extern bool ShowWindow(IntPtr hwnd, int cmd);
         [DllImport("user32.dll")] static extern bool SetWindowPos(IntPtr hwnd, IntPtr after, int x, int y, int cx, int cy, uint flags);
         [DllImport("user32.dll")] static extern bool GetWindowRect(IntPtr hwnd, out Rect rect);
         [DllImport("user32.dll")] static extern IntPtr GetDC(IntPtr hwnd);
@@ -73,10 +75,9 @@ namespace MonitorPresets
             overlay.Dimming = dimming;
             if (dimming >= 100)
             {
-                var blend = new BLENDFUNCTION { BlendOp = 0, BlendFlags = 0, SourceConstantAlpha = 0, AlphaFormat = 1 };
-                var pt = new POINT { x = 0, y = 0 };
-                var sz = new SIZE { cx = 1, cy = 1 };
-                UpdateLayeredWindow(overlay.Handle, IntPtr.Zero, ref pt, ref sz, IntPtr.Zero, ref pt, 0, ref blend, ULW_ALPHA);
+                // Нулевая альфа без source-bitmap отклоняется Windows (ERROR_GEN_FAILURE),
+                // поэтому слой остаётся видимым. Скрываем окно целиком.
+                ShowWindow(overlay.Handle, SW_HIDE);
                 return;
             }
             int w = Math.Max(1, overlay.Width);
@@ -125,8 +126,8 @@ namespace MonitorPresets
                     existing.Dimming = dimming;
                     existing.Left = monitor.PosX; existing.Top = monitor.PosY;
                     existing.Width = monitor.Width; existing.Height = monitor.Height;
-                    ApplyAlpha(existing, dimming);
                     SetWindowPos(existing.Handle, HWND_TOPMOST, monitor.PosX, monitor.PosY, Math.Max(1, monitor.Width), Math.Max(1, monitor.Height), SWP_NOACTIVATE | SWP_SHOWWINDOW);
+                    ApplyAlpha(existing, dimming);
                     return;
                 }
                 IntPtr handle = CreateWindowEx(WS_EX_TRANSPARENT | WS_EX_NOACTIVATE | WS_EX_LAYERED | WS_EX_TOOLWINDOW,
