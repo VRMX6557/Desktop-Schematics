@@ -1,8 +1,8 @@
 {
   "README_DesktopSchematics.txt": {
-    "mtime": 1795980428.6753,
-    "seen": 1795980507.5771277,
-    "ast_hash": "6f0013ff8e17833331f3402a4592b21a",
+    "mtime": 1795981191.5906253,
+    "seen": 1795981280.6436508,
+    "ast_hash": "5b7d50b1b55f113ec24432b33f148595",
     "semantic_hash": ""
   },
   "docs/superpowers/plans/2026-11-19-hotkey-dialog-two-choices.md": {
@@ -186,8 +186,8 @@
     "semantic_hash": ""
   },
   "Desktop Schematics/MainWindow.xaml.cs": {
-    "mtime": 1795980465.249669,
-    "seen": 1795980507.5771277,
+    "mtime": 1795981215.16163,
+    "seen": 1795981280.6436508,
     "ast_hash": "35b8248018b50ce5a8e162657ea2a9b4",
     "semantic_hash": ""
   },
@@ -330,9 +330,9 @@
     "semantic_hash": ""
   },
   "Desktop Schematics/AssemblyInfo.cs": {
-    "mtime": 1795980465.2486703,
-    "seen": 1795980507.5771277,
-    "ast_hash": "dfc3746132927873a1f388e9c454c3a2",
+    "mtime": 1795981215.1596274,
+    "seen": 1795981280.6436508,
+    "ast_hash": "5df7bb28775466415e1ce943e2c22a15",
     "semantic_hash": ""
   },
   "Desktop Schematics/MainWindow.Converters.cs": {
@@ -432,9 +432,9 @@
     "semantic_hash": ""
   },
   "installer/DesktopSchematics.iss": {
-    "mtime": 1795980428.6753,
-    "seen": 1795980507.5771277,
-    "ast_hash": "2d2bb90fa9e30f0c33f64bd5f2f36245",
+    "mtime": 1795981191.5931537,
+    "seen": 1795981280.6436508,
+    "ast_hash": "553b61294b79f65497fae42cfe98079a",
     "semantic_hash": ""
   },
   "Desktop Schematics/ShotViewer.Bounds.cs": {
@@ -486,9 +486,9 @@
     "semantic_hash": ""
   },
   "tests/verify_app_version.ps1": {
-    "mtime": 1795980428.6763284,
-    "seen": 1795980507.5771277,
-    "ast_hash": "17152c473078442407c54e01117ff2f5",
+    "mtime": 1795981191.595151,
+    "seen": 1795981280.6436508,
+    "ast_hash": "85e15895d9a3e556e4a26e98096efbb3",
     "semantic_hash": ""
   },
   "tests/verify_backup_package.ps1": {
@@ -600,9 +600,9 @@
     "semantic_hash": ""
   },
   "tests/verify_installer.ps1": {
-    "mtime": 1795980428.6773286,
-    "seen": 1795980507.5771277,
-    "ast_hash": "7c3366a86d3b6876f8c1a1bb93c3aa4d",
+    "mtime": 1795981191.5981524,
+    "seen": 1795981280.6436508,
+    "ast_hash": "86abcf4c837599153616a5608eb4aa77",
     "semantic_hash": ""
   },
   "tests/verify_localization.ps1": {
@@ -774,9 +774,9 @@
     "semantic_hash": ""
   },
   "docs/superpowers/specs/2026-11-21-data-policy-and-release.md": {
-    "mtime": 1795980428.6843286,
-    "seen": 1795980507.5771277,
-    "ast_hash": "4a1588fad6866b02b5a8cb4bfb77bb20",
+    "mtime": 1795981191.6161606,
+    "seen": 1795981280.6436508,
+    "ast_hash": "e6fa5756afccf4063a21acc3fdb8a5bd",
     "semantic_hash": ""
   },
   "tests/presets_before_icon.txt": {
@@ -948,9 +948,9 @@
     "semantic_hash": ""
   },
   "CHANGELOG.md": {
-    "mtime": 1795980446.812071,
-    "seen": 1795980507.5771277,
-    "ast_hash": "26c16ce2c93a1cc18a165bfc941a9345",
+    "mtime": 1795981191.63169,
+    "seen": 1795981280.6436508,
+    "ast_hash": "33ef1f3f1ba99fdccfe0ff6d267e3f7f",
     "semantic_hash": ""
   },
   "Desktop Schematics/EventTriggers.Process.cs": {
@@ -1158,9 +1158,9 @@
     "semantic_hash": ""
   },
   "tests/verify_independent_types_compat.ps1": {
-    "mtime": 1795980428.678329,
-    "seen": 1795980507.5771277,
-    "ast_hash": "8722db3da132e5e98d949ba62ff0a370",
+    "mtime": 1795981191.60115,
+    "seen": 1795981280.6436508,
+    "ast_hash": "108cc39bd1dac43370cf76b173183c9d",
     "semantic_hash": ""
   },
   "tests/verify_independent_types_scheme.ps1": {
@@ -1392,9 +1392,9 @@
     "semantic_hash": ""
   },
   "docs/superpowers/ROADMAP.md": {
-    "mtime": 1795980428.6833296,
-    "seen": 1795980507.5771277,
-    "ast_hash": "9f64c0b1aca9b2dd87f1e96a63845d06",
+    "mtime": 1795981191.614161,
+    "seen": 1795981280.6436508,
+    "ast_hash": "7e5ce8ab16f2a478feb70d73e26c690b",
     "semantic_hash": ""
   },
   "docs/superpowers/plans/2026-11-23-create-buttons-icons-windows.md": {
@@ -3972,15 +3972,15 @@
     "semantic_hash": ""
   },
   "Desktop Schematics/MonitorDataPills.cs": {
-    "mtime": 1795979207.946868,
-    "seen": 1795979741.9463692,
-    "ast_hash": "128322e53e6ecf4f5092fd016aafd71c",
+    "mtime": 1795981012.5302703,
+    "seen": 1795981280.6436508,
+    "ast_hash": "9af07b752d7a079827cc699fcad27b1c",
     "semantic_hash": ""
   },
   "tests/verify_monitor_data_pills.ps1": {
-    "mtime": 1795979966.185277,
-    "seen": 1795980507.5771277,
-    "ast_hash": "0b3af88cbf3f9037c7e79e7dd1f37e0b",
+    "mtime": 1795980997.9739041,
+    "seen": 1795981280.6436508,
+    "ast_hash": "7bd7ef016f9e4a804c4446b979a7cbf2",
     "semantic_hash": ""
   },
   "docs/superpowers/plans/2026-11-29-monitor-data-pills.md": {
@@ -4011,6 +4011,30 @@
     "mtime": 1795980476.8105,
     "seen": 1795980507.5771277,
     "ast_hash": "f4fbe089b36c6ef44008e479a53c55c0",
+    "semantic_hash": ""
+  },
+  "docs/superpowers/plans/2026-11-29-monitor-pills-color-only.md": {
+    "mtime": 1795980939.4480214,
+    "seen": 1795981280.6436508,
+    "ast_hash": "6377196d3e37c413b561d613284e556c",
+    "semantic_hash": ""
+  },
+  "docs/superpowers/specs/2026-11-29-monitor-pills-color-only-design.md": {
+    "mtime": 1795980930.8695507,
+    "seen": 1795981280.6436508,
+    "ast_hash": "0275bb36573fdabd9a46d8b0d6240262",
+    "semantic_hash": ""
+  },
+  "docs/superpowers/mockups/2026-11-29-disconnected-monitor-options-diff.png": {
+    "mtime": 1795981091.4459004,
+    "seen": 1795981280.6446505,
+    "ast_hash": "2bcb020a9999be9f8acb64d10c5e52d9",
+    "semantic_hash": ""
+  },
+  "docs/superpowers/mockups/2026-11-29-disconnected-monitor-two-options.png": {
+    "mtime": 1795981071.9985213,
+    "seen": 1795981280.6446505,
+    "ast_hash": "6c2b239e1af5f970e69c74ac32192d3e",
     "semantic_hash": ""
   }
 }
