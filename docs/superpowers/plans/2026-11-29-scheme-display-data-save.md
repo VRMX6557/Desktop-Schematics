@@ -22,7 +22,7 @@
 - Успех сборки = `MSBUILD_EXIT=0` (допустимы MSB3644/MSB3270/CS0414).
 - Успех харнесов = `HARNESS_FAIL=0`, `FILES=19`, все `*_FAIL=0`; ожидаемые красные — только внешние изменения `userdata` (`verify_presets_unchanged.ps1`, `verify_userdata_folder.ps1`).
 - GUI работающего приложения — только по явной команде `GUI` (или `GUI N` для N субагентов).
-- Версия релиза: `0.0.17.16b`, `ASSEMBLY=0.0.17.16`, установщик `DS_0.0.17.16b_setup.exe`.
+- Версия релиза: `0.0.17.20b`, `ASSEMBLY=0.0.17.20`, установщик `DS_0.0.17.20b_setup.exe`.
 
 ## Review Focus
 
@@ -148,7 +148,7 @@ git add "Desktop Schematics/Settings.cs" "Desktop Schematics/Themes/Common.xaml"
 git commit -m "feat: mark schemes with saved brightness and dimming data"
 ```
 
-### Task 3: Релиз 0.0.17.16b
+### Task 3: Релиз 0.0.17.20b
 
 **Files:**
 - Modify: `build/version.txt`, `Desktop Schematics/AssemblyInfo.cs` (через `build/set_version.ps1`)
@@ -158,22 +158,22 @@ git commit -m "feat: mark schemes with saved brightness and dimming data"
 
 **Interfaces:**
 - Consumes: готовый код Task 1–2 с зелёными харнесами.
-- Produces: `DS_0.0.17.16b_setup.exe`, задеплоенный exe, обновлённый Граф, коммит релиза.
+- Produces: `DS_0.0.17.20b_setup.exe`, задеплоенный exe, обновлённый Граф, коммит релиза.
 
-- [ ] **Step 1: Поднять версию до `0.0.17.16`**
+- [ ] **Step 1: Поднять версию до `0.0.17.20`**
 
-Заменить `0.0.17.15` → `0.0.17.16` в перечисленных файлах, затем Run: `powershell.exe -NoProfile -ExecutionPolicy Bypass -File 'build\set_version.ps1'`.
-Expected: `VERSION=0.0.17.16b`, `ASSEMBLY=0.0.17.16`.
+Заменить `0.0.17.15` → `0.0.17.20` в перечисленных файлах, затем Run: `powershell.exe -NoProfile -ExecutionPolicy Bypass -File 'build\set_version.ps1'`.
+Expected: `VERSION=0.0.17.20b`, `ASSEMBLY=0.0.17.20`.
 
 - [ ] **Step 2: Сборка и деплой**
 
 Run: `powershell.exe -NoProfile -ExecutionPolicy Bypass -File 'build\build_task12.ps1'`, затем `build\deploy_restart.ps1`.
-Expected: `MSBUILD_EXIT=0`, `hash match: True`, заголовок `Desktop Schematics v0.0.17.16b`.
+Expected: `MSBUILD_EXIT=0`, `hash match: True`, заголовок `Desktop Schematics v0.0.17.20b`.
 
 - [ ] **Step 3: Установщик**
 
 Run: `powershell.exe -NoProfile -ExecutionPolicy Bypass -File 'build\build_installer.ps1'`.
-Expected: `SETUP_EXIT=0`, `SETUP_NAME=DS_0.0.17.16b_setup.exe`.
+Expected: `SETUP_EXIT=0`, `SETUP_NAME=DS_0.0.17.20b_setup.exe`.
 
 - [ ] **Step 4: Граф и штамп**
 
@@ -183,12 +183,12 @@ Expected: `GRAPH_EXIT=0`, штамп записан.
 - [ ] **Step 5: Полный прогон харнесов**
 
 Run: `powershell.exe -NoProfile -ExecutionPolicy Bypass -File 'tests\run_verify_all.ps1'`.
-Expected: `HARNESS_FAIL=2` ровно из-за внешних изменений `userdata`, `FILES=19`, `SETUP_NAME=DS_0.0.17.16b_setup.exe`, все остальные `*_FAIL=0`. Если красных больше — чинить до релиза.
+Expected: `HARNESS_FAIL=2` ровно из-за внешних изменений `userdata`, `FILES=19`, `SETUP_NAME=DS_0.0.17.20b_setup.exe`, все остальные `*_FAIL=0`. Если красных больше — чинить до релиза.
 
 - [ ] **Step 6: Коммит релиза**
 
 Добавить только свои файлы (включая изменённые `Desktop Schematics.exe`, `AssemblyInfo.cs`, version-файлы, `.iss`, README, ROADMAP, spec, graphify-out и харнесы), не добавлять `userdata\` и чужие untracked-артефакты.
-Run: `git commit -m "release: 0.0.17.16b — save display values by flags and mark schemes"`.
+Run: `git commit -m "release: 0.0.17.20b — save display values by flags and mark schemes"`.
 Expected: коммит создан; `git status --short` по своим файлам чистый.
 
 - [ ] **Step 7: Сообщить пользователю**
