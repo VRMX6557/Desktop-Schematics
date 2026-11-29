@@ -24,6 +24,9 @@ namespace MonitorPresets
         public Result Chosen { get; private set; }
 
         static readonly string Dash = "−";
+        static readonly string schemeWord = Loc.T("Схема");
+        static readonly string iconsWord = Loc.T("Значки");
+        static readonly string windowsWord = Loc.T("Окна");
 
         public ProfileDialog(IEnumerable<string> schemes, IEnumerable<string> icons,
             IEnumerable<string> windows, ProfileBinding editing)
@@ -31,9 +34,15 @@ namespace MonitorPresets
             // Схемы приходят из SchemeStore.LoadAll() через вызывающую вкладку.
             System.Collections.Generic.List<Scheme> allSchemes = SchemeStore.LoadAll();
             InitializeComponent();
-            Fill(SchemeList, NameKind.Scheme, schemes, editing == null ? ProfileStore.None : editing.scheme);
-            Fill(IconsList, NameKind.Icon, icons, editing == null ? ProfileStore.None : editing.icons);
-            Fill(WindowsList, NameKind.Window, windows, editing == null ? ProfileStore.None : editing.windows);
+            Fill(SchemeList, NameKind.Scheme, schemes,
+                editing == null ? ProfileStore.None :
+                (editing.applyScheme ? editing.scheme : ProfileStore.None), schemeWord);
+            Fill(IconsList, NameKind.Icon, icons,
+                editing == null ? ProfileStore.None :
+                (editing.applyIcons ? editing.icons : ProfileStore.None), iconsWord);
+            Fill(WindowsList, NameKind.Window, windows,
+                editing == null ? ProfileStore.None :
+                (editing.applyWindows ? editing.windows : ProfileStore.None), windowsWord);
             NameMarkIcon.Data = MarkVisual.GeometryFor(this, NameKind.Profile);
             NameMarkIcon.Visibility = AppUiSettings.Marks ? Visibility.Visible : Visibility.Collapsed;
             if (editing == null)
@@ -43,18 +52,16 @@ namespace MonitorPresets
             else
             {
                 NameBox.Text = NameMarks.ProfileName(editing.name).Text;
-                ApplySchemeCheck.IsChecked = editing.applyScheme;
-                ApplyIconsCheck.IsChecked = editing.applyIcons;
-                ApplyWindowsCheck.IsChecked = editing.applyWindows;
                 ApplyBrightnessIcon.IsChecked = editing.ApplyBrightness;
                 ApplyDimmingIcon.IsChecked = editing.ApplyDimming;
             }
         }
 
-        static void Fill(ComboBox box, NameKind kind, IEnumerable<string> names, string selected)
+        static void Fill(ComboBox box, NameKind kind, IEnumerable<string> names, string selected, string category)
         {
             box.Items.Clear();
-            box.Items.Add(new ComboBoxItem { Content = Dash, Tag = Dash });
+            System.Windows.Media.Brush dim = box.FindResource("FgDim") as System.Windows.Media.Brush;
+            box.Items.Add(new ComboBoxItem { Content = category, Tag = ProfileStore.None, Foreground = dim });
             if (names != null)
                 foreach (string n in names.Where(x => !string.IsNullOrEmpty(x)).Distinct().OrderBy(x => x))
                     box.Items.Add(new ComboBoxItem { Content = MarkVisual.Label(box, kind, n), Tag = n });
@@ -95,9 +102,9 @@ namespace MonitorPresets
                 Scheme = Pick(SchemeList),
                 Icons = Pick(IconsList),
                 Windows = Pick(WindowsList),
-                ApplyScheme = ApplySchemeCheck.IsChecked == true,
-                ApplyIcons = ApplyIconsCheck.IsChecked == true,
-                ApplyWindows = ApplyWindowsCheck.IsChecked == true,
+                ApplyScheme = Pick(SchemeList) != ProfileStore.None,
+                ApplyIcons = Pick(IconsList) != ProfileStore.None,
+                ApplyWindows = Pick(WindowsList) != ProfileStore.None,
                 ApplyBrightness = ApplyBrightnessIcon.IsChecked == true,
                 ApplyDimming = ApplyDimmingIcon.IsChecked == true
             };

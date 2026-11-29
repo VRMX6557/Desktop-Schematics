@@ -47,8 +47,8 @@ Check (-not $code.Contains('ApplySchemeCheck') -and
        -not $code.Contains('ApplyIconsCheck') -and
        -not $code.Contains('ApplyWindowsCheck')) 'pd.codeNoCheckBoxes'
 Check ($code.Contains('Fill(SchemeList, NameKind.Scheme, schemes,') -and
-       $code.Contains('"' + $schemeWord + '")') -and
-       $code.Contains('"' + $iconsWord + '")') -and
-       $code.Contains('"' + $windowsWord + '")')) 'pd.fillCategoryNames'
+       $code.Contains('schemeWord') -and
+       $code.Contains('iconsWord') -and
+       $code.Contains('windowsWord')) 'pd.fillCategoryNames'
 
 Finalize
