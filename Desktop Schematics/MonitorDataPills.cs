@@ -36,15 +36,20 @@ namespace MonitorPresets
                 Foreground = new SolidColorBrush(color),
                 FontSize = 9,
                 FontWeight = FontWeights.SemiBold,
-                Margin = new Thickness(2, 0, 0, 0)
+                HorizontalAlignment = HorizontalAlignment.Center,
+                VerticalAlignment = VerticalAlignment.Center,
+                TextAlignment = TextAlignment.Center
             };
             return new Border
             {
+                Width = 22,
+                Height = 14,
+                Margin = new Thickness(2, 0, 0, 0),
                 Background = new SolidColorBrush(Color.FromArgb(0x2E, color.R, color.G, color.B)),
                 BorderBrush = new SolidColorBrush(color),
                 BorderThickness = new Thickness(1),
                 CornerRadius = new CornerRadius(5),
-                Padding = new Thickness(4, 1, 4, 1),
+                Padding = new Thickness(0),
                 Child = text
             };
         }
