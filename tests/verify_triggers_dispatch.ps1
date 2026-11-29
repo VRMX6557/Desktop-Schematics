@@ -69,7 +69,7 @@ $expected = @(
  'EventDialog.xaml.cs','AboutDialog.xaml.cs','WindowPickerDialog.xaml.cs','ProfileDialog.xaml.cs','Services.cs','Services.Capture.cs','Services.Display.cs','DimOverlay.cs','Services.Windows.cs','Services.Monitors.cs',
  'Services.Store.cs','Profiles.cs','BindingProfiles.cs','PreviewHelper.cs','ShotCache.cs','Profiles.Compatibility.cs','Scheme.cs','SchemeStore.cs','SchemeLayout.cs','Services.Backup.cs','Events.cs','EventTriggers.cs','EventTriggers.Schedule.cs',
  'EventTriggers.Idle.cs','EventTriggers.Power.cs','EventTriggers.Monitor.cs',
- 'EventTriggers.Foreground.cs','EventTriggers.Process.cs','Settings.cs','MarkIconConverter.cs','AssemblyInfo.cs','Hotkeys.cs',
+ 'EventTriggers.Foreground.cs','EventTriggers.Process.cs','Settings.cs','MarkIconConverter.cs','SchemeIconBrushConverter.cs','AssemblyInfo.cs','Hotkeys.cs',
  'HotkeyManager.cs','RenameDialog.cs','ShotViewer.cs','ShotViewer.Compare.cs','ShotViewer.Bounds.cs','ImportDialog.cs','TrayColors.cs'
   
 )
