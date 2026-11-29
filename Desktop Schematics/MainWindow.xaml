@@ -396,31 +396,31 @@
                                             <ColumnDefinition Width="30"/>
                                             <ColumnDefinition Width="*"/>
                                         </Grid.ColumnDefinitions>
-                                        <ToggleButton Grid.Column="1" x:Name="ProfileSchemeToggle"
-                                                      Style="{StaticResource ProfileSchemeIconToggle}" IsChecked="True"
-                                                      Margin="0"
-                                                      Click="ProfileApplyFlag_Changed"
-                                                      ToolTip="Схема — применять схему из профиля"/>
-                                        <ToggleButton Grid.Column="3" x:Name="ProfileIconsToggle"
-                                                      Style="{StaticResource ProfileIconsIconToggle}" IsChecked="True"
-                                                      Margin="0"
-                                                      Click="ProfileApplyFlag_Changed"
-                                                      ToolTip="Значки — применять значки из профиля"/>
-                                        <ToggleButton Grid.Column="5" x:Name="ProfileWindowsToggle"
-                                                      Style="{StaticResource ProfileWindowsIconToggle}" IsChecked="True"
-                                                      Margin="0"
-                                                      Click="ProfileApplyFlag_Changed"
-                                                      ToolTip="Окна — применять окна из профиля"/>
-                                        <ToggleButton Grid.Column="7" x:Name="ProfileBrightnessToggle"
+                                        <ToggleButton Grid.Column="1" x:Name="ProfileBrightnessToggle"
                                                       Style="{StaticResource DisplayIconToggle}" IsChecked="True"
                                                       Margin="0"
                                                       Click="ProfileBrightnessToggle_Click"
                                                       ToolTip="Яркость — применять яркость из схемы профиля"/>
-                                        <ToggleButton Grid.Column="9" x:Name="ProfileDimmingToggle"
+                                        <ToggleButton Grid.Column="3" x:Name="ProfileDimmingToggle"
                                                       Style="{StaticResource DisplayMoonIconToggle}" IsChecked="True"
                                                       Margin="0"
                                                       Click="ProfileDimmingToggle_Click"
                                                       ToolTip="Затемнение — применять затемнение из схемы профиля"/>
+                                        <ToggleButton Grid.Column="5" x:Name="ProfileSchemeToggle"
+                                                      Style="{StaticResource ProfileSchemeIconToggle}" IsChecked="True"
+                                                      Margin="0"
+                                                      Click="ProfileApplyFlag_Changed"
+                                                      ToolTip="Схема — применять схему из профиля"/>
+                                        <ToggleButton Grid.Column="7" x:Name="ProfileIconsToggle"
+                                                      Style="{StaticResource ProfileIconsIconToggle}" IsChecked="True"
+                                                      Margin="0"
+                                                      Click="ProfileApplyFlag_Changed"
+                                                      ToolTip="Значки — применять значки из профиля"/>
+                                        <ToggleButton Grid.Column="9" x:Name="ProfileWindowsToggle"
+                                                      Style="{StaticResource ProfileWindowsIconToggle}" IsChecked="True"
+                                                      Margin="0"
+                                                      Click="ProfileApplyFlag_Changed"
+                                                      ToolTip="Окна — применять окна из профиля"/>
                                     </Grid>
                                 </Grid>
                             </Border>

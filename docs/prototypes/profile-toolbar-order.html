@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>Порядок иконок профиля — до и после</title>
+<style>
+  html,body { margin:0; padding:0; background:#18181B; color:#E1E1E1;
+              font-family:"Segoe UI",Arial,sans-serif; font-size:12px; }
+  .wrap { padding:14px; }
+  .caption { margin:0 0 6px; color:#9A9A9A; }
+  .panel { margin-bottom:16px; }
+  .frame { width:560px; height:40px; display:flex; align-items:center; padding:6px 0 6px 6px;
+           box-sizing:border-box; border:1px solid #0E8CD5; border-radius:3px; background:#252528; }
+  .apply { width:100px; height:26px; box-sizing:border-box; background:#3E3E42; border:1px solid #5F5F64;
+           border-radius:3px; text-align:center; line-height:24px; font-weight:600; flex:none; }
+  .spacer { flex:1; }
+  .icons { display:flex; align-items:center; gap:8px; }
+  .icon { width:30px; height:26px; box-sizing:border-box; border:1px solid #5F5F64; border-radius:3px;
+          background:#2A2A2E; display:flex; align-items:center; justify-content:center; }
+  .icon svg { width:14px; height:14px; fill:none; stroke:#8A8A92; stroke-width:2;
+              stroke-linecap:round; stroke-linejoin:round; }
+  .cat svg { stroke:#58B6FF; }
+  .sun { background:#3A3121; border-color:#B98A22; } .sun svg { stroke:#FFD35C; }
+  .moon { background:#2C2540; border-color:#8B62D6; } .moon svg { stroke:#C9AEFF; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="panel">
+    <div class="caption">Сейчас</div>
+    <div class="frame">
+      <div class="apply">Применить</div><div class="spacer"></div>
+      <div class="icons">
+        <div class="icon cat" title="Схема"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="14" rx="2"/><path d="M3,9 H21 M8,18 V21 M16,18 V21"/></svg></div>
+        <div class="icon cat" title="Значки"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="8" height="8" rx="1"/><rect x="13" y="3" width="8" height="8" rx="1"/><rect x="3" y="13" width="8" height="8" rx="1"/><rect x="13" y="13" width="8" height="8" rx="1"/></svg></div>
+        <div class="icon cat" title="Окна"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="1"/><path d="M3,9 H21 M9,9 V20"/></svg></div>
+        <div class="icon sun" title="Яркость"><svg viewBox="0 0 24 24"><path d="M12,2 L12,5 M12,19 L12,22 M2,12 L5,12 M19,12 L22,12 M4.9,4.9 L7,7 M17,17 L19.1,19.1 M19.1,4.9 L17,7 M7,17 L4.9,19.1 M12,6 A6,6 0 1 1 11.99,6"/></svg></div>
+        <div class="icon moon" title="Затемнение"><svg viewBox="0 0 24 24"><path d="M16,3 A9,9 0 1 0 21,18 A7,7 0 1 1 16,3"/></svg></div>
+      </div>
+    </div>
+  </div>
+  <div class="panel">
+    <div class="caption">После — солнце и луна в начале группы</div>
+    <div class="frame">
+      <div class="apply">Применить</div><div class="spacer"></div>
+      <div class="icons">
+        <div class="icon sun" title="Яркость"><svg viewBox="0 0 24 24"><path d="M12,2 L12,5 M12,19 L12,22 M2,12 L5,12 M19,12 L22,12 M4.9,4.9 L7,7 M17,17 L19.1,19.1 M19.1,4.9 L17,7 M7,17 L4.9,19.1 M12,6 A6,6 0 1 1 11.99,6"/></svg></div>
+        <div class="icon moon" title="Затемнение"><svg viewBox="0 0 24 24"><path d="M16,3 A9,9 0 1 0 21,18 A7,7 0 1 1 16,3"/></svg></div>
+        <div class="icon cat" title="Схема"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="14" rx="2"/><path d="M3,9 H21 M8,18 V21 M16,18 V21"/></svg></div>
+        <div class="icon cat" title="Значки"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="8" height="8" rx="1"/><rect x="13" y="3" width="8" height="8" rx="1"/><rect x="3" y="13" width="8" height="8" rx="1"/><rect x="13" y="13" width="8" height="8" rx="1"/></svg></div>
+        <div class="icon cat" title="Окна"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="1"/><path d="M3,9 H21 M9,9 V20"/></svg></div>
+      </div>
+    </div>
+  </div>
+</div>
+</body>
+</html>

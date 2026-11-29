@@ -13,7 +13,7 @@ Check ($xaml -match 'x:Name="BtnProfileApply"[\s\S]{0,4000}x:Name="ProfileBright
 Check ($xaml -match 'x:Name="ProfileBrightnessToggle"[\s\S]{0,600}x:Name="ProfileDimmingToggle"') 'flags_profiles_ui.dimmingNearBrightness'
 Check ($xaml -match 'x:Name="ProfileBrightnessToggle"[\s\S]{0,500}ToolTip=') 'flags_profiles_ui.brightnessTooltip'
 Check ($xaml -match 'x:Name="ProfileDimmingToggle"[\s\S]{0,500}ToolTip=') 'flags_profiles_ui.dimmingTooltip'
-Check ($xaml -match 'BtnProfileApply[\s\S]{0,1600}ProfileSchemeToggle[\s\S]{0,700}ProfileIconsToggle[\s\S]{0,700}ProfileWindowsToggle') 'flags_profiles_ui.applyIcons'
+Check ($xaml -match 'BtnProfileApply[\s\S]{0,4000}ProfileSchemeToggle[\s\S]{0,700}ProfileIconsToggle[\s\S]{0,700}ProfileWindowsToggle') 'flags_profiles_ui.applyIcons'
 Check ($xaml -notmatch 'ApplySchemeCheck|ApplyIconsCheck|ApplyWindowsCheck') 'flags_profiles_ui.noApplyCheckboxes'
 
 # Profile dialog exposes both flags.

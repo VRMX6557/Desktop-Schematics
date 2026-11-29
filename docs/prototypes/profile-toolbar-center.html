@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>Панель профиля — центрирование пяти иконок</title>
+<style>
+  html,body { margin:0; padding:0; background:#1A1A1C; color:#E1E1E1;
+              font-family:"Segoe UI",Arial,sans-serif; font-size:12px; }
+  .wrap { padding:18px; }
+  .cap { margin:0 0 8px; color:#9A9A9A; }
+  .second { margin-top:22px; }
+  .bar { width:520px; height:46px; border:1px solid #0E8CD5; border-radius:3px;
+         display:flex; align-items:center; padding:6px; box-sizing:border-box; background:#252528; }
+  .apply { width:100px; flex:none; height:26px; background:#3E3E42; border:1px solid #5F5F64;
+           border-radius:3px; text-align:center; line-height:24px; box-sizing:border-box; }
+  /* До: пять иконок распределены по оставшейся ширине. */
+  .spread { flex:1; display:grid; grid-template-columns:repeat(6,1fr) repeat(5,30px); align-items:center; }
+  /* После: группа из пяти иконок с фиксированными зазорами 8 px по центру. */
+  .center { flex:1; display:flex; justify-content:center; align-items:center; }
+  .center .ico { margin-right:8px; }
+  .center .ico:last-child { margin-right:0; }
+  .ico { width:30px; height:26px; border:1px solid #2A78AD; border-radius:3px; background:#1B3446;
+         color:#58B6FF; text-align:center; line-height:24px; box-sizing:border-box; font-size:13px; }
+  .ico.sun { background:#3A3121; border-color:#B98A22; color:#FFD35C; }
+  .ico.moon { background:#2C2540; border-color:#8B62D6; color:#C9AEFF; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="cap">Сейчас — иконки распределены по всей ширине поля</div>
+  <div class="bar">
+    <div class="apply">Применить</div>
+    <div class="spread">
+      <i></i><div class="ico">▣</div><i></i><div class="ico">▦</div><i></i><div class="ico">▢</div>
+      <i></i><div class="ico sun">☀</div><i></i><div class="ico moon">☾</div><i></i>
+    </div>
+  </div>
+  <div class="cap second">После — группа по центру между кнопкой и правым краем, зазоры 8 px</div>
+  <div class="bar">
+    <div class="apply">Применить</div>
+    <div class="center">
+      <div class="ico">▣</div><div class="ico">▦</div><div class="ico">▢</div>
+      <div class="ico sun">☀</div><div class="ico moon">☾</div>
+    </div>
+  </div>
+</div>
+</body>
+</html>
