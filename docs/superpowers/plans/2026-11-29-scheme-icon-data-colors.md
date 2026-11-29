@@ -13,7 +13,7 @@
 ## Global Constraints
 
 - C# 5, без синтаксиса C# 6+; AnyCPU, `Prefer32Bit=false`.
-- Версия релиза: `0.0.17.21b`, `ASSEMBLY=0.0.17.21`, установщик `DS_0.0.17.21b_setup.exe`.
+- Версия релиза: `0.0.17.22b`, `ASSEMBLY=0.0.17.22`, установщик `DS_0.0.17.22b_setup.exe`.
 - `.ps1` — только ASCII, без `Format-Table`; русские строки — через `U()`.
 - Не нажимать «Применить», не трогать мониторы, `userdata\`, `app.settings.json`, `app.events.json`.
 - Формат `.scheme.json` и `MarkedName.Equals/GetHashCode` не меняются.
@@ -108,32 +108,32 @@ git add Desktop Schematics/MainWindow.xaml Desktop Schematics/MainWindow.Scheme.
 git commit -m "feat: autofit scheme picker width for long names"
 ```
 
-### Task 3: Релиз `0.0.17.21b`
+### Task 3: Релиз `0.0.17.22b`
 
 **Files:**
 - Modify: `build/version.txt`, `Desktop Schematics/AssemblyInfo.cs`, `installer/DesktopSchematics.iss`, `README_DesktopSchematics.txt`, `docs/superpowers/ROADMAP.md`, `docs/superpowers/specs/2026-11-21-data-policy-and-release.md`, `docs/superpowers/specs/2026-11-29-scheme-icon-data-colors-design.md`, `tests/verify_app_version.ps1`, `tests/verify_installer.ps1`, `tests/verify_independent_types_compat.ps1`
-- Produce: `Desktop Schematics\bin\Desktop Schematics.exe`, `installer\Output\DS_0.0.17.21b_setup.exe`, Граф, коммит.
+- Produce: `Desktop Schematics\bin\Desktop Schematics.exe`, `installer\Output\DS_0.0.17.22b_setup.exe`, Граф, коммит.
 
 **Interfaces:**
 - Consumes: предыдущие задачи.
-- Produces: задеплоенное приложение v0.0.17.21b.
+- Produces: задеплоенное приложение v0.0.17.22b.
 
 - [ ] **Step 1: Поднять версию**
 
-Заменить `0.0.17.20` → `0.0.17.21` в перечисленных файлах (не трогать исторические планы/макеты и `graphify-out`). Run: `build\set_version.ps1`. Expected: `VERSION=0.0.17.21b`, `ASSEMBLY=0.0.17.21`.
+Заменить `0.0.17.20` → `0.0.17.22` в перечисленных файлах (не трогать исторические планы/макеты и `graphify-out`). Run: `build\set_version.ps1`. Expected: `VERSION=0.0.17.22b`, `ASSEMBLY=0.0.17.22`.
 
 - [ ] **Step 2: Сборка и деплой**
 
 Run: `build\build_task12.ps1`, затем `build\deploy_restart.ps1`.
-Expected: `MSBUILD_EXIT=0`, `hash match: True`, заголовок `Desktop Schematics v0.0.17.21b`.
+Expected: `MSBUILD_EXIT=0`, `hash match: True`, заголовок `Desktop Schematics v0.0.17.22b`.
 
 - [ ] **Step 3: Установщик**
 
-Run: `build\build_installer.ps1`. Expected: `SETUP_EXIT=0`, `SETUP_NAME=DS_0.0.17.21b_setup.exe`.
+Run: `build\build_installer.ps1`. Expected: `SETUP_EXIT=0`, `SETUP_NAME=DS_0.0.17.22b_setup.exe`.
 
 - [ ] **Step 4: Полный прогон харнесов**
 
-Run: `tests\run_verify_all.ps1`. Expected: `HARNESS_FAIL=2`, `FILES=19`, `SETUP_NAME=DS_0.0.17.21b_setup.exe`, красные только `verify_presets_unchanged.ps1` и `verify_userdata_folder.ps1` по внешним `userdata`.
+Run: `tests\run_verify_all.ps1`. Expected: `HARNESS_FAIL=2`, `FILES=19`, `SETUP_NAME=DS_0.0.17.22b_setup.exe`, красные только `verify_presets_unchanged.ps1` и `verify_userdata_folder.ps1` по внешним `userdata`.
 
 - [ ] **Step 5: Граф**
 
@@ -142,7 +142,7 @@ Run: uv-tool `python.exe graphify-local\run.py update '<root>' --force`. Expecte
 - [ ] **Step 6: Commit**
 
 ```bash
-git commit -m "release: 0.0.17.21b - color scheme icon by saved data"
+git commit -m "release: 0.0.17.22b - color scheme icon by saved data"
 ```
 
 ### Task 4: GUI-проверка `GUI 5`
@@ -151,7 +151,7 @@ git commit -m "release: 0.0.17.21b - color scheme icon by saved data"
 - Леджер: `.superpowers\sdd\2026-11-29-scheme-display-data-save\progress.md`
 
 **Interfaces:**
-- Consumes: задеплоенное приложение v0.0.17.21b.
+- Consumes: задеплоенное приложение v0.0.17.22b.
 - Produces: сведённая таблица 5 проверок и решение о принятии.
 
 - [ ] **Step 1: Подготовить сценарий**

@@ -41,6 +41,7 @@ Check ($converter -match 'SchemeDataSunBrush' -and $converter -match 'SchemeData
 Check ($picker -notmatch 'SunMarkGeometry|MoonMarkGeometry') 'colors.separateSunMoonGlyphsRemoved'
 Check ($picker -notmatch 'MarksVisible') 'colors.iconIgnoresMarksSetting'
 Check ($picker -match 'Stroke="\{Binding Converter=\{StaticResource SchemeIconBrush\}\}"') 'colors.iconBrushBinding'
+Check ($picker -match '<TextBlock[^>]*Text="\{Binding Text\}"') 'colors.schemeNameVisible'
 Check ($dark -match 'SchemeDataSunBrush' -and $dark -match 'SchemeDataMoonBrush') 'colors.themeKeysDark'
 Check ($light -match 'SchemeDataSunBrush' -and $light -match 'SchemeDataMoonBrush') 'colors.themeKeysLight'
 Check ($light -match '#FF995F00' -and $light -match '#FF6A3FB0') 'colors.lightThemeBrushes'

@@ -523,6 +523,7 @@
                                             <Path Style="{StaticResource ListMarkIcon}" Margin="0,0,4,0"
                                                   Data="{Binding Kind, Converter={StaticResource MarkIcon}}"
                                                   Stroke="{Binding Converter={StaticResource SchemeIconBrush}}"/>
+                                            <TextBlock Text="{Binding Text}"/>
                                         </StackPanel>
                                     </DataTemplate>
                                 </ComboBox.ItemTemplate>
