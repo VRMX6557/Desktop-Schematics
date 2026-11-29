@@ -83,8 +83,10 @@ namespace MonitorPresets
             if (!string.IsNullOrEmpty(scheme) && scheme != ProfileStore.None)
             {
                 Scheme sc = SchemeOfProfile(p);
+                bool hasBrightness = sc != null && sc.HasBrightnessData && p.ApplyBrightness;
+                bool hasDimming = sc != null && sc.HasDimmingData && p.ApplyDimming;
                 MarkedName marked = sc != null
-                    ? NameMarks.SchemeName(scheme, sc.HasBrightnessData, sc.HasDimmingData)
+                    ? NameMarks.SchemeName(scheme, hasBrightness, hasDimming)
                     : new MarkedName(NameKind.Scheme, scheme);
                 Brush brush = new SchemeIconBrushConverter().Convert(marked, typeof(Brush), "profileCard", CultureInfo.InvariantCulture) as Brush ?? fallback;
                 list.Add(new ProfileCategoryItem
