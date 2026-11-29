@@ -110,6 +110,9 @@ namespace MonitorPresets
             foreach (CfgMonitor cm in all)
             {
                 if (cm.Name.Length == 0) continue;
+                // Поднимаем только физически подключённые записи: отсоединённый
+                // монитор после «Обновить» в редактор не возвращается.
+                if (!DisplayDevices.IsConnected(cm.Name)) continue;
                 if (res.Any(c => string.Equals(c.Name, cm.Name, StringComparison.OrdinalIgnoreCase))) continue;
                 if (cm.ShortId.Length == 0 && cm.MonitorId.Length > 0)
                 {

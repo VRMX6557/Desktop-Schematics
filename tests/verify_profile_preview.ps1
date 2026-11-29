@@ -59,7 +59,7 @@ $iconSave = MethodBody $icons 'BtnIconSaveCurrent_Click'
 $iconOk = $iconSel.Contains('RenderIconPreview()') -and
   $iconSave.Contains('RenderIconPreview()') -and
   $iconSave.Contains('currentShotPath = null') -and
-  $iconSave.Contains('currentShotImage = null')
+  ($iconSave.Contains('currentShotImage = null') -or $iconSave.Contains('PreviewHelper.ReleaseShot(ref currentShotImage)'))
 Check $iconOk 'icons.previewRefreshed'
 
 Finalize

@@ -14,17 +14,22 @@ function U([int[]]$codes) {
 $root=(Join-Path $repo 'Desktop Schematics')
 $xaml=ReadText (Join-Path $root 'MainWindow.xaml')
 $st=ReadText (Join-Path $root 'Settings.cs')
+$xamlCode=ReadText (Join-Path $root 'MainWindow.xaml.cs')
+$settingsCode=ReadText (Join-Path $root 'MainWindow.Settings.cs')
 
-# Russian label is plain text; four vector icons are rendered by name.
-$sLabels=U @(0x041C,0x0435,0x0442,0x043A,0x0438)  # Russian label
-$sMarksEn=U @(0x4D,0x61,0x72,0x6B,0x73)  # Marks
-$sComment=U @(0x043C,0x0435,0x0442,0x043A,0x0438,0x20,0x0432,0x0438,0x043D,0x0442,0x0435,0x0440,0x0444,0x0435,0x0439,0x0441,0x0435)
-
-Check ($xaml.Contains('Text="' + $sLabels + '"') -and $xaml.Contains('x:Name="MarksProfile"') -and $xaml.Contains('x:Name="MarksScheme"') -and $xaml.Contains('x:Name="MarksIcon"') -and $xaml.Contains('x:Name="MarksWindow"')) 'marks.xamlLabel'
+# Marks are now always shown: no checkbox and no legend in the settings UI.
+Check (-not $xaml.Contains('x:Name="SettingsMarks"')) 'marks.noToggle'
+Check (-not $xaml.Contains('x:Name="MarksProfile"') -and -not $xaml.Contains('x:Name="MarksScheme"') -and -not $xaml.Contains('x:Name="MarksIcon"') -and -not $xaml.Contains('x:Name="MarksWindow"')) 'marks.noLegend'
 Check (-not $xaml.Contains('&#x25A3;') -and -not $xaml.Contains('&#x25E7;')) 'marks.xamlNoOld'
-Check ($st.Contains('{ "' + $sLabels + '", "' + $sMarksEn + '" }')) 'marks.locKey'
+
+# Typed marks stay in the data model and the status line.
+Check ($st.Contains('public static MarkedName ProfileName') -and $st.Contains('public static MarkedName SchemeName') -and $st.Contains('public static MarkedName IconName') -and $st.Contains('public static MarkedName WindowName')) 'marks.modelKept'
+Check ($xaml.Contains('x:Name="StatusMark"') -and $xamlCode.Contains('StatusMark.Visibility')) 'marks.statusKept'
+
+# Legacy "marks" setting is still read safely for compatibility but never disables marks.
+Check ($settingsCode.Contains('marks') -and -not $settingsCode.Contains('SettingsMarks_Changed')) 'marks.legacyReadSafe'
+$sLabels=U @(0x041C,0x0435,0x0442,0x043A,0x0438)
 Check (-not $st.Contains('{ "' + $sLabels + ' 0x25A3')) 'marks.locNoOld'
-Check ($st.Contains('// ' + $sLabels)) 'marks.comment'
 
 Write-Output ("RESULT=" + $(if ($script:fail -eq 0) { 'PASS' } else { 'FAIL' }))
 Write-Output ("FAIL=" + $script:fail)

@@ -11,7 +11,7 @@ $root = Join-Path $repo 'Desktop Schematics'
 $xaml = ReadText (Join-Path $root 'MainWindow.xaml')
 $code = ReadText (Join-Path $root 'MainWindow.Settings.cs')
 
-$names = @('Theme','Lang','Autostart','Marks','ShowLog','Background','ForbidScreenshots')
+$names = @('Theme','Lang','Autostart','ShowLog','Background','ForbidScreenshots')
 foreach ($n in $names) {
     Check (-not $xaml.Contains('x:Name="' + $n + 'Dirty"')) ('xaml.noDirty.' + $n)
     Check (-not $xaml.Contains('x:Name="' + $n + 'Applied"')) ('xaml.noApplied.' + $n)

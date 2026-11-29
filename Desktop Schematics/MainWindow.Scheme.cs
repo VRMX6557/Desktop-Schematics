@@ -66,7 +66,7 @@ namespace MonitorPresets
             {
                 Content = title,
                 ToolTip = hint,
-                Foreground = localOn ? (Brush)FindResource("FgDim") : new SolidColorBrush(Color.FromRgb(0x6F, 0x6F, 0x74)),
+                Foreground = enabled && localOn ? (Brush)FindResource("Fg") : (Brush)FindResource("FgDim"),
                 FontSize = 11,
                 HorizontalAlignment = HorizontalAlignment.Left,
                 VerticalAlignment = VerticalAlignment.Center,
@@ -110,7 +110,7 @@ namespace MonitorPresets
             label.Click += delegate
             {
                 localOn = label.IsChecked == true;
-                label.Foreground = localOn ? (Brush)FindResource("FgDim") : new SolidColorBrush(Color.FromRgb(0x6F, 0x6F, 0x74));
+                label.Foreground = enabled && localOn ? (Brush)FindResource("Fg") : (Brush)FindResource("FgDim");
                 box.IsEnabled = localOn;
                 slider.IsEnabled = localOn;
                 box.Text = localOn ? ClampDisplayValue((int)slider.Value).ToString() : "—";
@@ -161,7 +161,7 @@ namespace MonitorPresets
         List<MonitorInfo> CaptureAllMonitors()
         {
             var mons = MonitorService.GetMonitors()
-                .Where(m => (m.Active || !m.Disconnected) && m.Name.Length > 0).ToList();
+                .Where(m => !m.Disconnected && m.Name.Length > 0 && DisplayDevices.IsConnected(m.Name)).ToList();
 
             // /stab omits some disabled monitors completely. Add them back from the
             // saved configs, but only if Windows still knows that display name.
@@ -169,7 +169,7 @@ namespace MonitorPresets
             var physical = DisplayDevices.AllNames();
             foreach (CfgMonitor cm in SchemeLayout.KnownMonitors(sel == null ? null : sel.name))
             {
-                if (!physical.Contains(cm.Name)) continue;
+                if (!physical.Contains(cm.Name) || !DisplayDevices.IsConnected(cm.Name)) continue;
                 if (mons.Any(m => string.Equals(m.Name, cm.Name, StringComparison.OrdinalIgnoreCase) ||
                     (cm.MonitorId.Length > 0 && string.Equals(m.MonitorId, cm.MonitorId, StringComparison.OrdinalIgnoreCase))))
                     continue;
@@ -1263,7 +1263,13 @@ namespace MonitorPresets
                 overlay.Children.Add(mark);
                 bool hasBrightness = SchemeDisplayToggles.CanWrite(schemeApplyBrightness, em.BrightnessOn);
                 bool hasDimming = SchemeDisplayToggles.CanWrite(schemeApplyDimming, em.DimmingOn);
-                overlay.Children.Add(MonitorDataPills.Build(em.Brightness, em.Dimming,
+                // Пилюля показывает прочерк, когда значение выключено: в это время
+                // в сохранённую схему пишется null, а не старое число.
+                int? pillBrightness = SchemeDisplayToggles.WriteValue(schemeApplyBrightness,
+                    em.BrightnessOn, ClampDisplayValue(em.Brightness));
+                int? pillDimming = SchemeDisplayToggles.WriteValue(schemeApplyDimming,
+                    em.DimmingOn, ClampDisplayValue(em.Dimming));
+                overlay.Children.Add(MonitorDataPills.Build(pillBrightness, pillDimming,
                     hasBrightness, hasDimming, name => FindResource(name) as Brush));
                 border.Child = overlay;
 

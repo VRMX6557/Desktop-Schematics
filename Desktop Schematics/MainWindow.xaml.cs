@@ -42,14 +42,12 @@ namespace MonitorPresets
         string baseTheme;
         string baseLang;
         bool baseAutostart;
-        bool baseMarks;
         bool baseShowLog;
         bool baseBackground;
         bool baseForbidScreenshots;
         string selTheme;
         string selLang;
         bool selAutostart;
-        bool selMarks;
         bool selShowLog;
         bool selBackground;
         bool selForbidScreenshots;
@@ -81,10 +79,6 @@ namespace MonitorPresets
         public MainWindow()
         {
             InitializeComponent();
-            MarksProfile.Data = MarkVisual.GeometryFor(this, NameKind.Profile);
-            MarksScheme.Data = MarkVisual.GeometryFor(this, NameKind.Scheme);
-            MarksIcon.Data = MarkVisual.GeometryFor(this, NameKind.Icon);
-            MarksWindow.Data = MarkVisual.GeometryFor(this, NameKind.Window);
             Localizer.Apply(this);
             SchemeGateSync.Apply(null, SchemeBrightnessToggle, SchemeDimmingToggle);
             Title = "Desktop Schematics v" + AppVersion();
@@ -105,14 +99,12 @@ namespace MonitorPresets
             baseTheme = AppSettings.Theme;
             baseLang = AppSettings.Lang;
             baseAutostart = AutoStart.IsEnabled();
-            baseMarks = AppUiSettings.Marks;
             baseShowLog = AppUiSettings.ShowLog;
             baseBackground = AppUiSettings.RunInBackground;
             baseForbidScreenshots = AppUiSettings.ForbidScreenshots;
             selTheme = baseTheme;
             selLang = baseLang;
             selAutostart = baseAutostart;
-            selMarks = baseMarks;
             selShowLog = baseShowLog;
             selBackground = baseBackground;
             selForbidScreenshots = baseForbidScreenshots;
@@ -183,7 +175,7 @@ namespace MonitorPresets
 
 
         // Дата сборки текущей версии. Меняется вместе с атрибутами сборки.
-        const string BuildDate = "29.11.2026";
+        const string BuildDate = "30.11.2026";
 
         // Версия для пользователя: строковая из AssemblyInformationalVersion,
         // при её отсутствии — числовая версия сборки.

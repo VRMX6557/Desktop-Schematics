@@ -50,7 +50,6 @@ namespace MonitorPresets
                 // Оба списка одинаковой ширины — берём максимум из двух подгонок.
                 SettingsThemeCombo.Width = SettingsLangCombo.Width =
                     Math.Max(SettingsThemeCombo.Width, SettingsLangCombo.Width);
-                SettingsMarks.IsChecked = selMarks;
                 SettingsAutostart.IsChecked = selAutostart;
                 SettingsShowLog.IsChecked = selShowLog;
                 SettingsBackground.IsChecked = selBackground;
@@ -59,11 +58,7 @@ namespace MonitorPresets
                 Visibility logVisibility = selShowLog ? Visibility.Visible : Visibility.Collapsed;
                 LogLabel.Visibility = logVisibility;
                 LogBox.Visibility = logVisibility;
-                // При скрытом журнале превью занимает освободившееся место снизу.
-                PreviewRow.Height = selShowLog ? new GridLength(240) : new GridLength(1, GridUnitType.Star);
                 LogRow.Height = selShowLog ? new GridLength(1, GridUnitType.Star) : new GridLength(0);
-                // При скрытом журнале низ карточки совпадает с низом обводки «Применить».
-                DetailsBorder.Margin = selShowLog ? new Thickness(0, 0, 0, 8) : new Thickness(0);
             }
             finally { _suppress = false; }
             UpdatePendingMarkers();
@@ -109,14 +104,6 @@ namespace MonitorPresets
             UpdatePendingMarkers();
         }
 
-        void SettingsMarks_Changed(object sender, RoutedEventArgs e)
-        {
-            if (_suppress) return;
-            App.AppliedSettings.Clear();
-            selMarks = SettingsMarks.IsChecked == true;
-            UpdatePendingMarkers();
-        }
-
         void SettingsShowLog_Changed(object sender, RoutedEventArgs e)
         {
             if (_suppress) return;
@@ -146,7 +133,6 @@ namespace MonitorPresets
             return selTheme != baseTheme
                 || selLang != baseLang
                 || selAutostart != baseAutostart
-                || selMarks != baseMarks
                 || selShowLog != baseShowLog
                 || selBackground != baseBackground
                 || selForbidScreenshots != baseForbidScreenshots;
@@ -168,7 +154,6 @@ namespace MonitorPresets
             SetItalic(ThemeLabel, selTheme != baseTheme);
             SetItalic(LangLabel, selLang != baseLang);
             SetItalic(SettingsAutostart, selAutostart != baseAutostart);
-            SetItalic(SettingsMarks, selMarks != baseMarks);
             SetItalic(SettingsShowLog, selShowLog != baseShowLog);
             SetItalic(SettingsBackground, selBackground != baseBackground);
             SetItalic(SettingsForbidScreenshots, selForbidScreenshots != baseForbidScreenshots);
@@ -185,8 +170,9 @@ namespace MonitorPresets
 
             AppSettings.Theme = selTheme;
             AppSettings.Lang = selLang;
+            // Старый ключ "marks" больше не пишется и не влияет на интерфейс:
+            // метки показываются всегда (AppUiSettings.Marks).
             AutoStart.Set(selAutostart);
-            AppUiSettings.Marks = selMarks;
             AppUiSettings.ShowLog = selShowLog;
             AppUiSettings.RunInBackground = selBackground;
             AppUiSettings.ForbidScreenshots = selForbidScreenshots;
@@ -197,7 +183,6 @@ namespace MonitorPresets
             if (themeChanged) App.AppliedSettings.Add("theme");
             if (langChanged) App.AppliedSettings.Add("lang");
             if (selAutostart != baseAutostart) App.AppliedSettings.Add("autostart");
-            if (selMarks != baseMarks) App.AppliedSettings.Add("marks");
             if (selShowLog != baseShowLog) App.AppliedSettings.Add("showlog");
             if (selBackground != baseBackground) App.AppliedSettings.Add("background");
             if (selForbidScreenshots != baseForbidScreenshots) App.AppliedSettings.Add("screenshots");
@@ -221,7 +206,6 @@ namespace MonitorPresets
             baseTheme = selTheme;
             baseLang = selLang;
             baseAutostart = selAutostart;
-            baseMarks = selMarks;
             baseShowLog = selShowLog;
             baseBackground = selBackground;
 

@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Globalization;
 using System.IO;
 using System.Linq;
+using System.Threading.Tasks;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Documents;
@@ -29,6 +30,46 @@ namespace MonitorPresets
             public List<ProfileCategoryItem> Categories { get; set; }
             public MarkedName DisplayName { get { return Profile == null ? new MarkedName(NameKind.Profile, "") : NameMarks.ProfileName(Profile.name); } }
             public string Info { get { return Profile == null ? "" : Profile.Description; } }
+        }
+
+        // Предупреждение перед захватом снимка: Enter выбирает «Отмена».
+        class ProfileShotWarningDialog : Window
+        {
+            public ProfileShotWarningDialog()
+            {
+                Title = Loc.T("Сделать скриншот");
+                Width = 430;
+                SizeToContent = SizeToContent.Height;
+                ResizeMode = ResizeMode.NoResize;
+                WindowStartupLocation = WindowStartupLocation.CenterOwner;
+                Background = (Brush)FindResource("WindowBg");
+
+                var root = new StackPanel { Margin = new Thickness(16) };
+                root.Children.Add(new TextBlock
+                {
+                    Text = Loc.T("Для корректного отображения предпросмотра лучше сначала применить профиль"),
+                    Foreground = (Brush)FindResource("Fg"),
+                    TextWrapping = TextWrapping.Wrap,
+                    Margin = new Thickness(0, 0, 0, 16)
+                });
+                var row = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Right };
+                var cancel = new Button
+                {
+                    Content = Loc.T("Отмена"),
+                    Width = 90,
+                    IsDefault = true,
+                    IsCancel = true,
+                    Margin = new Thickness(0, 0, 8, 0)
+                };
+                var proceed = new Button { Content = Loc.T("Продолжить"), Width = 110 };
+                cancel.Click += delegate { DialogResult = false; };
+                proceed.Click += delegate { DialogResult = true; };
+                row.Children.Add(cancel);
+                row.Children.Add(proceed);
+                root.Children.Add(row);
+                Content = root;
+                Localizer.Apply(this);
+            }
         }
 
         List<ProfileBinding> profiles = new List<ProfileBinding>();
@@ -315,7 +356,7 @@ namespace MonitorPresets
             ProfilePreviewImage.Visibility = scheme ? Visibility.Collapsed : Visibility.Visible;
             if (p == null)
             {
-                SetPreviewCaption(NameKind.Profile, "", "");
+                SetPreviewCaption(NameKind.Profile, "");
                 return;
             }
             string path = ProfilePreviewPath(p);
@@ -326,7 +367,7 @@ namespace MonitorPresets
                 if (pr == null) pr = new Scheme { name = s };
                 PreviewHelper.RenderMonitors(ProfilePreviewCanvas, pr, path,
                     true, ref profileShotImage, delegate(string key) { return (Brush)FindResource(key); });
-                SetPreviewCaption(NameKind.Scheme, "Схема: ", s == ProfileStore.None ? "−" : s);
+                SetPreviewCaption(NameKind.Scheme, s);
             }
             else
             {
@@ -334,20 +375,20 @@ namespace MonitorPresets
                 ProfilePreviewImage.Source = img;
                 bool iconsPreview = PreviewIconsCheck.IsChecked == true;
                 SetPreviewCaption(iconsPreview ? NameKind.Icon : NameKind.Window,
-                    iconsPreview ? "Значки: " : "Окна: ",
                     img == null ? "−" : Path.GetFileNameWithoutExtension(path));
             }
         }
 
-        void SetPreviewCaption(NameKind kind, string prefix, string name)
+        void SetPreviewCaption(NameKind kind, string name)
         {
             if (ProfilePreviewCaptionIcon == null || ProfilePreviewCaptionText == null) return;
+            bool hasName = !string.IsNullOrEmpty(name) && name != ProfileStore.None;
             string key = kind == NameKind.Scheme ? "SchemeMarkGeometry"
                 : kind == NameKind.Icon ? "IconMarkGeometry"
                 : kind == NameKind.Window ? "WindowMarkGeometry"
                 : "ProfileMarkGeometry";
-            ProfilePreviewCaptionIcon.Data = string.IsNullOrEmpty(name) ? null : (Geometry)FindResource(key);
-            ProfilePreviewCaptionText.Text = prefix + name;
+            ProfilePreviewCaptionIcon.Data = hasName ? (Geometry)FindResource(key) : null;
+            ProfilePreviewCaptionText.Text = hasName ? name : "−";
         }
 
         // Первая отрисовка профилей происходит до измерения ScrollViewer, поэтому
@@ -374,6 +415,90 @@ namespace MonitorPresets
             }
             PreviewHelper.OpenShot(this, path, p == null ? "" : p.name, bounds, profileViewer,
                 delegate(ShotViewer v) { profileViewer = v; });
+        }
+
+        // Снимок обновляет снимок выбранной в предпросмотре категории, а не Apply-флаги.
+        void BtnProfileShot_Click(object sender, RoutedEventArgs e)
+        {
+            ProfileBinding p = SelectedProfile;
+            if (p == null) { Warn(Loc.T("Выберите профиль.")); return; }
+            string name = ProfilePreviewName(p);
+            if (string.IsNullOrEmpty(name) || name == ProfileStore.None)
+            {
+                Warn(Loc.T("Выберите категорию для снимка."));
+                return;
+            }
+            if (AppUiSettings.ForbidScreenshots)
+            {
+                Warn(Loc.T("Создание скриншотов запрещено в настройках."));
+                return;
+            }
+            var confirm = new ProfileShotWarningDialog { Owner = this };
+            if (confirm.ShowDialog() != true) return;
+
+            bool scheme = PreviewSchemeCheck.IsChecked == true;
+            bool iconsPreview = PreviewIconsCheck.IsChecked == true;
+            string path;
+            string meta;
+            List<IntPtr> keep = null;
+            if (scheme)
+            {
+                path = DesktopCapture.PathOf(name);
+                meta = DesktopCapture.MetaPathOf(name);
+            }
+            else if (iconsPreview)
+            {
+                path = IconLayoutStore.ShotPathOf(name);
+                meta = IconLayoutStore.MetaPathOf(name);
+            }
+            else
+            {
+                path = WindowLayoutStore.ShotPathOf(name);
+                meta = WindowLayoutStore.MetaPathOf(name);
+                keep = new List<IntPtr>();
+                WindowLayout layout = WindowLayoutStore.Load(name);
+                if (layout != null)
+                {
+                    foreach (WindowInfo info in WindowLayoutStore.Enumerate())
+                    {
+                        foreach (WindowEntry entry in layout.Windows)
+                        {
+                            if (string.Equals(info.Proc, entry.Proc, StringComparison.OrdinalIgnoreCase) &&
+                                string.Equals(info.Title, entry.Title, StringComparison.OrdinalIgnoreCase))
+                            {
+                                keep.Add(info.Hwnd);
+                                break;
+                            }
+                        }
+                    }
+                }
+            }
+
+            IntPtr hwnd = new System.Windows.Interop.WindowInteropHelper(this).Handle;
+            SetStatus(Loc.T("Снимаю предпросмотр..."));
+            Task.Run(delegate
+            {
+                bool shotOk = false;
+                try
+                {
+                    shotOk = scheme || iconsPreview
+                        ? DesktopCapture.Save(path, hwnd, meta)
+                        : DesktopCapture.SaveSelectedWindows(path, keep, hwnd, meta);
+                }
+                catch (Exception ex) { Log.Write("profile preview shot: " + ex.Message); }
+                Dispatcher.Invoke(delegate
+                {
+                    if (shotOk)
+                    {
+                        // Файл перезаписан: сброс кэша, иначе предпросмотр покажет старый снимок.
+                        ShotCache.Release(path);
+                        PreviewHelper.ReleaseShot(ref profileShotImage);
+                        RenderProfilePreview();
+                        SetStatus(Loc.T("Снимок предпросмотра сохранён: ") + name);
+                    }
+                    else Warn(Loc.T("Не удалось сохранить снимок предпросмотра."));
+                });
+            });
         }
 
         void BtnProfileNew_Click(object sender, RoutedEventArgs e) { EditProfile(null); }

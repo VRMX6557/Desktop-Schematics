@@ -144,6 +144,13 @@ namespace MonitorPresets
                 mi.OrientationText = get(cOri);
                 mi.Active = IsYes(get(cAct));
                 mi.Disconnected = IsYes(get(cDis));
+                // Отсоединённый кабель (/stab: Disconnected=Yes) и устройства,
+                // у которых нет физического подключения, не берём в редактор.
+                if (mi.Disconnected || (mi.Name.Length > 0 && !DisplayDevices.IsConnected(mi.Name)))
+                {
+                    Log.Write("пропущен отсоединённый монитор: " + mi.Name);
+                    continue;
+                }
                 mi.Primary = IsYes(get(cPri));
                 int[] wh = ParsePair(mi.ResolutionText);
                 mi.Width = wh[0]; mi.Height = wh[1];
@@ -190,6 +197,32 @@ namespace MonitorPresets
                 List<CfgMonitor> target = SchemeLayout.Load(s);
                 List<MonitorInfo> snap = GetMonitors();
 
+                // Старые схемы могут хранить отсоединённый монитор. Пропускаем его
+                // и предупреждаем: /enable не должен пытаться включить дисплей,
+                // которого физически нет.
+                List<CfgMonitor> skipped = new List<CfgMonitor>();
+                List<CfgMonitor> kept = new List<CfgMonitor>();
+                foreach (CfgMonitor cm in target)
+                {
+                    MonitorInfo present = FindMonitor(snap, cm);
+                    bool connected = (present != null && !present.Disconnected) ||
+                                     DisplayDevices.IsConnected(cm.Name) ||
+                                     DisplayDevices.IsConnected(cm.ShortId) ||
+                                     DisplayDevices.IsConnected(cm.MonitorId);
+                    if (connected) { kept.Add(cm); continue; }
+                    skipped.Add(cm);
+                    Log.Write("apply: монитор не подключён — пропущен: " + IdOf(cm));
+                }
+                if (skipped.Count > 0)
+                {
+                    foreach (CfgMonitor cm in skipped)
+                    {
+                        string warnName = !string.IsNullOrEmpty(cm.Label) ? cm.Label : IdOf(cm);
+                        steps.Add("Монитор " + warnName + " не подключён — пропущен");
+                    }
+                    target = kept;
+                }
+
                 // DisplaySwitch /extend нужен, чтобы вывести мониторы из
                 // выключенного состояния: без него Windows 11 24H2 игнорирует
                 // /enable. Если все нужные мониторы уже активны — сброс не нужен.
@@ -212,7 +245,7 @@ namespace MonitorPresets
                         WaitStable(out snap);
                         steps.Add("повтор: DisplaySwitch /extend");
                     }
-                    ok = ApplyConfig(target, s, steps, ref snap);
+                    ok = ApplyConfig(target, s, steps, ref snap, skipped.Count == 0);
                 }
                 if (!ok) steps.Add("ВНИМАНИЕ: состояние не совпало со схемой");
 
@@ -368,7 +401,7 @@ namespace MonitorPresets
         }
 
         // Возвращает true, если итоговое состояние совпало с целевым.
-        static bool ApplyConfig(List<CfgMonitor> target, Scheme s, List<string> steps, ref List<MonitorInfo> snap)
+        static bool ApplyConfig(List<CfgMonitor> target, Scheme s, List<string> steps, ref List<MonitorInfo> snap, bool safeLoadConfig)
         {
             CfgMonitor primary = target.FirstOrDefault(c => c.Enabled && c.Primary)
                                  ?? target.FirstOrDefault(c => c.Enabled);
@@ -387,7 +420,10 @@ namespace MonitorPresets
             }
             else steps.Add("enable: пропущено");
 
-            if (!EnabledOk(snap, target, true))
+            // Старый .cfg может содержать отсоединённый монитор. Если хоть одна
+            // запись пропущена, /LoadConfig не запускаем: он может снова включить
+            // дисплей, которого физически нет.
+            if (safeLoadConfig && !EnabledOk(snap, target, true))
             {
                 string cfg = Path.Combine(SchemeStore.Dir(), s.name + ".cfg");
                 if (File.Exists(cfg))
@@ -398,7 +434,8 @@ namespace MonitorPresets
                     steps.Add("LoadConfig");
                 }
             }
-            else steps.Add("LoadConfig: пропущено");
+            else if (safeLoadConfig) steps.Add("LoadConfig: пропущено");
+            else steps.Add("LoadConfig: пропущено — отсоединённый монитор");
 
             if (!DisabledOk(snap, target))
             {
@@ -586,6 +623,27 @@ namespace MonitorPresets
                 if (!string.IsNullOrEmpty(d.DeviceName)) result.Add(d.DeviceName);
             }
             return result;
+        }
+
+        // Физически подключённый монитор: выставлен DISPLAY_DEVICE_ACTIVE либо
+        // Windows видит дочернее устройство с EDID (DeviceID). DeviceString не
+        // используется: Windows кэширует имя и для отсоединённого кабеля.
+        public static bool IsConnected(string deviceName)
+        {
+            if (string.IsNullOrEmpty(deviceName)) return false;
+            var d = new NativeDisplay.DISPLAY_DEVICE();
+            d.cb = Marshal.SizeOf(typeof(NativeDisplay.DISPLAY_DEVICE));
+            for (int i = 0; i < 16; i++)
+            {
+                if (!NativeDisplay.EnumDisplayDevices(null, i, ref d, 0)) break;
+                if (!string.Equals(d.DeviceName, deviceName, StringComparison.OrdinalIgnoreCase)) continue;
+                if ((d.StateFlags & NativeDisplay.DISPLAY_DEVICE_ACTIVE) != 0) return true;
+                var monitor = new NativeDisplay.DISPLAY_DEVICE();
+                monitor.cb = Marshal.SizeOf(typeof(NativeDisplay.DISPLAY_DEVICE));
+                return NativeDisplay.EnumDisplayDevices(deviceName, 0, ref monitor, 0) &&
+                       !string.IsNullOrEmpty(monitor.DeviceID);
+            }
+            return false;
         }
     }
     // ============================ Shared Win32 display interop ============================

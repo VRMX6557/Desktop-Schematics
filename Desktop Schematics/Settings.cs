@@ -172,10 +172,15 @@ namespace MonitorPresets
             data = new Dictionary<string, object>();
         }
 
+        // Старый ключ продолжаем читать для обратной совместимости, но метки
+        // в интерфейсе показываются всегда и отключению не подлежат.
         public static bool Marks
         {
-            get { return Get("marks", "true") == "true"; }
-            set { Set("marks", value ? "true" : "false"); }
+            get
+            {
+                Get("marks", "true");
+                return true;
+            }
         }
 
         public static bool ShowLog
@@ -267,7 +272,6 @@ namespace MonitorPresets
 
         public static string With(string mark, string name)
         {
-            if (!AppUiSettings.Marks) return name ?? "";
             if (string.IsNullOrEmpty(name)) return mark;
             return name.StartsWith(mark, StringComparison.Ordinal) ? name : mark + name;
         }
@@ -430,7 +434,8 @@ namespace MonitorPresets
             { "Текущие значки", "Current icons" },
             { "Сохранить текущие", "Save current" },
             { "Загрузить", "Load" },
-            { "Библиотека значков", "Icon library" },
+            { "Расположение значков", "Icon layout" },
+            { "Расположение окон", "Window layout" },
             { "Схема значков", "Icon layout" },
             { "Сохранить в библиотеку", "Save to library" },
             { "Сохранить копию", "Save a copy" },
@@ -588,7 +593,16 @@ namespace MonitorPresets
             { "Не удалось включить фоновый режим в этой сессии. Перезапустите программу.", "Could not enable background mode in this session. Restart the application." },
             { "Архив уже существует. Заменить его?", "The archive already exists. Replace it?" },
             { "Импортировать данные из архива?\nПеред импортом текущие данные будут сохранены в отдельную папку.\nПо умолчанию существующие файлы не перезаписываются.", "Import data from the archive?\nCurrent data will be saved to a separate folder first.\nExisting files are not overwritten by default." },
-            { "Заменить настройки из архива?\nСуществующие файлы будут заменены, включая горячие клавиши и события.\nПри ошибке импорт будет откачен.", "Replace settings from the archive?\nExisting files will be replaced, including hotkeys and events.\nA failed import will be rolled back." }
+            { "Заменить настройки из архива?\nСуществующие файлы будут заменены, включая горячие клавиши и события.\nПри ошибке импорт будет откачен.", "Replace settings from the archive?\nExisting files will be replaced, including hotkeys and events.\nA failed import will be rolled back." },
+            // Предпросмотр профиля: предупреждение и результат снимка (UX-пакет 30.11.2026).
+            { "Сделать скриншот", "Take screenshot" },
+            { "Для корректного отображения предпросмотра лучше сначала применить профиль", "To display the preview correctly, apply the profile first" },
+            { "Продолжить", "Continue" },
+            { "Выберите категорию для снимка.", "Select a category for the screenshot." },
+            { "Создание скриншотов запрещено в настройках.", "Screenshot creation is disabled in the settings." },
+            { "Снимаю предпросмотр...", "Capturing preview..." },
+            { "Снимок предпросмотра сохранён: ", "Preview screenshot saved: " },
+            { "Не удалось сохранить снимок предпросмотра.", "Could not save the preview screenshot." }
         };
 
         // Ключи вкладки «Настройки» с отложенным применением. Индексатор (не Add)
