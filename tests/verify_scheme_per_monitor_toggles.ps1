@@ -88,7 +88,7 @@ Check ($style -match 'OverridesDefaultStyle" Value="True"') 'label.overridesDefa
 Check ($style -match 'Cursor" Value="Hand"') 'label.cursorHand'
 Check ($style -match 'FontSize" Value="11"') 'label.fontSize'
 Check ($style -match 'ContentPresenter') 'label.contentPresenter'
-Check ($style -match 'StrokeDashArray="2,2"') 'label.dottedUnderline'
+Check ($style -notmatch 'StrokeDashArray') 'label.noDottedUnderline'
 Check ($style -match 'IsMouseOver" Value="True"') 'label.mouseOverTrigger'
 Check ($style -match 'IsKeyboardFocused" Value="True"') 'label.focusTrigger'
 

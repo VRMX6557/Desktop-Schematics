@@ -97,7 +97,7 @@
                 </Setter.Value>
             </Setter>
         </Style>
-        <!-- Кликабельная подпись ползунка: пунктирное подчёркивание, цвет задаётся в коде -->
+        <!-- Кликабельная подпись ползунка: подчёркивания нет, цвет задаётся в коде -->
         <Style x:Key="SchemeValueToggle" TargetType="ToggleButton">
             <Setter Property="OverridesDefaultStyle" Value="True"/>
             <Setter Property="FocusVisualStyle" Value="{StaticResource FocusVisualBorder}"/>
@@ -110,13 +110,8 @@
                         <Grid Background="Transparent">
                             <Grid.RowDefinitions>
                                 <RowDefinition Height="Auto"/>
-                                <RowDefinition Height="Auto"/>
                             </Grid.RowDefinitions>
                             <ContentPresenter HorizontalAlignment="Left" VerticalAlignment="Center"/>
-                            <Line Grid.Row="1" X1="0" Y1="0" X2="1" Y2="0"
-                                  Stretch="Fill" Height="1" Margin="0,1,0,0"
-                                  Stroke="{TemplateBinding Foreground}" StrokeThickness="1"
-                                  StrokeDashArray="2,2"/>
                         </Grid>
                         <ControlTemplate.Triggers>
                             <Trigger Property="IsMouseOver" Value="True">
