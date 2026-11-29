@@ -523,7 +523,17 @@
                                             <Path Style="{StaticResource ListMarkIcon}" Margin="0,0,4,0"
                                                   Data="{Binding Kind, Converter={StaticResource MarkIcon}}"
                                                   Stroke="{Binding Converter={StaticResource SchemeIconBrush}}"/>
-                                            <TextBlock Text="{Binding Text}"/>
+                                            <TextBlock Text="{Binding Text}">
+                                                <TextBlock.Style>
+                                                    <Style TargetType="TextBlock">
+                                                        <Style.Triggers>
+                                                            <DataTrigger Binding="{Binding Kind}" Value="{x:Static local:NameKind.NoScheme}">
+                                                                <Setter Property="Visibility" Value="Collapsed"/>
+                                                            </DataTrigger>
+                                                        </Style.Triggers>
+                                                    </Style>
+                                                </TextBlock.Style>
+                                            </TextBlock>
                                         </StackPanel>
                                     </DataTemplate>
                                 </ComboBox.ItemTemplate>

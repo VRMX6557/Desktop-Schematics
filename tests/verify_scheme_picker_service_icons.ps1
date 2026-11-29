@@ -10,6 +10,12 @@ $dark = try { Src 'Themes\Dark.xaml' } catch { '' }
 $light = try { Src 'Themes\Light.xaml' } catch { '' }
 $mark = try { Src 'MarkIconConverter.cs' } catch { '' }
 $brush = try { Src 'SchemeIconBrushConverter.cs' } catch { '' }
+$mw = try { Src 'MainWindow.xaml' } catch { '' }
+$scheme = try { Src 'MainWindow.Scheme.cs' } catch { '' }
+
+$itemStart = $mw.IndexOf('<ComboBox.ItemTemplate>')
+$itemEnd = $mw.IndexOf('</ComboBox.ItemTemplate>', $itemStart)
+$item = if ($itemStart -ge 0 -and $itemEnd -gt $itemStart) { $mw.Substring($itemStart, $itemEnd - $itemStart) } else { '' }
 
 $enumStart = $settings.IndexOf('public enum NameKind')
 $enumEnd = $settings.IndexOf('}', $enumStart)
@@ -33,6 +39,15 @@ Check ($brush -match 'item\.Kind == NameKind\.NoScheme\)\s*return app\.TryFindRe
 Check ($brush -match 'item\.Kind == NameKind\.CreateScheme\)\s*return app\.TryFindResource\("CreateSchemeIconBrush"\) as Brush;') 'service.brushCreate'
 Check ($brush -match 'SchemeDataSunBrush') 'service.oldBranchesKept'
 Check ($brush -match 'SchemeDataMoonBrush') 'service.oldBranchesKeptMoon'
+
+Check ($scheme -match 'new MarkedName\(NameKind\.NoScheme, "-"\)') 'service.emptyNameKept'
+Check ($scheme -match 'new MarkedName\(NameKind\.CreateScheme, PickerCreateText\)') 'service.createNameKept'
+Check ($item -match '<TextBlock Text="\{Binding Text\}"') 'service.textBindingKept'
+Check ($item -match 'DataTrigger Binding="\{Binding Kind\}"\s+Value="\{x:Static local:NameKind\.NoScheme\}"') 'service.textHiddenForEmpty'
+Check ($item -match 'Value="Collapsed"') 'service.textHiddenForEmptyCollapsed'
+Check ($mw -match 'MinWidth="130"') 'service.autofitMinWidthKept'
+Check ($mw -match 'MaxWidth="360"') 'service.autofitMaxWidthKept'
+Check ($scheme -match 'UpdateSchemePickerWidth\(\);') 'service.autofitCallKept'
 
 Write-Output ('HARNESS_FAIL=' + $fail)
 Finalize

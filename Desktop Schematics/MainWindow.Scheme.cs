@@ -282,11 +282,11 @@ namespace MonitorPresets
             if (SchemePicker == null) return;
             _pickerSync = true;
             SchemePicker.Items.Clear();
-            // Служебные пункты не имеют метки: иконка не рисуется, отступ текста сохраняется.
-            SchemePicker.Items.Add(new MarkedName(NameKind.None, "-"));
+            // Служебные пункты имеют свои иконки: серый монитор и плюс; внутреннее имя "-" сохраняется.
+            SchemePicker.Items.Add(new MarkedName(NameKind.NoScheme, "-"));
             foreach (Scheme sc in SchemeStore.LoadAll())
                 SchemePicker.Items.Add(NameMarks.SchemeName(sc.name, sc.HasBrightnessData, sc.HasDimmingData));
-            SchemePicker.Items.Add(new MarkedName(NameKind.None, PickerCreateText));
+            SchemePicker.Items.Add(new MarkedName(NameKind.CreateScheme, PickerCreateText));
 
             object target = editingScheme == null ? SchemePicker.Items[0] : NameMarks.SchemeName(editingScheme.name);
             if (!SchemePicker.Items.Contains(target)) target = SchemePicker.Items[0];
