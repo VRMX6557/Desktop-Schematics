@@ -40,4 +40,8 @@
     <SolidColorBrush x:Key="ApplyIconBorder" Color="#FF2A78AD"/>
     <SolidColorBrush x:Key="ApplyIconGlyph" Color="#FF58B6FF"/>
 
+    <!-- Цвет иконки схемы по сохранённым данным (тёмная тема). -->
+    <SolidColorBrush x:Key="SchemeDataSunBrush" Color="#FFFFD35C"/>
+    <SolidColorBrush x:Key="SchemeDataMoonBrush" Color="#FFC9AEFF"/>
+
 </ResourceDictionary>

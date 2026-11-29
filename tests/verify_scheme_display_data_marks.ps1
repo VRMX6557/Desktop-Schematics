@@ -1,4 +1,4 @@
-# RED/GREEN harness: saved display values are marked in the scheme picker list.
+# RED/GREEN harness: scheme icon encodes saved display values; picker has no fixed width.
 # Pure ASCII; Russian strings are assembled by U() when needed.
 . (Join-Path $PSScriptRoot 'Verify-Lib.ps1')
 $ErrorActionPreference = 'Stop'
@@ -7,6 +7,9 @@ $settings = try { Src 'Settings.cs' } catch { '' }
 $common = try { Src 'Themes/Common.xaml' } catch { '' }
 $xaml = try { Src 'MainWindow.xaml' } catch { '' }
 $code = try { Src 'MainWindow.Scheme.cs' } catch { '' }
+$converter = try { Src 'SchemeIconBrushConverter.cs' } catch { '' }
+$dark = try { Src 'Themes/Dark.xaml' } catch { '' }
+$light = try { Src 'Themes/Light.xaml' } catch { '' }
 
 Check ($settings -match 'public\s+bool\s+HasBrightness\s*\{\s*get;\s*private\s+set;\s*\}') 'marks.hasBrightnessProperty'
 Check ($settings -match 'public\s+bool\s+HasDimming\s*\{\s*get;\s*private\s+set;\s*\}') 'marks.hasDimmingProperty'
@@ -20,23 +23,27 @@ $eq = if ($eqStart -ge 0 -and $eqEnd -gt $eqStart) { $settings.Substring($eqStar
 Check ($eq -notmatch 'HasBrightness|HasDimming') 'marks.equalityIgnoresNewFields'
 Check ($eq -match 'other\.Kind == Kind') 'marks.equalityByKind'
 Check ($eq -match 'string\.Equals\(other\.Name, Name') 'marks.equalityByName'
-
 Check ($code -match 'NameMarks\.SchemeName\(sc\.name, sc\.HasBrightnessData, sc\.HasDimmingData\)') 'marks.refreshUsesData'
-
-Check ($common -match 'PathGeometry x:Key="SunMarkGeometry"') 'marks.sunGeometry'
-Check ($common -match 'PathGeometry x:Key="MoonMarkGeometry"') 'marks.moonGeometry'
 
 $pickerStart = $xaml.IndexOf('x:Name="SchemePicker"')
 $pickerEnd = $xaml.IndexOf('</ComboBox>', $pickerStart)
 $picker = if ($pickerStart -ge 0 -and $pickerEnd -gt $pickerStart) { $xaml.Substring($pickerStart, $pickerEnd - $pickerStart) } else { '' }
-Check ($picker -match 'Data="\{StaticResource SunMarkGeometry\}"') 'marks.sunPath'
-Check ($picker -match 'Data="\{StaticResource MoonMarkGeometry\}"') 'marks.moonPath'
-Check ($picker -match 'Visibility="\{Binding HasBrightness') 'marks.sunVisibility'
-Check ($picker -match 'Visibility="\{Binding HasDimming') 'marks.moonVisibility'
-Check ($picker -match 'Source=\{x:Static local:AppUiSettings\.Marks\}') 'marks.respectMarksSetting'
-Check ($picker -match 'DisplaySunGlyph') 'marks.sunBrush'
-Check ($picker -match 'DisplayMoonGlyph') 'marks.moonBrush'
-Check ($picker -match 'Width="12"[\s\S]{0,160}Height="12"') 'marks.iconSize'
+
+Check ($converter -match 'class\s+SchemeIconBrushConverter\s*:\s*IValueConverter') 'colors.converterClass'
+Check ($converter -match '\.HasBrightness') 'colors.hasBrightnessRead'
+Check ($converter -match '\.HasDimming') 'colors.hasDimmingRead'
+Check ($converter -match 'NameKind\.None') 'colors.noneIsBase'
+Check ($converter -match 'ApplyIconGlyph') 'colors.noneIsBaseBrush'
+Check ($converter -match 'if\s*\([^\)]*HasBrightness[^\)]*\)' -and $converter -match 'if\s*\([^\)]*HasDimming[^\)]*\)') 'colors.singleFlagBranches'
+Check ($converter -match 'LinearGradientBrush' -and $converter -match '0\.5') 'colors.twoToneHardStop'
+Check ($converter -match 'StartPoint' -and $converter -match 'EndPoint') 'colors.twoToneDirection'
+Check ($converter -match 'SchemeDataSunBrush' -and $converter -match 'SchemeDataMoonBrush') 'colors.converterUsesThemeBrushes'
+Check ($picker -notmatch 'SunMarkGeometry|MoonMarkGeometry') 'colors.separateSunMoonGlyphsRemoved'
+Check ($picker -notmatch 'MarksVisible') 'colors.iconIgnoresMarksSetting'
+Check ($picker -match 'Stroke="\{Binding Converter=\{StaticResource SchemeIconBrush\}\}"') 'colors.iconBrushBinding'
+Check ($dark -match 'SchemeDataSunBrush' -and $dark -match 'SchemeDataMoonBrush') 'colors.themeKeysDark'
+Check ($light -match 'SchemeDataSunBrush' -and $light -match 'SchemeDataMoonBrush') 'colors.themeKeysLight'
+Check ($light -match '#FF995F00' -and $light -match '#FF6A3FB0') 'colors.lightThemeBrushes'
 
 Write-Output ('HARNESS_FAIL=' + $fail)
 Finalize
