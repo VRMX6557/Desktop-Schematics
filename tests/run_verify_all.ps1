@@ -57,6 +57,7 @@ $harnesses = @(
   'verify_scheme_picker_autofit.ps1',
   'verify_scheme_picker_service_icons.ps1',
   'verify_scheme_slider_colors.ps1',
+  'verify_scheme_per_monitor_toggles.ps1',
   'verify_profile_dialog_compact.ps1',
   'verify_ui_design_fixes.ps1',
   'verify_profiles_ui.ps1',

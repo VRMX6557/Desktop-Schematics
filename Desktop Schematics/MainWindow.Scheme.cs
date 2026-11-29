@@ -259,6 +259,8 @@ namespace MonitorPresets
                 em.Enabled = mi.Active;
                 em.Brightness = CurrentBrightnessOrDefault(mi);
                 em.Dimming = 100;
+                em.BrightnessOn = true;
+                em.DimmingOn = true;
                 editorMonitors.Add(em);
             }
             if (editorMonitors.All(m => !m.Primary))
@@ -422,6 +424,8 @@ namespace MonitorPresets
                 em.Dimming = schemeRef != null && schemeRef.dimming.HasValue
                     ? ClampDisplayValue(schemeRef.dimming.Value)
                     : 100;
+                em.BrightnessOn = SchemeDisplayToggles.LocalFromSaved(schemeRef == null ? null : schemeRef.brightness);
+                em.DimmingOn = SchemeDisplayToggles.LocalFromSaved(schemeRef == null ? null : schemeRef.dimming);
                 editorMonitors.Add(em);
             }
             schemeApplyBrightness = s.ApplyBrightness;
@@ -1590,7 +1594,8 @@ namespace MonitorPresets
                 Info = m.Info, X = m.X, Y = m.Y, Freq = m.Freq,
                 OrientIndex = m.OrientIndex, Primary = m.Primary,
                 Enabled = m.Enabled, CustomName = m.CustomName,
-                Brightness = m.Brightness, Dimming = m.Dimming
+                Brightness = m.Brightness, Dimming = m.Dimming,
+                BrightnessOn = m.BrightnessOn, DimmingOn = m.DimmingOn
             }).ToList();
         }
 
@@ -1614,8 +1619,8 @@ namespace MonitorPresets
                     em.Primary ? "  [основной]" : "");
                 mr.enabled = em.Enabled;
                 mr.primary = em.Primary;
-                mr.brightness = schemeApplyBrightness ? ClampDisplayValue(em.Brightness) : (int?)null;
-                mr.dimming = schemeApplyDimming ? ClampDisplayValue(em.Dimming) : (int?)null;
+                mr.brightness = SchemeDisplayToggles.WriteValue(schemeApplyBrightness, em.BrightnessOn, ClampDisplayValue(em.Brightness));
+                mr.dimming = SchemeDisplayToggles.WriteValue(schemeApplyDimming, em.DimmingOn, ClampDisplayValue(em.Dimming));
                 refs.Add(mr);
             }
             target.monitors = refs;
@@ -1744,6 +1749,7 @@ namespace MonitorPresets
                     {
                         foreach (EditableMonitor m in snapshot)
                         {
+                            if (!SchemeDisplayToggles.CanWrite(schemeApplyBrightness, m.BrightnessOn)) continue;
                             if (!m.Enabled || m.Brightness < 0) continue;
                             try
                             {
@@ -1776,6 +1782,7 @@ namespace MonitorPresets
                     {
                         foreach (EditableMonitor m in snapshot)
                         {
+                            if (!SchemeDisplayToggles.CanWrite(schemeApplyDimming, m.DimmingOn)) continue;
                             if (!m.Enabled) continue;
                             DimOverlayManager.Show(m.Info, ClampDisplayValue(m.Dimming));
                         }
