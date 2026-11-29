@@ -54,7 +54,9 @@ Check ($tabProfiles.Contains('<Grid Grid.Column="0" Margin="0,0,10,0">') -and -n
 # 4a. Compact Apply button; icon toggles sit next to it with a small gap.
 $applyBlock = Slice $tabProfiles '<StackPanel Grid.Row="1"' '</Grid>'
 $applyBtn = TagOf $main 'x:Name="BtnProfileApply"'
-Check ($applyBlock.Contains('<Grid>') -and $applyBlock.Contains('ColumnDefinition Width="100"') -and $applyBlock.Contains('HorizontalAlignment="Left"') -and $applyBlock.Contains('Margin="8,0,0,0"') -and $applyBtn.Contains('Width="100"') -and -not $applyBtn.Contains('HorizontalAlignment="Stretch"')) 'ui.applyCompact'
+$iconGrid = Slice $applyBlock '<Grid Grid.Column="1" VerticalAlignment="Center">' '</Grid>'
+$equalGaps = (([regex]::Matches($iconGrid, '<ColumnDefinition Width="\*"/>')).Count -eq 2) -and (([regex]::Matches($iconGrid, '<ColumnDefinition Width="8"/>')).Count -eq 4)
+Check ($applyBlock.Contains('<Grid>') -and $applyBlock.Contains('ColumnDefinition Width="100"') -and $applyBlock.Contains('HorizontalAlignment="Left"') -and $equalGaps -and $applyBtn.Contains('Width="100"') -and -not $applyBtn.Contains('HorizontalAlignment="Stretch"')) 'ui.applyCompact'
 
 # 5/6. Compact mode row: no stray left margins in either dialog.
 $hotModeRow = Slice $hotkey '<Grid Grid.Row="3"' 'x:Name="ProfilePanel"'

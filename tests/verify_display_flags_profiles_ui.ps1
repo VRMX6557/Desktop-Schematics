@@ -9,7 +9,7 @@ $dlgCode = try { Src 'ProfileDialog.xaml.cs' } catch { '' }
 $code = try { Src 'MainWindow.Profiles.cs' } catch { '' }
 
 # Icon toggles next to the profile Apply button, in a single row of the same frame.
-Check ($xaml -match 'x:Name="BtnProfileApply"[\s\S]{0,2200}x:Name="ProfileBrightnessToggle"') 'flags_profiles_ui.brightnessNearApply'
+Check ($xaml -match 'x:Name="BtnProfileApply"[\s\S]{0,4000}x:Name="ProfileBrightnessToggle"') 'flags_profiles_ui.brightnessNearApply'
 Check ($xaml -match 'x:Name="ProfileBrightnessToggle"[\s\S]{0,600}x:Name="ProfileDimmingToggle"') 'flags_profiles_ui.dimmingNearBrightness'
 Check ($xaml -match 'x:Name="ProfileBrightnessToggle"[\s\S]{0,500}ToolTip=') 'flags_profiles_ui.brightnessTooltip'
 Check ($xaml -match 'x:Name="ProfileDimmingToggle"[\s\S]{0,500}ToolTip=') 'flags_profiles_ui.dimmingTooltip'
