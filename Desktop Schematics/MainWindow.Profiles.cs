@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.IO;
 using System.Linq;
 using System.Windows;
@@ -11,9 +12,19 @@ namespace MonitorPresets
 {
     public partial class MainWindow
     {
+        class ProfileCategoryItem
+        {
+            public MarkedName Name;
+            public NameKind Kind;
+            public Brush Brush;
+            public double IconWidth;
+            public double Opacity;
+        }
+
         class ProfileItem
         {
             public ProfileBinding Profile;
+            public List<ProfileCategoryItem> Categories;
             public MarkedName DisplayName { get { return Profile == null ? new MarkedName(NameKind.Profile, "") : NameMarks.ProfileName(Profile.name); } }
             public string Info { get { return Profile == null ? "" : Profile.Description; } }
         }
@@ -37,7 +48,7 @@ namespace MonitorPresets
         {
             if (ProfilesList == null) return;
             profiles = ProfileStore.Load();
-            List<ProfileItem> items = profiles.Select(p => new ProfileItem { Profile = p }).ToList();
+            List<ProfileItem> items = profiles.Select(p => new ProfileItem { Profile = p, Categories = BuildCategories(p) }).ToList();
             ProfilesList.ItemsSource = items;
             if (profiles.Count > 0) ProfilesList.SelectedIndex = 0;
             else { ProfilesList.SelectedIndex = -1; RenderProfilePreview(); }
@@ -59,6 +70,71 @@ namespace MonitorPresets
             }
             finally { _suppress = false; }
             RenderProfilePreview();
+        }
+
+        List<ProfileCategoryItem> BuildCategories(ProfileBinding p)
+        {
+            var list = new List<ProfileCategoryItem>();
+            if (p == null) return list;
+
+            Brush fallback = FindResource("ApplyIconGlyph") as Brush;
+
+            string scheme = ProfileStore.SchemeOf(p);
+            if (!string.IsNullOrEmpty(scheme) && scheme != ProfileStore.None)
+            {
+                Scheme sc = SchemeOfProfile(p);
+                MarkedName marked = sc != null
+                    ? NameMarks.SchemeName(scheme, sc.HasBrightnessData, sc.HasDimmingData)
+                    : new MarkedName(NameKind.Scheme, scheme);
+                Brush brush = new SchemeIconBrushConverter().Convert(marked, typeof(Brush), null, CultureInfo.InvariantCulture) as Brush ?? fallback;
+                list.Add(new ProfileCategoryItem
+                {
+                    Name = marked,
+                    Kind = NameKind.Scheme,
+                    Brush = brush,
+                    IconWidth = 13,
+                    Opacity = p.applyScheme ? 1.0 : 0.55
+                });
+            }
+
+            string icons = ProfileStore.IconsOf(p);
+            if (!string.IsNullOrEmpty(icons) && icons != ProfileStore.None)
+            {
+                list.Add(new ProfileCategoryItem
+                {
+                    Name = NameMarks.IconName(icons),
+                    Kind = NameKind.Icon,
+                    Brush = fallback,
+                    IconWidth = 13,
+                    Opacity = p.applyIcons ? 1.0 : 0.55
+                });
+            }
+
+            string windows = ProfileStore.WindowsOf(p);
+            if (!string.IsNullOrEmpty(windows) && windows != ProfileStore.None)
+            {
+                list.Add(new ProfileCategoryItem
+                {
+                    Name = NameMarks.WindowName(windows),
+                    Kind = NameKind.Window,
+                    Brush = fallback,
+                    IconWidth = 13,
+                    Opacity = p.applyWindows ? 1.0 : 0.55
+                });
+            }
+
+            if (list.Count == 0)
+            {
+                list.Add(new ProfileCategoryItem
+                {
+                    Name = new MarkedName(NameKind.None, Loc.T("Нет применённых категорий")),
+                    Kind = NameKind.None,
+                    Brush = fallback,
+                    IconWidth = 0,
+                    Opacity = 1.0
+                });
+            }
+            return list;
         }
 
         Scheme SchemeOfProfile(ProfileBinding p)
