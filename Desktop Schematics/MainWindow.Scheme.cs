@@ -225,6 +225,7 @@ namespace MonitorPresets
         void BtnRefreshScheme_Click(object sender, RoutedEventArgs e)
         {
             editingScheme = null;   // ручной захват — это уже не редактирование схемы
+            SchemeDataAvailability.ApplyForScheme(null, SchemeBrightnessToggle, SchemeDimmingToggle);
             suppressNextSchemeAutoRefresh = false;
             showingPresetScheme = false;
             var mons = CaptureAllMonitors();
@@ -420,8 +421,7 @@ namespace MonitorPresets
             }
             schemeApplyBrightness = s.ApplyBrightness;
             schemeApplyDimming = s.ApplyDimming;
-            SchemeBrightnessToggle.IsChecked = s.ApplyBrightness;
-            SchemeDimmingToggle.IsChecked = s.ApplyDimming;
+            SchemeDataAvailability.ApplyForScheme(s, SchemeBrightnessToggle, SchemeDimmingToggle);
             schemeZoomFactor = 1.0;
             schemePanX = 0;
             schemePanY = 0;
@@ -564,6 +564,7 @@ namespace MonitorPresets
             SchemePicker.SelectedItem = savedIndex >= 0 ? SchemePicker.Items[savedIndex] : SchemePicker.Items[0];
             schemePickerPrevious = SchemePicker.SelectedItem;
             _pickerSync = false;
+            SchemeDataAvailability.ApplyForScheme(sc, SchemeBrightnessToggle, SchemeDimmingToggle);
             LogUi("Схема переименована: " + raw + " -> " + dlg.Result);
             SetStatus("Схема переименована: " + dlg.Result + ".");
         }
@@ -624,6 +625,7 @@ namespace MonitorPresets
             SchemePicker.SelectedItem = savedIndex >= 0 ? SchemePicker.Items[savedIndex] : SchemePicker.Items[0];
             schemePickerPrevious = SchemePicker.SelectedItem;
             _pickerSync = false;
+            SchemeDataAvailability.ApplyForScheme(copy, SchemeBrightnessToggle, SchemeDimmingToggle);
             SetStatus("Схема скопирована: " + raw + " -> " + copy.name + ".");
         }
 
@@ -1652,6 +1654,7 @@ namespace MonitorPresets
             try { SaveScheme(target, SchemeSnapshot()); }
             catch (Exception ex) { Warn("Не удалось сохранить схему: " + ex.Message); return; }
             editingScheme = target;
+            SchemeDataAvailability.ApplyForScheme(target, SchemeBrightnessToggle, SchemeDimmingToggle);
             RefreshSchemePicker();
             _pickerSync = true;
             object saved = NameMarks.SchemeName(target.name, target.HasBrightnessData, target.HasDimmingData);

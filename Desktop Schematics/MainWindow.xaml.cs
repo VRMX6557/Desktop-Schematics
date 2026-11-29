@@ -86,6 +86,7 @@ namespace MonitorPresets
             MarksIcon.Data = MarkVisual.GeometryFor(this, NameKind.Icon);
             MarksWindow.Data = MarkVisual.GeometryFor(this, NameKind.Window);
             Localizer.Apply(this);
+            SchemeDataAvailability.ApplyForScheme(null, SchemeBrightnessToggle, SchemeDimmingToggle);
             Title = "Desktop Schematics v" + AppVersion();
             Loaded += delegate { Localizer.Apply(this); };
             _hkEmptyMenu = FindResource("HotkeyEmptyMenu") as ContextMenu;

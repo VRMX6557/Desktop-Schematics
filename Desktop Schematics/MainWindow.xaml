@@ -51,6 +51,9 @@
                                 <Setter TargetName="iconBd" Property="BorderBrush" Value="{DynamicResource DisplaySunBorder}"/>
                                 <Setter TargetName="iconGlyph" Property="Stroke" Value="{DynamicResource DisplaySunGlyph}"/>
                             </Trigger>
+                            <Trigger Property="IsEnabled" Value="False">
+                                <Setter TargetName="iconBd" Property="Opacity" Value="0.45"/>
+                            </Trigger>
                             <Trigger Property="IsMouseOver" Value="True">
                                 <Setter TargetName="iconBd" Property="BorderBrush" Value="{DynamicResource Accent}"/>
                             </Trigger>
@@ -79,6 +82,9 @@
                                 <Setter TargetName="iconBd" Property="Background" Value="{DynamicResource DisplayMoonBg}"/>
                                 <Setter TargetName="iconBd" Property="BorderBrush" Value="{DynamicResource DisplayMoonBorder}"/>
                                 <Setter TargetName="iconGlyph" Property="Stroke" Value="{DynamicResource DisplayMoonGlyph}"/>
+                            </Trigger>
+                            <Trigger Property="IsEnabled" Value="False">
+                                <Setter TargetName="iconBd" Property="Opacity" Value="0.45"/>
                             </Trigger>
                             <Trigger Property="IsMouseOver" Value="True">
                                 <Setter TargetName="iconBd" Property="BorderBrush" Value="{DynamicResource Accent}"/>
