@@ -34,3 +34,19 @@
 - Добавить параметр стиля в `BuildDisplayControl` и два именованных стиля в `Themes\Common.xaml`.
 - Покрыть харнесом цвета, отсутствие изменений `ShotViewer` и неактивное состояние.
 - Собрать, задеплоить, обновить версии, установщик и граф, сделать коммит, провести GUI по разрешению `GUI`.
+
+## Итог реализации (0.0.17.28b)
+
+- Task 1: `Themes\Common.xaml` — глобальный стиль Slider получил `Tag={DynamicResource Accent}`; заливка `DecreaseRepeatButton` и hover Thumb читают `Tag` через `RelativeSource AncestorType=Slider`; добавлены `SchemeBrightnessSlider` (`DisplaySunBorder`) и `SchemeDimmingSlider` (`DisplayMoonBorder`). ShotViewer остался на Accent.
+- Task 2: `MainWindow.Scheme.cs` — `BuildDisplayControl(..., string sliderStyleKey)` вызывает `SetResourceReference(FrameworkElement.StyleProperty, sliderStyleKey)`; «Яркость ⓘ» получает `SchemeBrightnessSlider`, «Затемнение» — `SchemeDimmingSlider`.
+- Харнес `tests\verify_scheme_slider_colors.ps1` добавлен в `tests\run_verify_all.ps1`; RED Task1=5, RED Task2=4, после GREEN `HARNESS_FAIL=0`; сборка `MSBUILD_EXIT=0`.
+## Итог GUI-проверки (0.0.17.28b)
+
+Проверка проведена агентом по команде `GUI` (навык `impeccable`, режим Operate; нативный WPF — только скриншоты и код, без браузерного детектора). «Применить» не нажимался, мониторы и пользовательские данные не менялись.
+
+- Вкладка «Схемы», монитор «Ночтуль»: яркость 25 — заливка ползунка золотисто-коричневая `#B98A22` (`DisplaySunBorder`), затемнение 100 — заливка фиолетовая `#8B62D6` (`DisplayMoonBorder`). Оба цвета подтверждены визуально на увеличенном фрагменте `docs/gui-check/slider-colors-01728-sensor-zoom.png`.
+- Верхняя карточка с яркостью 0 осталась без заливки;thumb серый, состояние `IsEnabled=False` иopacity 0.45 унаследованы от общего стиля Slider — новый样式 не сломал недоступное состояние.
+- Ползунок прозрачности в `ShotViewer` не изменён: остаётся на généralном стиле с `Accent`.
+- P3 (deferred, без правок): hover-состояние ползунков schemы не зафиксировано на скриншоте; светлая тема визуально не проверялась (цвета заданы через DynamicResource из обеих тем); нулевой ползунок выглядит пустым по замыслу. Выбор «Все три» в пикере не изменил редактор — предыдущее поведение, к расцветке отношения не имеет.
+
+Verdict: GUI-проверка пройдена, P0/P1/P2 нет.
