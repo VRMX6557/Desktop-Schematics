@@ -11,17 +11,17 @@
         <Style x:Key="DisplaySmallSunIconToggle" TargetType="ToggleButton">
             <Setter Property="OverridesDefaultStyle" Value="True"/>
             <Setter Property="Cursor" Value="Hand"/>
-            <Setter Property="Width" Value="20"/>
-            <Setter Property="Height" Value="20"/>
+            <Setter Property="Width" Value="28"/>
+            <Setter Property="Height" Value="28"/>
             <Setter Property="Template">
                 <Setter.Value>
                     <ControlTemplate TargetType="ToggleButton">
-                        <Border x:Name="iconBd" Width="20" Height="20" CornerRadius="3"
+                        <Border x:Name="iconBd" Width="28" Height="28" CornerRadius="3"
                                 Background="{DynamicResource DisplayOffBg}"
                                 BorderBrush="{DynamicResource DisplayOffBorder}" BorderThickness="1">
                             <Path x:Name="iconGlyph" Data="{StaticResource SunIconGeometry}"
                                   Stroke="{DynamicResource DisplayOffGlyph}" StrokeThickness="2"
-                                  StrokeLineJoin="Round" Stretch="Uniform" Width="14" Height="14"
+                                  StrokeLineJoin="Round" Stretch="Uniform" Width="16" Height="16"
                                   Fill="Transparent"/>
                         </Border>
                         <ControlTemplate.Triggers>
@@ -42,12 +42,12 @@
             <Setter Property="Template">
                 <Setter.Value>
                     <ControlTemplate TargetType="ToggleButton">
-                        <Border x:Name="iconBd" Width="20" Height="20" CornerRadius="3"
+                        <Border x:Name="iconBd" Width="28" Height="28" CornerRadius="3"
                                 Background="{DynamicResource DisplayOffBg}"
                                 BorderBrush="{DynamicResource DisplayOffBorder}" BorderThickness="1">
                             <Path x:Name="iconGlyph" Data="{StaticResource MoonIconGeometry}"
                                   Stroke="{DynamicResource DisplayOffGlyph}" StrokeThickness="2"
-                                  StrokeLineJoin="Round" Stretch="Uniform" Width="14" Height="14"
+                                  StrokeLineJoin="Round" Stretch="Uniform" Width="16" Height="16"
                                   Fill="Transparent"/>
                         </Border>
                         <ControlTemplate.Triggers>
@@ -64,6 +64,11 @@
                 </Setter.Value>
             </Setter>
         </Style>
+        <Style x:Key="AccentButton" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
+            <Setter Property="Background" Value="{DynamicResource Accent}"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource Accent}"/>
+            <Setter Property="Foreground" Value="{DynamicResource Fg}"/>
+        </Style>
     </Window.Resources>
     <Grid Margin="14">
         <Grid.RowDefinitions>
@@ -76,34 +81,41 @@
             <TextBlock Text="Имя профиля:" VerticalAlignment="Center" Margin="0,0,8,0"/>
             <Path x:Name="NameMarkIcon" Style="{StaticResource ListMarkIcon}" Margin="0,0,6,0"
                   VerticalAlignment="Center"/>
-            <TextBox x:Name="NameBox" Width="300"/>
+            <TextBox x:Name="NameBox" Width="350"/>
         </StackPanel>
         <TextBlock Grid.Row="1" Text="Выберите раскладку"
                    Foreground="{StaticResource FgDim}" Margin="0,0,0,16" TextWrapping="Wrap"/>
         <Grid Grid.Row="2">
             <Grid.ColumnDefinitions>
-                <ColumnDefinition Width="1.15*"/>
-                <ColumnDefinition Width="1*"/>
-                <ColumnDefinition Width="1*"/>
+                <ColumnDefinition Width="196"/>
+                <ColumnDefinition Width="124"/>
+                <ColumnDefinition Width="124"/>
             </Grid.ColumnDefinitions>
-            <StackPanel Grid.Column="0" Margin="0,0,8,0">
+            <StackPanel Grid.Column="0" Margin="0,0,12,0">
                 <StackPanel Orientation="Horizontal" Height="28" Margin="0,0,0,16">
                     <ToggleButton x:Name="ApplyBrightnessIcon" Style="{StaticResource DisplaySmallSunIconToggle}"
                                   IsChecked="True" ToolTip="Яркость" Margin="0,0,8,0" VerticalAlignment="Center"/>
                     <ToggleButton x:Name="ApplyDimmingIcon" Style="{StaticResource DisplaySmallMoonIconToggle}"
                                   ToolTip="Затемнение" Margin="0,0,8,0" VerticalAlignment="Center"/>
-                    <ComboBox x:Name="SchemeList" Height="28" VerticalAlignment="Top"/>
+                    <Grid Width="124" Height="28">
+                        <ComboBox x:Name="SchemeList" Width="124" Height="28" VerticalAlignment="Top"
+                                  Padding="8,4,24,4"/>
+                        <Path x:Name="SchemeChevron" HorizontalAlignment="Right" VerticalAlignment="Center"
+                              Margin="0,0,8,0" IsHitTestVisible="False"
+                              Data="M0,0 L4,4 L8,0" Stroke="{DynamicResource FgDim}" StrokeThickness="1.5"/>
+                    </Grid>
                 </StackPanel>
             </StackPanel>
-            <StackPanel Grid.Column="1" Margin="8,0,8,0">
-                <ComboBox x:Name="IconsList" Height="28" Margin="0,0,0,16" VerticalAlignment="Top"/>
+            <StackPanel Grid.Column="1" Margin="0,0,12,0">
+                <ComboBox x:Name="IconsList" Width="124" Height="28" Margin="0,0,0,16" VerticalAlignment="Top"/>
             </StackPanel>
-            <StackPanel Grid.Column="2" Margin="8,0,0,0">
-                <ComboBox x:Name="WindowsList" Height="28" Margin="0,0,0,16" VerticalAlignment="Top"/>
+            <StackPanel Grid.Column="2" Margin="0,0,0,0">
+                <ComboBox x:Name="WindowsList" Width="124" Height="28" Margin="0,0,0,16" VerticalAlignment="Top"/>
             </StackPanel>
         </Grid>
-        <StackPanel Grid.Row="3" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,16,0,0">
-            <Button x:Name="OkButton" Content="ОК" Width="90" Click="OkButton_Click" Margin="0,0,8,0"/>
+        <StackPanel Grid.Row="3" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,8,0,0">
+            <Button x:Name="OkButton" Content="ОК" Width="90" Click="OkButton_Click" Margin="0,0,8,0"
+                    Style="{StaticResource AccentButton}"/>
             <Button x:Name="CancelButton" Content="Отмена" Width="90" Click="CancelButton_Click"/>
         </StackPanel>
     </Grid>

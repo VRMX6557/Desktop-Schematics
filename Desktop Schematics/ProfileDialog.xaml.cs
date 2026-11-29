@@ -57,6 +57,13 @@ namespace MonitorPresets
             }
         }
 
+        static void UpdateCategoryForeground(ComboBox box)
+        {
+            string key = Pick(box) == ProfileStore.None ? "FgDim" : "Fg";
+            System.Windows.Media.Brush brush = box.FindResource(key) as System.Windows.Media.Brush;
+            if (brush != null) box.Foreground = brush;
+        }
+
         static void Fill(ComboBox box, NameKind kind, IEnumerable<string> names, string selected, string category)
         {
             box.Items.Clear();
@@ -78,6 +85,8 @@ namespace MonitorPresets
                     }
                 }
             }
+            box.SelectionChanged += delegate { UpdateCategoryForeground(box); };
+            UpdateCategoryForeground(box);
         }
 
         static string Pick(ComboBox box)

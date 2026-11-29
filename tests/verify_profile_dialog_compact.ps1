@@ -19,16 +19,23 @@ Check (
 Check ($xaml.Contains('Title="' + $profileWord + '"')) 'pd.title'
 Check ([regex]::IsMatch($xaml, 'Width="500"')) 'pd.windowWidth'
 Check ($xaml.Contains('Text="' + $hint + '"')) 'pd.hintText'
-Check ([regex]::IsMatch($xaml, 'x:Name="NameBox" Width="300"')) 'pd.nameBox'
+Check ([regex]::IsMatch($xaml, 'x:Name="NameBox" Width="350"')) 'pd.nameBox350'
 
 $colMatches = [regex]::Matches($xaml, '<ColumnDefinition Width="([^"]+)"/>')
-$ratioOk = $false
+$fixedCols = $false
 if ($colMatches.Count -ge 3) {
-  $ratioOk = $colMatches[0].Groups[1].Value -eq '1.15*' -and
-             $colMatches[1].Groups[1].Value -eq '1*' -and
-             $colMatches[2].Groups[1].Value -eq '1*'
+  $fixedCols = $colMatches[0].Groups[1].Value -eq '196' -and
+               $colMatches[1].Groups[1].Value -eq '124' -and
+               $colMatches[2].Groups[1].Value -eq '124'
 }
-Check $ratioOk 'pd.columnRatios'
+Check $fixedCols 'pd.fixedColumns'
+
+Check ($xaml.Contains('x:Key="AccentButton"') -and
+       $xaml.Contains('Style="{StaticResource AccentButton}"')) 'pd.accentOk'
+Check ($xaml.Contains('x:Name="SchemeChevron"') -and
+       $xaml.Contains('Data="M0,0 L4,4 L8,0"') -and
+       $xaml.Contains('IsHitTestVisible="False"')) 'pd.schemeChevron'
+Check (-not $xaml.Contains('Content="' + [string][char]1071 + [string][char]1072 + [string][char]1088 + [string][char]1077 + [string][char]1085 + [string][char]1080 + [string][char]1077 + '"')) 'pd.noSunMoonCaptions'
 
 $sun = $xaml.IndexOf('ApplyBrightnessIcon')
 $moon = $xaml.IndexOf('ApplyDimmingIcon')
@@ -36,6 +43,11 @@ $list = $xaml.IndexOf('x:Name="SchemeList"')
 Check ($sun -ge 0 -and $moon -gt $sun -and $list -gt $moon) 'pd.sunMoonBeforeScheme'
 
 Check ($code.Contains('static void Fill(ComboBox box, NameKind kind, IEnumerable<string> names, string selected, string category)')) 'pd.fillSignature'
+Check ($code.Contains('UpdateCategoryForeground(box)') -and
+       $code.Contains('SelectionChanged') -and
+       $code.Contains('FgDim') -and
+       $code.Contains('"Fg"')) 'pd.categoryForeground'
+
 Check ($code.Contains('Content = category') -and $code.Contains('Tag = ProfileStore.None')) 'pd.categoryFirst'
 Check ($code.Contains('ApplyScheme = Pick(SchemeList) != ProfileStore.None') -and
        $code.Contains('ApplyIcons = Pick(IconsList) != ProfileStore.None') -and
