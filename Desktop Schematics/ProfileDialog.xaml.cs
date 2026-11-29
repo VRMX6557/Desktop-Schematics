@@ -23,6 +23,10 @@ namespace MonitorPresets
 
         public Result Chosen { get; private set; }
 
+        readonly Dictionary<string, Scheme> schemeLookup = new Dictionary<string, Scheme>();
+        bool savedBrightness = true;
+        bool savedDimming = true;
+
         static readonly string Dash = "−";
         static readonly string schemeWord = Loc.T("Схема");
         static readonly string iconsWord = Loc.T("Значки");
@@ -33,6 +37,12 @@ namespace MonitorPresets
         {
             // Схемы приходят из SchemeStore.LoadAll() через вызывающую вкладку.
             System.Collections.Generic.List<Scheme> allSchemes = SchemeStore.LoadAll();
+            foreach (Scheme s in allSchemes)
+            {
+                if (s != null && !string.IsNullOrEmpty(s.name)) schemeLookup[s.name] = s;
+            }
+            savedBrightness = editing == null || editing.ApplyBrightness;
+            savedDimming = editing == null || editing.ApplyDimming;
             InitializeComponent();
             Fill(SchemeList, NameKind.Scheme, schemes,
                 editing == null ? ProfileStore.None :
@@ -52,9 +62,29 @@ namespace MonitorPresets
             else
             {
                 NameBox.Text = NameMarks.ProfileName(editing.name).Text;
-                ApplyBrightnessIcon.IsChecked = editing.ApplyBrightness;
-                ApplyDimmingIcon.IsChecked = editing.ApplyDimming;
             }
+            ApplyBrightnessIcon.IsChecked = savedBrightness;
+            ApplyDimmingIcon.IsChecked = savedDimming;
+            SchemeList.SelectionChanged += delegate { ApplyDataToggles(); };
+            ApplyDataToggles();
+        }
+
+        Scheme SchemeFor(string name)
+        {
+            if (string.IsNullOrEmpty(name)) return null;
+            Scheme s;
+            return schemeLookup.TryGetValue(name, out s) ? s : null;
+        }
+
+        void ApplyDataToggles()
+        {
+            Scheme s = SchemeFor(Pick(SchemeList));
+            if (s == null)
+            {
+                SchemeDataAvailability.ApplyForScheme(null, ApplyBrightnessIcon, ApplyDimmingIcon);
+                return;
+            }
+            SchemeDataAvailability.ApplyForScheme(s, ApplyBrightnessIcon, ApplyDimmingIcon);
         }
 
         static void UpdateCategoryForeground(ComboBox box)
@@ -114,8 +144,8 @@ namespace MonitorPresets
                 ApplyScheme = Pick(SchemeList) != ProfileStore.None,
                 ApplyIcons = Pick(IconsList) != ProfileStore.None,
                 ApplyWindows = Pick(WindowsList) != ProfileStore.None,
-                ApplyBrightness = ApplyBrightnessIcon.IsChecked == true,
-                ApplyDimming = ApplyDimmingIcon.IsChecked == true
+                ApplyBrightness = ApplyBrightnessIcon.IsEnabled ? ApplyBrightnessIcon.IsChecked == true : savedBrightness,
+                ApplyDimming = ApplyDimmingIcon.IsEnabled ? ApplyDimmingIcon.IsChecked == true : savedDimming
             };
             DialogResult = true;
             Close();
