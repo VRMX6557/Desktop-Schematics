@@ -58,7 +58,7 @@ Check ($code.Contains('UpdateCategoryForeground(box)') -and
        $code.Contains('FgDim') -and
        $code.Contains('"Fg"')) 'pd.categoryForeground'
 
-Check ($code.Contains('Content = category') -and $code.Contains('Tag = ProfileStore.None')) 'pd.categoryFirst'
+Check (($code.Contains('Content = category') -or $code.Contains('Content = new MarkedName(NameKind.None, category)')) -and $code.Contains('Tag = ProfileStore.None')) 'pd.categoryFirst'
 Check ($code.Contains('ApplyScheme = Pick(SchemeList) != ProfileStore.None') -and
        $code.Contains('ApplyIcons = Pick(IconsList) != ProfileStore.None') -and
        $code.Contains('ApplyWindows = Pick(WindowsList) != ProfileStore.None')) 'pd.applyFromPick'
