@@ -1,0 +1,38 @@
+# RED/GREEN harness: service items of the scheme picker have their own icons.
+# Pure ASCII; Russian strings are assembled by U() when needed.
+. (Join-Path $PSScriptRoot 'Verify-Lib.ps1')
+$ErrorActionPreference = 'Stop'
+$fail = 0
+
+$settings = try { Src 'Settings.cs' } catch { '' }
+$common = try { Src 'Themes\Common.xaml' } catch { '' }
+$dark = try { Src 'Themes\Dark.xaml' } catch { '' }
+$light = try { Src 'Themes\Light.xaml' } catch { '' }
+$mark = try { Src 'MarkIconConverter.cs' } catch { '' }
+$brush = try { Src 'SchemeIconBrushConverter.cs' } catch { '' }
+
+$enumStart = $settings.IndexOf('public enum NameKind')
+$enumEnd = $settings.IndexOf('}', $enumStart)
+$enum = if ($enumStart -ge 0 -and $enumEnd -gt $enumStart) { $settings.Substring($enumStart, $enumEnd - $enumStart) } else { '' }
+Check ($enum -match '\bNoScheme\b') 'service.enumNoScheme'
+Check ($enum -match '\bCreateScheme\b') 'service.enumCreateScheme'
+
+Check ($common -match 'CreateMarkGeometry') 'service.geometryCreate'
+Check ($common -match 'M6,1 L6,11 M1,6 L11,6') 'service.geometryCreateFigures'
+
+Check ($dark -match 'x:Key="EmptySchemeIconBrush"\s+Color="#FF8A8A92"') 'service.darkEmptyBrush'
+Check ($dark -match 'x:Key="CreateSchemeIconBrush"\s+Color="#FF0E8CD5"') 'service.darkCreateBrush'
+Check ($light -match 'x:Key="EmptySchemeIconBrush"\s+Color="#FF9A9AA0"') 'service.lightEmptyBrush'
+Check ($light -match 'x:Key="CreateSchemeIconBrush"\s+Color="#FF0E75BC"') 'service.lightCreateBrush'
+
+Check ($mark -match 'case\s+NameKind\.NoScheme:\s*return app\.TryFindResource\("SchemeMarkGeometry"\) as Geometry;') 'service.markNoScheme'
+Check ($mark -match 'case\s+NameKind\.CreateScheme:\s*return app\.TryFindResource\("CreateMarkGeometry"\) as Geometry;') 'service.markCreate'
+Check ($mark -match 'case\s+NameKind\.None:\s*return null;') 'service.noneStillNull'
+
+Check ($brush -match 'item\.Kind == NameKind\.NoScheme\)\s*return app\.TryFindResource\("EmptySchemeIconBrush"\) as Brush;') 'service.brushNoScheme'
+Check ($brush -match 'item\.Kind == NameKind\.CreateScheme\)\s*return app\.TryFindResource\("CreateSchemeIconBrush"\) as Brush;') 'service.brushCreate'
+Check ($brush -match 'SchemeDataSunBrush') 'service.oldBranchesKept'
+Check ($brush -match 'SchemeDataMoonBrush') 'service.oldBranchesKeptMoon'
+
+Write-Output ('HARNESS_FAIL=' + $fail)
+Finalize

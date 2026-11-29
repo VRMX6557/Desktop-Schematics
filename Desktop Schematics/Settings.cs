@@ -212,7 +212,10 @@ namespace MonitorPresets
         Profile,
         Scheme,
         Icon,
-        Window
+        Window,
+        // Служебные пункты пикера схем: пустой слот и создание схемы.
+        NoScheme,
+        CreateScheme
     }
 
     public sealed class MarkedName

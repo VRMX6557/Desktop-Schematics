@@ -12,6 +12,8 @@
                   Figures="M1,1 L5,1 L5,5 L1,5 Z M7,1 L11,1 L11,5 L7,5 Z M1,7 L5,7 L5,11 L1,11 Z M7,7 L11,7 L11,11 L7,11 Z"/>
     <PathGeometry x:Key="WindowMarkGeometry"
                   Figures="M4.5,1 L11,1 L11,7.5 L4.5,7.5 Z M1,4.5 L1,11 L7.5,11"/>
+    <PathGeometry x:Key="CreateMarkGeometry"
+                  Figures="M6,1 L6,11 M1,6 L11,6"/>
 
     <!-- Малые значки данных схемы: яркость и затемнение (12x12). -->
     <PathGeometry x:Key="SunMarkGeometry"

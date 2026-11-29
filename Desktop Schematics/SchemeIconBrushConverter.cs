@@ -20,7 +20,13 @@ namespace MonitorPresets
             Application app = Application.Current;
             if (app == null) return null;
             MarkedName item = value as MarkedName;
-            if (item == null || item.Kind == NameKind.None)
+            if (item == null)
+                return app.TryFindResource("ApplyIconGlyph") as Brush;
+            if (item.Kind == NameKind.NoScheme)
+                return app.TryFindResource("EmptySchemeIconBrush") as Brush;
+            if (item.Kind == NameKind.CreateScheme)
+                return app.TryFindResource("CreateSchemeIconBrush") as Brush;
+            if (item.Kind == NameKind.None)
                 return app.TryFindResource("ApplyIconGlyph") as Brush;
 
             Brush sun = app.TryFindResource("SchemeDataSunBrush") as Brush;

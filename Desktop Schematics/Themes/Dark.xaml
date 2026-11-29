@@ -44,4 +44,8 @@
     <SolidColorBrush x:Key="SchemeDataSunBrush" Color="#FFFFD35C"/>
     <SolidColorBrush x:Key="SchemeDataMoonBrush" Color="#FFC9AEFF"/>
 
+    <!-- Служебные пункты пикера схем (тёмная тема). -->
+    <SolidColorBrush x:Key="EmptySchemeIconBrush" Color="#FF8A8A92"/>
+    <SolidColorBrush x:Key="CreateSchemeIconBrush" Color="#FF0E8CD5"/>
+
 </ResourceDictionary>
