@@ -32,6 +32,14 @@ $empty = U @(0x041D,0x0435,0x0442,0x0020,0x043F,0x0440,0x0438,0x043C,0x0435,0x04
 Check ($code.Contains($empty)) 'model.emptyMessage'
 Check ($code -match 'public string Info') 'model.infoKept'
 
+# WPF bindings resolve CLR properties, not fields: every bound member must be a property.
+Check ($code -match 'public MarkedName Name \{ get; set; \}') 'binding.nameProperty'
+Check ($code -match 'public NameKind Kind \{ get; set; \}') 'binding.kindProperty'
+Check ($code -match 'public Brush Brush \{ get; set; \}') 'binding.brushProperty'
+Check ($code -match 'public double IconWidth \{ get; set; \}') 'binding.widthProperty'
+Check ($code -match 'public double Opacity \{ get; set; \}') 'binding.opacityProperty'
+Check ($code -match 'public List<ProfileCategoryItem> Categories \{ get; set; \}') 'binding.categoriesProperty'
+
 Check ($xaml -match 'ItemsSource="\{Binding Categories\}"') 'xaml.itemsControl'
 Check ($xaml -match 'Data="\{Binding Kind, Converter=\{StaticResource MarkIcon\}\}"') 'xaml.pathData'
 Check ($xaml -match 'Stroke="\{Binding Brush\}"') 'xaml.pathStroke'

@@ -14,17 +14,17 @@ namespace MonitorPresets
     {
         class ProfileCategoryItem
         {
-            public MarkedName Name;
-            public NameKind Kind;
-            public Brush Brush;
-            public double IconWidth;
-            public double Opacity;
+            public MarkedName Name { get; set; }
+            public NameKind Kind { get; set; }
+            public Brush Brush { get; set; }
+            public double IconWidth { get; set; }
+            public double Opacity { get; set; }
         }
 
         class ProfileItem
         {
             public ProfileBinding Profile;
-            public List<ProfileCategoryItem> Categories;
+            public List<ProfileCategoryItem> Categories { get; set; }
             public MarkedName DisplayName { get { return Profile == null ? new MarkedName(NameKind.Profile, "") : NameMarks.ProfileName(Profile.name); } }
             public string Info { get { return Profile == null ? "" : Profile.Description; } }
         }

@@ -23,9 +23,9 @@ $sDate=U @(0x0414,0x0430,0x0442,0x0430,0x20,0x0441,0x0431,0x43E,0x440,0x43A,0x43
 Check (Test-Path -LiteralPath $ai) 'version.assemblyInfo'
 if (Test-Path -LiteralPath $ai) {
   $a=ReadText $ai
-  Check ($a.Contains('AssemblyVersion("0.0.19")')) 'version.numericAttribute'
-  Check ($a.Contains('AssemblyFileVersion("0.0.19")')) 'version.fileAttribute'
-  Check ($a.Contains('AssemblyInformationalVersion("0.0.19b")')) 'version.infoAttribute'
+  Check ($a.Contains('AssemblyVersion("0.0.19.1")')) 'version.numericAttribute'
+  Check ($a.Contains('AssemblyFileVersion("0.0.19.1")')) 'version.fileAttribute'
+  Check ($a.Contains('AssemblyInformationalVersion("0.0.19.1b")')) 'version.infoAttribute'
 }
 Check ($csproj.Contains('Compile Include="AssemblyInfo.cs"')) 'version.csprojCompile'
 
