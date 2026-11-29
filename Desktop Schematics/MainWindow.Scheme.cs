@@ -51,7 +51,8 @@ namespace MonitorPresets
         // Одна колонка блока «Яркость и затемнение» в карточке монитора.
         // Слева подпись, справа поле точного ввода; ниже ползунок.
         // Все три элемента занимают одну колонку Grid, поэтому их границы совпадают.
-        StackPanel BuildDisplayControl(string title, string hint, bool enabled, int value, Action<int> onValue, string sliderStyleKey)
+        StackPanel BuildDisplayControl(string title, string hint, bool enabled, bool localOn,
+                                       int value, Action<int> onValue, Action<bool> onToggle, string sliderStyleKey)
         {
             var col = new StackPanel
             {
@@ -61,25 +62,30 @@ namespace MonitorPresets
             var head = new Grid();
             head.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
             head.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
-            var label = new TextBlock
+            var label = new ToggleButton
             {
-                Text = title,
+                Content = title,
                 ToolTip = hint,
-                Foreground = (Brush)FindResource("FgDim"),
+                Foreground = localOn ? (Brush)FindResource("FgDim") : new SolidColorBrush(Color.FromRgb(0x6F, 0x6F, 0x74)),
                 FontSize = 11,
-                VerticalAlignment = VerticalAlignment.Center
+                HorizontalAlignment = HorizontalAlignment.Left,
+                VerticalAlignment = VerticalAlignment.Center,
+                IsChecked = localOn,
+                IsEnabled = enabled
             };
+            label.SetResourceReference(FrameworkElement.StyleProperty, "SchemeValueToggle");
             Grid.SetColumn(label, 0);
             head.Children.Add(label);
             var box = new TextBox
             {
-                Text = enabled ? value.ToString() : "—",
+                Text = localOn && enabled ? value.ToString() : "—",
                 Width = 42,
                 Height = 20,
                 Padding = new Thickness(2, 0, 2, 0),
                 HorizontalAlignment = HorizontalAlignment.Right,
-                IsEnabled = enabled
+                IsEnabled = localOn
             };
+            if (!enabled) box.IsEnabled = false;
             Grid.SetColumn(box, 1);
             head.Children.Add(box);
             col.Children.Add(head);
@@ -94,11 +100,22 @@ namespace MonitorPresets
                 IsSnapToTickEnabled = true,
                 Value = ClampDisplayValue(value),
                 Margin = new Thickness(0, 4, 0, 0),
-                IsEnabled = enabled
+                IsEnabled = localOn
             };
+            if (!enabled) slider.IsEnabled = false;
             if (sliderStyleKey != null)
                 slider.SetResourceReference(FrameworkElement.StyleProperty, sliderStyleKey);
             col.Children.Add(slider);
+
+            label.Click += delegate
+            {
+                localOn = label.IsChecked == true;
+                label.Foreground = localOn ? (Brush)FindResource("FgDim") : new SolidColorBrush(Color.FromRgb(0x6F, 0x6F, 0x74));
+                box.IsEnabled = localOn;
+                slider.IsEnabled = localOn;
+                box.Text = localOn ? ClampDisplayValue((int)slider.Value).ToString() : "—";
+                onToggle(localOn);
+            };
 
             if (!enabled) return col;
 
@@ -230,7 +247,9 @@ namespace MonitorPresets
         void BtnRefreshScheme_Click(object sender, RoutedEventArgs e)
         {
             editingScheme = null;   // ручной захват — это уже не редактирование схемы
-            SchemeDataAvailability.ApplyForScheme(null, SchemeBrightnessToggle, SchemeDimmingToggle);
+            SchemeGateSync.Apply(null, SchemeBrightnessToggle, SchemeDimmingToggle);
+            schemeApplyBrightness = true;
+            schemeApplyDimming = true;
             suppressNextSchemeAutoRefresh = false;
             showingPresetScheme = false;
             var mons = CaptureAllMonitors();
@@ -430,7 +449,7 @@ namespace MonitorPresets
             }
             schemeApplyBrightness = s.ApplyBrightness;
             schemeApplyDimming = s.ApplyDimming;
-            SchemeDataAvailability.ApplyForScheme(s, SchemeBrightnessToggle, SchemeDimmingToggle);
+            SchemeGateSync.Apply(s, SchemeBrightnessToggle, SchemeDimmingToggle);
             schemeZoomFactor = 1.0;
             schemePanX = 0;
             schemePanY = 0;
@@ -573,7 +592,9 @@ namespace MonitorPresets
             SchemePicker.SelectedItem = savedIndex >= 0 ? SchemePicker.Items[savedIndex] : SchemePicker.Items[0];
             schemePickerPrevious = SchemePicker.SelectedItem;
             _pickerSync = false;
-            SchemeDataAvailability.ApplyForScheme(sc, SchemeBrightnessToggle, SchemeDimmingToggle);
+            schemeApplyBrightness = sc.ApplyBrightness;
+            schemeApplyDimming = sc.ApplyDimming;
+            SchemeGateSync.Apply(sc, SchemeBrightnessToggle, SchemeDimmingToggle);
             LogUi("Схема переименована: " + raw + " -> " + dlg.Result);
             SetStatus("Схема переименована: " + dlg.Result + ".");
         }
@@ -634,7 +655,9 @@ namespace MonitorPresets
             SchemePicker.SelectedItem = savedIndex >= 0 ? SchemePicker.Items[savedIndex] : SchemePicker.Items[0];
             schemePickerPrevious = SchemePicker.SelectedItem;
             _pickerSync = false;
-            SchemeDataAvailability.ApplyForScheme(copy, SchemeBrightnessToggle, SchemeDimmingToggle);
+            schemeApplyBrightness = copy.ApplyBrightness;
+            schemeApplyDimming = copy.ApplyDimming;
+            SchemeGateSync.Apply(copy, SchemeBrightnessToggle, SchemeDimmingToggle);
             SetStatus("Схема скопирована: " + raw + " -> " + copy.name + ".");
         }
 
@@ -904,20 +927,30 @@ namespace MonitorPresets
                 var brightCol = BuildDisplayControl(
                     "Яркость ⓘ",
                     "Тип: " + DisplayService.KindText(brightInfo.Kind),
-                    brightEnabled, em.Brightness,
+                    brightEnabled, emLocal.BrightnessOn, em.Brightness,
                     delegate(int v)
                     {
                         emLocal.Brightness = v;
                         SetStatus("Яркость " + NameOf(emLocal) + ": " + v + "% (после «Применить»)");
+                    },
+                    delegate(bool on)
+                    {
+                        emLocal.BrightnessOn = on;
+                        SetStatus("Яркость " + NameOf(emLocal) + (on ? ": включена" : ": выключена") + " (после «Применить»)");
                     }, "SchemeBrightnessSlider");
                 var dimCol = BuildDisplayControl(
                     "Затемнение",
                     "100 = скрыт",
-                    true, em.Dimming,
+                    true, emLocal.DimmingOn, em.Dimming,
                     delegate(int v)
                     {
                         emLocal.Dimming = v;
                         SetStatus("Затемнение " + NameOf(emLocal) + ": " + v + "% (после «Применить»)");
+                    },
+                    delegate(bool on)
+                    {
+                        emLocal.DimmingOn = on;
+                        SetStatus("Затемнение " + NameOf(emLocal) + (on ? ": включено" : ": выключено") + " (после «Применить»)");
                     }, "SchemeDimmingSlider");
                 // Верхние 8 px — из BuildDisplayControl; левые 12 px — зазор,
                 // идентичный отступу правой колонки полей (right/rightControls).
@@ -1664,7 +1697,9 @@ namespace MonitorPresets
             try { SaveScheme(target, SchemeSnapshot()); }
             catch (Exception ex) { Warn("Не удалось сохранить схему: " + ex.Message); return; }
             editingScheme = target;
-            SchemeDataAvailability.ApplyForScheme(target, SchemeBrightnessToggle, SchemeDimmingToggle);
+            schemeApplyBrightness = target.ApplyBrightness;
+            schemeApplyDimming = target.ApplyDimming;
+            SchemeGateSync.Apply(target, SchemeBrightnessToggle, SchemeDimmingToggle);
             RefreshSchemePicker();
             _pickerSync = true;
             object saved = NameMarks.SchemeName(target.name, target.HasBrightnessData, target.HasDimmingData);

@@ -65,5 +65,52 @@ $applyBody = MethodBody $scheme 'void BtnApplyScheme_Click'
 Check ((CountOf $applyBody 'SchemeDisplayToggles.CanWrite(schemeApplyBrightness, m.BrightnessOn)') -ge 1) 'apply.brightnessGate'
 Check ((CountOf $applyBody 'SchemeDisplayToggles.CanWrite(schemeApplyDimming, m.DimmingOn)') -ge 1) 'apply.dimmingGate'
 
+# --- global gate sync ---
+$allMain = try { Src 'MainWindow' } catch { '' }
+$gateSync = try { Src 'SchemeGateSync.cs' } catch { '' }
+$xaml = try { Src 'MainWindow.xaml' } catch { '' }
+Check ($gateSync -ne '') 'gateSync.file'
+Check ($csproj -match '<Compile Include="SchemeGateSync.cs" />') 'gateSync.csprojIncluded'
+Check ($gateSync -match 'public static void Apply\(Scheme s, ToggleButton brightness, ToggleButton dimming\)') 'gateSync.applySignature'
+Check ((CountOf $gateSync 'IsEnabled = true;') -ge 2) 'gateSync.alwaysEnabled'
+Check ($gateSync -match 's == null \|\| s\.ApplyBrightness') 'gateSync.brightnessFromScheme'
+Check ($gateSync -match 's == null \|\| s\.ApplyDimming') 'gateSync.dimmingFromScheme'
+Check ((CountOf $scheme 'SchemeGateSync.Apply(') -ge 5) 'editor.gateSyncCalls'
+Check ($allMain -match 'SchemeGateSync\.Apply\(null, SchemeBrightnessToggle, SchemeDimmingToggle\)') 'constructor.gateSync'
+Check (-not ($scheme -match 'SchemeDataAvailability\.ApplyForScheme')) 'editor.noOldGateHelper'
+
+# --- clickable local labels ---
+$styleStart = $xaml.IndexOf('<Style x:Key="SchemeValueToggle"')
+$styleEnd = if ($styleStart -ge 0) { $xaml.IndexOf('</Style>', $styleStart) } else { -1 }
+$style = if ($styleStart -ge 0 -and $styleEnd -gt $styleStart) { $xaml.Substring($styleStart, $styleEnd - $styleStart) } else { '' }
+Check ($style -match 'TargetType="ToggleButton"') 'label.styleTarget'
+Check ($style -match 'OverridesDefaultStyle" Value="True"') 'label.overridesDefaultStyle'
+Check ($style -match 'Cursor" Value="Hand"') 'label.cursorHand'
+Check ($style -match 'FontSize" Value="11"') 'label.fontSize'
+Check ($style -match 'ContentPresenter') 'label.contentPresenter'
+Check ($style -match 'StrokeDashArray="2,2"') 'label.dottedUnderline'
+Check ($style -match 'IsMouseOver" Value="True"') 'label.mouseOverTrigger'
+Check ($style -match 'IsKeyboardFocused" Value="True"') 'label.focusTrigger'
+
+$build = MethodBody $scheme 'StackPanel BuildDisplayControl'
+Check ($scheme -match 'bool localOn,') 'build.localOnParam'
+Check ($scheme -match 'Action<bool> onToggle') 'build.onToggleParam'
+Check ($build -match 'new ToggleButton') 'build.toggleLabel'
+Check ($build -match 'SchemeValueToggle') 'build.toggleStyle'
+Check ($build -match 'IsChecked = localOn') 'build.toggleChecked'
+Check ($build -match 'box\.IsEnabled = localOn') 'build.boxEnabled'
+Check ($build -match 'slider\.IsEnabled = localOn') 'build.sliderEnabled'
+$dash = U 8212
+Check ($build.Contains('box.Text = localOn') -and $build.Contains($dash)) 'build.dashWhenOff'
+
+Check ($scheme -match 'emLocal\.BrightnessOn, em\.Brightness') 'render.brightnessFlag'
+Check ($scheme -match 'emLocal\.DimmingOn, em\.Dimming') 'render.dimmingFlag'
+
+$globalSegment = ''
+$gStart = $xaml.IndexOf('x:Name="SchemeBrightnessToggle"')
+$gEnd = if ($gStart -ge 0) { $xaml.IndexOf('x:Name="BtnSaveScheme"', $gStart) } else { -1 }
+if ($gStart -ge 0 -and $gEnd -gt $gStart) { $globalSegment = $xaml.Substring($gStart, $gEnd - $gStart) }
+Check (-not ($globalSegment -match '<TextBlock')) 'global.noNewCaption'
+
 Write-Output ('HARNESS_FAIL=' + $fail)
 Finalize

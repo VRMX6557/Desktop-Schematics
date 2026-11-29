@@ -138,6 +138,7 @@
     <Compile Include="Settings.cs" />
     <Compile Include="SchemeDataAvailability.cs" />
     <Compile Include="SchemeDisplayToggles.cs" />
+    <Compile Include="SchemeGateSync.cs" />
     <Compile Include="MarkIconConverter.cs" />
     <Compile Include="SchemeIconBrushConverter.cs" />
     <Compile Include="AssemblyInfo.cs" />

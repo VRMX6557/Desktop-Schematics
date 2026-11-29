@@ -40,7 +40,7 @@ Check ($dark -match 'x:Key="DisplaySunBorder" Color="#FFB98A22"' -and $dark -mat
 # --- Task 2: wire the named styles into the two scheme sliders only ---
 $editor = try { Src 'MainWindow' } catch { '' }
 $shot = try { Src 'ShotViewer' } catch { '' }
-Check ($editor -match 'BuildDisplayControl\(string title, string hint, bool enabled, int value, Action<int> onValue, string sliderStyleKey\)') 'editor.signature'
+Check ($editor -match 'BuildDisplayControl\(string title, string hint, bool enabled, bool localOn,[\s\S]{0,120}int value, Action<int> onValue, Action<bool> onToggle, string sliderStyleKey\)') 'editor.signature'
 Check ($editor -match 'SetResourceReference\(FrameworkElement\.StyleProperty, sliderStyleKey\)') 'editor.styleReference'
 Check ($editor -match '"SchemeBrightnessSlider"\)') 'editor.brightnessStyle'
 Check ($editor -match '"SchemeDimmingSlider"\)') 'editor.dimmingStyle'
