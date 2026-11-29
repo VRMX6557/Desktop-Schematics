@@ -55,9 +55,27 @@ namespace MonitorPresets
                 ProfileWindowsToggle.IsChecked = p != null && p.applyWindows;
                 ProfileBrightnessToggle.IsChecked = p != null && p.ApplyBrightness;
                 ProfileDimmingToggle.IsChecked = p != null && p.ApplyDimming;
+                RefreshProfileDataToggles(p);
             }
             finally { _suppress = false; }
             RenderProfilePreview();
+        }
+
+        Scheme SchemeOfProfile(ProfileBinding p)
+        {
+            string name = ProfileStore.SchemeOf(p);
+            if (string.IsNullOrEmpty(name) || name == "-") return null;
+            return SchemeStore.LoadAll().FirstOrDefault(x => x.name == name);
+        }
+
+        void RefreshProfileDataToggles(ProfileBinding p)
+        {
+            if (ProfileBrightnessToggle == null || ProfileDimmingToggle == null) return;
+            Scheme s = SchemeOfProfile(p);
+            if (s == null)
+                SchemeDataAvailability.ApplyForScheme(null, ProfileBrightnessToggle, ProfileDimmingToggle);
+            else
+                SchemeDataAvailability.ApplyForScheme(s, ProfileBrightnessToggle, ProfileDimmingToggle);
         }
 
         void ProfilesList_PreviewMouseRightButtonUp(object sender, System.Windows.Input.MouseButtonEventArgs e)
@@ -94,9 +112,9 @@ namespace MonitorPresets
                 p.applyIcons = ProfileIconsToggle.IsChecked == true;
                 p.applyWindows = ProfileWindowsToggle.IsChecked == true;
             }
-            if (ProfileBrightnessToggle != null)
+            if (ProfileBrightnessToggle != null && ProfileBrightnessToggle.IsEnabled)
                 p.applyBrightness = ProfileBrightnessToggle.IsChecked == true;
-            if (ProfileDimmingToggle != null)
+            if (ProfileDimmingToggle != null && ProfileDimmingToggle.IsEnabled)
                 p.applyDimming = ProfileDimmingToggle.IsChecked == true;
             ProfileStore.Save(profiles);
         }
@@ -104,6 +122,7 @@ namespace MonitorPresets
         void ProfileBrightnessToggle_Click(object sender, RoutedEventArgs e)
         {
             if (_suppress || ProfileBrightnessToggle == null) return;
+            if (!ProfileBrightnessToggle.IsEnabled) return;
             ProfileBinding p = SelectedProfile;
             if (p == null) return;
             p.applyBrightness = ProfileBrightnessToggle.IsChecked == true;
@@ -113,6 +132,7 @@ namespace MonitorPresets
         void ProfileDimmingToggle_Click(object sender, RoutedEventArgs e)
         {
             if (_suppress || ProfileDimmingToggle == null) return;
+            if (!ProfileDimmingToggle.IsEnabled) return;
             ProfileBinding p = SelectedProfile;
             if (p == null) return;
             p.applyDimming = ProfileDimmingToggle.IsChecked == true;

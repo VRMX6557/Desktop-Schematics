@@ -14,10 +14,10 @@ Check ($xaml.Contains('x:Name="ApplyBrightnessIcon"') -and $xaml.Contains('x:Nam
 Check ($xaml.Contains('SunIconGeometry') -and $xaml.Contains('MoonIconGeometry')) 'iconToggles.sunMoonGeometry'
 Check ($xaml -match 'ApplyBrightnessIcon[\s\S]{0,500}ApplyDimmingIcon[\s\S]{0,500}SchemeList') 'iconToggles.sameRow'
 Check ($code.Contains('public bool ApplyBrightness = true;') -and $code.Contains('public bool ApplyDimming = true;')) 'iconToggles.resultFieldsKept'
-Check ($code.Contains('ApplyBrightnessIcon.IsChecked = editing.ApplyBrightness')) 'iconToggles.loadBrightness'
-Check ($code.Contains('ApplyDimmingIcon.IsChecked = editing.ApplyDimming')) 'iconToggles.loadDimming'
-Check ($code -match 'ApplyBrightness\s*=\s*ApplyBrightnessIcon\.IsChecked == true') 'iconToggles.saveBrightness'
-Check ($code -match 'ApplyDimming\s*=\s*ApplyDimmingIcon\.IsChecked == true') 'iconToggles.saveDimming'
+Check ($code.Contains('ApplyBrightnessIcon.IsChecked = savedBrightness;')) 'iconToggles.loadBrightness'
+Check ($code.Contains('ApplyDimmingIcon.IsChecked = savedDimming;')) 'iconToggles.loadDimming'
+Check ($code -match 'ApplyBrightness = ApplyBrightnessIcon\.IsEnabled \? ApplyBrightnessIcon\.IsChecked == true : savedBrightness') 'iconToggles.saveBrightness'
+Check ($code -match 'ApplyDimming = ApplyDimmingIcon\.IsEnabled \? ApplyDimmingIcon\.IsChecked == true : savedDimming') 'iconToggles.saveDimming'
 # The icon row and all three combos share the same 28 px / 16 px rhythm.
 Check ($xaml -match 'Orientation="Horizontal"[^>]*Height="28"[^>]*Margin="0,0,0,0"') 'iconToggles.iconRowHeight'
 

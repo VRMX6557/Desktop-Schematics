@@ -21,10 +21,10 @@ Check ($dlgXaml -match 'x:Name="ApplyBrightnessIcon"') 'flags_profiles_ui.dialog
 Check ($dlgXaml -match 'x:Name="ApplyDimmingIcon"') 'flags_profiles_ui.dialogDimmingCheck'
 Check ($dlgCode -match 'public bool ApplyBrightness = true;') 'flags_profiles_ui.resultBrightness'
 Check ($dlgCode -match 'public bool ApplyDimming = true;') 'flags_profiles_ui.resultDimming'
-Check ($dlgCode -match 'ApplyBrightnessIcon\.IsChecked\s*=\s*editing\.ApplyBrightness') 'flags_profiles_ui.dialogLoadBrightness'
-Check ($dlgCode -match 'ApplyDimmingIcon\.IsChecked\s*=\s*editing\.ApplyDimming') 'flags_profiles_ui.dialogLoadDimming'
-Check ($dlgCode -match 'ApplyBrightness\s*=\s*ApplyBrightnessIcon\.IsChecked == true') 'flags_profiles_ui.dialogSaveBrightness'
-Check ($dlgCode -match 'ApplyDimming\s*=\s*ApplyDimmingIcon\.IsChecked == true') 'flags_profiles_ui.dialogSaveDimming'
+Check ($dlgCode.Contains('ApplyBrightnessIcon.IsChecked = savedBrightness;')) 'flags_profiles_ui.dialogLoadBrightness'
+Check ($dlgCode.Contains('ApplyDimmingIcon.IsChecked = savedDimming;')) 'flags_profiles_ui.dialogLoadDimming'
+Check ($dlgCode -match 'ApplyBrightness = ApplyBrightnessIcon\.IsEnabled \? ApplyBrightnessIcon\.IsChecked == true : savedBrightness') 'flags_profiles_ui.dialogSaveBrightness'
+Check ($dlgCode -match 'ApplyDimming = ApplyDimmingIcon\.IsEnabled \? ApplyDimmingIcon\.IsChecked == true : savedDimming') 'flags_profiles_ui.dialogSaveDimming'
 
 # List selection, toggles, duplicate, edit and apply path.
 Check ($code -match 'ProfileBrightnessToggle\.IsChecked\s*=\s*p\s*!=\s*null\s*&&\s*p\.ApplyBrightness') 'flags_profiles_ui.loadBrightnessFlag'
