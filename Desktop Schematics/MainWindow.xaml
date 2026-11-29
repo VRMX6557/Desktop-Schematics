@@ -407,14 +407,14 @@
                                             </ItemsControl.ItemsPanel>
                                             <ItemsControl.ItemTemplate>
                                                 <DataTemplate>
-                                                    <StackPanel Orientation="Horizontal" Margin="0,0,10,0">
-                                                        <Path Style="{StaticResource ListMarkIcon}" Margin="0,0,3,0"
+                                                    <StackPanel Orientation="Horizontal" Margin="0,0,6,0">
+                                                        <Path Style="{StaticResource ListMarkIcon}" Margin="0,0,2,0"
                                                               Data="{Binding Kind, Converter={StaticResource MarkIcon}}"
                                                               Stroke="{Binding Brush}"
                                                               Width="{Binding IconWidth}"
                                                               Opacity="{Binding Opacity}"
                                                               VerticalAlignment="Center"/>
-                                                        <TextBlock Text="{Binding Name}" Foreground="{StaticResource FgDim}"
+                                                        <TextBlock Text="{Binding Name}" Foreground="{StaticResource FgDimStrong}"
                                                                    FontSize="11" VerticalAlignment="Center"
                                                                    Opacity="{Binding Opacity}"/>
                                                     </StackPanel>

@@ -5,7 +5,12 @@ $ErrorActionPreference = 'Stop'
 $fail = 0
 
 $code = try { Src 'MainWindow.Profiles.cs' } catch { '' }
+$conv = try { Src 'SchemeIconBrushConverter.cs' } catch { '' }
 $xaml = try { Src 'MainWindow.xaml' } catch { '' }
+
+$cardStart = $xaml.IndexOf('x:Name="ProfileCard"')
+$cardEnd = if ($cardStart -ge 0) { $xaml.IndexOf('</DataTemplate>', $cardStart) } else { -1 }
+$card = if ($cardStart -ge 0 -and $cardEnd -gt $cardStart) { $xaml.Substring($cardStart, $cardEnd - $cardStart) } else { '' }
 
 Check ($code -match 'class ProfileCategoryItem') 'model.categoryClass'
 Check ($code -match 'MarkedName Name') 'model.nameProp'
@@ -25,7 +30,10 @@ Check ($code -match 'NameMarks\.WindowName\(') 'model.windowsMarkedName'
 Check ($code -match 'HasBrightnessData') 'model.schemeBrightness'
 Check ($code -match 'HasDimmingData') 'model.schemeDimming'
 Check ($code -match 'new SchemeIconBrushConverter\(\)\.Convert') 'model.schemeBrush'
-Check ($code -match 'ApplyIconGlyph') 'model.fallbackBrush'
+Check ($code -match 'FgDimStrong') 'model.fallbackBrush'
+Check ($code -match 'Convert\(marked, typeof\(Brush\), "profileCard"') 'model.profileCardScope'
+Check ($conv -match '"profileCard"') 'converter.profileCardScope'
+Check ($conv -match 'FgDimStrong') 'converter.neutralBrush'
 Check ($code -match 'Opacity = .*1\.0') 'model.opacityOn'
 Check ($code -match 'Opacity = .*0\.55') 'model.opacityOff'
 $empty = U @(0x041D,0x0435,0x0442,0x0020,0x043F,0x0440,0x0438,0x043C,0x0435,0x043D,0x0451,0x043D,0x043D,0x044B,0x0445,0x0020,0x043A,0x0430,0x0442,0x0435,0x0433,0x043E,0x0440,0x0438,0x0439)
@@ -46,10 +54,11 @@ Check ($xaml -match 'Stroke="\{Binding Brush\}"') 'xaml.pathStroke'
 Check ($xaml -match 'Width="\{Binding IconWidth\}"') 'xaml.pathWidth'
 Check ($xaml -match 'Opacity="\{Binding Opacity\}"') 'xaml.pathOpacity'
 Check ($xaml -match 'Text="\{Binding Name\}"') 'xaml.categoryName'
+Check ($card -match 'Margin="0,0,2,0"') 'xaml.gapIconText'
+Check ($card -match 'Margin="0,0,6,0"') 'xaml.gapCategories'
+Check ($card -match 'Foreground="\{StaticResource FgDimStrong\}"') 'xaml.strongText'
+Check ($card -match 'Margin="0,1,0,0"') 'xaml.verticalMarginKept'
 
-$cardStart = $xaml.IndexOf('x:Name="ProfileCard"')
-$cardEnd = if ($cardStart -ge 0) { $xaml.IndexOf('</DataTemplate>', $cardStart) } else { -1 }
-$card = if ($cardStart -ge 0 -and $cardEnd -gt $cardStart) { $xaml.Substring($cardStart, $cardEnd - $cardStart) } else { '' }
 Check (-not ($card -match 'Text="\{Binding Info\}"')) 'xaml.plainInfoRemoved'
 
 Write-Output ('HARNESS_FAIL=' + $fail)

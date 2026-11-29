@@ -77,7 +77,7 @@ namespace MonitorPresets
             var list = new List<ProfileCategoryItem>();
             if (p == null) return list;
 
-            Brush fallback = FindResource("ApplyIconGlyph") as Brush;
+            Brush fallback = FindResource("FgDimStrong") as Brush;
 
             string scheme = ProfileStore.SchemeOf(p);
             if (!string.IsNullOrEmpty(scheme) && scheme != ProfileStore.None)
@@ -86,7 +86,7 @@ namespace MonitorPresets
                 MarkedName marked = sc != null
                     ? NameMarks.SchemeName(scheme, sc.HasBrightnessData, sc.HasDimmingData)
                     : new MarkedName(NameKind.Scheme, scheme);
-                Brush brush = new SchemeIconBrushConverter().Convert(marked, typeof(Brush), null, CultureInfo.InvariantCulture) as Brush ?? fallback;
+                Brush brush = new SchemeIconBrushConverter().Convert(marked, typeof(Brush), "profileCard", CultureInfo.InvariantCulture) as Brush ?? fallback;
                 list.Add(new ProfileCategoryItem
                 {
                     Name = marked,

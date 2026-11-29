@@ -22,16 +22,18 @@ namespace MonitorPresets
             MarkedName item = value as MarkedName;
             if (item == null)
                 return app.TryFindResource("ApplyIconGlyph") as Brush;
+            bool profileCard = "profileCard".Equals(parameter as string, StringComparison.Ordinal);
             if (item.Kind == NameKind.NoScheme)
                 return app.TryFindResource("EmptySchemeIconBrush") as Brush;
             if (item.Kind == NameKind.CreateScheme)
                 return app.TryFindResource("CreateSchemeIconBrush") as Brush;
-            if (item.Kind == NameKind.None)
-                return app.TryFindResource("ApplyIconGlyph") as Brush;
 
             Brush sun = app.TryFindResource("SchemeDataSunBrush") as Brush;
             Brush moon = app.TryFindResource("SchemeDataMoonBrush") as Brush;
             Brush baseBrush = app.TryFindResource("ApplyIconGlyph") as Brush;
+            Brush neutralBrush = profileCard ? (app.TryFindResource("FgDimStrong") as Brush ?? baseBrush) : baseBrush;
+            if (item.Kind == NameKind.None)
+                return neutralBrush;
 
             if (item.HasBrightness && item.HasDimming)
             {
@@ -42,7 +44,7 @@ namespace MonitorPresets
             }
             if (item.HasBrightness) return sun ?? baseBrush;
             if (item.HasDimming) return moon ?? baseBrush;
-            return baseBrush;
+            return neutralBrush;
         }
 
         public object ConvertBack(object value, Type targetType, object parameter, CultureInfo culture)
