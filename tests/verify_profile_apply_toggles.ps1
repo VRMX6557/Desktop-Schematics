@@ -3,6 +3,11 @@
 . (Join-Path $PSScriptRoot 'Verify-Lib.ps1')
 $ErrorActionPreference = 'Stop'
 $code = try { Src 'MainWindow.Profiles.cs' } catch { '' }
+$xaml = try { Src 'MainWindow.xaml' } catch { '' }
+
+$start = $xaml.IndexOf('x:Key="ProfileApplyIconToggle"')
+$end = if ($start -ge 0) { $xaml.IndexOf('x:Key="ProfileSchemeIconToggle"', $start) } else { -1 }
+$style = if ($start -ge 0 -and $end -gt $start) { $xaml.Substring($start, $end - $start) } else { '' }
 
 Check ($code -match 'ProfileStore\.SchemeOf\(') 'model.schemeOf'
 Check ($code -match 'ProfileStore\.IconsOf\(') 'model.iconsOf'
@@ -19,5 +24,9 @@ Check ($code -match 'ProfileWindowsToggle\.IsChecked\s*=') 'toggle.windowsChecke
 Check ($code -match 'ProfileSchemeToggle\.IsEnabled \?') 'save.schemeGuard'
 Check ($code -match 'ProfileIconsToggle\.IsEnabled \?') 'save.iconsGuard'
 Check ($code -match 'ProfileWindowsToggle\.IsEnabled \?') 'save.windowsGuard'
+
+Check ($style -match 'Trigger Property="IsEnabled" Value="False"') 'style.disabledTrigger'
+Check ($style -match 'TargetName="iconBd" Property="Opacity"') 'style.disabledTarget'
+Check ($style -match 'Opacity" Value="0\.45"') 'style.disabledOpacity'
 
 Finalize

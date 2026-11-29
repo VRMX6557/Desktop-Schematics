@@ -150,6 +150,9 @@
                                 <Setter TargetName="iconBd" Property="BorderBrush" Value="{DynamicResource ApplyIconBorder}"/>
                                 <Setter TargetName="iconGlyph" Property="Stroke" Value="{DynamicResource ApplyIconGlyph}"/>
                             </Trigger>
+                            <Trigger Property="IsEnabled" Value="False">
+                                <Setter TargetName="iconBd" Property="Opacity" Value="0.45"/>
+                            </Trigger>
                             <Trigger Property="IsMouseOver" Value="True">
                                 <Setter TargetName="iconBd" Property="BorderBrush" Value="{DynamicResource Accent}"/>
                             </Trigger>
