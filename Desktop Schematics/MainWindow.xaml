@@ -135,10 +135,26 @@
         <Style x:Key="ProfileWindowsIconToggle" TargetType="ToggleButton" BasedOn="{StaticResource ProfileApplyIconToggle}">
             <Setter Property="Tag" Value="{StaticResource WindowsIconGeometry}"/>
         </Style>
+        <!-- Контекстное меню схем: пункты доступны только для реальных схем.
+             Ресурсы объявлены до стиля: StaticResource внутри Style.Triggers
+             разрешается на этапе загрузки, а не при первом показе меню. -->
+        <ContextMenu x:Key="SchemePickerContextMenu" FlowDirection="LeftToRight"
+                     Placement="MousePoint" Opened="SchemeContextMenu_Opened">
+            <MenuItem Header="Переименовать" Click="BtnSchemeRename_Click"/>
+            <MenuItem Header="Дублировать" Click="BtnSchemeDuplicate_Click"/>
+            <MenuItem Header="Удалить" Click="BtnSchemeDelete_Click"/>
+        </ContextMenu>
+        <!-- Отдельный экземпляр для самого ComboBox: WPF не делит один
+             ContextMenu между несколькими элементами. -->
+        <ContextMenu x:Key="SchemePickerBoxContextMenu" FlowDirection="LeftToRight"
+                     Placement="MousePoint" Opened="SchemeContextMenu_Opened">
+            <MenuItem Header="Переименовать" Click="BtnSchemeRename_Click"/>
+            <MenuItem Header="Дублировать" Click="BtnSchemeDuplicate_Click"/>
+            <MenuItem Header="Удалить" Click="BtnSchemeDelete_Click"/>
+        </ContextMenu>
         <!-- Пункт «Создать» выделяется только полужирным шрифтом -->
         <Style x:Key="PresetPickerItemStyle" TargetType="ComboBoxItem">
             <Setter Property="Foreground" Value="{StaticResource Fg}"/>
-            <Setter Property="ContextMenu" Value="{x:Null}"/>
             <Setter Property="Template">
                 <Setter.Value>
                     <ControlTemplate TargetType="ComboBoxItem">
@@ -166,13 +182,6 @@
                 </DataTrigger>
             </Style.Triggers>
         </Style>
-        <!-- Контекстное меню схем: пункты доступны только для реальных схем. -->
-        <ContextMenu x:Key="SchemePickerContextMenu" FlowDirection="LeftToRight"
-                     Placement="MousePoint" Opened="SchemeContextMenu_Opened">
-            <MenuItem Header="Переименовать" Click="BtnSchemeRename_Click"/>
-            <MenuItem Header="Дублировать" Click="BtnSchemeDuplicate_Click"/>
-            <MenuItem Header="Удалить" Click="BtnSchemeDelete_Click"/>
-        </ContextMenu>
         <!-- Общий стиль карточки привязки: горячие клавиши и события -->
         <Style x:Key="BindingCardStyle" TargetType="Border">
             <Setter Property="Background" Value="{StaticResource PanelBg}"/>
@@ -365,7 +374,7 @@
                         </Border>
                         <StackPanel Grid.Row="1" Margin="0,8,0,0">
                             <Border BorderBrush="{StaticResource Accent}" BorderThickness="1"
-                                    CornerRadius="3" Padding="6">
+                                    CornerRadius="3" Padding="6,6,0,6">
                                 <Grid>
                                     <Grid.ColumnDefinitions>
                                         <ColumnDefinition Width="100"/>
@@ -503,7 +512,7 @@
                         <StackPanel DockPanel.Dock="Left" Orientation="Horizontal">
                             <ComboBox x:Name="SchemePicker" Width="130" Margin="8,0,8,0" MaxDropDownHeight="320"
                                       ItemContainerStyle="{StaticResource PresetPickerItemStyle}"
-                                      ContextMenu="{StaticResource SchemePickerContextMenu}"
+                                      ContextMenu="{StaticResource SchemePickerBoxContextMenu}"
                                       SelectionChanged="SchemePicker_SelectionChanged"
                                       ToolTip="Загрузить выбранную схему в редактор, не применяя её к мониторам">
                                 <ComboBox.ItemTemplate>

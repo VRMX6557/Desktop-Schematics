@@ -158,4 +158,24 @@ Check (
 # MainTabs_SelectionChanged re-enters RefreshSchemePicker and overflows the stack.
 Check ($tabBody -match 'e\.OriginalSource\s*!=\s*MainTabs') 'sp.tabGuard'
 
+# ContextMenu must not resolve to DependencyProperty.UnsetValue when the picker
+# is right-clicked. A forward StaticResource reference inside a style trigger and
+# a shared ContextMenu instance are both red-capable causes of that crash.
+Check (
+  -not ($xaml.Contains('Property="ContextMenu" Value="{x:Null}"'))
+) 'sp.noNullContextMenu'
+
+$styleAt = $xaml.IndexOf('<Style x:Key="PresetPickerItemStyle"')
+$itemMenuAt = $xaml.IndexOf('x:Key="SchemePickerContextMenu"')
+$boxMenuAt = $xaml.IndexOf('x:Key="SchemePickerBoxContextMenu"')
+Check (
+  $styleAt -ge 0 -and $itemMenuAt -ge 0 -and $boxMenuAt -ge 0 -and
+  $itemMenuAt -lt $styleAt -and $boxMenuAt -lt $styleAt
+) 'sp.contextMenuResourceOrder'
+
+Check (
+  $xaml.Contains('Value="{StaticResource SchemePickerContextMenu}"') -and
+  $xaml.Contains('ContextMenu="{StaticResource SchemePickerBoxContextMenu}"')
+) 'sp.contextMenuNotShared'
+
 Finalize
