@@ -1,4 +1,4 @@
-$ErrorActionPreference = 'Continue'
+﻿$ErrorActionPreference = 'Continue'
 # Aggregator for all Desktop Schematics harnesses.
 # Runs from the repository: no absolute paths, plain output only.
 $fail = 0
@@ -54,6 +54,7 @@ $harnesses = @(
    'verify_profile_card_type_icons.ps1',
    'verify_monitor_data_pills.ps1',
    'verify_profile_apply_toggles.ps1',
+   'verify_profile_combo_items.ps1',
    'verify_profile_rightclick_crash.ps1',
    'verify_list_type_vector_icons.ps1',
   'verify_scheme_picker.ps1',

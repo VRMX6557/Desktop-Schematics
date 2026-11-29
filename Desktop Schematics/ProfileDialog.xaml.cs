@@ -107,11 +107,12 @@ namespace MonitorPresets
         static void Fill(ComboBox box, NameKind kind, IEnumerable<string> names, string selected, string category)
         {
             box.Items.Clear();
+            box.ItemTemplate = box.FindResource("ProfileItemTemplate") as DataTemplate;
             System.Windows.Media.Brush dim = box.FindResource("FgDim") as System.Windows.Media.Brush;
-            box.Items.Add(new ComboBoxItem { Content = category, Tag = ProfileStore.None, Foreground = dim });
+            box.Items.Add(new ComboBoxItem { Content = new MarkedName(NameKind.None, category), Tag = ProfileStore.None, Foreground = dim });
             if (names != null)
                 foreach (string n in names.Where(x => !string.IsNullOrEmpty(x)).Distinct().OrderBy(x => x))
-                    box.Items.Add(new ComboBoxItem { Content = MarkVisual.Label(box, kind, n), Tag = n });
+                    box.Items.Add(new ComboBoxItem { Content = new MarkedName(kind, n), Tag = n });
             box.SelectedIndex = 0;
             if (!string.IsNullOrEmpty(selected))
             {
