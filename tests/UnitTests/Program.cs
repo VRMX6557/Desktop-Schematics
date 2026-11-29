@@ -42,6 +42,16 @@ internal static class Program
         Check(!hasVoice, "eventTypes.noVoice");
         Check(EventStore.TypeName("schedule").Length > 0, "eventTypes.typeNameWorks");
 
+        Check(SchemeDisplayToggles.CanWrite(true, true), "displayGate.bothOn");
+        Check(!SchemeDisplayToggles.CanWrite(true, false), "displayGate.localOff");
+        Check(!SchemeDisplayToggles.CanWrite(false, true), "displayGate.globalOff");
+        Check(!SchemeDisplayToggles.CanWrite(false, false), "displayGate.bothOff");
+        Check(SchemeDisplayToggles.WriteValue(true, true, 42) == 42, "displayValue.written");
+        Check(!SchemeDisplayToggles.WriteValue(true, false, 42).HasValue, "displayValue.localOffNull");
+        Check(!SchemeDisplayToggles.WriteValue(false, true, 42).HasValue, "displayValue.globalOffNull");
+        Check(SchemeDisplayToggles.LocalFromSaved(25), "displaySaved.hasValue");
+        Check(!SchemeDisplayToggles.LocalFromSaved(null), "displaySaved.noValue");
+
         Console.WriteLine("CSHARP_TESTS_FAIL=" + failures);
         return failures;
     }
