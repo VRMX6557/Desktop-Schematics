@@ -5,7 +5,7 @@ using System.Windows.Media;
 
 namespace MonitorPresets
 {
-    // [Char] ☀ U+2600 / ☾ U+263D: компактные пилюли данных монитора.
+    // Компактные пилюли данных монитора: только значение, цвет унаследован от кисти данных.
     internal static class MonitorDataPills
     {
         public static StackPanel Build(int? brightness, int? dimming,
@@ -19,25 +19,29 @@ namespace MonitorPresets
                 Margin = new Thickness(0, 3, 3, 0),
                 IsHitTestVisible = false
             };
-            root.Children.Add(Pill(((char)0x2600).ToString(), brightness, hasBrightness, res));
-            root.Children.Add(Pill(((char)0x263D).ToString(), dimming, hasDimming, res));
+            root.Children.Add(Pill("SchemeDataSunBrush", brightness, hasBrightness, res));
+            root.Children.Add(Pill("SchemeDataMoonBrush", dimming, hasDimming, res));
             return root;
         }
 
-        static Border Pill(string glyph, int? value, bool hasValue, Func<string, Brush> res)
+        static Border Pill(string brushKey, int? value, bool hasValue, Func<string, Brush> res)
         {
+            string resource = hasValue ? brushKey : "FgDimStrong";
+            SolidColorBrush tint = res(resource) as SolidColorBrush;
+            Color color = tint != null ? tint.Color : Colors.Gray;
+            string textValue = hasValue && value.HasValue ? value.Value.ToString() : "\u2014";
             TextBlock text = new TextBlock
             {
-                Text = glyph + " " + (hasValue && value.HasValue ? value.Value.ToString() : "—"),
-                Foreground = res("TileFg"),
+                Text = textValue,
+                Foreground = new SolidColorBrush(color),
                 FontSize = 9,
                 FontWeight = FontWeights.SemiBold,
                 Margin = new Thickness(2, 0, 0, 0)
             };
             return new Border
             {
-                Background = new SolidColorBrush(Color.FromArgb(0xD9, 0x1E, 0x1E, 0x20)),
-                BorderBrush = res("BorderCol"),
+                Background = new SolidColorBrush(Color.FromArgb(0x2E, color.R, color.G, color.B)),
+                BorderBrush = new SolidColorBrush(color),
                 BorderThickness = new Thickness(1),
                 CornerRadius = new CornerRadius(5),
                 Padding = new Thickness(4, 1, 4, 1),

@@ -12,7 +12,11 @@ $scheme = try { Src 'MainWindow.Scheme.cs' } catch { '' }
 
 Check ($helper -match 'class MonitorDataPills') 'helper.class'
 Check ($helper -match 'static StackPanel Build') 'helper.build'
-Check ($helper -match '\[Char\]') 'helper.glyph' 2>$null
+Check (-not ($helper -match '0x2600|0x263D|glyph')) 'helper.noGlyph'
+Check ($helper -match 'SchemeDataSunBrush') 'helper.sunBrush'
+Check ($helper -match 'SchemeDataMoonBrush') 'helper.moonBrush'
+Check ($helper -match 'FgDimStrong') 'helper.neutralBrush'
+Check ($helper -match 'Text = textValue') 'helper.valueOnly'
 Check ($helper -match 'HasBrightness') 'helper.brightness'
 Check ($helper -match 'HasDimming') 'helper.dimming'
 Check ($helper -match 'VerticalAlignment\.Top') 'helper.topRight'
