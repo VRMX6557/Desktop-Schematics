@@ -53,6 +53,7 @@ $harnesses = @(
    'verify_profile_apply_icons.ps1',
    'verify_profile_card_type_icons.ps1',
    'verify_monitor_data_pills.ps1',
+   'verify_profile_rightclick_crash.ps1',
    'verify_list_type_vector_icons.ps1',
   'verify_scheme_picker.ps1',
   'verify_scheme_display_data_marks.ps1',

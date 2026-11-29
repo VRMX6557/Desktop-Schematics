@@ -5,7 +5,9 @@ using System.IO;
 using System.Linq;
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Documents;
 using System.Windows.Media;
+using System.Windows.Media.Media3D;
 using System.Windows.Media.Imaging;
 
 namespace MonitorPresets
@@ -156,6 +158,14 @@ namespace MonitorPresets
             SchemeDataAvailability.Apply(ProfileDimmingToggle, s != null && s.HasDimmingData, savedDimming);
         }
 
+        static DependencyObject ParentOf(DependencyObject obj)
+        {
+            TextElement text = obj as TextElement;
+            if (text != null) return text.Parent;
+            if (obj is Visual || obj is Visual3D) return VisualTreeHelper.GetParent(obj);
+            return null;
+        }
+
         void ProfilesList_PreviewMouseRightButtonUp(object sender, System.Windows.Input.MouseButtonEventArgs e)
         {
             if (ProfilesList == null) return;
@@ -169,7 +179,7 @@ namespace MonitorPresets
                     if (index >= 0) ProfilesList.SelectedIndex = index;
                     return;
                 }
-                hit = VisualTreeHelper.GetParent(hit);
+                hit = ParentOf(hit);
             }
         }
 

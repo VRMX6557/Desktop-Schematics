@@ -26,4 +26,7 @@ Check ($scheme -match 'MonitorDataPills\.Build') 'scheme.pills'
 $f = 0
 if (Get-Variable -Name fail -Scope Script -ErrorAction SilentlyContinue) { $f = [int]$script:fail }
 'HARNESS_FAIL=' + $f
-if ($f -gt 0) { exit 1 }
+if ($f -gt 0) {
+  exit 1
+}
+exit 0

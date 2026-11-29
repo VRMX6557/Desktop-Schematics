@@ -64,7 +64,7 @@ foreach ($m in [regex]::Matches($proj, '<Compile Include="([^"]+)"')) { $all += 
 $expected = @(
  'App.xaml.cs','MainWindow.xaml.cs','MainWindow.Converters.cs',
  'MainWindow.Hotkeys.cs','MainWindow.Events.cs','MainWindow.Icons.cs',
- 'MainWindow.Windows.cs','MainWindow.Settings.cs','MainWindow.Scheme.cs','MainWindow.Backup.cs','MainWindow.Profiles.cs',
+ 'MainWindow.Windows.cs','MainWindow.Settings.cs','MainWindow.Scheme.cs','MainWindow.Backup.cs','MainWindow.Profiles.cs','MonitorDataPills.cs',
  'HotkeyDialog.xaml.cs',
  'EventDialog.xaml.cs','AboutDialog.xaml.cs','WindowPickerDialog.xaml.cs','ProfileDialog.xaml.cs','Services.cs','Services.Capture.cs','Services.Display.cs','DimOverlay.cs','Services.Windows.cs','Services.Monitors.cs',
  'Services.Store.cs','Profiles.cs','BindingProfiles.cs','PreviewHelper.cs','ShotCache.cs','Profiles.Compatibility.cs','Scheme.cs','SchemeStore.cs','SchemeLayout.cs','Services.Backup.cs','Events.cs','EventTriggers.cs','EventTriggers.Schedule.cs',
