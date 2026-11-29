@@ -1571,8 +1571,8 @@ namespace MonitorPresets
                     em.Primary ? "  [основной]" : "");
                 mr.enabled = em.Enabled;
                 mr.primary = em.Primary;
-                mr.brightness = ClampDisplayValue(em.Brightness);
-                mr.dimming = ClampDisplayValue(em.Dimming);
+                mr.brightness = schemeApplyBrightness ? ClampDisplayValue(em.Brightness) : (int?)null;
+                mr.dimming = schemeApplyDimming ? ClampDisplayValue(em.Dimming) : (int?)null;
                 refs.Add(mr);
             }
             target.monitors = refs;

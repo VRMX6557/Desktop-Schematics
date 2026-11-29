@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Web.Script.Serialization;
 
 namespace MonitorPresets
@@ -20,6 +21,12 @@ namespace MonitorPresets
 
         [ScriptIgnore]
         public bool ApplyDimming { get { return !applyDimming.HasValue || applyDimming.Value; } }
+
+        [ScriptIgnore]
+        public bool HasBrightnessData { get { return monitors != null && monitors.Any(m => m.brightness.HasValue); } }
+
+        [ScriptIgnore]
+        public bool HasDimmingData { get { return monitors != null && monitors.Any(m => m.dimming.HasValue); } }
 
         [ScriptIgnore]
         public MarkedName DisplayName { get { return NameMarks.SchemeName(name); } }
