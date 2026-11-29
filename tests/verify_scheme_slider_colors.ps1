@@ -37,5 +37,14 @@ Check ($bright -match 'BasedOn="\{StaticResource \{x:Type Slider\}\}"' -and $bri
 Check ($dim -match 'BasedOn="\{StaticResource \{x:Type Slider\}\}"' -and $dim -match 'Value="\{DynamicResource DisplayMoonBorder\}"') 'style.dimming'
 Check ($dark -match 'x:Key="DisplaySunBorder" Color="#FFB98A22"' -and $dark -match 'x:Key="DisplayMoonBorder" Color="#FF8B62D6"' -and $light -match 'x:Key="DisplaySunBorder" Color="#FFE9B824"' -and $light -match 'x:Key="DisplayMoonBorder" Color="#FF8B62D6"') 'theme.brushes'
 
+# --- Task 2: wire the named styles into the two scheme sliders only ---
+$editor = try { Src 'MainWindow' } catch { '' }
+$shot = try { Src 'ShotViewer' } catch { '' }
+Check ($editor -match 'BuildDisplayControl\(string title, string hint, bool enabled, int value, Action<int> onValue, string sliderStyleKey\)') 'editor.signature'
+Check ($editor -match 'SetResourceReference\(FrameworkElement\.StyleProperty, sliderStyleKey\)') 'editor.styleReference'
+Check ($editor -match '"SchemeBrightnessSlider"\)') 'editor.brightnessStyle'
+Check ($editor -match '"SchemeDimmingSlider"\)') 'editor.dimmingStyle'
+Check ($shot -notmatch 'SchemeBrightnessSlider|SchemeDimmingSlider') 'editor.shotViewerUntouched'
+
 Write-Output ("HARNESS_FAIL=" + $fail)
 Finalize

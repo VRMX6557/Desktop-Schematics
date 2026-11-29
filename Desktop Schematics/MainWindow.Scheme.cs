@@ -51,7 +51,7 @@ namespace MonitorPresets
         // Одна колонка блока «Яркость и затемнение» в карточке монитора.
         // Слева подпись, справа поле точного ввода; ниже ползунок.
         // Все три элемента занимают одну колонку Grid, поэтому их границы совпадают.
-        StackPanel BuildDisplayControl(string title, string hint, bool enabled, int value, Action<int> onValue)
+        StackPanel BuildDisplayControl(string title, string hint, bool enabled, int value, Action<int> onValue, string sliderStyleKey)
         {
             var col = new StackPanel
             {
@@ -96,6 +96,8 @@ namespace MonitorPresets
                 Margin = new Thickness(0, 4, 0, 0),
                 IsEnabled = enabled
             };
+            if (sliderStyleKey != null)
+                slider.SetResourceReference(FrameworkElement.StyleProperty, sliderStyleKey);
             col.Children.Add(slider);
 
             if (!enabled) return col;
@@ -903,7 +905,7 @@ namespace MonitorPresets
                     {
                         emLocal.Brightness = v;
                         SetStatus("Яркость " + NameOf(emLocal) + ": " + v + "% (после «Применить»)");
-                    });
+                    }, "SchemeBrightnessSlider");
                 var dimCol = BuildDisplayControl(
                     "Затемнение",
                     "100 = скрыт",
@@ -912,7 +914,7 @@ namespace MonitorPresets
                     {
                         emLocal.Dimming = v;
                         SetStatus("Затемнение " + NameOf(emLocal) + ": " + v + "% (после «Применить»)");
-                    });
+                    }, "SchemeDimmingSlider");
                 // Верхние 8 px — из BuildDisplayControl; левые 12 px — зазор,
                 // идентичный отступу правой колонки полей (right/rightControls).
                 dimCol.Margin = new Thickness(12, 4, 0, 0);
