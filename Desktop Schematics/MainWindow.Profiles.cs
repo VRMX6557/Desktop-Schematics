@@ -156,9 +156,9 @@ namespace MonitorPresets
             bool savedDimming = p != null && p.ApplyDimming;
             SchemeDataAvailability.Apply(ProfileBrightnessToggle, s != null && s.HasBrightnessData, savedBrightness);
             SchemeDataAvailability.Apply(ProfileDimmingToggle, s != null && s.HasDimmingData, savedDimming);
-        bool hasScheme = p != null && ProfileStore.SchemeOf(p) != ProfileStore.None;
-        bool hasIcons = p != null && ProfileStore.IconsOf(p) != ProfileStore.None;
-        bool hasWindows = p != null && ProfileStore.WindowsOf(p) != ProfileStore.None;
+        bool hasScheme = p != null && !string.IsNullOrEmpty(p.scheme) && p.scheme != ProfileStore.None;
+        bool hasIcons = p != null && !string.IsNullOrEmpty(p.icons) && p.icons != ProfileStore.None;
+        bool hasWindows = p != null && !string.IsNullOrEmpty(p.windows) && p.windows != ProfileStore.None;
         if (ProfileSchemeToggle != null)
         {
             ProfileSchemeToggle.IsEnabled = hasScheme;

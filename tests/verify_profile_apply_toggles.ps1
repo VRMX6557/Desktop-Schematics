@@ -9,6 +9,10 @@ $start = $xaml.IndexOf('x:Key="ProfileApplyIconToggle"')
 $end = if ($start -ge 0) { $xaml.IndexOf('x:Key="ProfileSchemeIconToggle"', $start) } else { -1 }
 $style = if ($start -ge 0 -and $end -gt $start) { $xaml.Substring($start, $end - $start) } else { '' }
 
+$rs = $code.IndexOf('void RefreshProfileDataToggles(')
+$re = if ($rs -ge 0) { $code.IndexOf('static DependencyObject ParentOf(', $rs) } else { -1 }
+$refresh = if ($rs -ge 0 -and $re -gt $rs) { $code.Substring($rs, $re - $rs) } else { '' }
+
 Check ($code -match 'ProfileStore\.SchemeOf\(') 'model.schemeOf'
 Check ($code -match 'ProfileStore\.IconsOf\(') 'model.iconsOf'
 Check ($code -match 'ProfileStore\.WindowsOf\(') 'model.windowsOf'
@@ -28,5 +32,12 @@ Check ($code -match 'ProfileWindowsToggle\.IsEnabled \?') 'save.windowsGuard'
 Check ($style -match 'Trigger Property="IsEnabled" Value="False"') 'style.disabledTrigger'
 Check ($style -match 'TargetName="iconBd" Property="Opacity"') 'style.disabledTarget'
 Check ($style -match 'Opacity" Value="0\.45"') 'style.disabledOpacity'
+
+Check ($refresh -notmatch 'ProfileStore\.SchemeOf\(') 'availability.schemeRaw'
+Check ($refresh -notmatch 'ProfileStore\.IconsOf\(') 'availability.iconsRaw'
+Check ($refresh -notmatch 'ProfileStore\.WindowsOf\(') 'availability.windowsRaw'
+Check ($refresh -match 'p\.scheme != ProfileStore\.None') 'availability.schemeField'
+Check ($refresh -match 'p\.icons != ProfileStore\.None') 'availability.iconsField'
+Check ($refresh -match 'p\.windows != ProfileStore\.None') 'availability.windowsField'
 
 Finalize
