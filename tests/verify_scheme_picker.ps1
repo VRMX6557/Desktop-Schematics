@@ -58,8 +58,8 @@ Check (
 ) 'sp.handlers'
 
 Check (
-  ($refreshBody.Contains('new MarkedName(NameKind.None, "-")') -or $refreshBody.Contains('new MarkedName(NameKind.None, "-"))')) -and
-  $refreshBody.Contains('new MarkedName(NameKind.None, PickerCreateText)') -and
+  ($refreshBody.Contains('new MarkedName(NameKind.NoScheme, "-")') -or $refreshBody.Contains('new MarkedName(NameKind.NoScheme, "-"))')) -and
+  ($refreshBody.Contains('new MarkedName(NameKind.CreateScheme, PickerCreateText)') -or $refreshBody.Contains('new MarkedName(NameKind.CreateScheme, PickerCreateText))')) -and
   $refreshBody.Contains('NameMarks.SchemeName(') -and
   $refreshBody.Contains('SchemeStore.LoadAll()') -and
   $settings.Contains('None,')
