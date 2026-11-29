@@ -200,10 +200,10 @@ namespace MonitorPresets
                 return;
             }
             RefreshSchemePicker();
-            // Пикер показывает "-", а редактор может всё ещё держать ранее
-            // загруженную схему (флаги подавления). При выборе "-" всегда
-            // показываем текущее расположение мониторов — как кнопка "Текущее".
-            if (RawSchemeName(SchemePicker.SelectedItem) == "-")
+            // Пикер показывает пустой слот ("-"), а редактор может всё ещё держать
+            // ранее загруженную схему (флаги подавления). Служебный пункт отличаем
+            // по Kind: пользовательская схема тоже может называться "-".
+            if (SelectedNameKind(SchemePicker.SelectedItem) == NameKind.NoScheme)
             {
                 BtnRefreshScheme_Click(this, null);
                 return;
@@ -483,8 +483,10 @@ namespace MonitorPresets
 
             RefreshSchemePicker();
             _pickerSync = true;
-            SchemePicker.SelectedItem = NameMarks.SchemeName(dlg.Result);
-            schemePickerPrevious = NameMarks.SchemeName(dlg.Result);
+            object saved = NameMarks.SchemeName(scheme.name, scheme.HasBrightnessData, scheme.HasDimmingData);
+            int savedIndex = SchemePicker.Items.IndexOf(saved);
+            SchemePicker.SelectedItem = savedIndex >= 0 ? SchemePicker.Items[savedIndex] : SchemePicker.Items[0];
+            schemePickerPrevious = SchemePicker.SelectedItem;
             _pickerSync = false;
             OpenSchemeInEditor(scheme, true);
             SchemeHint.Text = "Схема создана: " + dlg.Result + " (не применена)";
@@ -522,10 +524,9 @@ namespace MonitorPresets
         {
             MarkedName mark = SchemeMarkOf(sender);
             if (mark == null || mark.Kind != NameKind.Scheme) return null;
-            string raw = RawSchemeName(mark);
-            if (raw == null || raw == "-" ||
-                string.Equals(raw, PickerCreateText, StringComparison.Ordinal)) return null;
-            return raw;
+            // Служебные пункты уже отсечены по Kind: пользовательская схема
+            // с таким же именем остаётся полноценной и доступна в меню.
+            return RawSchemeName(mark);
         }
 
         void SchemeContextMenu_Opened(object sender, RoutedEventArgs e)
@@ -558,7 +559,9 @@ namespace MonitorPresets
             RefreshSchemePicker();
             if (editingScheme != null && editingScheme.name == raw) editingScheme = sc;
             _pickerSync = true;
-            SchemePicker.SelectedItem = NameMarks.SchemeName(dlg.Result);
+            object saved = NameMarks.SchemeName(sc.name, sc.HasBrightnessData, sc.HasDimmingData);
+            int savedIndex = SchemePicker.Items.IndexOf(saved);
+            SchemePicker.SelectedItem = savedIndex >= 0 ? SchemePicker.Items[savedIndex] : SchemePicker.Items[0];
             schemePickerPrevious = SchemePicker.SelectedItem;
             _pickerSync = false;
             LogUi("Схема переименована: " + raw + " -> " + dlg.Result);
@@ -616,7 +619,9 @@ namespace MonitorPresets
             catch (Exception ex) { Warn("Не удалось дублировать схему: " + ex.Message); return; }
             RefreshSchemePicker();
             _pickerSync = true;
-            SchemePicker.SelectedItem = NameMarks.SchemeName(copy.name);
+            object saved = NameMarks.SchemeName(copy.name, copy.HasBrightnessData, copy.HasDimmingData);
+            int savedIndex = SchemePicker.Items.IndexOf(saved);
+            SchemePicker.SelectedItem = savedIndex >= 0 ? SchemePicker.Items[savedIndex] : SchemePicker.Items[0];
             schemePickerPrevious = SchemePicker.SelectedItem;
             _pickerSync = false;
             SetStatus("Схема скопирована: " + raw + " -> " + copy.name + ".");

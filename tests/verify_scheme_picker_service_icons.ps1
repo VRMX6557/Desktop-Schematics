@@ -17,6 +17,12 @@ $itemStart = $mw.IndexOf('<ComboBox.ItemTemplate>')
 $itemEnd = $mw.IndexOf('</ComboBox.ItemTemplate>', $itemStart)
 $item = if ($itemStart -ge 0 -and $itemEnd -gt $itemStart) { $mw.Substring($itemStart, $itemEnd - $itemStart) } else { '' }
 
+function MethodBody([string]$src, [string]$sig) {
+  $m = [regex]::Match($src, '\b' + $sig + '\([^)]*\)\s*\{([\s\S]*?)\n        \}')
+  if ($m.Success) { return $m.Groups[1].Value }
+  return ''
+}
+
 $enumStart = $settings.IndexOf('public enum NameKind')
 $enumEnd = $settings.IndexOf('}', $enumStart)
 $enum = if ($enumStart -ge 0 -and $enumEnd -gt $enumStart) { $settings.Substring($enumStart, $enumEnd - $enumStart) } else { '' }
@@ -58,6 +64,22 @@ Check ($scheme -match 'NameKind kind = SelectedNameKind\(SchemePicker\.SelectedI
 Check ($scheme -match 'kind == NameKind\.NoScheme \|\| kind == NameKind\.CreateScheme') 'service.saveServiceByKind'
 Check ($scheme -match 'NameMarks\.SchemeName\(editingScheme\.name, editingScheme\.HasBrightnessData, editingScheme\.HasDimmingData\)') 'service.refreshSelectedFlags'
 Check ($scheme -match 'IndexOf\(saved\)') 'service.savedSelectedFromItems'
+
+# Остатки name-based логики: служебные пункты отличаются только Kind.
+$allScheme = Src 'MainWindow.Scheme.cs'
+$menuBody = MethodBody $allScheme 'SchemeNameFromMenu'
+$tabBody = MethodBody $allScheme 'MainTabs_SelectionChanged'
+$createdBody = MethodBody $allScheme 'CreateSchemeFromCurrentState'
+$renamedBody = MethodBody $allScheme 'BtnSchemeRename_Click'
+$dupBody = MethodBody $allScheme 'BtnSchemeDuplicate_Click'
+Check ($menuBody.Contains('mark.Kind != NameKind.Scheme')) 'service.menuKindOnly'
+Check (-not ($menuBody -match 'raw\s*==\s*"-"')) 'service.menuNoDashNameCheck'
+Check (-not ($menuBody.Contains('PickerCreateText'))) 'service.menuNoCreateNameCheck'
+Check ($tabBody.Contains('SelectedNameKind(SchemePicker.SelectedItem) == NameKind.NoScheme')) 'service.tabEmptyByKind'
+Check (-not ($tabBody -match 'RawSchemeName\(SchemePicker\.SelectedItem\)\s*==\s*"-"')) 'service.tabNoDashNameCheck'
+Check ($createdBody.Contains('IndexOf(saved)') -and $createdBody.Contains('HasBrightnessData') -and $createdBody.Contains('HasDimmingData')) 'service.createdItemFlags'
+Check ($renamedBody.Contains('IndexOf(saved)') -and $renamedBody.Contains('HasBrightnessData') -and $renamedBody.Contains('HasDimmingData')) 'service.renamedItemFlags'
+Check ($dupBody.Contains('IndexOf(saved)') -and $dupBody.Contains('HasBrightnessData') -and $dupBody.Contains('HasDimmingData')) 'service.duplicatedItemFlags'
 
 Write-Output ('HARNESS_FAIL=' + $fail)
 Finalize

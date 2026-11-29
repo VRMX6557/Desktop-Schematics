@@ -26,6 +26,7 @@ $openBody = MethodBody $scheme 'OpenSchemeInEditor'
 $createBody = MethodBody $scheme 'CreateSchemeFromCurrentState'
 $saveBody = MethodBody $scheme 'BtnSaveScheme_Click'
 $menuBody = MethodBody $scheme 'SchemeContextMenu_Opened'
+$nameFromMenuBody = MethodBody $scheme 'SchemeNameFromMenu'
 $menuRenameBody = MethodBody $scheme 'BtnSchemeRename_Click'
 $menuDupBody = MethodBody $scheme 'BtnSchemeDuplicate_Click'
 $menuDelBody = MethodBody $scheme 'BtnSchemeDelete_Click'
@@ -129,8 +130,9 @@ Check (
 ) 'sp.contextHandlers'
 
 Check (
-  $scheme.Contains('"-"') -and
-  $scheme.Contains('PickerCreateText') -and
+  $nameFromMenuBody.Contains('mark.Kind != NameKind.Scheme') -and
+  -not ($nameFromMenuBody.Contains('"-"')) -and
+  -not ($nameFromMenuBody.Contains('PickerCreateText')) -and
   $menuBody.Contains('IsEnabled') -and
   $scheme.Contains('PlacementTarget')
 ) 'sp.contextGuards'

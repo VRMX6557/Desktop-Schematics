@@ -39,8 +39,8 @@
 
 - `Settings.cs`: `enum NameKind` дополнить `NoScheme`, `CreateScheme` в конце.
 - `Themes/Common.xaml`: добавить `CreateMarkGeometry` с figures `M6,1 L6,11 M1,6 L11,6` (12×12, в стиле остальных глифов).
-- `Themes/Dark.xaml`: `EmptySchemeIconBrush` = `#FF8A8A92` (как `DisplayOffGlyph`), `CreateSchemeIconBrush` = `#FF0E8CD5` (как `Accent`).
-- `Themes/Light.xaml`: `EmptySchemeIconBrush` = `#FF9A9AA0` (как `DisplayOffBorder`), `CreateSchemeIconBrush` = `#FF0E75BC` (как `Accent`).
+- `Themes/Dark.xaml`: `EmptySchemeIconBrush` = `#FFC8C8CE`, `CreateSchemeIconBrush` = `#FF0E8CD5` (как `Accent`). Первоначально был `#FF8A8A92`, но повторная GUI-проверка подняла P2 контраста (2.61:1 на выделении) — цвет усилен до 5.37:1.
+- `Themes/Light.xaml`: `EmptySchemeIconBrush` = `#FF404048`, `CreateSchemeIconBrush` = `#FF0E75BC` (как `Accent`). Был `#FF9A9AA0`, усилен с 2.80:1 до 10.27:1 на белом.
 - `MarkIconConverter.cs`: `NoScheme → SchemeMarkGeometry`, `CreateScheme → CreateMarkGeometry`; `None → null` как раньше.
 - `SchemeIconBrushConverter.cs`: `NoScheme → EmptySchemeIconBrush`, `CreateScheme → CreateSchemeIconBrush`; остальные ветви без изменений.
 - `MainWindow.Scheme.cs`: `RefreshSchemePicker()` создаёт пустой пункт как `new MarkedName(NameKind.NoScheme, "-")`, «Создать» как `new MarkedName(NameKind.CreateScheme, PickerCreateText)`.
@@ -48,4 +48,8 @@
 
 ## Что остаётся реализатору
 
-План, RED-харнес, TDD RED→GREEN, сборка, релиз 0.0.17.24b, ровно 5 GUI-субагентов после релиза.
+План, RED-харнес, TDD RED→GREEN, сборка, релиз 0.0.17.25b, ровно 5 GUI-субагентов после релиза.
+
+## Итог повторной GUI-проверки и второй fix-pass
+
+Пять субагентов (`GUI 5`) подтвердили: P0 нет, визуальная часть и содержимое пикера соответствуют макету, основной P2 контраста устранён. Одновременно найдены остатки старой name-based логики: `SchemeNameFromMenu` и `MainTabs_SelectionChanged` сравнивали имя `-` вместо `Kind`, а create/rename/duplicate Assign-или `SelectedItem` без флагов данных. Это исправлено в `0.0.17.25b`: служебные пункты везде различаются только `NameKind`, а реальный item берётся через `IndexOf(saved)` с `HasBrightnessData`/`HasDimmingData`. Не изменены (нужно отдельное одобрение макета или наследие): обрезка очень длинных имён без ellipsis, различие пустого слота и схемы без данных только цветом, жирность/контраст плюса «Создать».
