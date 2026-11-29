@@ -143,6 +143,7 @@ namespace MonitorPresets
                     FontSize = 10,
                     HorizontalAlignment = HorizontalAlignment.Center
                 });
+                var content = new Grid();
                 if (shotImg == null || labels)
                 {
                     byte scrimAlpha = shotImg == null ? (byte)0xB3 : (cm.Enabled ? (byte)0x2E : (byte)0x00);
@@ -162,14 +163,18 @@ namespace MonitorPresets
                                 };
                         }
                     }
-                    box.Child = new Border
+                    content.Children.Add(new Border
                     {
                         Background = new SolidColorBrush(Color.FromArgb(scrimAlpha, 0x00, 0x00, 0x00)),
                         CornerRadius = new CornerRadius(2),
                         Padding = new Thickness(3, 2, 3, 2),
                         Child = sp
-                    };
+                    });
                 }
+                bool hasBrightness = scheme != null && scheme.ApplyBrightness && cm.Brightness.HasValue;
+                bool hasDimming = scheme != null && scheme.ApplyDimming && cm.Dimming.HasValue;
+                content.Children.Add(MonitorDataPills.Build(cm.Brightness, cm.Dimming, hasBrightness, hasDimming, res));
+                box.Child = content;
                 Canvas.SetLeft(box, (cm.PosX - minX) * scale + 15);
                 Canvas.SetTop(box, (cm.PosY - minY) * scale + 15);
                 canvas.Children.Add(box);

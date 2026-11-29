@@ -1261,6 +1261,10 @@ namespace MonitorPresets
                 var overlay = new Grid();
                 overlay.Children.Add(sp);
                 overlay.Children.Add(mark);
+                bool hasBrightness = SchemeDisplayToggles.CanWrite(schemeApplyBrightness, em.BrightnessOn);
+                bool hasDimming = SchemeDisplayToggles.CanWrite(schemeApplyDimming, em.DimmingOn);
+                overlay.Children.Add(MonitorDataPills.Build(em.Brightness, em.Dimming,
+                    hasBrightness, hasDimming, name => FindResource(name) as Brush));
                 border.Child = overlay;
 
                 double left = (em.X - minX) * scale + SchemeZoomPadding + schemePanX;

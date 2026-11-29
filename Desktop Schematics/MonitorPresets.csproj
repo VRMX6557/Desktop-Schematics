@@ -91,6 +91,7 @@
     <Compile Include="MainWindow.Scheme.cs" />
     <Compile Include="MainWindow.Backup.cs" />
     <Compile Include="MainWindow.Profiles.cs" />
+    <Compile Include="MonitorDataPills.cs" />
     <Compile Include="HotkeyDialog.xaml.cs">
       <DependentUpon>HotkeyDialog.xaml</DependentUpon>
       <SubType>Code</SubType>

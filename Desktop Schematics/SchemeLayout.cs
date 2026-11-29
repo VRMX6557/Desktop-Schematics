@@ -42,6 +42,8 @@ namespace MonitorPresets
                 {
                     cm.Enabled = mr.enabled;
                     cm.Primary = mr.primary;
+                    cm.Brightness = mr.brightness;
+                    cm.Dimming = mr.dimming;
                     if (cm.ShortId.Length == 0) cm.ShortId = mr.shortId;
                     if (cm.Width <= 0 || cm.Height <= 0 || cm.Freq <= 0)
                         ParseSummary(mr.summary, cm);
@@ -64,7 +66,8 @@ namespace MonitorPresets
                 CfgMonitor cm2 = new CfgMonitor
                 {
                     Name = mr.name, MonitorId = mr.monitorId, ShortId = mr.shortId,
-                    Enabled = mr.enabled, Primary = mr.primary, Label = mr.shortId
+                    Enabled = mr.enabled, Primary = mr.primary, Label = mr.shortId,
+                    Brightness = mr.brightness, Dimming = mr.dimming
                 };
                 ParseSummary(mr.summary, cm2);
                 res.Add(cm2);

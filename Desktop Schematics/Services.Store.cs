@@ -143,6 +143,8 @@ namespace MonitorPresets
         public string Label = "";
         public int Width = 0, Height = 0, Freq = 0, OrientIndex = 0, PosX = 0, PosY = 0;
         public bool Primary = false, Enabled = true;
+        public int? Brightness;
+        public int? Dimming;
     }
 
     // ============================ Autostart ============================
