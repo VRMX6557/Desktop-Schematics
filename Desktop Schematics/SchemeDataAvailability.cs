@@ -7,8 +7,13 @@ namespace MonitorPresets
     {
         public static void Apply(ToggleButton toggle, bool hasData, bool savedFlag)
         {
+            Apply(toggle, hasData, savedFlag, true);
+        }
+
+        public static void Apply(ToggleButton toggle, bool hasData, bool savedFlag, bool schemeEnabled)
+        {
             if (toggle == null) return;
-            toggle.IsEnabled = hasData;
+            toggle.IsEnabled = hasData && schemeEnabled;
             toggle.IsChecked = hasData && savedFlag;
         }
 

@@ -154,26 +154,27 @@ namespace MonitorPresets
             Scheme s = SchemeOfProfile(p);
             bool savedBrightness = p != null && p.ApplyBrightness;
             bool savedDimming = p != null && p.ApplyDimming;
-            SchemeDataAvailability.Apply(ProfileBrightnessToggle, s != null && s.HasBrightnessData, savedBrightness);
-            SchemeDataAvailability.Apply(ProfileDimmingToggle, s != null && s.HasDimmingData, savedDimming);
-        bool hasScheme = p != null && !string.IsNullOrEmpty(p.scheme) && p.scheme != ProfileStore.None;
-        bool hasIcons = p != null && !string.IsNullOrEmpty(p.icons) && p.icons != ProfileStore.None;
-        bool hasWindows = p != null && !string.IsNullOrEmpty(p.windows) && p.windows != ProfileStore.None;
-        if (ProfileSchemeToggle != null)
-        {
-            ProfileSchemeToggle.IsEnabled = hasScheme;
-            if (!hasScheme) ProfileSchemeToggle.IsChecked = false;
-        }
-        if (ProfileIconsToggle != null)
-        {
-            ProfileIconsToggle.IsEnabled = hasIcons;
-            if (!hasIcons) ProfileIconsToggle.IsChecked = false;
-        }
-        if (ProfileWindowsToggle != null)
-        {
-            ProfileWindowsToggle.IsEnabled = hasWindows;
-            if (!hasWindows) ProfileWindowsToggle.IsChecked = false;
-        }
+            bool hasScheme = p != null && !string.IsNullOrEmpty(p.scheme) && p.scheme != ProfileStore.None;
+            bool hasIcons = p != null && !string.IsNullOrEmpty(p.icons) && p.icons != ProfileStore.None;
+            bool hasWindows = p != null && !string.IsNullOrEmpty(p.windows) && p.windows != ProfileStore.None;
+            if (ProfileSchemeToggle != null)
+            {
+                ProfileSchemeToggle.IsEnabled = hasScheme;
+                if (!hasScheme) ProfileSchemeToggle.IsChecked = false;
+            }
+            if (ProfileIconsToggle != null)
+            {
+                ProfileIconsToggle.IsEnabled = hasIcons;
+                if (!hasIcons) ProfileIconsToggle.IsChecked = false;
+            }
+            if (ProfileWindowsToggle != null)
+            {
+                ProfileWindowsToggle.IsEnabled = hasWindows;
+                if (!hasWindows) ProfileWindowsToggle.IsChecked = false;
+            }
+            bool schemeOn = ProfileSchemeToggle == null || (ProfileSchemeToggle.IsEnabled && ProfileSchemeToggle.IsChecked == true);
+            SchemeDataAvailability.Apply(ProfileBrightnessToggle, s != null && s.HasBrightnessData, savedBrightness, schemeOn);
+            SchemeDataAvailability.Apply(ProfileDimmingToggle, s != null && s.HasDimmingData, savedDimming, schemeOn);
         }
 
         static DependencyObject ParentOf(DependencyObject obj)
@@ -218,6 +219,7 @@ namespace MonitorPresets
                 p.applyIcons = ProfileIconsToggle.IsEnabled ? ProfileIconsToggle.IsChecked == true : p.applyIcons;
                 p.applyWindows = ProfileWindowsToggle.IsEnabled ? ProfileWindowsToggle.IsChecked == true : p.applyWindows;
             }
+            RefreshProfileDataToggles(p);
             if (ProfileBrightnessToggle != null && ProfileBrightnessToggle.IsEnabled)
                 p.applyBrightness = ProfileBrightnessToggle.IsChecked == true;
             if (ProfileDimmingToggle != null && ProfileDimmingToggle.IsEnabled)
