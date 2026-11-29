@@ -101,18 +101,18 @@ Run: харнес + `build\build_task12.ps1`. Expected: `HARNESS_FAIL=0`, `MSBUI
 
 ---
 
-### Task 3: Релиз 0.0.17.23b и GUI 5
+### Task 3: Релиз 0.0.17.24b и GUI 5
 
 **Files:**
 - Modify: `build/version.txt`, `build/set_version.ps1` (iza), `Desktop Schematics/AssemblyInfo.cs`, `installer/*.iss`, `README_DesktopSchematics.txt`, `docs/superpowers/specs/2026-11-21-data-policy-and-release.md`, `tests/verify_app_version.ps1`, `tests/verify_installer.ps1`, `docs/superpowers/HANDOFF.md`, `docs/ROADMAP.md` (если есть упоминание версии)
 
 **Interfaces:**
 - Consumes: зелёные харнесы Tasks 1–2, `MSBUILD_EXIT=0`.
-- Produces: `Desktop Schematics.exe`, `installer\Output\DS_0.0.17.23b_setup.exe`, свежий Граф, коммит, 5 GUI-отчётов.
+- Produces: `Desktop Schematics.exe`, `installer\Output\DS_0.0.17.24b_setup.exe`, свежий Граф, коммит, 5 GUI-отчётов.
 
 - [ ] **Step 1: Bump version**
 
-`build\set_version.ps1` с `VERSION=0.0.17.23b`, `ASSEMBLY=0.0.17.23`; обновить все ожидания версии в харнесах/документах.
+`build\set_version.ps1` с `VERSION=0.0.17.24b`, `ASSEMBLY=0.0.17.24`; обновить все ожидания версии в харнесах/документах.
 
 - [ ] **Step 2: Build, installer, deploy, graph**
 

@@ -277,6 +277,13 @@ namespace MonitorPresets
             return NameMarks.Strip(NameMarks.Scheme, selected.ToString());
         }
 
+        // Служебные пункты различаются по Kind, а не по имени: пользовательская схема может называться "-" или "Создать".
+        static NameKind SelectedNameKind(object selected)
+        {
+            MarkedName marked = selected as MarkedName;
+            return marked == null ? NameKind.None : marked.Kind;
+        }
+
         void RefreshSchemePicker()
         {
             if (SchemePicker == null) return;
@@ -288,7 +295,9 @@ namespace MonitorPresets
                 SchemePicker.Items.Add(NameMarks.SchemeName(sc.name, sc.HasBrightnessData, sc.HasDimmingData));
             SchemePicker.Items.Add(new MarkedName(NameKind.CreateScheme, PickerCreateText));
 
-            object target = editingScheme == null ? SchemePicker.Items[0] : NameMarks.SchemeName(editingScheme.name);
+            object target = editingScheme == null
+                ? SchemePicker.Items[0]
+                : NameMarks.SchemeName(editingScheme.name, editingScheme.HasBrightnessData, editingScheme.HasDimmingData);
             if (!SchemePicker.Items.Contains(target)) target = SchemePicker.Items[0];
             SchemePicker.SelectedItem = target;
             schemePickerPrevious = target;
@@ -322,8 +331,9 @@ namespace MonitorPresets
             object selected = SchemePicker.SelectedItem;
             string raw = RawSchemeName(selected);
             if (raw == null) return;
+            NameKind kind = SelectedNameKind(selected);
 
-            bool isCreate = string.Equals(raw, PickerCreateText, StringComparison.Ordinal);
+            bool isCreate = kind == NameKind.CreateScheme;
             if (isCreate)
             {
                 _pickerSync = true;
@@ -334,7 +344,7 @@ namespace MonitorPresets
             }
 
             schemePickerPrevious = selected;
-            if (raw == "-") { BtnRefreshScheme_Click(this, null); return; }
+            if (kind == NameKind.NoScheme) { BtnRefreshScheme_Click(this, null); return; }
 
             Scheme sc = SchemeStore.LoadAll().FirstOrDefault(x => x.name == raw);
             if (sc == null) { Warn("Схема не найдена: " + raw); return; }
@@ -1613,8 +1623,9 @@ namespace MonitorPresets
             if (editorMonitors.Count == 0) { Warn("Сначала нажмите «Обновить», чтобы загрузить схему."); return; }
             var existing = SchemeStore.LoadAll();
             string raw = RawSchemeName(SchemePicker.SelectedItem);
+            NameKind kind = SelectedNameKind(SchemePicker.SelectedItem);
             Scheme target;
-            if (raw == null || raw == "-" || string.Equals(raw, PickerCreateText, StringComparison.Ordinal))
+            if (raw == null || kind == NameKind.NoScheme || kind == NameKind.CreateScheme)
             {
                 var dlg = new RenameDialog("", existing.Select(x => x.name),
                     Loc.T("Имя схемы"), Loc.T("Новое имя схемы:"), Loc.T("Введите имя схемы."),
@@ -1638,7 +1649,9 @@ namespace MonitorPresets
             editingScheme = target;
             RefreshSchemePicker();
             _pickerSync = true;
-            SchemePicker.SelectedItem = NameMarks.SchemeName(target.name);
+            object saved = NameMarks.SchemeName(target.name, target.HasBrightnessData, target.HasDimmingData);
+            int savedIndex = SchemePicker.Items.IndexOf(saved);
+            SchemePicker.SelectedItem = savedIndex >= 0 ? SchemePicker.Items[savedIndex] : SchemePicker.Items[0];
             schemePickerPrevious = SchemePicker.SelectedItem;
             _pickerSync = false;
             SchemeHint.Text = "Схема сохранена: " + target.name + " (не применена)";

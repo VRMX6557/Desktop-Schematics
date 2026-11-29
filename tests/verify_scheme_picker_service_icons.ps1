@@ -26,9 +26,9 @@ Check ($enum -match '\bCreateScheme\b') 'service.enumCreateScheme'
 Check ($common -match 'CreateMarkGeometry') 'service.geometryCreate'
 Check ($common -match 'M6,1 L6,11 M1,6 L11,6') 'service.geometryCreateFigures'
 
-Check ($dark -match 'x:Key="EmptySchemeIconBrush"\s+Color="#FF8A8A92"') 'service.darkEmptyBrush'
+Check ($dark -match 'x:Key="EmptySchemeIconBrush"\s+Color="#FFC8C8CE"') 'service.darkEmptyBrush'
 Check ($dark -match 'x:Key="CreateSchemeIconBrush"\s+Color="#FF0E8CD5"') 'service.darkCreateBrush'
-Check ($light -match 'x:Key="EmptySchemeIconBrush"\s+Color="#FF9A9AA0"') 'service.lightEmptyBrush'
+Check ($light -match 'x:Key="EmptySchemeIconBrush"\s+Color="#FF404048"') 'service.lightEmptyBrush'
 Check ($light -match 'x:Key="CreateSchemeIconBrush"\s+Color="#FF0E75BC"') 'service.lightCreateBrush'
 
 Check ($mark -match 'case\s+NameKind\.NoScheme:\s*return app\.TryFindResource\("SchemeMarkGeometry"\) as Geometry;') 'service.markNoScheme'
@@ -48,6 +48,16 @@ Check ($item -match 'Value="Collapsed"') 'service.textHiddenForEmptyCollapsed'
 Check ($mw -match 'MinWidth="130"') 'service.autofitMinWidthKept'
 Check ($mw -match 'MaxWidth="360"') 'service.autofitMaxWidthKept'
 Check ($scheme -match 'UpdateSchemePickerWidth\(\);') 'service.autofitCallKept'
+
+$scheme = try { Src 'MainWindow' } catch { '' }
+Check ($scheme -match 'static NameKind SelectedNameKind\(object selected\)') 'service.selectedKindHelper'
+Check ($scheme -match 'NameKind kind = SelectedNameKind\(selected\);') 'service.selectionKindBranch'
+Check ($scheme -match 'kind == NameKind\.CreateScheme') 'service.selectionCreateByKind'
+Check ($scheme -match 'kind == NameKind\.NoScheme') 'service.selectionEmptyByKind'
+Check ($scheme -match 'NameKind kind = SelectedNameKind\(SchemePicker\.SelectedItem\);') 'service.saveKindBranch'
+Check ($scheme -match 'kind == NameKind\.NoScheme \|\| kind == NameKind\.CreateScheme') 'service.saveServiceByKind'
+Check ($scheme -match 'NameMarks\.SchemeName\(editingScheme\.name, editingScheme\.HasBrightnessData, editingScheme\.HasDimmingData\)') 'service.refreshSelectedFlags'
+Check ($scheme -match 'IndexOf\(saved\)') 'service.savedSelectedFromItems'
 
 Write-Output ('HARNESS_FAIL=' + $fail)
 Finalize
