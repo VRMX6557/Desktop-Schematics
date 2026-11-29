@@ -72,10 +72,10 @@ namespace MonitorPresets
         {
             if (ProfileBrightnessToggle == null || ProfileDimmingToggle == null) return;
             Scheme s = SchemeOfProfile(p);
-            if (s == null)
-                SchemeDataAvailability.ApplyForScheme(null, ProfileBrightnessToggle, ProfileDimmingToggle);
-            else
-                SchemeDataAvailability.ApplyForScheme(s, ProfileBrightnessToggle, ProfileDimmingToggle);
+            bool savedBrightness = p != null && p.ApplyBrightness;
+            bool savedDimming = p != null && p.ApplyDimming;
+            SchemeDataAvailability.Apply(ProfileBrightnessToggle, s != null && s.HasBrightnessData, savedBrightness);
+            SchemeDataAvailability.Apply(ProfileDimmingToggle, s != null && s.HasDimmingData, savedDimming);
         }
 
         void ProfilesList_PreviewMouseRightButtonUp(object sender, System.Windows.Input.MouseButtonEventArgs e)

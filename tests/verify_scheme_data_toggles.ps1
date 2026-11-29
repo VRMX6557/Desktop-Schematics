@@ -68,18 +68,28 @@ Check ($dialog -match 'SchemeList\.SelectionChanged') 'dialog.schemeSelectionCha
 Check ($dialog -match 'ApplyBrightnessIcon\.IsEnabled') 'dialog.okGuard'
 Check ($dialog -match 'ApplyDimmingIcon\.IsEnabled') 'dialog.dimmingGuard'
 Check ($dialog -match 'ApplyForScheme\(null, ApplyBrightnessIcon, ApplyDimmingIcon\)') 'dialog.noScheme'
+$dialogApply = MethodBody $dialog 'ApplyDataToggles'
+Check ($dialogApply.Contains('SchemeDataAvailability.Apply(ApplyBrightnessIcon') -and $dialogApply.Contains('s.HasBrightnessData') -and $dialogApply.Contains('savedBrightness')) 'dialog.usesProfileSavedBrightness'
+Check ($dialogApply.Contains('SchemeDataAvailability.Apply(ApplyDimmingIcon') -and $dialogApply.Contains('s.HasDimmingData') -and $dialogApply.Contains('savedDimming')) 'dialog.usesProfileSavedDimming'
+Check (-not ($dialogApply.Contains('ApplyForScheme(s, ApplyBrightnessIcon'))) 'dialog.noSchemeFlagOverwrite'
+Check ($dialog -match 'ApplyBrightnessIcon\.Click') 'dialog.savedBrightnessUpdatedOnClick'
+Check ($dialog -match 'ApplyDimmingIcon\.Click') 'dialog.savedDimmingUpdatedOnClick'
 Check ($dialogStyleSun -match 'Property="IsEnabled" Value="False"') 'dialog.stylesSunDisabledTrigger'
 Check ($dialogStyleMoon -match 'Property="IsEnabled" Value="False"') 'dialog.stylesMoonDisabledTrigger'
 Check ($dialogStyleSun -match 'DisplaySunBg' -and $dialogStyleMoon -match 'DisplayMoonBg') 'dialog.stylesActiveColorsKept'
 
 # --- Task 3: profiles tab ---
 Check ($profile -match 'Scheme SchemeOfProfile\(ProfileBinding p\)') 'profileTab.schemeLookup'
-Check ($profile -match 'ApplyForScheme\(') 'profileTab.applyCall'
 Check ((MethodBody $profile 'ProfilesList_SelectionChanged').Contains('RefreshProfileDataToggles')) 'profileTab.selectionChanged'
+Check ((MethodBody $scheme 'MainTabs_SelectionChanged').Contains('RefreshProfileDataToggles(SelectedProfile)')) 'profileTab.refreshOnTabSwitch'
+$refreshBody = MethodBody $profile 'RefreshProfileDataToggles'
+Check ($refreshBody.Contains('SchemeDataAvailability.Apply(ProfileBrightnessToggle') -and $refreshBody.Contains('p.ApplyBrightness') -and $refreshBody.Contains('s.HasBrightnessData')) 'profileTab.usesProfileSavedBrightness'
+Check ($refreshBody.Contains('SchemeDataAvailability.Apply(ProfileDimmingToggle') -and $refreshBody.Contains('p.ApplyDimming') -and $refreshBody.Contains('s.HasDimmingData')) 'profileTab.usesProfileSavedDimming'
+Check (-not ($refreshBody.Contains('ApplyForScheme(s, ProfileBrightnessToggle'))) 'profileTab.noSchemeFlagOverwrite'
+Check ($refreshBody.Contains('s == null') -or $refreshBody.Contains('s != null')) 'profileTab.noSchemeGuard'
 $disabledGuard = ($profile -match 'if \(!ProfileBrightnessToggle\.IsEnabled\) return;') -and ($profile -match 'if \(!ProfileDimmingToggle\.IsEnabled\) return;')
 Check $disabledGuard 'profileTab.disabledClickIgnored'
 Check (-not ($profile -match 'applyBrightness\s*=\s*false') -and -not ($profile -match 'applyDimming\s*=\s*false')) 'profileTab.noFalseOnNoData'
-Check ($profile -match 'ApplyForScheme\(null, ProfileBrightnessToggle, ProfileDimmingToggle\)') 'profileTab.noScheme'
 
 Write-Output ('HARNESS_FAIL=' + $fail)
 Finalize

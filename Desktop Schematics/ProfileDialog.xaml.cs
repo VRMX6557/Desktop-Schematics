@@ -66,6 +66,14 @@ namespace MonitorPresets
             ApplyBrightnessIcon.IsChecked = savedBrightness;
             ApplyDimmingIcon.IsChecked = savedDimming;
             SchemeList.SelectionChanged += delegate { ApplyDataToggles(); };
+            ApplyBrightnessIcon.Click += delegate
+            {
+                if (ApplyBrightnessIcon.IsEnabled) savedBrightness = ApplyBrightnessIcon.IsChecked == true;
+            };
+            ApplyDimmingIcon.Click += delegate
+            {
+                if (ApplyDimmingIcon.IsEnabled) savedDimming = ApplyDimmingIcon.IsChecked == true;
+            };
             ApplyDataToggles();
         }
 
@@ -84,7 +92,9 @@ namespace MonitorPresets
                 SchemeDataAvailability.ApplyForScheme(null, ApplyBrightnessIcon, ApplyDimmingIcon);
                 return;
             }
-            SchemeDataAvailability.ApplyForScheme(s, ApplyBrightnessIcon, ApplyDimmingIcon);
+            // Доступность данных берем из схемы, а сохраненный выбор - из профиля.
+            SchemeDataAvailability.Apply(ApplyBrightnessIcon, s.HasBrightnessData, savedBrightness);
+            SchemeDataAvailability.Apply(ApplyDimmingIcon, s.HasDimmingData, savedDimming);
         }
 
         static void UpdateCategoryForeground(ComboBox box)

@@ -17,7 +17,7 @@
 - Не трогать `userdata\`, `app.settings.json`, `app.events.json`, `presets.settings.json`, `events\`, `hotkeys\`; коммит не включает пользовательские данные.
 - Не нажимать «Применить» и не перестраивать мониторы во время проверок.
 - Харнесы: `tests\verify_*.ps1`, успех — `HARNESS_FAIL=0`; общий прогон допускает только внешние red'ы по userdata.
-- Релиз: версия минимум из трёх чисел через точку; мелкая правка увеличивает четвёртый компонент (`0.0.17.25b` → `0.0.17.26b`), `VERSION`/`SUFFIX` слитно, имя установщика `DS_<VERSION><SUFFIX>_setup.exe`.
+- Релиз: версия минимум из трёх чисел через точку; мелкая правка увеличивает четвёртый компонент (`0.0.17.26b` → `0.0.17.27b`), `VERSION`/`SUFFIX` слитно, имя установщика `DS_<VERSION><SUFFIX>_setup.exe`.
 - После крупных изменений автоматически: версия → сборка → установщик → деплой → граф → коммит. Деплой только после `HARNESS_FAIL=0` и `MSBUILD_EXIT=0`; успех — `hash match: True`.
 - `build_installer.ps1` читает версию из корневого `Desktop Schematics.exe`, поэтому запускать **после** деплоя.
 - GUI-проверка — только по явной команде `GUI 3`: ровно 3 субагента, навык `impeccable` в Operate, только скриншоты/код, без «Применить», без изменения пользовательских данных.
@@ -82,12 +82,12 @@ Run: тот же харнес → `HARNESS_FAIL=0`. Затем:
 - Modify: `Desktop Schematics/ProfileDialog.xaml.cs` (строки 24–58, 99–122), `Desktop Schematics/ProfileDialog.xaml` (стили `DisplaySmallSunIconToggle`, `DisplaySmallMoonIconToggle`, строки 11–66); Test: `tests/verify_scheme_data_toggles.ps1` (вторая группа).
 
 **Interfaces:**
-- Consumes: `SchemeDataAvailability.ApplyForScheme(Scheme, ToggleButton, ToggleButton)` из Task 1; `SchemeStore.LoadAll()`; `Pick(SchemeList)`; `ProfileStore.None`.
-- Produces: приватные поля `bool savedBrightness`, `bool savedDimming` в `ProfileDialog`; приватный `Scheme SchemeFor(string name)`; `ApplyDataToggles()` — вызов помощника по выбранной схеме.
+- Consumes: `SchemeDataAvailability.Apply(ToggleButton, bool hasData, bool savedFlag)` из Task 1 для схемы с данными; `ApplyForScheme(null, …)` — только для пустой схемы; `SchemeStore.LoadAll()`; `Pick(SchemeList)`; `ProfileStore.None`.
+- Produces: приватные поля `bool savedBrightness`, `bool savedDimming` в `ProfileDialog`; приватный `Scheme SchemeFor(string name)`; `ApplyDataToggles()` — доступность из схемы, сохранённый флаг из профиля.
 
 - [ ] **Step 1: RED-проверки второй группы**
 
-Дописать в харнес: `dialog.savedFlagsFields`, `dialog.schemeLookup`, `dialog.applyCall`, `dialog.schemeSelectionChanged`, `dialog.okGuard` (`ApplyBrightnessIcon.IsEnabled`), `dialog.dimmingGuard`, `dialog.noScheme`, `dialog.stylesSunDisabledTrigger`, `dialog.stylesMoonDisabledTrigger`, `dialog.stylesActiveColorsKept`.
+Дописать в харнес: `dialog.savedFlagsFields`, `dialog.schemeLookup`, `dialog.applyCall`, `dialog.schemeSelectionChanged`, `dialog.okGuard` (`ApplyBrightnessIcon.IsEnabled`), `dialog.dimmingGuard`, `dialog.noScheme`, `dialog.stylesSunDisabledTrigger`, `dialog.stylesMoonDisabledTrigger`, `dialog.stylesActiveColorsKept`, а после fix-pass — `dialog.usesProfileSavedBrightness`, `dialog.usesProfileSavedDimming`, `dialog.noSchemeFlagOverwrite`, `dialog.savedBrightnessUpdatedOnClick`, `dialog.savedDimmingUpdatedOnClick`.
 
 - [ ] **Step 2: Запустить RED**
 
@@ -95,7 +95,7 @@ Run: тот же харнес → `HARNESS_FAIL=10` (минимум).
 
 - [ ] **Step 3: Реализовать пересчёт в диалоге**
 
-После `List<Scheme> allSchemes = SchemeStore.LoadAll();` сохранить их в приватное поле `Dictionary<string, Scheme>`; добавить `savedBrightness`/`savedDimming`, проинициализировать из `editing` (по умолчанию `true`). После `Fill(SchemeList, ...)` вызвать `ApplyDataToggles()`; подписаться на `SchemeList.SelectionChanged` вторым обработчиком, который тоже вызывает `ApplyDataToggles()`. В `OkButton_Click` для `ApplyBrightness`/`ApplyDimming` брать `IsChecked == true` только если `IsEnabled`, иначе сохранять `savedBrightness`/`savedDimming`.
+После `List<Scheme> allSchemes = SchemeStore.LoadAll();` сохранить их в приватное поле `Dictionary<string, Scheme>`; добавить `savedBrightness`/`savedDimming`, проинициализировать из `editing` (по умолчанию `true`). После `Fill(SchemeList, ...)` вызвать `ApplyDataToggles()`; подписаться на `SchemeList.SelectionChanged` вторым обработчиком, который тоже вызывает `ApplyDataToggles()`. В `ApplyDataToggles()` для схемы с данными вызывать `SchemeDataAvailability.Apply(ApplyBrightnessIcon, s.HasBrightnessData, savedBrightness)` и `Apply(ApplyDimmingIcon, s.HasDimmingData, savedDimming)` — флаг берётся из профиля, не из схемы. Подписаться на `Click` активных переключателей и обновлять `savedBrightness/savedDimming`, чтобы осознанный выбор сохранялся при смене схемы. В `OkButton_Click` для `ApplyBrightness`/`ApplyDimming` брать `IsChecked == true` только если `IsEnabled`, иначе сохранять `savedBrightness`/`savedDimming`.
 
 - [ ] **Step 4: Добавить стили неактивного состояния диалога**
 
@@ -114,12 +114,12 @@ Run: харнес → `HARNESS_FAIL=0`; `git add 'Desktop Schematics/ProfileDial
 - Test: `tests/verify_scheme_data_toggles.ps1` (третья группа) + `tests\run_verify_all.ps1`.
 
 **Interfaces:**
-- Consumes: `SchemeDataAvailability.ApplyForScheme` (Task 1); `ProfileStore.SchemeOf(p)` (`Profiles.cs:90`); `SchemeStore.LoadAll()`.
-- Produces: private helper `Scheme SchemeOfProfile(ProfileBinding p)` в `MainWindow.Profiles.cs`; `RefreshProfileDataToggles(ProfileBinding p)` — вызов помощника с найденной схемой.
+- Consumes: `SchemeDataAvailability.Apply` с флагами профиля (Task 1), `ApplyForScheme(null, …)` только для отсутствующей схемы; `ProfileStore.SchemeOf(p)` (`Profiles.cs:90`); `SchemeStore.LoadAll()`.
+- Produces: private helper `Scheme SchemeOfProfile(ProfileBinding p)` в `MainWindow.Profiles.cs`; `RefreshProfileDataToggles(ProfileBinding p)` — доступность из схемы, IsChecked из флагов профиля; вызывается также при возврате на вкладку «Профили».
 
 - [ ] **Step 1: RED-проверки третьей группы**
 
-Дописать: `profileTab.schemeLookup`, `profileTab.applyCall`, `profileTab.selectionChanged`, `profileTab.disabledClickIgnored`, `profileTab.noFalseOnNoData`, `profileTab.noScheme`.
+Дописать: `profileTab.schemeLookup`, `profileTab.applyCall`, `profileTab.selectionChanged`, `profileTab.disabledClickIgnored`, `profileTab.noFalseOnNoData`, `profileTab.noScheme`, а после fix-pass — `profileTab.refreshOnTabSwitch`, `profileTab.usesProfileSavedBrightness`, `profileTab.usesProfileSavedDimming`, `profileTab.noSchemeFlagOverwrite`, `profileTab.noSchemeGuard` (вместо `profileTab.applyCall`/`profileTab.noScheme`, закреплявших старый вызов).
 
 - [ ] **Step 2: Запустить RED**
 
@@ -127,15 +127,15 @@ Run: харнес → `HARNESS_FAIL=6` (минимум).
 
 - [ ] **Step 3: Реализовать вкладку**
 
-В `ProfilesList_SelectionChanged` внутри `_suppress` блока после присваивания `IsChecked` вызвать `RefreshProfileDataToggles(p)`. Добавить `SchemeOfProfile` (`ProfileStore.SchemeOf(p)`, `SchemeStore.LoadAll().FirstOrDefault(x => x.name == name)`) и `RefreshProfileDataToggles` (вызов `SchemeDataAvailability.ApplyForScheme(scheme, ProfileBrightnessToggle, ProfileDimmingToggle)`). В `ProfileBrightnessToggle_Click`, `ProfileDimmingToggle_Click` и в ветке brightness/dimming обработчика `ProfileApplyFlag_Changed` добавить проверку `IsEnabled` перед записью в `p.applyBrightness/applyDimming`; остальные сохранения (`ProfileStore.Save`) оставить.
+В `ProfilesList_SelectionChanged` внутри `_suppress` блока после присваивания `IsChecked` вызвать `RefreshProfileDataToggles(p)`. Добавить `SchemeOfProfile` (`ProfileStore.SchemeOf(p)`, `SchemeStore.LoadAll().FirstOrDefault(x => x.name == name)`) и `RefreshProfileDataToggles` (вызов `SchemeDataAvailability.Apply(ProfileBrightnessToggle, s != null && s.HasBrightnessData, p != null && p.ApplyBrightness)` и аналогично для затемнения). В `MainTabs_SelectionChanged` при `SelectedIndex == 0` вызвать `RefreshProfileDataToggles(SelectedProfile)`, чтобы устранить рассинхрон после изменения схемы в редакторе. В `ProfileBrightnessToggle_Click`, `ProfileDimmingToggle_Click` и в ветке brightness/dimming обработчика `ProfileApplyFlag_Changed` добавить проверку `IsEnabled` перед записью в `p.applyBrightness/applyDimming`; остальные сохранения (`ProfileStore.Save`) оставить.
 
 - [ ] **Step 4: GREEN и полный прогон**
 
-Run: `tests\verify_scheme_data_toggles.ps1` → `HARNESS_FAIL=0`; `tests\run_verify_all.ps1` → только ожидаемые внешние userdata red'ы, `FILES=19`, `SETUP_NAME=DS_0.0.17.26b_setup.exe`.
+Run: `tests\verify_scheme_data_toggles.ps1` → `HARNESS_FAIL=0`; `tests\run_verify_all.ps1` → только ожидаемые внешние userdata red'ы, `FILES=19`, `SETUP_NAME=DS_0.0.17.27b_setup.exe`.
 
 - [ ] **Step 5: Версия и релиз**
 
-`0.0.17.25b` → `0.0.17.26b`, `ASSEMBLY=0.0.17.26`, BUILD_DATE=29.11.2026 во всех 11 файлах; `build\set_version.ps1`; `build\build_task12.ps1` → `MSBUILD_EXIT=0`; `build\deploy_restart.ps1` → `hash match: True`; затем `build\build_installer.ps1` → `SETUP_EXIT=0`, `DS_0.0.17.26b_setup.exe`; удалить stale-установщик через `[System.IO.File]::Delete`; граф через uv-tool python → `GRAPH_EXIT=0`, записать чистый хэш в `graphify-out/graph_source_hash.txt`, служебные файлы удалить.
+`0.0.17.26b` → `0.0.17.27b`, `ASSEMBLY=0.0.17.27`, BUILD_DATE=29.11.2026 во всех 11 файлах; `build\set_version.ps1`; `build\build_task12.ps1` → `MSBUILD_EXIT=0`; `build\deploy_restart.ps1` → `hash match: True`; затем `build\build_installer.ps1` → `SETUP_EXIT=0`, `DS_0.0.17.27b_setup.exe`; удалить stale-установщик через `[System.IO.File]::Delete`; граф через uv-tool python → `GRAPH_EXIT=0`, записать чистый хэш в `graphify-out/graph_source_hash.txt`, служебные файлы удалить.
 
 - [ ] **Step 6: Коммит и GUI 3**
 

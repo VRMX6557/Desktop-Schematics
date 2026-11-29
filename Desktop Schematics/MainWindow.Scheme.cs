@@ -196,6 +196,9 @@ namespace MonitorPresets
             if (MainTabs.SelectedIndex != 1)
             {
                 suppressNextSchemeAutoRefresh = false;
+                // Данные схемы могли измениться в редакторе: при возврате на
+                // вкладку «Профили» пересчитываем доступность переключателей.
+                if (MainTabs.SelectedIndex == 0) RefreshProfileDataToggles(SelectedProfile);
                 SetStatus("Готово.");
                 return;
             }
