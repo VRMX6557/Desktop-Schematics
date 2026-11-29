@@ -220,11 +220,17 @@ namespace MonitorPresets
         public NameKind Kind { get; private set; }
         public string Name { get; private set; }
         public string Text { get { return Name ?? ""; } }
+        public bool HasBrightness { get; private set; }
+        public bool HasDimming { get; private set; }
 
-        public MarkedName(NameKind kind, string name)
+        public MarkedName(NameKind kind, string name) : this(kind, name, false, false) { }
+
+        public MarkedName(NameKind kind, string name, bool hasBrightness, bool hasDimming)
         {
             Kind = kind;
             Name = name ?? "";
+            HasBrightness = hasBrightness;
+            HasDimming = hasDimming;
         }
 
         public override string ToString() { return Text; }
@@ -271,6 +277,10 @@ namespace MonitorPresets
 
         public static MarkedName ProfileName(string name) { return new MarkedName(NameKind.Profile, name); }
         public static MarkedName SchemeName(string name) { return new MarkedName(NameKind.Scheme, name); }
+        public static MarkedName SchemeName(string name, bool hasBrightness, bool hasDimming)
+        {
+            return new MarkedName(NameKind.Scheme, name, hasBrightness, hasDimming);
+        }
         public static MarkedName PresetName(string name) { return SchemeName(name); }
         public static MarkedName IconName(string name) { return new MarkedName(NameKind.Icon, name); }
         public static MarkedName WindowName(string name) { return new MarkedName(NameKind.Window, name); }

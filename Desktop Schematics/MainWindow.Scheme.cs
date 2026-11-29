@@ -285,7 +285,7 @@ namespace MonitorPresets
             // Служебные пункты не имеют метки: иконка не рисуется, отступ текста сохраняется.
             SchemePicker.Items.Add(new MarkedName(NameKind.None, "-"));
             foreach (Scheme sc in SchemeStore.LoadAll())
-                SchemePicker.Items.Add(NameMarks.SchemeName(sc.name));
+                SchemePicker.Items.Add(NameMarks.SchemeName(sc.name, sc.HasBrightnessData, sc.HasDimmingData));
             SchemePicker.Items.Add(new MarkedName(NameKind.None, PickerCreateText));
 
             object target = editingScheme == null ? SchemePicker.Items[0] : NameMarks.SchemeName(editingScheme.name);

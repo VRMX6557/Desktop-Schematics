@@ -522,6 +522,17 @@
                                                   Data="{Binding Kind, Converter={StaticResource MarkIcon}}"
                                                   Visibility="{Binding Source={x:Static local:AppUiSettings.Marks}, Converter={StaticResource MarksVisible}}"/>
                                             <TextBlock Text="{Binding Text}"/>
+                                            <StackPanel Orientation="Horizontal"
+                                                        Visibility="{Binding Source={x:Static local:AppUiSettings.Marks}, Converter={StaticResource MarksVisible}}">
+                                                <Path Width="12" Height="12" Style="{StaticResource ListMarkIcon}"
+                                                      Data="{StaticResource SunMarkGeometry}"
+                                                      Stroke="{DynamicResource DisplaySunGlyph}"
+                                                      Visibility="{Binding HasBrightness, Converter={StaticResource MarksVisible}}"/>
+                                                <Path Width="12" Height="12" Style="{StaticResource ListMarkIcon}"
+                                                      Data="{StaticResource MoonMarkGeometry}"
+                                                      Stroke="{DynamicResource DisplayMoonGlyph}"
+                                                      Visibility="{Binding HasDimming, Converter={StaticResource MarksVisible}}"/>
+                                            </StackPanel>
                                         </StackPanel>
                                     </DataTemplate>
                                 </ComboBox.ItemTemplate>
