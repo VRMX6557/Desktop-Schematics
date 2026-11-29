@@ -22,7 +22,8 @@ Check ($xaml.Contains('Text="' + $hint + '"')) 'pd.hintText'
 Check ([regex]::IsMatch($xaml, 'Height="178"')) 'pd.windowHeight178'
 Check ([regex]::IsMatch($xaml, '<Grid Margin="8">')) 'pd.outerMargin8'
 Check ([regex]::IsMatch($xaml, 'x:Name="NameBox" Width="350"')) 'pd.nameBox350'
-Check ([regex]::IsMatch($xaml, 'Width="350"[^>]*Margin="0,0,0,8"')) 'pd.nameRowMargin8'
+Check ([regex]::IsMatch($xaml, 'StackPanel Grid.Row="0"[^>]*Margin="0,0,0,8"') -and
+       [regex]::IsMatch($xaml, 'TextBox x:Name="NameBox" Width="350"')) 'pd.nameRowMargin8'
 
 $colMatches = [regex]::Matches($xaml, '<ColumnDefinition Width="([^"]+)"/>')
 $fixedCols = $false
