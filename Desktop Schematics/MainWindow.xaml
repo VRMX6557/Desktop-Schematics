@@ -511,7 +511,7 @@
                         <TextBlock Text="Схема расположения:" Foreground="{StaticResource FgDim}" VerticalAlignment="Center"
                                    DockPanel.Dock="Left" Margin="0,0,4,0"/>
                         <StackPanel DockPanel.Dock="Left" Orientation="Horizontal">
-                            <ComboBox x:Name="SchemePicker" Width="130" Margin="8,0,8,0" MaxDropDownHeight="320"
+                            <ComboBox x:Name="SchemePicker" MinWidth="130" MaxWidth="360" Margin="8,0,8,0" MaxDropDownHeight="320"
                                       ItemContainerStyle="{StaticResource PresetPickerItemStyle}"
                                       ContextMenu="{StaticResource SchemePickerBoxContextMenu}"
                                       SelectionChanged="SchemePicker_SelectionChanged"

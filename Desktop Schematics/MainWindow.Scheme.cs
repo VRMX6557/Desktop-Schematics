@@ -292,7 +292,28 @@ namespace MonitorPresets
             if (!SchemePicker.Items.Contains(target)) target = SchemePicker.Items[0];
             SchemePicker.SelectedItem = target;
             schemePickerPrevious = target;
+            UpdateSchemePickerWidth();
             _pickerSync = false;
+        }
+
+        // Ширина пикера: минимум 130 px, максимум 360 px, по самому длинному имени.
+        void UpdateSchemePickerWidth()
+        {
+            if (SchemePicker == null) return;
+            Typeface face = new Typeface(SchemePicker.FontFamily, SchemePicker.FontStyle,
+                                         SchemePicker.FontWeight, SchemePicker.FontStretch);
+            double max = 0;
+            foreach (object item in SchemePicker.Items)
+            {
+                MarkedName marked = item as MarkedName;
+                string text = marked == null ? (item == null ? "" : item.ToString()) : marked.Text;
+                if (string.IsNullOrEmpty(text)) continue;
+                FormattedText ft = new FormattedText(text, CultureInfo.CurrentCulture,
+                    FlowDirection.LeftToRight, face, SchemePicker.FontSize, Brushes.Black);
+                if (ft.Width > max) max = ft.Width;
+            }
+            double width = Math.Max(130, max + 60);
+            SchemePicker.Width = Math.Min(width, 360);
         }
 
         void SchemePicker_SelectionChanged(object sender, SelectionChangedEventArgs e)
