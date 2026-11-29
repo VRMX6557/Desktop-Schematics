@@ -118,6 +118,18 @@ namespace MonitorPresets
             }
         }
 
+        public static void Delete(string name)
+        {
+            string safe = Tools.SafeName(name);
+            string[] exts = new string[] { ".scheme.json", ".cfg", ".png", ".shot.txt" };
+            foreach (string ext in exts)
+            {
+                string path = Path.Combine(Dir(), safe + ext);
+                if (File.Exists(path)) File.Delete(path);
+            }
+            Log.Write("scheme deleted: " + name);
+        }
+
         private static Scheme FromJson(string json)
         {
             Dictionary<string, object> d = Js().Deserialize<Dictionary<string, object> >(json);

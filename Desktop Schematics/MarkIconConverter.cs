@@ -41,6 +41,7 @@ namespace MonitorPresets
                 case NameKind.Scheme: return app.TryFindResource("SchemeMarkGeometry") as Geometry;
                 case NameKind.Icon: return app.TryFindResource("IconMarkGeometry") as Geometry;
                 case NameKind.Window: return app.TryFindResource("WindowMarkGeometry") as Geometry;
+                case NameKind.None: return null;
                 default: return null;
             }
         }

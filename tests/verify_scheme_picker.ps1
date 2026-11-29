@@ -4,11 +4,15 @@ $xaml = Src 'MainWindow.xaml'
 $scheme = Src 'MainWindow.Scheme.cs'
 $main = Src 'MainWindow.xaml.cs'
 $settings = Src 'Settings.cs'
+$store = Src 'SchemeStore.cs'
+$markIcon = Src 'MarkIconConverter.cs'
 
 # Russian literals are assembled from Unicode code points (ASCII-only .ps1).
 $create = U @(1057,1086,1079,1076,1072,1090,1100)
 $current = U @(1058,1077,1082,1091,1097,1077,1077)
 $rename = U @(1055,1077,1088,1077,1080,1084,1077,1085,1086,1074,1072,1090,1100)
+$duplicate = U @(1044,1091,1073,1083,1080,1088,1086,1074,1072,1090,1100)
+$delete = U @(1053,1076,1072,1083,1080,1090,1100)
 
 function MethodBody([string]$src, [string]$sig) {
   $m = [regex]::Match($src, '\b' + $sig + '\([^)]*\)\s*\{([\s\S]*?)\n        \}')
@@ -20,8 +24,14 @@ $refreshBody = MethodBody $scheme 'RefreshSchemePicker'
 $selBody = MethodBody $scheme 'SchemePicker_SelectionChanged'
 $openBody = MethodBody $scheme 'OpenSchemeInEditor'
 $createBody = MethodBody $scheme 'CreateSchemeFromCurrentState'
-$renameBody = MethodBody $scheme 'BtnRenameScheme_Click'
+$saveBody = MethodBody $scheme 'BtnSaveScheme_Click'
+$menuBody = MethodBody $scheme 'SchemeContextMenu_Opened'
+$menuRenameBody = MethodBody $scheme 'BtnSchemeRename_Click'
+$menuDupBody = MethodBody $scheme 'BtnSchemeDuplicate_Click'
+$menuDelBody = MethodBody $scheme 'BtnSchemeDelete_Click'
 $tabBody = MethodBody $scheme 'MainTabs_SelectionChanged'
+
+$pickerRegion = [regex]::Match($xaml, '(?s)x:Name="SchemePicker".*?</StackPanel>').Value
 
 Check (
   $xaml.Contains('x:Name="SchemePicker"') -and
@@ -43,13 +53,16 @@ Check (
   $scheme.Contains('void SchemePicker_SelectionChanged(') -and
   $scheme.Contains('void RefreshSchemePicker(') -and
   $scheme.Contains('void OpenSchemeInEditor(') -and
-  $scheme.Contains('void CreateSchemeFromCurrentState(')
+  $scheme.Contains('void CreateSchemeFromCurrentState(') -and
+  $scheme.Contains('void BtnSaveScheme_Click(')
 ) 'sp.handlers'
 
 Check (
-  ($refreshBody.Contains('SchemePicker.Items.Add(new MarkedName(NameKind.Scheme, "-"))') -or $refreshBody.Contains('SchemePicker.Items.Insert(0, new MarkedName(NameKind.Scheme, "-"))')) -and
-  $refreshBody.Contains('PickerCreateText') -and
-  $refreshBody.Contains('SchemeStore.LoadAll()')
+  ($refreshBody.Contains('new MarkedName(NameKind.None, "-")') -or $refreshBody.Contains('new MarkedName(NameKind.None, "-"))')) -and
+  $refreshBody.Contains('new MarkedName(NameKind.None, PickerCreateText)') -and
+  $refreshBody.Contains('NameMarks.SchemeName(') -and
+  $refreshBody.Contains('SchemeStore.LoadAll()') -and
+  $settings.Contains('None,')
 ) 'sp.itemsOrder'
 
 Check (
@@ -57,6 +70,10 @@ Check (
   ($scheme.Contains('NameMarks.Strip(NameMarks.Scheme,') -or $selBody.Contains('NameMarks.Strip(NameMarks.Scheme,')) -and
   $settings.Contains('public const string Scheme = "\u25A4 "')
 ) 'sp.markInPicker'
+
+Check (
+  $markIcon.Contains('case NameKind.None: return null;')
+) 'sp.noneHasNoIcon'
 
 Check (
   $openBody.Contains('SchemeLayout.Load(') -and
@@ -82,26 +99,60 @@ Check (
 ) 'sp.createGuards'
 
 Check (
-  ($xaml -match ('x:Name="BtnRenameScheme"[^>]*Content="' + [regex]::Escape($rename) + '"')) -and
-  $xaml.Contains('Click="BtnRenameScheme_Click"') -and
-  $scheme.Contains('void BtnRenameScheme_Click(') -and
-  $scheme.Contains('SchemeStore.Rename(')
-) 'sp.renameButton'
+  $saveBody.Contains('RawSchemeName(SchemePicker.SelectedItem)') -and
+  $saveBody.Contains('allowExisting: false') -and
+  $saveBody.Contains('SchemeStore.LoadAll()') -and
+  $saveBody.Contains('MessageBoxButton.YesNo') -and
+  -not ($saveBody.Contains('allowExisting: true'))
+) 'sp.saveSelectedScheme'
 
 Check (
-  $renameBody.Contains('"-"') -and
-  $renameBody.Contains('PickerCreateText') -and
-  $renameBody.Contains('Warn(') -and
-  $renameBody.Contains('catch (IOException')
-) 'sp.renameGuards'
+  -not ($pickerRegion.Contains('x:Name="BtnRenameScheme"')) -and
+  -not ($pickerRegion.Contains('<Button')) -and
+  -not ($scheme.Contains('void BtnRenameScheme_Click('))
+) 'sp.noExtraButtons'
 
 Check (
-  ($xaml -match 'x:Name="BtnRenameScheme"[^>]*IsEnabled="False"') -and
-  $refreshBody.Contains('BtnRenameScheme.IsEnabled') -and
-  $selBody.Contains('BtnRenameScheme.IsEnabled')
-) 'sp.renameEnabled'
+  $xaml.Contains('x:Key="SchemePickerContextMenu"') -and
+  $xaml.Contains('SchemeContextMenu_Opened') -and
+  $xaml.Contains('Click="BtnSchemeRename_Click"') -and
+  $xaml.Contains('Click="BtnSchemeDuplicate_Click"') -and
+  $xaml.Contains('Click="BtnSchemeDelete_Click"')
+) 'sp.contextMenu'
 
-Check ([regex]::Matches($createBody + $renameBody, 'prefix:\s*NameMarks\.Scheme').Count -ge 2) 'sp.nameMarkInDialog'
+Check (
+  $scheme.Contains('void SchemeContextMenu_Opened(') -and
+  $scheme.Contains('void BtnSchemeRename_Click(') -and
+  $scheme.Contains('void BtnSchemeDuplicate_Click(') -and
+  $scheme.Contains('void BtnSchemeDelete_Click(') -and
+  $scheme.Contains('SchemeContextMenu_Opened')
+) 'sp.contextHandlers'
+
+Check (
+  $scheme.Contains('"-"') -and
+  $scheme.Contains('PickerCreateText') -and
+  $menuBody.Contains('IsEnabled') -and
+  $scheme.Contains('PlacementTarget')
+) 'sp.contextGuards'
+
+Check (
+  $menuRenameBody.Contains('SchemeStore.Rename(') -and
+  $menuDupBody.Contains('SchemeStore.Save(') -and
+  $menuDupBody.Contains('SchemeLayout.SaveConfig(') -and
+  $menuDelBody.Contains('SchemeStore.Delete(')
+) 'sp.contextActions'
+
+Check (
+  $store.Contains('public static void Delete(') -and
+  $store.Contains('".scheme.json"') -and
+  $store.Contains('".cfg"') -and
+  $store.Contains('".png"') -and
+  $store.Contains('".shot.txt"')
+) 'sp.storeDelete'
+
+Check (
+  [regex]::Matches($createBody + $menuRenameBody, 'prefix:\s*NameMarks\.Scheme').Count -ge 2
+) 'sp.nameMarkInDialog'
 
 # A ComboBox selection change bubbles to the TabControl; without this guard
 # MainTabs_SelectionChanged re-enters RefreshSchemePicker and overflows the stack.

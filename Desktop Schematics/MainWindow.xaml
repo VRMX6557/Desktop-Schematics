@@ -138,6 +138,7 @@
         <!-- Пункт «Создать» выделяется только полужирным шрифтом -->
         <Style x:Key="PresetPickerItemStyle" TargetType="ComboBoxItem">
             <Setter Property="Foreground" Value="{StaticResource Fg}"/>
+            <Setter Property="ContextMenu" Value="{x:Null}"/>
             <Setter Property="Template">
                 <Setter.Value>
                     <ControlTemplate TargetType="ComboBoxItem">
@@ -160,8 +161,18 @@
                 <DataTrigger Binding="{Binding}" Value="{x:Static local:MainWindow.PickerCreateText}">
                     <Setter Property="FontWeight" Value="Bold"/>
                 </DataTrigger>
+                <DataTrigger Binding="{Binding Kind}" Value="{x:Static local:NameKind.Scheme}">
+                    <Setter Property="ContextMenu" Value="{StaticResource SchemePickerContextMenu}"/>
+                </DataTrigger>
             </Style.Triggers>
         </Style>
+        <!-- Контекстное меню схем: пункты доступны только для реальных схем. -->
+        <ContextMenu x:Key="SchemePickerContextMenu" FlowDirection="LeftToRight"
+                     Placement="MousePoint" Opened="SchemeContextMenu_Opened">
+            <MenuItem Header="Переименовать" Click="BtnSchemeRename_Click"/>
+            <MenuItem Header="Дублировать" Click="BtnSchemeDuplicate_Click"/>
+            <MenuItem Header="Удалить" Click="BtnSchemeDelete_Click"/>
+        </ContextMenu>
         <!-- Общий стиль карточки привязки: горячие клавиши и события -->
         <Style x:Key="BindingCardStyle" TargetType="Border">
             <Setter Property="Background" Value="{StaticResource PanelBg}"/>
@@ -362,34 +373,46 @@
                                     </Grid.ColumnDefinitions>
                                     <Button Grid.Column="0" x:Name="BtnProfileApply" Content="Применить" FontWeight="SemiBold"
                                             Width="100" HorizontalAlignment="Left" Click="BtnProfileApply_Click"/>
-                                    <StackPanel Grid.Column="1" Orientation="Horizontal"
-                                                HorizontalAlignment="Left" VerticalAlignment="Center" Margin="8,0,0,0">
-                                        <ToggleButton x:Name="ProfileSchemeToggle"
+                                    <Grid Grid.Column="1" VerticalAlignment="Center">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*"/>
+                                            <ColumnDefinition Width="30"/>
+                                            <ColumnDefinition Width="8"/>
+                                            <ColumnDefinition Width="30"/>
+                                            <ColumnDefinition Width="8"/>
+                                            <ColumnDefinition Width="30"/>
+                                            <ColumnDefinition Width="8"/>
+                                            <ColumnDefinition Width="30"/>
+                                            <ColumnDefinition Width="8"/>
+                                            <ColumnDefinition Width="30"/>
+                                            <ColumnDefinition Width="*"/>
+                                        </Grid.ColumnDefinitions>
+                                        <ToggleButton Grid.Column="1" x:Name="ProfileSchemeToggle"
                                                       Style="{StaticResource ProfileSchemeIconToggle}" IsChecked="True"
-                                                      Margin="0,0,8,0"
+                                                      Margin="0"
                                                       Click="ProfileApplyFlag_Changed"
                                                       ToolTip="Схема — применять схему из профиля"/>
-                                        <ToggleButton x:Name="ProfileIconsToggle"
+                                        <ToggleButton Grid.Column="3" x:Name="ProfileIconsToggle"
                                                       Style="{StaticResource ProfileIconsIconToggle}" IsChecked="True"
-                                                      Margin="0,0,8,0"
+                                                      Margin="0"
                                                       Click="ProfileApplyFlag_Changed"
                                                       ToolTip="Значки — применять значки из профиля"/>
-                                        <ToggleButton x:Name="ProfileWindowsToggle"
+                                        <ToggleButton Grid.Column="5" x:Name="ProfileWindowsToggle"
                                                       Style="{StaticResource ProfileWindowsIconToggle}" IsChecked="True"
-                                                      Margin="0,0,8,0"
+                                                      Margin="0"
                                                       Click="ProfileApplyFlag_Changed"
                                                       ToolTip="Окна — применять окна из профиля"/>
-                                        <ToggleButton x:Name="ProfileBrightnessToggle"
+                                        <ToggleButton Grid.Column="7" x:Name="ProfileBrightnessToggle"
                                                       Style="{StaticResource DisplayIconToggle}" IsChecked="True"
-                                                      Margin="0,0,8,0"
+                                                      Margin="0"
                                                       Click="ProfileBrightnessToggle_Click"
                                                       ToolTip="Яркость — применять яркость из схемы профиля"/>
-                                        <ToggleButton x:Name="ProfileDimmingToggle"
+                                        <ToggleButton Grid.Column="9" x:Name="ProfileDimmingToggle"
                                                       Style="{StaticResource DisplayMoonIconToggle}" IsChecked="True"
                                                       Margin="0"
                                                       Click="ProfileDimmingToggle_Click"
                                                       ToolTip="Затемнение — применять затемнение из схемы профиля"/>
-                                    </StackPanel>
+                                    </Grid>
                                 </Grid>
                             </Border>
                         </StackPanel>
@@ -480,6 +503,7 @@
                         <StackPanel DockPanel.Dock="Left" Orientation="Horizontal">
                             <ComboBox x:Name="SchemePicker" Width="130" Margin="8,0,8,0" MaxDropDownHeight="320"
                                       ItemContainerStyle="{StaticResource PresetPickerItemStyle}"
+                                      ContextMenu="{StaticResource SchemePickerContextMenu}"
                                       SelectionChanged="SchemePicker_SelectionChanged"
                                       ToolTip="Загрузить выбранную схему в редактор, не применяя её к мониторам">
                                 <ComboBox.ItemTemplate>
@@ -493,9 +517,6 @@
                                     </DataTemplate>
                                 </ComboBox.ItemTemplate>
                             </ComboBox>
-                            <Button x:Name="BtnRenameScheme" Content="Переименовать" Click="BtnRenameScheme_Click"
-                                    IsEnabled="False" Padding="8,4" Margin="0,0,8,0"
-                                    ToolTip="Переименовать выбранную схему вместе с её файлами"/>
                         </StackPanel>
                     </DockPanel>
 

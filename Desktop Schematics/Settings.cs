@@ -208,6 +208,7 @@ namespace MonitorPresets
     // В файлы метки не пишутся: ToString() возвращает чистое имя.
     public enum NameKind
     {
+        None,
         Profile,
         Scheme,
         Icon,

@@ -279,22 +279,19 @@ namespace MonitorPresets
 
         void RefreshSchemePicker()
         {
-            if (SchemePicker == null || BtnRenameScheme == null) return;
+            if (SchemePicker == null) return;
             _pickerSync = true;
             SchemePicker.Items.Clear();
-            SchemePicker.Items.Add(new MarkedName(NameKind.Scheme, "-"));
+            // Служебные пункты не имеют метки: иконка не рисуется, отступ текста сохраняется.
+            SchemePicker.Items.Add(new MarkedName(NameKind.None, "-"));
             foreach (Scheme sc in SchemeStore.LoadAll())
                 SchemePicker.Items.Add(NameMarks.SchemeName(sc.name));
-            SchemePicker.Items.Add(new MarkedName(NameKind.Scheme, PickerCreateText));
+            SchemePicker.Items.Add(new MarkedName(NameKind.None, PickerCreateText));
 
             object target = editingScheme == null ? SchemePicker.Items[0] : NameMarks.SchemeName(editingScheme.name);
             if (!SchemePicker.Items.Contains(target)) target = SchemePicker.Items[0];
             SchemePicker.SelectedItem = target;
             schemePickerPrevious = target;
-
-            string raw = RawSchemeName(SchemePicker.SelectedItem);
-            BtnRenameScheme.IsEnabled = raw != null && raw != "-" &&
-                !string.Equals(raw, PickerCreateText, StringComparison.Ordinal);
             _pickerSync = false;
         }
 
@@ -316,8 +313,6 @@ namespace MonitorPresets
             }
 
             schemePickerPrevious = selected;
-            BtnRenameScheme.IsEnabled = raw != "-" &&
-                !string.Equals(raw, PickerCreateText, StringComparison.Ordinal);
             if (raw == "-") { BtnRefreshScheme_Click(this, null); return; }
 
             Scheme sc = SchemeStore.LoadAll().FirstOrDefault(x => x.name == raw);
@@ -459,21 +454,66 @@ namespace MonitorPresets
             _pickerSync = true;
             SchemePicker.SelectedItem = NameMarks.SchemeName(dlg.Result);
             schemePickerPrevious = NameMarks.SchemeName(dlg.Result);
-            BtnRenameScheme.IsEnabled = true;
             _pickerSync = false;
             OpenSchemeInEditor(scheme, true);
             SchemeHint.Text = "Схема создана: " + dlg.Result + " (не применена)";
             SetStatus("Схема создана: " + dlg.Result + ". Мониторы не изменены.");
         }
 
-        void BtnRenameScheme_Click(object sender, RoutedEventArgs e)
+        static ContextMenu SchemeMenuOf(object sender)
         {
-            object selected = SchemePicker.SelectedItem;
-            string raw = RawSchemeName(selected);
-            if (raw == null || raw == "-" ||
-                string.Equals(raw, PickerCreateText, StringComparison.Ordinal))
-            { Warn("Сначала выберите схему в списке."); return; }
+            MenuItem item = sender as MenuItem;
+            while (item != null)
+            {
+                ContextMenu menu = item.Parent as ContextMenu;
+                if (menu != null) return menu;
+                item = item.Parent as MenuItem;
+            }
+            return sender as ContextMenu;
+        }
 
+        static MarkedName SchemeMarkOf(object sender)
+        {
+            ContextMenu menu = SchemeMenuOf(sender);
+            if (menu == null) return null;
+            FrameworkElement target = menu.PlacementTarget as FrameworkElement;
+            ComboBoxItem boxItem = target as ComboBoxItem;
+            if (boxItem != null)
+            {
+                MarkedName fromData = boxItem.DataContext as MarkedName;
+                return fromData ?? boxItem.Content as MarkedName;
+            }
+            ComboBox box = target as ComboBox;
+            return box == null ? null : box.SelectedItem as MarkedName;
+        }
+
+        static string SchemeNameFromMenu(object sender)
+        {
+            MarkedName mark = SchemeMarkOf(sender);
+            if (mark == null || mark.Kind != NameKind.Scheme) return null;
+            string raw = RawSchemeName(mark);
+            if (raw == null || raw == "-" ||
+                string.Equals(raw, PickerCreateText, StringComparison.Ordinal)) return null;
+            return raw;
+        }
+
+        void SchemeContextMenu_Opened(object sender, RoutedEventArgs e)
+        {
+            ContextMenu_Opened(sender, e);
+            string raw = SchemeNameFromMenu(sender);
+            ContextMenu menu = sender as ContextMenu;
+            if (menu == null) return;
+            foreach (object o in menu.Items)
+            {
+                MenuItem mi = o as MenuItem;
+                if (mi != null) mi.IsEnabled = raw != null;
+            }
+        }
+
+        void BtnSchemeRename_Click(object sender, RoutedEventArgs e)
+        {
+            string raw = SchemeNameFromMenu(sender);
+            if (raw == null) { Warn("Сначала выберите схему в списке."); return; }
             var all = SchemeStore.LoadAll();
             Scheme sc = all.FirstOrDefault(x => x.name == raw);
             if (sc == null) { Warn("Схема не найдена: " + raw); return; }
@@ -484,15 +524,87 @@ namespace MonitorPresets
             if (dlg.ShowDialog() != true) return;
             try { SchemeStore.Rename(sc, dlg.Result); }
             catch (IOException) { Warn(Loc.T("Схема с таким именем уже существует.")); return; }
-
             RefreshSchemePicker();
+            if (editingScheme != null && editingScheme.name == raw) editingScheme = sc;
             _pickerSync = true;
             SchemePicker.SelectedItem = NameMarks.SchemeName(dlg.Result);
-            schemePickerPrevious = NameMarks.SchemeName(dlg.Result);
-            BtnRenameScheme.IsEnabled = true;
+            schemePickerPrevious = SchemePicker.SelectedItem;
             _pickerSync = false;
             LogUi("Схема переименована: " + raw + " -> " + dlg.Result);
             SetStatus("Схема переименована: " + dlg.Result + ".");
+        }
+
+        void BtnSchemeDuplicate_Click(object sender, RoutedEventArgs e)
+        {
+            string raw = SchemeNameFromMenu(sender);
+            if (raw == null) { Warn("Сначала выберите схему в списке."); return; }
+            var all = SchemeStore.LoadAll();
+            Scheme sc = all.FirstOrDefault(x => x.name == raw);
+            if (sc == null) { Warn("Схема не найдена: " + raw); return; }
+            var dlg = new RenameDialog("", all.Select(x => x.name),
+                Loc.T("Имя схемы"), Loc.T("Новое имя схемы:"), Loc.T("Введите имя схемы."),
+                Loc.T("Схема с таким именем уже существует."), Loc.T("Схема"),
+                allowExisting: false, prefix: NameMarks.Scheme) { Owner = this };
+            if (dlg.ShowDialog() != true) return;
+
+            var copy = new Scheme();
+            copy.name = dlg.Result;
+            copy.created = sc.created;
+            copy.order = all.Count;
+            copy.applyBrightness = sc.applyBrightness;
+            copy.applyDimming = sc.applyDimming;
+            foreach (MonitorRef r in sc.monitors)
+            {
+                copy.monitors.Add(new MonitorRef
+                {
+                    name = r.name, shortId = r.shortId, monitorId = r.monitorId,
+                    summary = r.summary, enabled = r.enabled, primary = r.primary,
+                    brightness = r.brightness, dimming = r.dimming
+                });
+            }
+            var monitors = new List<EditableMonitor>();
+            foreach (CfgMonitor c in SchemeLayout.Load(sc))
+            {
+                monitors.Add(new EditableMonitor
+                {
+                    Info = new MonitorInfo
+                    {
+                        Name = c.Name, MonitorId = c.MonitorId, ShortId = c.ShortId,
+                        MonitorName = c.Label, Width = c.Width, Height = c.Height,
+                        Freq = c.Freq
+                    },
+                    X = c.PosX, Y = c.PosY, Freq = c.Freq,
+                    OrientIndex = c.OrientIndex, Primary = c.Primary, Enabled = c.Enabled
+                });
+            }
+            try
+            {
+                SchemeStore.Save(copy);
+                SchemeLayout.SaveConfig(copy, monitors);
+            }
+            catch (Exception ex) { Warn("Не удалось дублировать схему: " + ex.Message); return; }
+            RefreshSchemePicker();
+            _pickerSync = true;
+            SchemePicker.SelectedItem = NameMarks.SchemeName(copy.name);
+            schemePickerPrevious = SchemePicker.SelectedItem;
+            _pickerSync = false;
+            SetStatus("Схема скопирована: " + raw + " -> " + copy.name + ".");
+        }
+
+        void BtnSchemeDelete_Click(object sender, RoutedEventArgs e)
+        {
+            string raw = SchemeNameFromMenu(sender);
+            if (raw == null) { Warn("Сначала выберите схему в списке."); return; }
+            var confirm = System.Windows.MessageBox.Show(this,
+                "Удалить схему «" + raw + "»? Файлы схемы будут удалены.",
+                "Удаление схемы", MessageBoxButton.YesNo, MessageBoxImage.Question);
+            if (confirm != MessageBoxResult.Yes) return;
+            try { SchemeStore.Delete(raw); }
+            catch (Exception ex) { Warn("Не удалось удалить схему: " + ex.Message); return; }
+            if (editingScheme != null && editingScheme.name == raw) editingScheme = null;
+            RefreshSchemePicker();
+            LogUi("Схема удалена: " + raw);
+            SetStatus("Схема удалена: " + raw + ".");
         }
 
         void BuildEditorPanel()
@@ -1479,22 +1591,35 @@ namespace MonitorPresets
         {
             if (editorMonitors.Count == 0) { Warn("Сначала нажмите «Обновить», чтобы загрузить схему."); return; }
             var existing = SchemeStore.LoadAll();
-            var dlg = new RenameDialog(editingScheme == null ? "" : editingScheme.name,
-                existing.Select(x => x.name),
-                Loc.T("Имя схемы"), Loc.T("Новое имя схемы:"), Loc.T("Введите имя схемы."),
-                Loc.T("Схема с таким именем уже существует."), Loc.T("Схема"),
-                allowExisting: true, prefix: NameMarks.Scheme) { Owner = this };
-            if (dlg.ShowDialog() != true) return;
-            string name = dlg.Result;
-            Scheme target = existing.FirstOrDefault(x => x.name == name);
-            if (target == null) target = new Scheme { name = name };
+            string raw = RawSchemeName(SchemePicker.SelectedItem);
+            Scheme target;
+            if (raw == null || raw == "-" || string.Equals(raw, PickerCreateText, StringComparison.Ordinal))
+            {
+                var dlg = new RenameDialog("", existing.Select(x => x.name),
+                    Loc.T("Имя схемы"), Loc.T("Новое имя схемы:"), Loc.T("Введите имя схемы."),
+                    Loc.T("Схема с таким именем уже существует."), Loc.T("Схема"),
+                    allowExisting: false, prefix: NameMarks.Scheme) { Owner = this };
+                if (dlg.ShowDialog() != true) return;
+                target = new Scheme { name = dlg.Result, order = existing.Count };
+            }
+            else
+            {
+                target = existing.FirstOrDefault(x => x.name == raw);
+                if (target == null) { Warn("Схема не найдена: " + raw); return; }
+            }
             var confirm = System.Windows.MessageBox.Show(this,
                 "Сохранить схему «" + target.name + "»?\nРасположение мониторов не будет изменено.",
                 "Сохранение схемы", MessageBoxButton.YesNo, MessageBoxImage.Question);
             if (confirm != MessageBoxResult.Yes) return;
 
-            SaveScheme(target, SchemeSnapshot());
+            try { SaveScheme(target, SchemeSnapshot()); }
+            catch (Exception ex) { Warn("Не удалось сохранить схему: " + ex.Message); return; }
             editingScheme = target;
+            RefreshSchemePicker();
+            _pickerSync = true;
+            SchemePicker.SelectedItem = NameMarks.SchemeName(target.name);
+            schemePickerPrevious = SchemePicker.SelectedItem;
+            _pickerSync = false;
             SchemeHint.Text = "Схема сохранена: " + target.name + " (не применена)";
             SetStatus("Схема сохранена: " + target.name + ". Мониторы не изменены.");
         }
