@@ -16,7 +16,7 @@ Check ($xaml.Contains('x:Name="BtnSettingsClearLog"')) 'log.clearButtonKept'
 Check ($xaml.Contains('x:Name="LogLabel"')) 'log.labelKept'
 Check ($xaml.Contains('x:Name="LogBox"')) 'log.boxKept'
 
-$gridStart = $xaml.IndexOf('<Grid Margin="0,10,0,0" Height="460">')
+$gridStart = $xaml.IndexOf('<Grid Margin="0,10,0,0" Height="360">')
 $gridEnd = if ($gridStart -ge 0) { $xaml.IndexOf('</Grid>', $gridStart) } else { -1 }
 $grid = ''
 if ($gridStart -ge 0 -and $gridEnd -gt $gridStart) {

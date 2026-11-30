@@ -949,10 +949,10 @@
                         <StackPanel Margin="6,2">
 
                         <!-- Внешний вид -->
-                        <TextBlock Text="Внешний вид" FontSize="17" FontWeight="SemiBold" Margin="6,0,0,8"/>
+                        <TextBlock Text="Внешний вид" FontSize="17" FontWeight="SemiBold" Margin="12,0,0,8"/>
                         <Border Background="{StaticResource PanelBg}"
                                 BorderBrush="{StaticResource BorderCol}" BorderThickness="1"
-                                CornerRadius="3" Padding="12,12,12,8" Margin="0,0,0,12">
+                                CornerRadius="3" Padding="12" Margin="0,0,0,12">
                             <StackPanel>
                                 <StackPanel Orientation="Horizontal" Margin="0,0,0,8">
                                     <TextBlock x:Name="ThemeLabel" Text="Тема:" VerticalAlignment="Center" Margin="0,0,8,0"/>
@@ -976,7 +976,7 @@
                         </Border>
 
                         <!-- Система -->
-                        <TextBlock Text="Система" FontSize="17" FontWeight="SemiBold" Margin="6,0,0,8"/>
+                        <TextBlock Text="Система" FontSize="17" FontWeight="SemiBold" Margin="12,0,0,8"/>
                         <Border Background="{StaticResource PanelBg}"
                                 BorderBrush="{StaticResource BorderCol}" BorderThickness="1"
                                 CornerRadius="3" Padding="12" Margin="0,0,0,12">
@@ -994,29 +994,29 @@
                                               Checked="SettingsForbidScreenshots_Changed" Unchecked="SettingsForbidScreenshots_Changed"/>
                                 </StackPanel>
                                 <StackPanel Orientation="Horizontal" Margin="0,0,0,0">
-                                    <Button x:Name="BtnSettingsOpenFolder" Content="Открыть папку"
+                                    <Button x:Name="BtnSettingsOpenFolder" Content="Открыть папку" Width="150"
                                             HorizontalAlignment="Left" Padding="14,5" Margin="0,0,8,0"
                                             Click="BtnSettingsOpenFolder_Click"/>
                                     <Button x:Name="BtnBackupExport" Content="Экспорт данных…"
                                             HorizontalAlignment="Left" Padding="14,5" Margin="0,0,8,0"
                                             Width="150" Click="BtnBackupExport_Click"/>
                                     <Button x:Name="BtnBackupImport" Content="Импорт данных…"
-                                            HorizontalAlignment="Left" Padding="14,5"
+                                            HorizontalAlignment="Left" Padding="14,5" Margin="0,0,8,0"
                                             Width="150" Click="BtnBackupImport_Click"/>
-                                    <Button x:Name="BtnDeleteScreenshots" Content="Удалить скриншоты"
-                                            HorizontalAlignment="Left" Padding="14,5" Margin="8,0,0,0"
+                                    <Button x:Name="BtnDeleteScreenshots" Content="Удалить скриншоты" Width="150"
+                                            HorizontalAlignment="Left" Padding="14,5"
                                             Click="BtnDeleteScreenshots_Click"/>
                                 </StackPanel>
                             </StackPanel>
                         </Border>
 
                         <!-- Журнал -->
-                        <TextBlock Text="Журнал" FontSize="17" FontWeight="SemiBold" Margin="6,0,0,8"/>
+                        <TextBlock Text="Журнал" FontSize="17" FontWeight="SemiBold" Margin="12,0,0,8"/>
                         <Border Background="{StaticResource PanelBg}"
                                 BorderBrush="{StaticResource BorderCol}" BorderThickness="1"
                                 CornerRadius="3" Padding="12" Margin="0,0,0,12">
                             <StackPanel>
-                                <StackPanel Orientation="Horizontal" Margin="0,0,0,10">
+                                <StackPanel Orientation="Horizontal" Margin="0,0,0,0">
                                     <Button x:Name="BtnSettingsOpenLog" Content="Открыть журнал"
                                             HorizontalAlignment="Left" Padding="14,5" Margin="0,0,8,0"
                                             Width="150" Click="BtnSettingsOpenLog_Click"/>
@@ -1024,7 +1024,7 @@
                                             HorizontalAlignment="Left" Padding="14,5" Width="150"
                                             Click="BtnSettingsClearLog_Click"/>
                                 </StackPanel>
-                                <Grid Margin="0,10,0,0" Height="460">
+                                <Grid Margin="0,10,0,0" Height="360">
                                     <Grid.RowDefinitions>
                                         <RowDefinition Height="Auto"/>
                                         <RowDefinition x:Name="LogRow" Height="*"/>
@@ -1042,7 +1042,7 @@
                     </ScrollViewer>
 
                     <!-- Применить и О программе: закреплены у нижнего края вкладки -->
-                    <DockPanel Grid.Row="1" LastChildFill="False" VerticalAlignment="Bottom" Margin="10,6,10,10">
+                    <DockPanel Grid.Row="1" LastChildFill="False" VerticalAlignment="Bottom" Margin="16,6,16,10">
                         <Button x:Name="BtnSettingsApply" Content="Применить" IsEnabled="False"
                                 DockPanel.Dock="Left" Padding="14,5" Click="SettingsApply_Click"/>
                         <Button x:Name="BtnAbout" Content="О программе"

@@ -21,9 +21,9 @@ $systemWord = U(0x421,0x438,0x441,0x442,0x435,0x43C,0x430)
 $appearance = $xaml.IndexOf($appearanceWord)
 $system = if ($appearance -ge 0) { $xaml.IndexOf($systemWord, $appearance) } else { -1 }
 $appearancePart = if ($appearance -ge 0 -and $system -gt $appearance) { $xaml.Substring($appearance, $system - $appearance) } else { '' }
-Check ($appearancePart.Contains('Padding="12,12,12,8"')) 'settings.appearancePadding'
+Check ($appearancePart.Contains('Padding="12"')) 'settings.appearancePadding'
 Check ($appearancePart.Contains('Margin="0,0,0,0"')) 'settings.appearanceLastRow'
-Check ($appearancePart -match 'Padding="12,12,12,8"[\s\S]*Margin="0,0,0,0"') 'settings.appearanceTight'
+Check ($appearancePart -match 'Padding="12"[\s\S]*Margin="0,0,0,0"') 'settings.appearanceTight'
 
 Check (-not $settings.Contains('LogBox.Visibility')) 'settings.noVisibilityToggle'
 Check (-not $settings.Contains('LogRow.Height')) 'settings.noRowToggle'
