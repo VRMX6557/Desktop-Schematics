@@ -30,11 +30,11 @@ Check ($tabs.Contains('MainTabs.SelectedIndex != 1')) 'status.leaveBranch'
 $leave = [regex]::Match($tabs, 'if \(MainTabs\.SelectedIndex != 1\)\s*\{([\s\S]*?)\n            \}')
 $leaveBody = if ($leave.Success) { $leave.Groups[1].Value } else { '' }
 Check ($leaveBody.Contains('suppressNextSchemeAutoRefresh = false')) 'status.leaveSuppress'
-Check ($leaveBody.Contains('SetStatus("' + $ready + '")')) 'status.leaveReset'
+Check (($leaveBody.Contains('SetStatus("' + $ready + '")')) -or ($leaveBody.Contains('SetStatus(Loc.T("' + $ready + '"))'))) 'status.leaveReset'
 Check ($leaveBody.Contains('return;')) 'status.leaveReturn'
 
 $refresh = MethodBody $src 'void BtnRefreshScheme_Click'
-Check ($refresh.Contains('SetStatus("' + $schemeStatus + '"')) 'status.schemeMessageKept'
+Check (($refresh.Contains('SetStatus("' + $schemeStatus + '"')) -or ($refresh.Contains('SetStatus(Loc.T("' + $schemeStatus + '")'))) 'status.schemeMessageKept'
 
 Write-Output ('STATUS_RESET_FAIL=' + $script:fail)
 exit $script:fail

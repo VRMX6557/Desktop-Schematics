@@ -305,7 +305,7 @@ namespace MonitorPresets
             }
             catch (Exception ex)
             {
-                MessageBox.Show(this, Loc.T("Не удалось скопировать снимок: ") + ex.Message,
+                ThemedMessageBox.Show(this, Loc.T("Не удалось скопировать снимок: ") + ex.Message,
                     "Desktop Schematics", MessageBoxButton.OK, MessageBoxImage.Warning);
             }
         }

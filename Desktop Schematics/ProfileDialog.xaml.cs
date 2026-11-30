@@ -75,6 +75,7 @@ namespace MonitorPresets
                 if (ApplyDimmingIcon.IsEnabled) savedDimming = ApplyDimmingIcon.IsChecked == true;
             };
             ApplyDataToggles();
+            Localizer.Apply(this);
         }
 
         Scheme SchemeFor(string name)
@@ -143,7 +144,7 @@ namespace MonitorPresets
             string error = ProfileStore.Validate(new ProfileBinding { name = name });
             if (!string.IsNullOrEmpty(error))
             {
-                MessageBox.Show(this, error, Loc.T("Профиль"), MessageBoxButton.OK, MessageBoxImage.Warning);
+                ThemedMessageBox.Show(this, error, Loc.T("Профиль"), MessageBoxButton.OK, MessageBoxImage.Warning);
                 return;
             }
             Chosen = new Result

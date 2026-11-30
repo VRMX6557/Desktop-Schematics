@@ -713,6 +713,179 @@ namespace MonitorPresets
             En["Закрытие"] = "Stop";
             En["Произошла непредвиденная ошибка. Подробности записаны в лог:\n"] = "An unexpected error occurred. Details are written to the log:\n";
             En["Ошибка Desktop Schematics"] = "Desktop Schematics error";
+
+            // Пункт 8: недостающие точные ключи диалогов, трея и частых статусов.
+            // Имена пользовательских данных («Все три», «Для стриминга» и т.п.)
+            // намеренно отсутствуют: Loc.T должен возвращать их как есть.
+            En["Профиль"] = "Profile";
+            En["Повтор:"] = "Repeat:";
+            En["Время:"] = "Time:";
+            En["Условие заряда:"] = "Charge condition:";
+            En["Задержка:"] = "Delay:";
+            En["сек."] = "sec.";
+            En["Отдельно"] = "Separately";
+            En["Выбрать дни"] = "Choose days";
+            En["Один раз"] = "Once";
+            En["Показать:"] = "Show:";
+            En["Показать"] = "Show";
+            En["Сбросить"] = "Reset";
+            En["Масштаб:"] = "Zoom:";
+            En["Работать в фоне"] = "Run in background";
+            En["Имя профиля:"] = "Profile name:";
+            En["Выберите раскладку"] = "Select a layout";
+            En["Яркость"] = "Brightness";
+            En["Затемнение"] = "Dimming";
+            En["Выбор окон"] = "Choose windows";
+            En["Выберите профиль."] = "Select a profile.";
+            En["Выберите профиль"] = "Select a profile";
+            En["Выберите, что применять при срабатывании события."] = "Select what to apply when the event fires.";
+            En["Да"] = "Yes";
+            En["Нет"] = "No";
+
+            // Фрагменты составных сообщений статуса (см. MsgFragments).
+            En["Схема обновлена ("] = "Layout updated (";
+            En[" мониторов"] = " monitors";
+            En[", выключено: "] = ", disabled: ";
+            En[" (выключено: "] = " (disabled: ";
+            En[")."] = ").";
+            En["Захвачено мониторов: "] = "Captured monitors: ";
+            En["В схеме нет сохранённых мониторов."] = "The scheme has no saved monitors.";
+
+            // Частые статусы схем, профилей и раскладок.
+            En["Схема не найдена: "] = "Scheme not found: ";
+            En["Схема загружена: "] = "Scheme loaded: ";
+            En["Схема сохранена: "] = "Scheme saved: ";
+            En["Схема создана: "] = "Scheme created: ";
+            En["Схема скопирована: "] = "Scheme duplicated: ";
+            En["Схема переименована: "] = "Scheme renamed: ";
+            En["Схема удалена: "] = "Scheme deleted: ";
+            En["Не удалось дублировать схему: "] = "Could not duplicate scheme: ";
+            En["Не удалось удалить схему: "] = "Could not delete scheme: ";
+            En["Сначала выберите схему в списке."] = "Select a scheme from the list first.";
+            En["Сохранение схемы"] = "Saving scheme";
+            En["Удаление схемы"] = "Deleting scheme";
+            En["Схема «"] = "Scheme «";
+            En["Схема применена, но яркость выставить не удалось — проверьте поддержку DDC/CI или WMI."] = "Scheme applied, but brightness could not be set - check DDC/CI or WMI support.";
+            En["Применить схему расположения? Позиции, ориентация и частота будут выставлены как в редакторе."] = "Apply the layout? Position, orientation and frequency will be set as in the editor.";
+            En["Основной монитор"] = "Primary monitor";
+            En["Ориентация:"] = "Orientation:";
+            En["Частота (Гц):"] = "Frequency (Hz):";
+            En["Разрешение:"] = "Resolution:";
+            En["Позиция X:"] = "Position X:";
+            En["Позиция Y:"] = "Position Y:";
+            En["Тип: "] = "Type: ";
+            En["Яркость ⓘ"] = "Brightness ⓘ";
+            En["100 = скрыт"] = "100 = hidden";
+            En["Вкл"] = "On";
+            En["Выкл"] = "Off";
+            En["Своё имя монитора (пусто = "] = "Custom monitor name (empty = ";
+            En["(после «Применить»)"] = "(after Apply)";
+            En["(притянуто к соседу)"] = "(snapped to neighbour)";
+            En["% (после «Применить»)"] = "% (after Apply)";
+            En["% (записано в настройки)"] = "% (saved to settings)";
+            En["сброшено"] = "reset";
+            En["яркость не применялась"] = "brightness was not applied";
+            En["затемнение не применялось"] = "dimming was not applied";
+            En["яркость и затемнение не применялись"] = "brightness and dimming were not applied";
+
+            En["Расположение мониторов не совпадает: "] = "Monitor arrangement does not match: ";
+            En["Расположение мониторов совпадает"] = "Monitor arrangement matches";
+            En["Совместимость профиля"] = "Profile compatibility";
+            En["Применить всё равно?"] = "Apply anyway?";
+            En["Профиль не найден"] = "Profile not found";
+            En["Профиль применён: "] = "Profile applied: ";
+            En["Профиль: "] = "Profile: ";
+            En["Выберите хотя бы одну категорию профиля"] = "Select at least one profile category";
+            En["В профиле нет категорий для применения."] = "The profile has no categories to apply.";
+            En["Нет применённых категорий"] = "No applied categories";
+            En["Применение уже выполняется."] = "An apply is already running.";
+            En["Удалить профиль «"] = "Delete profile «";
+            En["Введите имя профиля"] = "Enter a profile name";
+            En["Введите имя."] = "Enter a name.";
+            En["Новое имя:"] = "New name:";
+            En["Такое имя уже существует."] = "Such a name already exists.";
+
+            En["Раскладка значков не найдена."] = "Icon layout not found.";
+            En["Удалить раскладку значков «"] = "Delete icon layout «";
+            En["Ошибка DesktopOK: "] = "DesktopOK error: ";
+            En["Ошибка снимка: "] = "Screenshot error: ";
+            En["Раскладка значков скопирована: "] = "Icon layout copied: ";
+            En["Раскладка окон скопирована: "] = "Window layout copied: ";
+            En["Ошибка копирования окон: "] = "Window copy error: ";
+            En["Ошибка обновления меток: "] = "Label update error: ";
+            En["Ошибка открытия журнала: "] = "Log open error: ";
+            En["Ошибка очистки журнала: "] = "Log clear error: ";
+            En["Показать правила событий"] = "Show event rules";
+            En["Нет ни схем, ни значков, ни профилей"] = "No schemes, icons or profiles";
+            En["Ошибка: "] = "Error: ";
+            En["ОШИБКА: "] = "ERROR: ";
+            En["Профиль (трей): "] = "Profile (tray): ";
+            En["DesktopOK icons: "] = "DesktopOK icons: ";
+            En["Windows: "] = "Windows: ";
+            En["Снимок конфигурации схемы отсутствует"] = "No scheme configuration screenshot";
+            En["нет снимка конфигурации (.cfg)"] = "no configuration screenshot (.cfg)";
+            En["ID монитора"] = "Monitor ID";
+            En["Короткий ID монитора"] = "Short monitor ID";
+            En["Название монитора"] = "Monitor name";
+            En["Серийный номер монитора"] = "Monitor serial number";
+            En["Монитор"] = "Monitor";
+            En["Позиция"] = "Position";
+            En["Разрешение"] = "Resolution";
+            En["Ориентация"] = "Orientation";
+            En["Частота"] = "Frequency";
+            En["Активен"] = "Active";
+            En["Отключён"] = "Disabled";
+            En["Отключен"] = "Disabled";
+            En["Имя"] = "Name";
+            En["значки"] = "icons";
+            En["окна"] = "windows";
+            En["схема"] = "scheme";
+            En["ВНИМАНИЕ: состояние не совпало со схемой"] = "WARNING: state does not match the scheme";
+
+            // Поток F: точные ключи для MainWindow.xaml и MainWindow.*.cs.
+            En["Выберите профиль для просмотра и применения"] = "Select a profile to view and apply";
+            En["Выберите раскладку и нажмите «Применить», чтобы применить значки к рабочему столу."] = "Select a layout and click Apply to apply icons to the desktop";
+            En["Загрузить выбранную схему в редактор, не применяя её к мониторам"] = "Load the selected layout into the editor without applying it to the monitors";
+            En["Яркость — применять яркость из схемы профиля"] = "Brightness — apply brightness from the profile layout";
+            En["Затемнение — применять затемнение из схемы профиля"] = "Dimming — apply dimming from the profile layout";
+            En["Схема — применять схему из профиля"] = "Layout — apply the layout from the profile";
+            En["Значки — применять значки из профиля"] = "Icons — apply icons from the profile";
+            En["Окна — применять окна из профиля"] = "Windows — apply windows from the profile";
+            En["Применять яркость из схемы"] = "Apply brightness from the layout";
+            En["Применять затемнение из схемы"] = "Apply dimming from the layout";
+            En["Применить схему из редактора к мониторам"] = "Apply the layout from the editor to the monitors";
+            En["Сохранить схему, не меняя расположение мониторов"] = "Save the layout without changing monitor positions";
+            En["Масштаб: 100%"] = "Zoom: 100%";
+            En["Снимок делается с отмеченными окнами; остальные окна на время съёмки сворачиваются."] = "The shot includes selected windows; other windows are minimized while capturing";
+            En["\n\nПрименить всё равно?"] = "\n\nApply anyway?";
+            En["  (выключено: "] = "  (disabled: ";
+            En["  + выключение: "] = "  + disabled: ";
+            En[" (копия)"] = " (copy)";
+            En[" (после «Применить»)"] = " (after Apply)";
+            En[" (притянуто к соседу)"] = " (snapped to neighbour)";
+            En[". Мониторы не изменены."] = ". Monitors were not changed.";
+            En["0° (по умолчанию)"] = "0° (default)";
+            En[": включена"] = ": enabled";
+            En[": включено"] = ": enabled";
+            En[": выключена"] = ": disabled";
+            En[": выключено"] = ": disabled";
+            En["» загружена в редактор. Мониторы не изменены."] = "» loaded into the editor. Monitors were not changed.";
+            En["» перезаписана схемой редактора."] = "» overwritten by the editor layout.";
+            En["»?\nРасположение мониторов не будет изменено."] = "»?\nMonitor positions will not change.";
+            En["»? Файлы схемы будут удалены."] = "»? Its files will be deleted.";
+            En["Архив данных (*.zip)|*.zip"] = "Data archive (*.zip)|*.zip";
+            En["Затемнение "] = "Dimming ";
+            En["Масштаб: "] = "Zoom: ";
+            En["Не удалось импортировать данные: "] = "Could not import data: ";
+            En["Не удалось применить профиль"] = "Could not apply the profile";
+            En["Не удалось экспортировать данные: "] = "Could not export data: ";
+            En["Сохранить схему «"] = "Save layout «";
+            En["Схема применена; "] = "Layout applied; ";
+            En["Схема применена; яркость не выставлена."] = "Layout applied; brightness not set.";
+            En["Удалить схему «"] = "Delete layout «";
+            En["Яркость "] = "Brightness ";
+            En["не поддерживается"] = "not supported";
+            En["Нет данных о мониторах: "] = "No monitor data: ";
         }
 
         public static string T(string ru)
@@ -723,24 +896,35 @@ namespace MonitorPresets
             return En.TryGetValue(ru, out en) ? en : ru;
         }
 
-        // Переводит сообщения лога/статуса. В отличие от T, поддерживает составные
-        // строки вида «литерал + имя файла/исключение»: заменяет все найденные
-        // фрагменты-ключи (сначала длинные, чтобы не перетирать короткие части).
+        // Явно перечисленные фрагменты составных сообщений. Раньше перевод шёл
+        // подстрочным поиском по ВСЕМ ключам En: короткие «Вс», «да», «из»
+        // портили обычные русские слова («Sunе tri», «уyesлены», «реyesктор»).
+        // Теперь подстрочно переводятся только эти безопасные куски, каждый из
+        // которых содержит пробел/пунктуацию и не является словом пользователя.
+        static readonly string[] MsgFragments = new string[]
+        {
+            "Схема обновлена (",
+            "Захвачено мониторов: ",
+            ", выключено: ",
+            " (выключено: ",
+            " мониторов",
+            ")."
+        };
+
+        // Переводит сообщения лога/статуса. Сначала ищет целую строку; составные
+        // сообщения собираются только из явно разрешённых фрагментов выше.
         public static string Msg(string s)
         {
             if (s == null) return null;
             if (!AppSettings.English) return s;
             string en;
             if (En.TryGetValue(s, out en)) return en;
-            List<string> keys = new List<string>(En.Keys);
-            keys.Sort(delegate(string a, string b) { return b.Length.CompareTo(a.Length); });
             string result = s;
-            for (int i = 0; i < keys.Count; i++)
+            for (int i = 0; i < MsgFragments.Length; i++)
             {
-                string key = keys[i];
-                if (key.Length == 0) continue;
-                if (result.IndexOf(key, StringComparison.Ordinal) >= 0)
-                    result = result.Replace(key, En[key]);
+                string fragment = MsgFragments[i];
+                if (En.TryGetValue(fragment, out en))
+                    result = result.Replace(fragment, en);
             }
             return result;
         }
@@ -757,6 +941,17 @@ namespace MonitorPresets
             var count = VisualTreeHelper.GetChildrenCount(root);
             for (int i = 0; i < count; i++)
                 Apply(VisualTreeHelper.GetChild(root, i));
+            // Закрытые ComboBox/Menu не открывают свои элементы в visual tree:
+            // обходим Items явно, иначе подписи выпадающих списков остаются RU.
+            var itemsControl = root as ItemsControl;
+            if (itemsControl != null)
+            {
+                foreach (object item in itemsControl.Items)
+                {
+                    var child = item as DependencyObject;
+                    if (child != null) Apply(child);
+                }
+            }
             // Логические дети (ContextMenu, ToolTip и т.п. не всегда в visual tree).
             var fe = root as FrameworkElement;
             if (fe != null)
@@ -797,6 +992,8 @@ namespace MonitorPresets
             if (btn != null && btn.Content is string) { btn.Content = Loc.T((string)btn.Content); return; }
             var cb = o as CheckBox;
             if (cb != null && cb.Content is string) { cb.Content = Loc.T((string)cb.Content); return; }
+            var ci = o as ComboBoxItem;
+            if (ci != null && ci.Content is string) { ci.Content = Loc.T((string)ci.Content); return; }
             var mi = o as MenuItem;
             if (mi != null && mi.Header is string) { mi.Header = Loc.T((string)mi.Header); return; }
             var ti = o as TabItem;

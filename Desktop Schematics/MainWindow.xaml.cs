@@ -89,6 +89,11 @@ namespace MonitorPresets
             TranslateMenu(_hkItemMenu);
             TranslateMenu(_evEmptyMenu);
             TranslateMenu(_evItemMenu);
+            // ItemContainerStyle не попадает в визуальное дерево: Localizer не переводит
+            // Setter Value, поэтому подсказки пустых списков локализуем явно.
+            LocalizeItemContainerToolTip(ProfilesList);
+            LocalizeItemContainerToolTip(IconList);
+            LocalizeItemContainerToolTip(WindowList);
             PreviewKeyDown += Scheme_PreviewKeyDown;
             PreviewKeyDown += TabSwitch_PreviewKeyDown;
             Closing += delegate { DimOverlayManager.CloseAll(); };
@@ -116,7 +121,22 @@ namespace MonitorPresets
             try { RefreshEvents(); }
             catch (Exception ex) { Log.Write("events refresh error: " + ex); }
             LogUi(Loc.T("Приложение запущено."));
-            SetStatus("Готово.");
+            SetStatus(Loc.T("Готово."));
+        }
+
+        static void LocalizeItemContainerToolTip(ListBox list)
+        {
+            if (list == null || list.ItemContainerStyle == null) return;
+            foreach (object o in list.ItemContainerStyle.Setters)
+            {
+                Setter setter = o as Setter;
+                if (setter == null || setter.Property != ToolTipService.ToolTipProperty) continue;
+                if (setter.Value is string)
+                {
+                    try { setter.Value = Loc.T((string)setter.Value); }
+                    catch (InvalidOperationException) { /* стиль уже запечатан */ }
+                }
+            }
         }
 
         static void TranslateMenu(ContextMenu menu)
@@ -159,7 +179,7 @@ namespace MonitorPresets
 
         void Warn(string msg)
         {
-            System.Windows.MessageBox.Show(this, Loc.Msg(msg), "Desktop Schematics", MessageBoxButton.OK, MessageBoxImage.Warning);
+            ThemedMessageBox.Show(this, Loc.Msg(msg), "Desktop Schematics", MessageBoxButton.OK, MessageBoxImage.Warning);
         }
 
         // ======================= вкладка «Настройки» =======================
@@ -206,7 +226,7 @@ namespace MonitorPresets
                 Process.Start("explorer.exe", Tools.Root);
                 Log.Write("open app root: " + Tools.Root);
             }
-            catch (Exception ex) { Warn("Ошибка открытия папки: " + ex.Message); }
+            catch (Exception ex) { Warn(Loc.T("Ошибка открытия папки: ") + ex.Message); }
         }
 
         void RenderIconPreview()
@@ -223,7 +243,7 @@ namespace MonitorPresets
         void IconPreview_Click(object sender, MouseButtonEventArgs e)
         {
             if (string.IsNullOrEmpty(currentShotPath)) return;
-            PreviewHelper.OpenShot(this, currentShotPath, SelectedIcon ?? "Снимок", new List<CfgMonitor>(), shotViewer,
+            PreviewHelper.OpenShot(this, currentShotPath, SelectedIcon ?? Loc.T("Снимок"), new List<CfgMonitor>(), shotViewer,
                 delegate(ShotViewer v) { shotViewer = v; });
         }
 

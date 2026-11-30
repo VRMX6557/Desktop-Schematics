@@ -506,17 +506,17 @@ namespace MonitorPresets
         void BtnProfileEdit_Click(object sender, RoutedEventArgs e)
         {
             ProfileBinding p = SelectedProfile;
-            if (p == null) { Warn("Выберите профиль."); return; }
+            if (p == null) { Warn(Loc.T("Выберите профиль.")); return; }
             EditProfile(p);
         }
 
         void BtnProfileDuplicate_Click(object sender, RoutedEventArgs e)
         {
             ProfileBinding p = SelectedProfile;
-            if (p == null) { Warn("Выберите профиль."); return; }
+            if (p == null) { Warn(Loc.T("Выберите профиль.")); return; }
             ProfileBinding copy = new ProfileBinding
             {
-                name = p.name + " (копия)",
+                name = p.name + Loc.T(" (копия)"),
                 scheme = p.scheme, icons = p.icons, windows = p.windows,
                 applyScheme = p.applyScheme, applyIcons = p.applyIcons, applyWindows = p.applyWindows,
                 applyBrightness = p.applyBrightness, applyDimming = p.applyDimming
@@ -529,8 +529,8 @@ namespace MonitorPresets
         void BtnProfileDelete_Click(object sender, RoutedEventArgs e)
         {
             ProfileBinding p = SelectedProfile;
-            if (p == null) { Warn("Выберите профиль."); return; }
-            if (MessageBox.Show("Удалить профиль «" + p.name + "»?", "Профили",
+            if (p == null) { Warn(Loc.T("Выберите профиль.")); return; }
+            if (ThemedMessageBox.Show(Loc.T("Удалить профиль «") + p.name + "»?", Loc.T("Профили"),
                     MessageBoxButton.YesNo, MessageBoxImage.Question) != MessageBoxResult.Yes) return;
             profiles.Remove(p);
             ProfileStore.Save(profiles);
@@ -566,8 +566,8 @@ namespace MonitorPresets
         void BtnProfileApply_Click(object sender, RoutedEventArgs e)
         {
             ProfileBinding p = SelectedProfile;
-            if (p == null) { Warn("Выберите профиль."); return; }
-            if (_applying) { Warn("Применение уже выполняется."); return; }
+            if (p == null) { Warn(Loc.T("Выберите профиль.")); return; }
+            if (_applying) { Warn(Loc.T("Применение уже выполняется.")); return; }
             ApplyProfile(p);
         }
 
@@ -579,22 +579,22 @@ namespace MonitorPresets
             string windows = ProfileStore.WindowsOf(p);
             if (scheme == ProfileStore.None && icons == ProfileStore.None && windows == ProfileStore.None)
             {
-                Warn("В профиле нет категорий для применения.");
+                Warn(Loc.T("В профиле нет категорий для применения."));
                 return false;
             }
             CompatibilityResult compat = ProfileCompatibility.Check(p);
             if (!compat.Ok)
             {
-                if (MessageBox.Show(compat.Message + "\n\nПрименить всё равно?", "Совместимость профиля",
+                if (ThemedMessageBox.Show(compat.Message + Loc.T("\n\nПрименить всё равно?"), Loc.T("Совместимость профиля"),
                         MessageBoxButton.YesNo, MessageBoxImage.Warning) != MessageBoxResult.Yes) return false;
             }
             else if (compat.Warning) LogUi(compat.Message);
             _applying = true;
             try
             {
-                bool ok = App.ApplyBinding(scheme, icons, windows, "Профиль: " + p.name,
+                bool ok = App.ApplyBinding(scheme, icons, windows, Loc.T("Профиль: ") + p.name,
                     p.ApplyBrightness, p.ApplyDimming, delegate(string s) { LogUi(s); });
-                SetStatus(ok ? "Профиль применён: " + p.name : "Не удалось применить профиль");
+                SetStatus(ok ? Loc.T("Профиль применён: ") + p.name : Loc.T("Не удалось применить профиль"));
                 return ok;
             }
             finally { _applying = false; }

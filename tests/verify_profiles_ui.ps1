@@ -88,7 +88,7 @@ Check ($code.Contains('ProfileStore.SchemeOf(p)')) 'profiles.applyFlagsRespected
 Check ($code.Contains('ProfileStore.IconsOf(p)')) 'profiles.applyFlagsRespected'
 Check ($code.Contains('ProfileStore.WindowsOf(p)')) 'profiles.applyFlagsRespected'
 Check ($code.Contains('App.ApplyBinding(')) 'profiles.applyCall'
-Check ($code.Contains('"' + $srcLabel + '" + p.name')) 'profiles.applyCall'
+Check (($code.Contains('"' + $srcLabel + '" + p.name')) -or ($code.Contains('Loc.T("' + $srcLabel + '") + p.name'))) 'profiles.applyCall'
 Check ($compat.Contains('class ProfileCompatibility')) 'profiles.compatibilityClass'
 Check ($compat.Contains('public static CompatibilityResult Check(ProfileBinding p)')) 'profiles.compatibilityCheck'
 Check ($code.Contains('ProfileCompatibility.Check(p)')) 'profiles.compatibilityUsed'

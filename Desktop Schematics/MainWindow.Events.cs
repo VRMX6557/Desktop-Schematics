@@ -29,8 +29,8 @@ namespace MonitorPresets
         void BtnEventHistory_Click(object sender, RoutedEventArgs e)
         {
             _eventHistoryVisible = !_eventHistoryVisible;
-            BtnEventHistory.Content = Loc.T(_eventHistoryVisible ? "Правила" : "История");
-            BtnEventHistory.ToolTip = Loc.T(_eventHistoryVisible ? "Показать правила событий" : "Показать историю событий");
+            BtnEventHistory.Content = _eventHistoryVisible ? Loc.T("Правила") : Loc.T("История");
+            BtnEventHistory.ToolTip = _eventHistoryVisible ? Loc.T("Показать правила событий") : Loc.T("Показать историю событий");
             BtnEventClearHistory.Visibility = _eventHistoryVisible ? Visibility.Visible : Visibility.Collapsed;
             RefreshEvents();
         }
@@ -159,7 +159,7 @@ namespace MonitorPresets
         {
             EventBinding b = SelectedEvent;
             if (b == null) { Warn(Loc.T("Выберите правило события.")); return; }
-            var r = System.Windows.MessageBox.Show(this,
+            var r = ThemedMessageBox.Show(this,
                 Loc.T("Удалить правило «") + b.Description + "»?",
                 Loc.T("Подтверждение"), MessageBoxButton.YesNo, MessageBoxImage.Question);
             if (r != MessageBoxResult.Yes) return;
@@ -172,7 +172,7 @@ namespace MonitorPresets
 
         void EventClearHistory_Click(object sender, RoutedEventArgs e)
         {
-            var r = System.Windows.MessageBox.Show(this,
+            var r = ThemedMessageBox.Show(this,
                 Loc.T("Очистить историю событий?"),
                 Loc.T("Подтверждение"), MessageBoxButton.YesNo, MessageBoxImage.Question);
             if (r != MessageBoxResult.Yes) return;

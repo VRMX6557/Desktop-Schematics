@@ -85,6 +85,15 @@ namespace MonitorPresets
             base.OnRenderMenuItemBackground(e);
         }
 
+        // Стандартный рендерер красит стрелку подменю системным ControlText
+        // (чёрным), из-за чего она исчезает на тёмном фоне. Берём цвет самого
+        // пункта — он уже выставлен ApplyTrayColors для обеих тем.
+        protected override void OnRenderArrow(ToolStripArrowRenderEventArgs e)
+        {
+            e.ArrowColor = e.Item != null ? e.Item.ForeColor : System.Drawing.SystemColors.ControlText;
+            base.OnRenderArrow(e);
+        }
+
         System.Drawing.Color PaletteColor(string role)
         {
             return light

@@ -248,7 +248,7 @@ namespace MonitorPresets
         {
             string name = SelectedWindow;
             if (string.IsNullOrEmpty(name)) { Warn(Loc.T("Выберите раскладку окон.")); return; }
-            var r = System.Windows.MessageBox.Show(this,
+            var r = ThemedMessageBox.Show(this,
                 Loc.T("Удалить раскладку окон «") + name + "»?",
                 Loc.T("Подтверждение"), MessageBoxButton.YesNo, MessageBoxImage.Question);
             if (r != MessageBoxResult.Yes) return;

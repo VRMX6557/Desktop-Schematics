@@ -31,7 +31,7 @@ namespace MonitorPresets
             string png = IconLayoutStore.ShotPathOf(name);
             // Дескриптор окна нужно получить на UI-потоке до ухода в фон.
             IntPtr hwnd = new System.Windows.Interop.WindowInteropHelper(this).Handle;
-            SetStatus("Сохраняю значки и снимок рабочего стола...");
+            SetStatus(Loc.T("Сохраняю значки и снимок рабочего стола..."));
 
             Task.Run(delegate
             {
@@ -39,14 +39,14 @@ namespace MonitorPresets
                 bool shotSkipped = AppUiSettings.ForbidScreenshots;
                 string error = "";
                 try { MonitorService.DesktopOkSave(dok); iconsOk = true; }
-                catch (Exception ex) { error = "Ошибка DesktopOK: " + ex.Message; Log.Write("DesktopOK save: " + ex); }
+                catch (Exception ex) { error = Loc.T("Ошибка DesktopOK: ") + ex.Message; Log.Write("DesktopOK save: " + ex); }
                 // Снимок всегда охватывает все мониторы (виртуальный экран).
                 if (!shotSkipped)
                 {
                     try { shotOk = DesktopCapture.Save(png, hwnd); }
                     catch (Exception ex)
                     {
-                        error += (error.Length > 0 ? " " : "") + "Ошибка снимка: " + ex.Message;
+                        error += (error.Length > 0 ? " " : "") + Loc.T("Ошибка снимка: ") + ex.Message;
                         Log.Write("desktop capture: " + ex);
                     }
                 }
@@ -55,7 +55,7 @@ namespace MonitorPresets
                     if (error.Length > 0) Warn(error);
                     if (iconsOk)
                     {
-                        LogUi("Значки сохранены в: " + dok);
+                        LogUi(Loc.T("Значки сохранены в: ") + dok);
                         RefreshIconLibrary();
                         var iconItems = IconList.ItemsSource as IEnumerable<IconItem>;
                         IconItem saved = iconItems == null ? null
@@ -65,16 +65,16 @@ namespace MonitorPresets
                     }
                     if (shotOk && !shotSkipped)
                     {
-                        LogUi("Снимок рабочего стола (все мониторы) сохранён: " + png);
+                        LogUi(Loc.T("Снимок рабочего стола (все мониторы) сохранён: ") + png);
                         // Файл перезаписан — сбрасываем кэш декодирования, иначе превью
                         // покажет старый снимок.
                         currentShotPath = null;
                         PreviewHelper.ReleaseShot(ref currentShotImage);
                         RenderIconPreview();
                     }
-                    if (shotOk && !shotSkipped) SetStatus("Значки и снимок рабочего стола сохранены: " + name);
+                    if (shotOk && !shotSkipped) SetStatus(Loc.T("Значки и снимок рабочего стола сохранены: ") + name);
                     else if (shotSkipped) SetStatus(Loc.T("Значки сохранены, создание снимка запрещено"));
-                    else SetStatus("Снимок стола не удался" + (iconsOk ? " (значки сохранены)" : ""));
+                    else SetStatus(iconsOk ? Loc.T("Снимок стола не удался (значки сохранены)") : Loc.T("Снимок стола не удался"));
                 });
             });
         }
@@ -83,29 +83,29 @@ namespace MonitorPresets
         void BtnIconsApply_Click(object sender, RoutedEventArgs e)
         {
             string icon = SelectedIcon;
-            if (string.IsNullOrEmpty(icon)) { Warn("Выберите раскладку значков."); return; }
+            if (string.IsNullOrEmpty(icon)) { Warn(Loc.T("Выберите раскладку значков.")); return; }
             string dok = IconLayoutStore.PathOf(icon);
-            if (!System.IO.File.Exists(dok)) { Warn("У выбранной раскладки нет сохранённых значков."); return; }
+            if (!System.IO.File.Exists(dok)) { Warn(Loc.T("У выбранной раскладки нет сохранённых значков.")); return; }
             try
             {
                 MonitorService.DesktopOkLoad(dok);
-                LogUi("Значки загружены из: " + dok);
+                LogUi(Loc.T("Значки загружены из: ") + dok);
             }
-            catch (Exception ex) { Warn("Ошибка загрузки значков: " + ex.Message); }
+            catch (Exception ex) { Warn(Loc.T("Ошибка загрузки значков: ") + ex.Message); }
         }
 
         // Загрузить значки — применить выбранную раскладку из библиотеки к столу.
         void BtnIconsLoad_Click(object sender, RoutedEventArgs e)
         {
             string icon = SelectedIcon;
-            if (string.IsNullOrEmpty(icon)) { Warn("Выберите раскладку значков."); return; }
+            if (string.IsNullOrEmpty(icon)) { Warn(Loc.T("Выберите раскладку значков.")); return; }
             try
             {
                 IconLayoutStore.Load(icon);
-                LogUi("Раскладка значков загружена: " + icon);
-                SetStatus("Раскладка значков загружена: " + icon);
+                LogUi(Loc.T("Раскладка значков загружена: ") + icon);
+                SetStatus(Loc.T("Раскладка значков загружена: ") + icon);
             }
-            catch (Exception ex) { Warn("Ошибка загрузки значков: " + ex.Message); }
+            catch (Exception ex) { Warn(Loc.T("Ошибка загрузки значков: ") + ex.Message); }
         }
 
         // ======================= icon layout library =======================
@@ -255,28 +255,28 @@ namespace MonitorPresets
             {
                 IconLayoutStore.Save(name, IconLayoutStore.PathOf(icon));
                 RefreshIconLibrary();
-                LogUi("Раскладка значков скопирована: " + icon + " → " + name);
+                LogUi(Loc.T("Раскладка значков скопирована: ") + icon + " → " + name);
             }
-            catch (Exception ex) { Warn("Ошибка копирования значков: " + ex.Message); }
+            catch (Exception ex) { Warn(Loc.T("Ошибка копирования значков: ") + ex.Message); }
         }
 
         void BtnIconLoad_Click(object sender, RoutedEventArgs e)
         {
             string name = SelectedIcon;
-            if (string.IsNullOrEmpty(name)) { Warn("Выберите раскладку значков."); return; }
+            if (string.IsNullOrEmpty(name)) { Warn(Loc.T("Выберите раскладку значков.")); return; }
             try
             {
                 IconLayoutStore.Load(name);
-                LogUi("Раскладка значков загружена: " + name);
-                SetStatus("Раскладка значков загружена: " + name);
+                LogUi(Loc.T("Раскладка значков загружена: ") + name);
+                SetStatus(Loc.T("Раскладка значков загружена: ") + name);
             }
-            catch (Exception ex) { Warn("Ошибка загрузки значков: " + ex.Message); }
+            catch (Exception ex) { Warn(Loc.T("Ошибка загрузки значков: ") + ex.Message); }
         }
 
         void BtnIconRename_Click(object sender, RoutedEventArgs e)
         {
             string old = SelectedIcon;
-            if (string.IsNullOrEmpty(old)) { Warn("Выберите раскладку значков."); return; }
+            if (string.IsNullOrEmpty(old)) { Warn(Loc.T("Выберите раскладку значков.")); return; }
             var dlg = new RenameDialog(old, IconLayoutStore.List().Where(x => x != old),
                 Loc.T("Переименовать раскладку значков"),
                 Loc.T("Новое имя раскладки значков:"),
@@ -289,9 +289,9 @@ namespace MonitorPresets
             {
                 IconLayoutStore.Rename(old, dlg.Result);
                 RefreshIconLibrary();
-                LogUi("Раскладка значков переименована: " + old + " → " + dlg.Result);
+                LogUi(Loc.T("Раскладка значков переименована: ") + old + " → " + dlg.Result);
             }
-            catch (Exception ex) { Warn("Ошибка переименования: " + ex.Message); }
+            catch (Exception ex) { Warn(Loc.T("Ошибка переименования: ") + ex.Message); }
         }
 
         void BtnIconBind_Click(object sender, RoutedEventArgs e)
@@ -302,17 +302,17 @@ namespace MonitorPresets
         void BtnIconDelete_Click(object sender, RoutedEventArgs e)
         {
             string name = SelectedIcon;
-            if (string.IsNullOrEmpty(name)) { Warn("Выберите раскладку значков."); return; }
-            var r = System.Windows.MessageBox.Show(this, "Удалить раскладку значков «" + name + "»?",
-                "Подтверждение", MessageBoxButton.YesNo, MessageBoxImage.Question);
+            if (string.IsNullOrEmpty(name)) { Warn(Loc.T("Выберите раскладку значков.")); return; }
+            var r = ThemedMessageBox.Show(this, Loc.T("Удалить раскладку значков «") + name + "»?",
+                Loc.T("Подтверждение"), MessageBoxButton.YesNo, MessageBoxImage.Question);
             if (r != MessageBoxResult.Yes) return;
             try
             {
                 IconLayoutStore.Delete(name);
                 RefreshIconLibrary();
-                LogUi("Раскладка значков удалена: " + name);
+                LogUi(Loc.T("Раскладка значков удалена: ") + name);
             }
-            catch (Exception ex) { Warn("Ошибка удаления: " + ex.Message); }
+            catch (Exception ex) { Warn(Loc.T("Ошибка удаления: ") + ex.Message); }
         }
     }
 }

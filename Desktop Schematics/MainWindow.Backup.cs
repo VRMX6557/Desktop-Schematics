@@ -14,7 +14,7 @@ namespace MonitorPresets
             dlg.FileName = "desktop-data-" + DateTime.Now.ToString("yyyyMMdd_HHmmss") + ".zip";
             dlg.DefaultExt = ".zip";
             dlg.InitialDirectory = Tools.Root;
-            dlg.Filter = "Архив данных (*.zip)|*.zip";
+            dlg.Filter = Loc.T("Архив данных (*.zip)|*.zip");
             dlg.FilterIndex = 1;
             if (dlg.ShowDialog(this) != true) return;
 
@@ -22,7 +22,7 @@ namespace MonitorPresets
             bool overwrite = false;
             if (File.Exists(dlg.FileName))
             {
-                var ask = MessageBox.Show(this,
+                var ask = ThemedMessageBox.Show(this,
                     Loc.T("Архив уже существует. Заменить его?") + "\n" + dlg.FileName,
                     Loc.T("Экспорт данных…"), MessageBoxButton.YesNo, MessageBoxImage.Question);
                 if (ask != MessageBoxResult.Yes) return;
@@ -34,13 +34,13 @@ namespace MonitorPresets
                 Log.Write("backup export dialog: " + dlg.FileName);
                 LogUi(report);
                 SetStatus(report);
-                MessageBox.Show(this, report + Environment.NewLine + Environment.NewLine + dlg.FileName,
+                ThemedMessageBox.Show(this, report + Environment.NewLine + Environment.NewLine + dlg.FileName,
                     Loc.T("Экспорт данных…"), MessageBoxButton.OK, MessageBoxImage.Information);
             }
             catch (Exception ex)
             {
                 Log.Write("backup export UI error: " + ex);
-                Warn("Не удалось экспортировать данные: " + ex.Message);
+                Warn(Loc.T("Не удалось экспортировать данные: ") + ex.Message);
             }
         }
 
@@ -49,18 +49,18 @@ namespace MonitorPresets
             var dlg = new OpenFileDialog();
             dlg.InitialDirectory = Tools.Root;
             dlg.DefaultExt = ".zip";
-            dlg.Filter = "Архив данных (*.zip)|*.zip";
+            dlg.Filter = Loc.T("Архив данных (*.zip)|*.zip");
             dlg.FilterIndex = 1;
             dlg.CheckFileExists = true;
             if (dlg.ShowDialog(this) != true) return;
 
-            var confirm = MessageBox.Show(this,
+            var confirm = ThemedMessageBox.Show(this,
                 Loc.T("Импортировать данные из архива?\nПеред импортом текущие данные будут сохранены в отдельную папку.\nПо умолчанию существующие файлы не перезаписываются."),
                 Loc.T("Импорт данных…"), MessageBoxButton.YesNo, MessageBoxImage.Question);
             if (confirm != MessageBoxResult.Yes) return;
 
             // Отдельное подтверждение на режим «Заменить настройки».
-            var replaceAsk = MessageBox.Show(this,
+            var replaceAsk = ThemedMessageBox.Show(this,
                 Loc.T("Заменить настройки из архива?\nСуществующие файлы будут заменены, включая горячие клавиши и события.\nПри ошибке импорт будет откачен."),
                 Loc.T("Импорт данных…"), MessageBoxButton.YesNo, MessageBoxImage.Question);
             bool replaceSettings = replaceAsk == MessageBoxResult.Yes;
@@ -74,13 +74,13 @@ namespace MonitorPresets
                 RefreshIconLibrary();
                 RefreshHotkeys();
                 RefreshEvents();
-                MessageBox.Show(this, report, Loc.T("Импорт данных…"),
+                ThemedMessageBox.Show(this, report, Loc.T("Импорт данных…"),
                     MessageBoxButton.OK, MessageBoxImage.Information);
             }
             catch (Exception ex)
             {
                 Log.Write("backup import UI error: " + ex);
-                Warn("Не удалось импортировать данные: " + ex.Message);
+                Warn(Loc.T("Не удалось импортировать данные: ") + ex.Message);
             }
         }
     }

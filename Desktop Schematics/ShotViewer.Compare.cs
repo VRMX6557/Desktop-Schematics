@@ -185,7 +185,7 @@ namespace MonitorPresets
             }
             catch (Exception ex)
             {
-                MessageBox.Show(this, Loc.T("Не удалось загрузить второй снимок: ") + ex.Message,
+                ThemedMessageBox.Show(this, Loc.T("Не удалось загрузить второй снимок: ") + ex.Message,
                     "Desktop Schematics", MessageBoxButton.OK, MessageBoxImage.Warning);
             }
         }

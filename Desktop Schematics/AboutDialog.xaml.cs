@@ -18,6 +18,7 @@ namespace MonitorPresets
             BuildRow.Text = Loc.T("Дата сборки") + ": " + buildDate;
             AppPathRow.Text = Loc.T("Путь программы") + ": " + appPath;
             LogPathRow.Text = Loc.T("Путь журнала") + ": " + logPath;
+            Localizer.Apply(this);
         }
 
         void Hyperlink_RequestNavigate(object sender, RequestNavigateEventArgs e)

@@ -83,8 +83,8 @@ namespace MonitorPresets
             sp.Children.Add(nameRow);
 
             var row = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Right };
-            var ok = new Button { Content = "ОК", Width = 84, Margin = new Thickness(0, 0, 8, 0), IsDefault = true };
-            var cancel = new Button { Content = "Отмена", Width = 84, IsCancel = true };
+            var ok = new Button { Content = Loc.T("ОК"), Width = 84, Margin = new Thickness(0, 0, 8, 0), IsDefault = true };
+            var cancel = new Button { Content = Loc.T("Отмена"), Width = 84, IsCancel = true };
             ok.Click += Ok_Click;
             row.Children.Add(ok);
             row.Children.Add(cancel);
@@ -100,17 +100,17 @@ namespace MonitorPresets
             string name = (box.Text ?? "").Trim();
             if (name.Length == 0)
             {
-                MessageBox.Show(this, emptyMessage, messageTitle, MessageBoxButton.OK, MessageBoxImage.Warning);
+                ThemedMessageBox.Show(this, emptyMessage, messageTitle, MessageBoxButton.OK, MessageBoxImage.Warning);
                 return;
             }
             if (name.IndexOfAny(System.IO.Path.GetInvalidFileNameChars()) >= 0)
             {
-                MessageBox.Show(this, Loc.T("Имя содержит недопустимые для файла символы."), messageTitle, MessageBoxButton.OK, MessageBoxImage.Warning);
+                ThemedMessageBox.Show(this, Loc.T("Имя содержит недопустимые для файла символы."), messageTitle, MessageBoxButton.OK, MessageBoxImage.Warning);
                 return;
             }
             if (!allowExisting && taken.Any(x => string.Equals(x, name, StringComparison.OrdinalIgnoreCase)))
             {
-                MessageBox.Show(this, duplicateMessage, messageTitle, MessageBoxButton.OK, MessageBoxImage.Warning);
+                ThemedMessageBox.Show(this, duplicateMessage, messageTitle, MessageBoxButton.OK, MessageBoxImage.Warning);
                 return;
             }
             Result = name;

@@ -100,7 +100,7 @@ namespace MonitorPresets
             if (!acquired)
             {
                 SignalWake();
-                System.Windows.MessageBox.Show(
+                ThemedMessageBox.Show(
                     Loc.T("Другое окно приложения уже закрывается. Повторите запуск."),
                     "Desktop Schematics", MessageBoxButton.OK, MessageBoxImage.Information);
                 mutex.Dispose();
@@ -522,7 +522,7 @@ namespace MonitorPresets
                     {
                         IconLayoutStore.Load(iconLayout);
                         if (result.Length > 0) result += " → ";
-                        result += "DesktopOK icons: " + iconLayout;
+                        result += Loc.T("DesktopOK icons: ") + iconLayout;
                     }
                     if (wl != "-")
                     {
@@ -532,14 +532,14 @@ namespace MonitorPresets
                         {
                             int moved = WindowLayoutStore.Restore(layout);
                             if (result.Length > 0) result += " → ";
-                            result += "Windows: " + wl + " (" + moved + ")";
+                            result += Loc.T("Windows: ") + wl + " (" + moved + ")";
                         }
                     }
                 }
                 catch (Exception ex)
                 {
                     Log.Write("ApplyPreset error: " + ex);
-                    result = "ОШИБКА: " + ex.Message;
+                    result = Loc.T("ОШИБКА: ") + ex.Message;
                 }
                 finally
                 {
@@ -637,7 +637,7 @@ namespace MonitorPresets
         {
             Log.Write("FATAL: " + e.Exception);
             string logPath = Path.Combine(Path.GetTempPath(), "DesktopSchematics.log");
-            System.Windows.MessageBox.Show(
+            ThemedMessageBox.Show(
                 Loc.T("Произошла непредвиденная ошибка. Подробности записаны в лог:\n") + logPath,
                 Loc.T("Ошибка Desktop Schematics"), MessageBoxButton.OK, MessageBoxImage.Error);
             e.Handled = true;
@@ -684,8 +684,8 @@ namespace MonitorPresets
             ApplyTrayColors();
             trayMenu.Items.Add(MakeItem(Loc.T("Открыть"), delegate { ShowMain(); }));
             trayMenu.Items.Add(new ToolStripSeparator());
-            themeItem = MakeItem("Тема", delegate { SwitchTheme(); });
-            langItem = MakeItem("Язык", delegate { SwitchLang(); });
+            themeItem = MakeItem(Loc.T("Тема"), delegate { SwitchTheme(); });
+            langItem = MakeItem(Loc.T("Язык"), delegate { SwitchLang(); });
             trayMenu.Items.Add(themeItem);
             trayMenu.Items.Add(langItem);
             trayMenu.Items.Add(new ToolStripSeparator());
@@ -836,7 +836,7 @@ namespace MonitorPresets
                 return;
             }
             if (compat.Warning) Log.Write("tray profile warning: " + name + " " + compat.Message);
-            bool ok = ApplyBinding(scheme, icons, windows, "Профиль (трей): " + name,
+            bool ok = ApplyBinding(scheme, icons, windows, Loc.T("Профиль (трей): ") + name,
                                    found.ApplyBrightness, found.ApplyDimming,
                                    delegate(string s) { Log.Write(s); });
             Log.Write("tray profile applied: " + name + " " + ok);
@@ -896,7 +896,7 @@ namespace MonitorPresets
                 try
                 {
                     if (Application.Current != null && Application.Current.MainWindow != null)
-                        System.Windows.MessageBox.Show(Application.Current.MainWindow, msg,
+                        ThemedMessageBox.Show(Application.Current.MainWindow, msg,
                             "Desktop Schematics", MessageBoxButton.OK, MessageBoxImage.Warning);
                 }
                 catch (Exception ex2) { Log.Write("fatal message box error: " + ex2.Message); }

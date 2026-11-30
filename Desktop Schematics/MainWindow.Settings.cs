@@ -196,7 +196,7 @@ namespace MonitorPresets
                 RefreshHotkeys();
                 RefreshEvents();
             }
-            catch (Exception ex) { Warn("Ошибка обновления меток: " + ex.Message); }
+            catch (Exception ex) { Warn(Loc.T("Ошибка обновления меток: ") + ex.Message); }
 
             RefreshSettingsUi();
         }
@@ -219,7 +219,7 @@ namespace MonitorPresets
                 Process.Start("notepad.exe", "\"" + path + "\"");
                 Log.Write("open log: " + path);
             }
-            catch (Exception ex) { Warn("Ошибка открытия журнала: " + ex.Message); }
+            catch (Exception ex) { Warn(Loc.T("Ошибка открытия журнала: ") + ex.Message); }
         }
 
         void BtnSettingsClearLog_Click(object sender, RoutedEventArgs e)
@@ -229,15 +229,15 @@ namespace MonitorPresets
             {
                 if (File.Exists(path)) File.WriteAllText(path, "");
                 LogBox.Clear();
-                SetStatus("Готово.");
+                SetStatus(Loc.T("Готово."));
             }
-            catch (Exception ex) { Warn("Ошибка очистки журнала: " + ex.Message); }
+            catch (Exception ex) { Warn(Loc.T("Ошибка очистки журнала: ") + ex.Message); }
         }
 
         // Немедленное действие: удаление старых снимков не ждёт «Применить».
         void BtnDeleteScreenshots_Click(object sender, RoutedEventArgs e)
         {
-            if (MessageBox.Show(Loc.T("Удалить все сохранённые скриншоты?"), Loc.T("Удалить скриншоты"),
+            if (ThemedMessageBox.Show(Loc.T("Удалить все сохранённые скриншоты?"), Loc.T("Удалить скриншоты"),
                 MessageBoxButton.YesNo, MessageBoxImage.Question) != MessageBoxResult.Yes) return;
             int n = Tools.DeleteScreenshots();
             SetStatus(Loc.T("Удалено снимков: ") + n);

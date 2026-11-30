@@ -148,7 +148,7 @@ namespace MonitorPresets
         {
             HotkeyBinding b = SelectedHotkey;
             if (b == null) { Warn(Loc.T("Выберите горячую клавишу.")); return; }
-            var r = System.Windows.MessageBox.Show(this,
+            var r = ThemedMessageBox.Show(this,
                 Loc.T("Удалить привязку «") + b.combo + "»?",
                 Loc.T("Подтверждение"), MessageBoxButton.YesNo, MessageBoxImage.Question);
             if (r != MessageBoxResult.Yes) return;

@@ -218,7 +218,7 @@ namespace MonitorPresets
                 // Данные схемы могли измениться в редакторе: при возврате на
                 // вкладку «Профили» пересчитываем доступность переключателей.
                 if (MainTabs.SelectedIndex == 0) RefreshProfileDataToggles(SelectedProfile);
-                SetStatus("Готово.");
+                SetStatus(Loc.T("Готово."));
                 return;
             }
             RefreshSchemePicker();
@@ -253,7 +253,7 @@ namespace MonitorPresets
             suppressNextSchemeAutoRefresh = false;
             showingPresetScheme = false;
             var mons = CaptureAllMonitors();
-            if (mons.Count == 0) { Warn("Не удалось получить список мониторов."); return; }
+            if (mons.Count == 0) { Warn(Loc.T("Не удалось получить список мониторов.")); return; }
             editorMonitors.Clear();
             editorBoxes.Clear();
             editorPrimaryBoxes.Clear();
@@ -291,10 +291,10 @@ namespace MonitorPresets
             BuildEditorPanel();
             UpdateZoomLabel();
             int offCount = editorMonitors.Count(m => !m.Enabled);
-            SchemeHint.Text = "Захвачено мониторов: " + editorMonitors.Count +
-                (offCount > 0 ? "  (выключено: " + offCount + ")" : "");
-            SetStatus("Схема обновлена (" + editorMonitors.Count + " мониторов" +
-                (offCount > 0 ? ", выключено: " + offCount : "") + ").");
+            SchemeHint.Text = Loc.T("Захвачено мониторов: ") + editorMonitors.Count +
+                (offCount > 0 ? Loc.T("  (выключено: ") + offCount + ")" : "");
+            SetStatus(Loc.T("Схема обновлена (") + editorMonitors.Count + Loc.T(" мониторов") +
+                (offCount > 0 ? Loc.T(", выключено: ") + offCount : "") + ").");
         }
 
         // Метка схемы живёт только в UI — в файлы пишется чистое имя.
@@ -374,7 +374,7 @@ namespace MonitorPresets
             if (kind == NameKind.NoScheme) { BtnRefreshScheme_Click(this, null); return; }
 
             Scheme sc = SchemeStore.LoadAll().FirstOrDefault(x => x.name == raw);
-            if (sc == null) { Warn("Схема не найдена: " + raw); return; }
+            if (sc == null) { Warn(Loc.T("Схема не найдена: ") + raw); return; }
             OpenSchemeInEditor(sc, false);
         }
 
@@ -382,7 +382,7 @@ namespace MonitorPresets
         void OpenSchemeInEditor(Scheme s, bool edit)
         {
             List<CfgMonitor> cfg = SchemeLayout.Load(s);
-            if (cfg.Count == 0) { Warn("В схеме нет сохранённых мониторов."); return; }
+            if (cfg.Count == 0) { Warn(Loc.T("В схеме нет сохранённых мониторов.")); return; }
             editorMonitors.Clear();
             editorBoxes.Clear();
             editorPrimaryBoxes.Clear();
@@ -460,14 +460,14 @@ namespace MonitorPresets
             suppressNextSchemeAutoRefresh = true;
             showingPresetScheme = true;
             MainTabs.SelectedIndex = 1;
-            SchemeHint.Text = "Схема загружена: " + s.name + " (не применена)";
-            SetStatus("Схема «" + s.name + "» загружена в редактор. Мониторы не изменены.");
+            SchemeHint.Text = Loc.T("Схема загружена: ") + s.name + Loc.T(" (не применена)");
+            SetStatus(Loc.T("Схема «") + s.name + Loc.T("» загружена в редактор. Мониторы не изменены."));
         }
 
         void CreateSchemeFromCurrentState()
         {
             var mons = CaptureAllMonitors();
-            if (mons.Count == 0) { Warn("Не удалось получить список мониторов."); return; }
+            if (mons.Count == 0) { Warn(Loc.T("Не удалось получить список мониторов.")); return; }
             // Редактор должен содержать именно текущие мониторы перед снимком.
             BtnRefreshScheme_Click(this, null);
             var existing = SchemeStore.LoadAll();
@@ -507,7 +507,7 @@ namespace MonitorPresets
                 SchemeStore.Save(scheme);
                 SchemeLayout.SaveConfig(scheme, SchemeSnapshot());
             }
-            catch (Exception ex) { Warn("Не удалось сохранить схему: " + ex.Message); return; }
+            catch (Exception ex) { Warn(Loc.T("Не удалось сохранить схему: ") + ex.Message); return; }
 
             RefreshSchemePicker();
             _pickerSync = true;
@@ -517,8 +517,8 @@ namespace MonitorPresets
             schemePickerPrevious = SchemePicker.SelectedItem;
             _pickerSync = false;
             OpenSchemeInEditor(scheme, true);
-            SchemeHint.Text = "Схема создана: " + dlg.Result + " (не применена)";
-            SetStatus("Схема создана: " + dlg.Result + ". Мониторы не изменены.");
+            SchemeHint.Text = Loc.T("Схема создана: ") + dlg.Result + Loc.T(" (не применена)");
+            SetStatus(Loc.T("Схема создана: ") + dlg.Result + Loc.T(". Мониторы не изменены."));
         }
 
         static ContextMenu SchemeMenuOf(object sender)
@@ -573,10 +573,10 @@ namespace MonitorPresets
         void BtnSchemeRename_Click(object sender, RoutedEventArgs e)
         {
             string raw = SchemeNameFromMenu(sender);
-            if (raw == null) { Warn("Сначала выберите схему в списке."); return; }
+            if (raw == null) { Warn(Loc.T("Сначала выберите схему в списке.")); return; }
             var all = SchemeStore.LoadAll();
             Scheme sc = all.FirstOrDefault(x => x.name == raw);
-            if (sc == null) { Warn("Схема не найдена: " + raw); return; }
+            if (sc == null) { Warn(Loc.T("Схема не найдена: ") + raw); return; }
             var dlg = new RenameDialog(sc.name, all.Where(x => x != sc).Select(x => x.name),
                 Loc.T("Имя схемы"), Loc.T("Новое имя схемы:"), Loc.T("Введите имя схемы."),
                 Loc.T("Схема с таким именем уже существует."), Loc.T("Схема"),
@@ -595,17 +595,17 @@ namespace MonitorPresets
             schemeApplyBrightness = sc.ApplyBrightness;
             schemeApplyDimming = sc.ApplyDimming;
             SchemeGateSync.Apply(sc, SchemeBrightnessToggle, SchemeDimmingToggle);
-            LogUi("Схема переименована: " + raw + " -> " + dlg.Result);
-            SetStatus("Схема переименована: " + dlg.Result + ".");
+            LogUi(Loc.T("Схема переименована: ") + raw + " -> " + dlg.Result);
+            SetStatus(Loc.T("Схема переименована: ") + dlg.Result + ".");
         }
 
         void BtnSchemeDuplicate_Click(object sender, RoutedEventArgs e)
         {
             string raw = SchemeNameFromMenu(sender);
-            if (raw == null) { Warn("Сначала выберите схему в списке."); return; }
+            if (raw == null) { Warn(Loc.T("Сначала выберите схему в списке.")); return; }
             var all = SchemeStore.LoadAll();
             Scheme sc = all.FirstOrDefault(x => x.name == raw);
-            if (sc == null) { Warn("Схема не найдена: " + raw); return; }
+            if (sc == null) { Warn(Loc.T("Схема не найдена: ") + raw); return; }
             var dlg = new RenameDialog("", all.Select(x => x.name),
                 Loc.T("Имя схемы"), Loc.T("Новое имя схемы:"), Loc.T("Введите имя схемы."),
                 Loc.T("Схема с таким именем уже существует."), Loc.T("Схема"),
@@ -647,7 +647,7 @@ namespace MonitorPresets
                 SchemeStore.Save(copy);
                 SchemeLayout.SaveConfig(copy, monitors);
             }
-            catch (Exception ex) { Warn("Не удалось дублировать схему: " + ex.Message); return; }
+            catch (Exception ex) { Warn(Loc.T("Не удалось дублировать схему: ") + ex.Message); return; }
             RefreshSchemePicker();
             _pickerSync = true;
             object saved = NameMarks.SchemeName(copy.name, copy.HasBrightnessData, copy.HasDimmingData);
@@ -658,23 +658,23 @@ namespace MonitorPresets
             schemeApplyBrightness = copy.ApplyBrightness;
             schemeApplyDimming = copy.ApplyDimming;
             SchemeGateSync.Apply(copy, SchemeBrightnessToggle, SchemeDimmingToggle);
-            SetStatus("Схема скопирована: " + raw + " -> " + copy.name + ".");
+            SetStatus(Loc.T("Схема скопирована: ") + raw + " -> " + copy.name + ".");
         }
 
         void BtnSchemeDelete_Click(object sender, RoutedEventArgs e)
         {
             string raw = SchemeNameFromMenu(sender);
-            if (raw == null) { Warn("Сначала выберите схему в списке."); return; }
-            var confirm = System.Windows.MessageBox.Show(this,
-                "Удалить схему «" + raw + "»? Файлы схемы будут удалены.",
-                "Удаление схемы", MessageBoxButton.YesNo, MessageBoxImage.Question);
+            if (raw == null) { Warn(Loc.T("Сначала выберите схему в списке.")); return; }
+            var confirm = ThemedMessageBox.Show(this,
+                Loc.T("Удалить схему «") + raw + Loc.T("»? Файлы схемы будут удалены."),
+                Loc.T("Удаление схемы"), MessageBoxButton.YesNo, MessageBoxImage.Question);
             if (confirm != MessageBoxResult.Yes) return;
             try { SchemeStore.Delete(raw); }
-            catch (Exception ex) { Warn("Не удалось удалить схему: " + ex.Message); return; }
+            catch (Exception ex) { Warn(Loc.T("Не удалось удалить схему: ") + ex.Message); return; }
             if (editingScheme != null && editingScheme.name == raw) editingScheme = null;
             RefreshSchemePicker();
-            LogUi("Схема удалена: " + raw);
-            SetStatus("Схема удалена: " + raw + ".");
+            LogUi(Loc.T("Схема удалена: ") + raw);
+            SetStatus(Loc.T("Схема удалена: ") + raw + ".");
         }
 
         void BuildEditorPanel()
@@ -724,7 +724,7 @@ namespace MonitorPresets
                     VerticalAlignment = VerticalAlignment.Center,
                     HorizontalAlignment = HorizontalAlignment.Left,
                     Cursor = Cursors.Hand,
-                    ToolTip = "Основной монитор",
+                    ToolTip = Loc.T("Основной монитор"),
                     // Увеличиваем визуально, не меняя высоту строки; сдвиг вверх выравнивает
                     // центр звезды с центром строки названия (у глифа «★» низкий визуальный центр).
                     RenderTransform = new TransformGroup
@@ -748,7 +748,7 @@ namespace MonitorPresets
 
                 // user-defined name
                 var nameRow = new StackPanel { Margin = new Thickness(0, 0, 0, 8) };
-                nameRow.Children.Add(new TextBlock { Text = "Своё имя монитора (пусто = " + dispId + "):", Foreground = (Brush)FindResource("FgDim"), FontSize = 11, Margin = new Thickness(0, 0, 0, 2) });
+                nameRow.Children.Add(new TextBlock { Text = Loc.T("Своё имя монитора (пусто = ") + dispId + ")", Foreground = (Brush)FindResource("FgDim"), FontSize = 11, Margin = new Thickness(0, 0, 0, 2) });
                 var nameBox = new TextBox { Text = em.CustomName };
                 nameBox.LostFocus += delegate
                 {
@@ -758,7 +758,7 @@ namespace MonitorPresets
                     Tools.SaveName(NameKey(emLocal.Info), v);
                     head.Text = v.Length > 0 ? v + "  (" + DisplayId(emLocal.Info) + ")" : DisplayId(emLocal.Info) + (emLocal.Info.MonitorName.Length > 0 ? "  —  " + emLocal.Info.MonitorName : "");
                     RenderScheme();
-                    SetStatus("Имя монитора " + DisplayId(emLocal.Info) + ": " + (v.Length > 0 ? "«" + v + "»" : "сброшено"));
+                    SetStatus(Loc.T("Имя монитора ") + DisplayId(emLocal.Info) + ": " + (v.Length > 0 ? "«" + v + "»" : Loc.T("сброшено")));
                 };
                 nameRow.Children.Add(nameBox);
 
@@ -768,9 +768,9 @@ namespace MonitorPresets
 
                 // left column: orientation + frequency
                 var left = new StackPanel();
-                left.Children.Add(new TextBlock { Text = "Ориентация:", Foreground = (Brush)FindResource("FgDim"), FontSize = 11, Margin = new Thickness(0, 0, 0, 2) });
+                left.Children.Add(new TextBlock { Text = Loc.T("Ориентация:"), Foreground = (Brush)FindResource("FgDim"), FontSize = 11, Margin = new Thickness(0, 0, 0, 2) });
                 var cbo = new ComboBox { Margin = new Thickness(0, 0, 0, 8) };
-                cbo.Items.Add("0° (по умолчанию)");
+                cbo.Items.Add(Loc.T("0° (по умолчанию)"));
                 cbo.Items.Add("90°");
                 cbo.Items.Add("180°");
                 cbo.Items.Add("270°");
@@ -778,7 +778,7 @@ namespace MonitorPresets
                 cbo.SelectionChanged += delegate { emLocal.OrientIndex = cbo.SelectedIndex; RenderScheme(); };
                 left.Children.Add(cbo);
 
-                left.Children.Add(new TextBlock { Text = "Частота (Гц):", Foreground = (Brush)FindResource("FgDim"), FontSize = 11, Margin = new Thickness(0, 0, 0, 2) });
+                left.Children.Add(new TextBlock { Text = Loc.T("Частота (Гц):"), Foreground = (Brush)FindResource("FgDim"), FontSize = 11, Margin = new Thickness(0, 0, 0, 2) });
                 var freqBox = new TextBox { Text = em.Freq.ToString(), Margin = new Thickness(0, 0, 0, 8) };
                 freqBox.LostFocus += delegate
                 {
@@ -791,7 +791,7 @@ namespace MonitorPresets
                 // right column: positions + checkboxes. Зазор задаётся отступом колонки,
                 // а не сдвигом полей влево.
                 var right = new StackPanel { Margin = new Thickness(12, 0, 0, 0) };
-                right.Children.Add(new TextBlock { Text = "Позиция X:", Foreground = (Brush)FindResource("FgDim"), FontSize = 11, Margin = new Thickness(0, 0, 0, 2) });
+                right.Children.Add(new TextBlock { Text = Loc.T("Позиция X:"), Foreground = (Brush)FindResource("FgDim"), FontSize = 11, Margin = new Thickness(0, 0, 0, 2) });
                 var xBox = new TextBox { Text = em.X.ToString(), Margin = new Thickness(0, 0, 0, 8) };
                 xBox.LostFocus += delegate
                 {
@@ -806,7 +806,7 @@ namespace MonitorPresets
                     else xBox.Text = emLocal.X.ToString();
                 };
                 right.Children.Add(xBox);
-                right.Children.Add(new TextBlock { Text = "Позиция Y:", Foreground = (Brush)FindResource("FgDim"), FontSize = 11, Margin = new Thickness(0, 0, 0, 2) });
+                right.Children.Add(new TextBlock { Text = Loc.T("Позиция Y:"), Foreground = (Brush)FindResource("FgDim"), FontSize = 11, Margin = new Thickness(0, 0, 0, 2) });
                 var yBox = new TextBox { Text = em.Y.ToString(), Margin = new Thickness(0, 0, 0, 8) };
                 yBox.LostFocus += delegate
                 {
@@ -829,7 +829,7 @@ namespace MonitorPresets
 
                 // Разрешение
                 var resCol = new StackPanel { Margin = new Thickness(0) };
-                resCol.Children.Add(new TextBlock { Text = "Разрешение:", Foreground = (Brush)FindResource("FgDim"), FontSize = 11, Margin = new Thickness(0, 0, 0, 2) });
+                resCol.Children.Add(new TextBlock { Text = Loc.T("Разрешение:"), Foreground = (Brush)FindResource("FgDim"), FontSize = 11, Margin = new Thickness(0, 0, 0, 2) });
                 var resBox = new ComboBox
                 {
                     IsEditable = true,
@@ -848,7 +848,7 @@ namespace MonitorPresets
                     {
                         emLocal.Info.Width = w2; emLocal.Info.Height = h2;
                         RenderScheme();
-                        SetStatus("Разрешение " + emLocal.Info.ShortId + ": " + w2 + "×" + h2);
+                        SetStatus(Loc.T("Разрешение ") + emLocal.Info.ShortId + ": " + w2 + "×" + h2);
                     }
                     else resBox.Text = emLocal.Info.Width + "×" + emLocal.Info.Height;
                 };
@@ -868,7 +868,7 @@ namespace MonitorPresets
                 // Масштаб отображения Windows для этого монитора (только запись в настройки).
                 var dpiCol = new StackPanel();
                 dpiCol.Margin = new Thickness(0, 0, 4, 0);
-                dpiCol.Children.Add(new TextBlock { Text = "Масштаб:", Foreground = (Brush)FindResource("FgDim"), FontSize = 11, Margin = new Thickness(0, 0, 0, 2), HorizontalAlignment = HorizontalAlignment.Left });
+                dpiCol.Children.Add(new TextBlock { Text = Loc.T("Масштаб:"), Foreground = (Brush)FindResource("FgDim"), FontSize = 11, Margin = new Thickness(0, 0, 0, 2), HorizontalAlignment = HorizontalAlignment.Left });
                 var dpiBox = new ComboBox { Margin = new Thickness(0, 0, 0, 2), HorizontalAlignment = HorizontalAlignment.Stretch };
                 int[] dpiValues = { 100, 125, 150, 175, 200 };
                 foreach (int dv in dpiValues) dpiBox.Items.Add(dv + "%");
@@ -881,17 +881,17 @@ namespace MonitorPresets
                     emLocal.DpiScale = dpiValues[dpiBox.SelectedIndex];
                     Tools.SaveScale(NameKey(emLocal.Info), emLocal.DpiScale);
                     RenderScheme();
-                    SetStatus("Масштаб " + NameOf(emLocal) + ": " + emLocal.DpiScale + "% (записано в настройки)");
+                    SetStatus(Loc.T("Масштаб ") + NameOf(emLocal) + ": " + emLocal.DpiScale + Loc.T("% (записано в настройки)"));
                 };
                 dpiCol.Children.Add(dpiBox);
 
                 // Состояние
                 var stateCol = new StackPanel();
                 stateCol.Margin = new Thickness(4, 0, 0, 0);
-                stateCol.Children.Add(new TextBlock { Text = "Состояние:", Foreground = (Brush)FindResource("FgDim"), FontSize = 11, Margin = new Thickness(0, 0, 0, 2), HorizontalAlignment = HorizontalAlignment.Left });
+                stateCol.Children.Add(new TextBlock { Text = Loc.T("Состояние:"), Foreground = (Brush)FindResource("FgDim"), FontSize = 11, Margin = new Thickness(0, 0, 0, 2), HorizontalAlignment = HorizontalAlignment.Left });
                 var enBox = new ComboBox { Margin = new Thickness(0, 0, 0, 2), HorizontalAlignment = HorizontalAlignment.Stretch };
-                enBox.Items.Add("Вкл");
-                enBox.Items.Add("Выкл");
+                enBox.Items.Add(Loc.T("Вкл"));
+                enBox.Items.Add(Loc.T("Выкл"));
                 enBox.SelectedIndex = em.Enabled ? 0 : 1;
                 enBox.SelectionChanged += delegate
                 {
@@ -925,32 +925,32 @@ namespace MonitorPresets
                 displayRow.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
                 displayRow.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
                 var brightCol = BuildDisplayControl(
-                    "Яркость ⓘ",
-                    "Тип: " + DisplayService.KindText(brightInfo.Kind),
+                    Loc.T("Яркость ⓘ"),
+                    Loc.T("Тип: ") + Loc.T(DisplayService.KindText(brightInfo.Kind)),
                     brightEnabled, emLocal.BrightnessOn, em.Brightness,
                     delegate(int v)
                     {
                         emLocal.Brightness = v;
-                        SetStatus("Яркость " + NameOf(emLocal) + ": " + v + "% (после «Применить»)");
+                        SetStatus(Loc.T("Яркость ") + NameOf(emLocal) + ": " + v + Loc.T("% (после «Применить»)"));
                     },
                     delegate(bool on)
                     {
                         emLocal.BrightnessOn = on;
-                        SetStatus("Яркость " + NameOf(emLocal) + (on ? ": включена" : ": выключена") + " (после «Применить»)");
+                        SetStatus(Loc.T("Яркость ") + NameOf(emLocal) + (on ? Loc.T(": включена") : Loc.T(": выключена")) + Loc.T(" (после «Применить»)"));
                     }, "SchemeBrightnessSlider");
                 var dimCol = BuildDisplayControl(
-                    "Затемнение",
-                    "100 = скрыт",
+                    Loc.T("Затемнение"),
+                    Loc.T("100 = скрыт"),
                     true, emLocal.DimmingOn, em.Dimming,
                     delegate(int v)
                     {
                         emLocal.Dimming = v;
-                        SetStatus("Затемнение " + NameOf(emLocal) + ": " + v + "% (после «Применить»)");
+                        SetStatus(Loc.T("Затемнение ") + NameOf(emLocal) + ": " + v + Loc.T("% (после «Применить»)"));
                     },
                     delegate(bool on)
                     {
                         emLocal.DimmingOn = on;
-                        SetStatus("Затемнение " + NameOf(emLocal) + (on ? ": включено" : ": выключено") + " (после «Применить»)");
+                        SetStatus(Loc.T("Затемнение ") + NameOf(emLocal) + (on ? Loc.T(": включено") : Loc.T(": выключено")) + Loc.T(" (после «Применить»)"));
                     }, "SchemeDimmingSlider");
                 // Верхние 8 px — из BuildDisplayControl; левые 12 px — зазор,
                 // идентичный отступу правой колонки полей (right/rightControls).
@@ -1050,7 +1050,7 @@ namespace MonitorPresets
 
         void UpdateZoomLabel()
         {
-            SchemeZoomLabel.Text = "Масштаб: " + Math.Round(schemeZoomFactor * 100) + "%";
+            SchemeZoomLabel.Text = Loc.T("Масштаб: ") + Math.Round(schemeZoomFactor * 100) + "%";
         }
 
         void SchemeCanvas_MouseWheel(object sender, MouseWheelEventArgs e)
@@ -1207,7 +1207,7 @@ namespace MonitorPresets
                 });
                 if (!on) sp.Children.Add(new TextBlock
                 {
-                    Text = "ВЫКЛЮЧЕН",
+                    Text = Loc.T("ВЫКЛЮЧЕН"),
                     Foreground = (Brush)FindResource("FgDim"),
                     FontSize = 10,
                     HorizontalAlignment = HorizontalAlignment.Center
@@ -1568,8 +1568,8 @@ namespace MonitorPresets
             // otherwise the other boxes stay at stale coordinates and look overlapping.
             RenderScheme();
             BuildEditorPanel();
-            SetStatus("Позиция " + (dragEm != null ? DisplayId(dragEm.Info) : "") + ": " +
-                (dragEm != null ? dragEm.X + ", " + dragEm.Y : "") + (resolved ? " (притянуто к соседу)" : "") +
+            SetStatus(Loc.T("Позиция ") + (dragEm != null ? DisplayId(dragEm.Info) : "") + ": " +
+                (dragEm != null ? dragEm.X + ", " + dragEm.Y : "") + (resolved ? Loc.T(" (притянуто к соседу)") : "") +
                 (chainFixed ? " | " + Loc.T("Притянуто для касания: ") + lastAutoFixedNames : ""));
         }
 
@@ -1624,7 +1624,7 @@ namespace MonitorPresets
                 }
                 else BuildEditorPanel();
             }
-            SetStatus("Позиция " + DisplayId(selectedEm.Info) + ": " + selectedEm.X + ", " + selectedEm.Y +
+            SetStatus(Loc.T("Позиция ") + DisplayId(selectedEm.Info) + ": " + selectedEm.X + ", " + selectedEm.Y +
                 (chainFixed ? " | " + Loc.T("Притянуто для касания: ") + lastAutoFixedNames : ""));
             e.Handled = true;
         }
@@ -1674,13 +1674,13 @@ namespace MonitorPresets
                 SchemeStore.Save(target);
                 SchemeLayout.SaveConfig(target, snapshot);
             }
-            catch (Exception ex) { Warn("Не удалось сохранить схему: " + ex.Message); return; }
-            LogUi("Схема «" + target.name + "» перезаписана схемой редактора.");
+            catch (Exception ex) { Warn(Loc.T("Не удалось сохранить схему: ") + ex.Message); return; }
+            LogUi(Loc.T("Схема «") + target.name + Loc.T("» перезаписана схемой редактора."));
         }
 
         void BtnSaveScheme_Click(object sender, RoutedEventArgs e)
         {
-            if (editorMonitors.Count == 0) { Warn("Сначала нажмите «Обновить», чтобы загрузить схему."); return; }
+            if (editorMonitors.Count == 0) { Warn(Loc.T("Сначала нажмите «Обновить», чтобы загрузить схему.")); return; }
             var existing = SchemeStore.LoadAll();
             string raw = RawSchemeName(SchemePicker.SelectedItem);
             NameKind kind = SelectedNameKind(SchemePicker.SelectedItem);
@@ -1697,15 +1697,15 @@ namespace MonitorPresets
             else
             {
                 target = existing.FirstOrDefault(x => x.name == raw);
-                if (target == null) { Warn("Схема не найдена: " + raw); return; }
+                if (target == null) { Warn(Loc.T("Схема не найдена: ") + raw); return; }
             }
-            var confirm = System.Windows.MessageBox.Show(this,
-                "Сохранить схему «" + target.name + "»?\nРасположение мониторов не будет изменено.",
-                "Сохранение схемы", MessageBoxButton.YesNo, MessageBoxImage.Question);
+            var confirm = ThemedMessageBox.Show(this,
+                Loc.T("Сохранить схему «") + target.name + Loc.T("»?\nРасположение мониторов не будет изменено."),
+                Loc.T("Сохранение схемы"), MessageBoxButton.YesNo, MessageBoxImage.Question);
             if (confirm != MessageBoxResult.Yes) return;
 
             try { SaveScheme(target, SchemeSnapshot()); }
-            catch (Exception ex) { Warn("Не удалось сохранить схему: " + ex.Message); return; }
+            catch (Exception ex) { Warn(Loc.T("Не удалось сохранить схему: ") + ex.Message); return; }
             editingScheme = target;
             schemeApplyBrightness = target.ApplyBrightness;
             schemeApplyDimming = target.ApplyDimming;
@@ -1717,17 +1717,17 @@ namespace MonitorPresets
             SchemePicker.SelectedItem = savedIndex >= 0 ? SchemePicker.Items[savedIndex] : SchemePicker.Items[0];
             schemePickerPrevious = SchemePicker.SelectedItem;
             _pickerSync = false;
-            SchemeHint.Text = "Схема сохранена: " + target.name + " (не применена)";
-            SetStatus("Схема сохранена: " + target.name + ". Мониторы не изменены.");
+            SchemeHint.Text = Loc.T("Схема сохранена: ") + target.name + Loc.T(" (не применена)");
+            SetStatus(Loc.T("Схема сохранена: ") + target.name + Loc.T(". Мониторы не изменены."));
         }
 
         // ======================= apply scheme =======================
         void BtnApplyScheme_Click(object sender, RoutedEventArgs e)
         {
-            if (editorMonitors.Count == 0) { Warn("Сначала нажмите «Обновить», чтобы захватить мониторы."); return; }
-            var confirm = System.Windows.MessageBox.Show(this,
-                "Применить схему расположения? Позиции, ориентация и частота будут выставлены как в редакторе.",
-                "Подтверждение", MessageBoxButton.YesNo, MessageBoxImage.Question);
+            if (editorMonitors.Count == 0) { Warn(Loc.T("Сначала нажмите «Обновить», чтобы захватить мониторы.")); return; }
+            var confirm = ThemedMessageBox.Show(this,
+                Loc.T("Применить схему расположения? Позиции, ориентация и частота будут выставлены как в редакторе."),
+                Loc.T("Подтверждение"), MessageBoxButton.YesNo, MessageBoxImage.Question);
             if (confirm != MessageBoxResult.Yes) return;
 
             // Snapshot: the background task must not depend on the UI changing.
@@ -1736,12 +1736,12 @@ namespace MonitorPresets
 
             string args = MonitorService.BuildSetMonitorsArgs(snapshot.Where(m => m.Enabled));
             var off = snapshot.Where(m => !m.Enabled).Select(m => DisplayId(m.Info)).ToArray();
-            SetStatus("Применяю схему...");
-            LogUi("/SetMonitors " + args + (off.Length > 0 ? "  + выключение: " + string.Join(" ", off) : ""));
+            SetStatus(Loc.T("Применяю схему..."));
+            LogUi("/SetMonitors " + args + (off.Length > 0 ? Loc.T("  + выключение: ") + string.Join(" ", off) : ""));
             // Один шлагбаум на схему, пресеты, трей, клавиши и события.
             if (!App.TryBeginApply("scheme"))
             {
-                Warn("Применение уже выполняется, подождите.");
+                Warn(Loc.T("Применение уже выполняется, подождите."));
                 return;
             }
             BtnApplyScheme.IsEnabled = false;
@@ -1750,9 +1750,9 @@ namespace MonitorPresets
             bool brightnessFailed = false;
             bool notApplied = !schemeApplyBrightness || !schemeApplyDimming;
             string skipped = !schemeApplyBrightness && !schemeApplyDimming
-                ? "яркость и затемнение не применялись"
-                : !schemeApplyBrightness ? "яркость не применялась"
-                : !schemeApplyDimming ? "затемнение не применялось" : "";
+                ? Loc.T("яркость и затемнение не применялись")
+                : !schemeApplyBrightness ? Loc.T("яркость не применялась")
+                : !schemeApplyDimming ? Loc.T("затемнение не применялось") : "";
             Task.Run(delegate
             {
                 bool applied = false;
@@ -1835,23 +1835,23 @@ namespace MonitorPresets
                     DimOverlayManager.UpdateFocused();
                     if (ok && brightnessFailed)
                     {
-                        SetStatus("Схема применена, но яркость выставить не удалось — проверьте поддержку DDC/CI или WMI.");
-                        LogUi("Схема применена; яркость не выставлена.");
+                        SetStatus(Loc.T("Схема применена, но яркость выставить не удалось — проверьте поддержку DDC/CI или WMI."));
+                        LogUi(Loc.T("Схема применена; яркость не выставлена."));
                     }
                     else if (ok && notApplied)
                     {
-                        SetStatus("Схема применена; " + skipped + ".");
-                        LogUi("Схема применена; " + skipped + ".");
+                        SetStatus(Loc.T("Схема применена; ") + skipped + ".");
+                        LogUi(Loc.T("Схема применена; ") + skipped + ".");
                     }
                     else if (ok)
                     {
-                        SetStatus("Схема применена и проверена по текущему состоянию мониторов.");
-                        LogUi("Схема применена (проверено).");
+                        SetStatus(Loc.T("Схема применена и проверена по текущему состоянию мониторов."));
+                        LogUi(Loc.T("Схема применена (проверено)."));
                     }
                     else
                     {
-                        SetStatus("НЕ УДАЛОСЬ применить схему: Windows отклонил изменение. Попробуйте ещё раз или отключите/включите монитор в настройках Windows.");
-                        LogUi("ОШИБКА: схема не применилась");
+                        SetStatus(Loc.T("НЕ УДАЛОСЬ применить схему: Windows отклонил изменение. Попробуйте ещё раз или отключите/включите монитор в настройках Windows."));
+                        LogUi(Loc.T("ОШИБКА: схема не применилась"));
                     }
                 });
             });

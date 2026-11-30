@@ -87,14 +87,14 @@ namespace MonitorPresets
             if (mismatched.Count > 0)
             {
                 res.Ok = false;
-                res.Message = "Расположение мониторов не совпадает: " + string.Join(", ", mismatched.ToArray());
+                res.Message = Loc.T("Расположение мониторов не совпадает: ") + string.Join(", ", mismatched.ToArray());
             }
             else if (missing.Count > 0)
             {
                 res.Warning = true;
-                res.Message = "Нет данных о мониторах: " + string.Join(", ", missing.ToArray());
+                res.Message = Loc.T("Нет данных о мониторах: ") + string.Join(", ", missing.ToArray());
             }
-            else res.Message = "Расположение мониторов совпадает";
+            else res.Message = Loc.T("Расположение мониторов совпадает");
             return res;
         }
     }
