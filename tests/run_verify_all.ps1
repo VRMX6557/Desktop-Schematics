@@ -57,6 +57,7 @@ $harnesses = @(
    'verify_profile_combo_items.ps1',
    'verify_settings_log_compact.ps1',
    'verify_settings_spacing.ps1',
+   'verify_scenarios_empty_state.ps1',
    'verify_settings_frame_footer.ps1',
    'verify_disconnected_monitor.ps1',
    'verify_display_labels_disabled.ps1',

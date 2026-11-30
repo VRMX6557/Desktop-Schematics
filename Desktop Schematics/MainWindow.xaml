@@ -840,6 +840,7 @@
                         <Border Background="{StaticResource PanelBg}"
                                 BorderBrush="{StaticResource BorderCol}" BorderThickness="1"
                                 CornerRadius="3" ClipToBounds="True">
+                            <Grid>
                             <ListBox x:Name="HotkeyList" Background="Transparent" BorderThickness="0"
                                      Margin="2" ScrollViewer.VerticalScrollBarVisibility="Auto"
                                      ContextMenu="{StaticResource HotkeyEmptyMenu}"
@@ -870,6 +871,26 @@
                                     </Style>
                                 </ListBox.ItemContainerStyle>
                             </ListBox>
+                            <StackPanel IsHitTestVisible="False"
+                                        HorizontalAlignment="Center" VerticalAlignment="Center">
+                                <StackPanel.Style>
+                                    <Style TargetType="StackPanel">
+                                        <Setter Property="Visibility" Value="Collapsed"/>
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{Binding Items.Count, ElementName=HotkeyList}" Value="0">
+                                                <Setter Property="Visibility" Value="Visible"/>
+                                            </DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </StackPanel.Style>
+                                <TextBlock Text="Горячие клавиши появятся здесь"
+                                           Foreground="{StaticResource FgDim}" HorizontalAlignment="Center"
+                                           FontWeight="SemiBold" Margin="0,0,0,6"/>
+                                <TextBlock Text="Нажмите «Создать», чтобы назначить сочетание для профиля или схемы."
+                                           Foreground="{StaticResource FgDim}" HorizontalAlignment="Center"
+                                           TextWrapping="Wrap" MaxWidth="280"/>
+                            </StackPanel>
+                            </Grid>
                         </Border>
                     </Grid>
 

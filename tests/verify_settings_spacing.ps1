@@ -30,5 +30,7 @@ Check ($journal -match 'Margin="0,0,0,0"[\s\S]*x:Name="BtnSettingsClearLog"') 's
 Check ($journal -match 'Margin="0,10,0,0"') 'spacing.logSingleGap'
 Check ($journal -match 'Height="120"') 'spacing.logHeight'
 Check ($footer -match 'Value="16,6,16,10"') 'spacing.footerAligned'
+Check ([regex]::Matches($xaml, '<TextBlock[^>]{0,200}Margin="12,0,0,8"').Count -eq 3) 'layout.threeHeadings'
+Check ([regex]::Matches($xaml, 'Margin="12,0,0,8"/>\s*<Border[^>]{0,300}Padding="12"[^>]{0,200}Margin="0,0,0,12"').Count -eq 3) 'layout.panelsFollow'
 
 Finalize
