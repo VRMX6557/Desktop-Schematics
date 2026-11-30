@@ -311,6 +311,8 @@ namespace MonitorPresets
             { "(нет профилей)", "(no profiles)" },
             { "Схема", "Layout" },
             { "Значки", "Icons" },
+            { "Расположение", "Layout" },
+            { "Управление темами значков появится позже.", "Icon theme management will be available later." },
             { "Окна", "Windows" },
             { "Выбрать все", "Select all" },
             { "Выбрать окна", "Choose windows" },

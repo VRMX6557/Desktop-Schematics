@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="ru"><head><meta charset="utf-8"><title>Этап 118 — подвкладки в стиле основных вкладок</title>
+<style>
+html,body{margin:0;padding:0;background:#252528}
+body{padding:18px 22px 26px;color:#E1E1E1;font:12px/1.35 "Segoe UI",sans-serif}
+h1{margin:0 0 4px;font-size:20px;font-weight:600}
+.sub{color:#9A9A9A;margin-bottom:14px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.win{background:#252528;border:1px solid #5F5F64;border-radius:4px;padding:10px}
+.win>h2{margin:0 0 8px;font-size:14px;font-weight:600}
+.tag{display:inline-block;background:#143D59;color:#58B6FF;border-radius:9px;padding:1px 7px;font-size:10px;font-weight:400;margin-left:6px}
+.tabs{display:flex;gap:2px;margin-bottom:9px;border-bottom:1px solid #3E3E42;padding-bottom:6px;white-space:nowrap}
+.tab{padding:4px 8px;color:#9A9A9A}
+.tab.on{color:#E1E1E1;border-bottom:2px solid #58B6FF}
+.subtabs{display:flex;gap:14px;margin-bottom:9px;border-bottom:1px solid #3E3E42;padding-bottom:5px}
+.subtabs span{padding:3px 8px;font-size:11px;color:#9A9A9A}
+.subtabs span.on{color:#E1E1E1;border-bottom:2px solid #58B6FF}
+.panels{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.cap{color:#9A9A9A;font-size:10px;margin-bottom:5px}
+.cap b{color:#58B6FF}
+.mini{background:#1E1E20;border:1px solid #5F5F64;border-radius:3px;padding:8px;min-height:300px}
+.list{height:78px;background:#252528;border:1px solid #3E3E42;padding:3px;margin-bottom:7px}
+.row{padding:4px 6px;display:flex;align-items:center;gap:6px}
+.row.sel{background:#0E4D77}
+.row small{color:#9A9A9A}
+.btn{display:inline-block;background:#3E3E42;border:1px solid #5F5F64;border-radius:2px;padding:3px 7px;color:#E1E1E1;font-size:10px}
+.btn.pri{background:#1B3446;border-color:#2A78AD;color:#58B6FF}
+.btns{display:flex;gap:5px;flex-wrap:wrap;margin-bottom:7px}
+.dim{color:#9A9A9A;font-size:10px;margin-bottom:6px}
+.preview{background:#252528;border:1px solid #3E3E42;border-radius:3px;padding:8px;min-height:96px}
+.icons{display:flex;gap:10px;align-items:flex-end}
+.ic{width:52px;text-align:center;font-size:9px;color:#C8C8CE}
+.box{width:30px;height:30px;margin:0 auto 4px;display:flex;align-items:center;justify-content:center;border-radius:4px;background:#1B3446;border:1px solid #2A78AD;color:#58B6FF;font-size:17px}
+.box.acc{background:#58B6FF;border-color:#58B6FF;color:#fff}
+.box.tpl{background:linear-gradient(135deg,#FFD35C 0%,#C9AEFF 100%);border-color:#5F5F64;color:#252528}
+.fr{display:flex;align-items:center;gap:5px;margin-bottom:5px;font-size:10px}
+.fr label{width:44px;color:#9A9A9A}
+.combo{flex:1;background:#252528;border:1px solid #5F5F64;padding:3px 6px;border-radius:2px}
+.seg{display:flex;margin:5px 0}
+.seg span{border:1px solid #5F5F64;padding:3px 8px;font-size:10px}
+.seg span:first-child{background:#3E3E42;border-radius:2px 0 0 2px}
+.seg span:last-child{color:#9A9A9A;border-radius:0 2px 2px 0}
+.fields{display:grid;grid-template-columns:1fr 1fr;gap:4px 8px;font-size:10px;color:#C8C8CE;margin-bottom:7px}
+.sw{width:12px;height:12px;border:1px solid #5F5F64;border-radius:2px;display:inline-block;vertical-align:-2px}
+.note{color:#9A9A9A;font-size:10px;margin-top:6px}
+.dialog{margin-top:8px;background:#1E1E20;border:1px solid #58B6FF;border-radius:3px;padding:6px 8px;font-size:10px}
+.dialog b{color:#58B6FF}
+</style></head><body>
+<h1>Этап 118 — подвкладки в стиле основных вкладок</h1>
+<div class="sub">Основная вкладка «Значки» остаётся. Внутри неё — подвкладки «Расположение» и «Тема», оформленные единым стилем с основными вкладками: текст и синяя линия под активной.</div>
+<div class="grid">
+ <div class="win">
+  <h2>ДО <span style="color:#9A9A9A;font-weight:400">без переключателя</span></h2>
+  <div class="tabs"><span class="tab">Профили</span><span class="tab">Схемы</span><span class="tab on">Значки</span><span class="tab">Окна</span><span class="tab">Сценарии</span><span class="tab">Настройки</span></div>
+  <div class="mini">
+   <div class="list"><div class="row sel">◆ Рабочий стол <small>сегодня</small></div><div class="row">◆ Для стриминга <small>вчера</small></div></div>
+   <div class="btns"><span class="btn">Создать</span><span class="btn">Применить</span></div>
+   <div class="dim">Расположение значков</div>
+   <div class="preview" style="height:150px;display:flex;align-items:center;justify-content:center;color:#9A9A9A">Снимок раскладки</div>
+  </div>
+ </div>
+ <div class="win">
+  <h2>ПОСЛЕ <span class="tag">подвкладки</span></h2>
+  <div class="tabs"><span class="tab">Профили</span><span class="tab">Схемы</span><span class="tab on">Значки</span><span class="tab">Окна</span><span class="tab">Сценарии</span></div>
+  <div class="panels">
+   <div>
+    <div class="cap"><b>Подвкладка «Расположение»</b></div>
+    <div class="subtabs"><span class="on">Расположение</span><span>Тема</span></div>
+    <div class="mini">
+     <div class="list"><div class="row sel">◆ Рабочий стол</div><div class="row">◆ Для стриминга</div></div>
+     <div class="btns"><span class="btn">Создать</span><span class="btn">Применить</span></div>
+     <div class="preview" style="height:118px;display:flex;align-items:center;justify-content:center;color:#9A9A9A">Снимок раскладки</div>
+     <div class="note">Позиции применяются отдельно от темы.</div>
+    </div>
+   </div>
+   <div>
+    <div class="cap"><b>Подвкладка «Тема»</b></div>
+    <div class="subtabs"><span>Расположение</span><span class="on">Тема</span></div>
+    <div class="mini">
+     <div class="list"><div class="row sel">Моно-синий <small>ID · 7c1…</small></div><div class="row">Тёплый градиент</div></div>
+     <div class="btns"><span class="btn">Создать</span><span class="btn">Изменить</span><span class="btn pri">Применить</span></div>
+     <div class="fr"><label>Режим</label><div class="combo">Полный шаблон ▾</div></div>
+     <div class="seg"><span>Акцент</span><span>Шаблон</span></div>
+     <div class="fields">
+      <div><i class="sw" style="background:#58B6FF"></i> акцент</div><div><i class="sw" style="background:#FFD35C"></i> второй</div>
+      <div><i class="sw" style="background:#1B3446"></i> фон</div><div>скругление 8 px</div>
+      <div>прозрачность 20%</div><div>градиент: вкл</div>
+     </div>
+     <div class="preview"><div class="icons"><div class="ic"><div class="box">▣</div>Исходник</div><div class="ic"><div class="box acc">▣</div>Акцент</div><div class="ic"><div class="box tpl">▤</div>Шаблон</div></div></div>
+     <div class="dialog"><b>Новый .lnk:</b> «Применить текущую тему?» <span class="btn">Да</span><span class="btn">Нет</span></div>
+    </div>
+   </div>
+  </div>
+ </div>
+</div>
+</body></html>

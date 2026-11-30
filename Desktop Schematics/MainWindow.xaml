@@ -652,97 +652,108 @@
             </TabItem>
             <!-- ================= Значки (библиотека раскладок) ================= -->
             <TabItem Header="Значки">
-                <Grid Margin="10">
-                    <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="330"/>
-                        <ColumnDefinition Width="*"/>
-                    </Grid.ColumnDefinitions>
-                    <Grid.RowDefinitions>
-                        <RowDefinition Height="*"/>
-                        <RowDefinition Height="Auto"/>
-                    </Grid.RowDefinitions>
+                <TabControl x:Name="IconSubTabs" SelectedIndex="0">
+                    <TabItem Header="Расположение">
+                        <Grid Margin="10">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="330"/>
+                                <ColumnDefinition Width="*"/>
+                            </Grid.ColumnDefinitions>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="*"/>
+                                <RowDefinition Height="Auto"/>
+                            </Grid.RowDefinitions>
 
-                    <!-- Левая колонка: список + кнопки -->
-                    <Grid Grid.Column="0" Grid.RowSpan="2" Margin="0,0,10,8">
-                        <Grid.RowDefinitions>
-                            <RowDefinition Height="*"/>
-                            <RowDefinition Height="Auto"/>
-                        </Grid.RowDefinitions>
-                        <Border Grid.Row="0" BorderBrush="{DynamicResource BorderCol}" BorderThickness="1">
-                            <StackPanel Orientation="Vertical">
-                            <ListBox x:Name="IconList"
-                                     VerticalAlignment="Top" Margin="2"
-                                     Background="Transparent" BorderThickness="0"
-                                     SelectionChanged="IconList_SelectionChanged"
-                                     PreviewMouseRightButtonUp="IconList_PreviewMouseRightButtonUp">
-                                <ListBox.ContextMenu>
-                                    <ContextMenu FlowDirection="LeftToRight" Placement="MousePoint" Opened="ContextMenu_Opened">
-                                        <MenuItem Header="Изменить" Click="BtnIconRename_Click"/>
-                                        <MenuItem Header="Дублировать" Click="BtnIconDuplicate_Click"/>
-                                        <MenuItem Header="{Binding Source={StaticResource ShortcutLabel}}" Click="IconShortcut_Click"/>
-                                        <MenuItem Header="Удалить" Click="BtnIconDelete_Click"/>
-                                    </ContextMenu>
-                                </ListBox.ContextMenu>
-                                <ListBox.ItemContainerStyle>
-                                    <Style TargetType="ListBoxItem">
-                                        <Setter Property="ToolTip" Value="Выберите раскладку значков для просмотра и загрузки"/>
-                                    </Style>
-                                </ListBox.ItemContainerStyle>
-                                <ListBox.ItemTemplate>
-                                    <DataTemplate>
-                                        <StackPanel>
-                                            <StackPanel Orientation="Horizontal">
-                                                 <Path Style="{StaticResource ListMarkIcon}" Margin="0,0,4,0"
-                                                       Data="{Binding DisplayName.Kind, Converter={StaticResource MarkIcon}}"
-                                                       Visibility="{Binding Source={x:Static local:AppUiSettings.Marks}, Converter={StaticResource MarksVisible}}"/>
-                                                 <TextBlock Text="{Binding DisplayName.Text}" FontWeight="SemiBold"/>
-                                             </StackPanel>
-                                            <TextBlock Text="{Binding Saved}" Foreground="{StaticResource FgDim}" FontSize="11"/>
-                                        </StackPanel>
-                                    </DataTemplate>
-                                </ListBox.ItemTemplate>
-                            </ListBox>
-                            <Button x:Name="BtnIconNew" Content="Создать" Click="BtnIconNew_Click" HorizontalAlignment="Left" Margin="7,4,0,0" Background="{DynamicResource BtnBg}" Foreground="{DynamicResource Fg}" BorderBrush="{DynamicResource BorderCol}"/>
-                            </StackPanel>
-                        </Border>
+                            <!-- Левая колонка: список + кнопки -->
+                            <Grid Grid.Column="0" Grid.RowSpan="2" Margin="0,0,10,8">
+                                <Grid.RowDefinitions>
+                                    <RowDefinition Height="*"/>
+                                    <RowDefinition Height="Auto"/>
+                                </Grid.RowDefinitions>
+                                <Border Grid.Row="0" BorderBrush="{DynamicResource BorderCol}" BorderThickness="1">
+                                    <StackPanel Orientation="Vertical">
+                                    <ListBox x:Name="IconList"
+                                             VerticalAlignment="Top" Margin="2"
+                                             Background="Transparent" BorderThickness="0"
+                                             SelectionChanged="IconList_SelectionChanged"
+                                             PreviewMouseRightButtonUp="IconList_PreviewMouseRightButtonUp">
+                                        <ListBox.ContextMenu>
+                                            <ContextMenu FlowDirection="LeftToRight" Placement="MousePoint" Opened="ContextMenu_Opened">
+                                                <MenuItem Header="Изменить" Click="BtnIconRename_Click"/>
+                                                <MenuItem Header="Дублировать" Click="BtnIconDuplicate_Click"/>
+                                                <MenuItem Header="{Binding Source={StaticResource ShortcutLabel}}" Click="IconShortcut_Click"/>
+                                                <MenuItem Header="Удалить" Click="BtnIconDelete_Click"/>
+                                            </ContextMenu>
+                                        </ListBox.ContextMenu>
+                                        <ListBox.ItemContainerStyle>
+                                            <Style TargetType="ListBoxItem">
+                                                <Setter Property="ToolTip" Value="Выберите раскладку значков для просмотра и загрузки"/>
+                                            </Style>
+                                        </ListBox.ItemContainerStyle>
+                                        <ListBox.ItemTemplate>
+                                            <DataTemplate>
+                                                <StackPanel>
+                                                    <StackPanel Orientation="Horizontal">
+                                                         <Path Style="{StaticResource ListMarkIcon}" Margin="0,0,4,0"
+                                                               Data="{Binding DisplayName.Kind, Converter={StaticResource MarkIcon}}"
+                                                               Visibility="{Binding Source={x:Static local:AppUiSettings.Marks}, Converter={StaticResource MarksVisible}}"/>
+                                                         <TextBlock Text="{Binding DisplayName.Text}" FontWeight="SemiBold"/>
+                                                     </StackPanel>
+                                                    <TextBlock Text="{Binding Saved}" Foreground="{StaticResource FgDim}" FontSize="11"/>
+                                                </StackPanel>
+                                            </DataTemplate>
+                                        </ListBox.ItemTemplate>
+                                    </ListBox>
+                                    <Button x:Name="BtnIconNew" Content="Создать" Click="BtnIconNew_Click" HorizontalAlignment="Left" Margin="7,4,0,0" Background="{DynamicResource BtnBg}" Foreground="{DynamicResource Fg}" BorderBrush="{DynamicResource BorderCol}"/>
+                                    </StackPanel>
+                                </Border>
 
-                        <StackPanel Grid.Row="1" Margin="0,8,0,0">
-                            <Border BorderBrush="{StaticResource BorderCol}" BorderThickness="1" CornerRadius="3"
-                                    Padding="4">
-                                <UniformGrid Columns="1" Rows="1">
-                                    <Button x:Name="BtnIconLoad" Content="Применить" Click="BtnIconLoad_Click" Margin="2,0" Padding="2,4" FontSize="11"/>
-                                </UniformGrid>
-                            </Border>
-                        </StackPanel>
-                    </Grid>
-
-                    <Grid Grid.Column="1" Grid.RowSpan="2" Margin="0,0,0,8">
-                        <Grid.RowDefinitions>
-                            <RowDefinition Height="Auto"/>
-                            <RowDefinition Height="*"/>
-                        </Grid.RowDefinitions>
-                        <StackPanel Grid.Row="0" Margin="0,0,0,8">
-                            <TextBlock Text="Расположение значков" FontSize="17" FontWeight="SemiBold" Margin="0,0,0,4"/>
-                            <TextBlock x:Name="IconDetails" Foreground="{StaticResource FgDim}" TextWrapping="Wrap"
-                                       Margin="0,0,0,10" Text="Выберите раскладку слева."/>
-                            <TextBlock Foreground="{StaticResource FgDim}" TextWrapping="Wrap"
-                                       Text="Выберите раскладку и нажмите «Применить», чтобы применить значки к рабочему столу."/>
-                        </StackPanel>
-
-                        <Border Grid.Row="1" Background="{StaticResource PanelBg}"
-                                BorderBrush="{StaticResource BorderCol}" BorderThickness="1" CornerRadius="3"
-                                Margin="0,6,0,0" ClipToBounds="True">
-                            <Grid>
-                                <Image x:Name="IconPreviewImage" Stretch="Uniform" Cursor="Hand"
-                                       MouseLeftButtonUp="IconPreview_Click"/>
-                                <TextBlock x:Name="IconPreviewHint" Text="Снимок раскладки не найден"
-                                           Foreground="{StaticResource FgDim}" VerticalAlignment="Center"
-                                           HorizontalAlignment="Center" Visibility="Collapsed"/>
+                                <StackPanel Grid.Row="1" Margin="0,8,0,0">
+                                    <Border BorderBrush="{StaticResource BorderCol}" BorderThickness="1" CornerRadius="3"
+                                            Padding="4">
+                                        <UniformGrid Columns="1" Rows="1">
+                                            <Button x:Name="BtnIconLoad" Content="Применить" Click="BtnIconLoad_Click" Margin="2,0" Padding="2,4" FontSize="11"/>
+                                        </UniformGrid>
+                                    </Border>
+                                </StackPanel>
                             </Grid>
-                        </Border>
-                    </Grid>
 
-                </Grid>
+                            <Grid Grid.Column="1" Grid.RowSpan="2" Margin="0,0,0,8">
+                                <Grid.RowDefinitions>
+                                    <RowDefinition Height="Auto"/>
+                                    <RowDefinition Height="*"/>
+                                </Grid.RowDefinitions>
+                                <StackPanel Grid.Row="0" Margin="0,0,0,8">
+                                    <TextBlock Text="Расположение значков" FontSize="17" FontWeight="SemiBold" Margin="0,0,0,4"/>
+                                    <TextBlock x:Name="IconDetails" Foreground="{StaticResource FgDim}" TextWrapping="Wrap"
+                                               Margin="0,0,0,10" Text="Выберите раскладку слева."/>
+                                    <TextBlock Foreground="{StaticResource FgDim}" TextWrapping="Wrap"
+                                               Text="Выберите раскладку и нажмите «Применить», чтобы применить значки к рабочему столу."/>
+                                </StackPanel>
+
+                                <Border Grid.Row="1" Background="{StaticResource PanelBg}"
+                                        BorderBrush="{StaticResource BorderCol}" BorderThickness="1" CornerRadius="3"
+                                        Margin="0,6,0,0" ClipToBounds="True">
+                                    <Grid>
+                                        <Image x:Name="IconPreviewImage" Stretch="Uniform" Cursor="Hand"
+                                               MouseLeftButtonUp="IconPreview_Click"/>
+                                        <TextBlock x:Name="IconPreviewHint" Text="Снимок раскладки не найден"
+                                                   Foreground="{StaticResource FgDim}" VerticalAlignment="Center"
+                                                   HorizontalAlignment="Center" Visibility="Collapsed"/>
+                                    </Grid>
+                                </Border>
+                            </Grid>
+
+                        </Grid>
+                    </TabItem>
+                    <TabItem Header="Тема">
+                        <Grid Margin="10">
+                            <TextBlock Text="Управление темами значков появится позже."
+                                       Foreground="{StaticResource FgDim}" HorizontalAlignment="Center"
+                                       VerticalAlignment="Center" TextWrapping="Wrap" MaxWidth="360"/>
+                        </Grid>
+                    </TabItem>
+                </TabControl>
             </TabItem>
 
             <!-- ================= Окна (библиотека расположений) ================= -->
