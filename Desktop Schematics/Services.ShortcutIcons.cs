@@ -198,7 +198,7 @@ namespace MonitorPresets
             return brush;
         }
 
-        static void WriteIco(Bitmap bitmap, string path)
+        public static void WriteIco(Bitmap bitmap, string path)
         {
             byte[] png;
             using (MemoryStream stream = new MemoryStream())

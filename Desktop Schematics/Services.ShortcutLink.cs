@@ -102,6 +102,45 @@ namespace MonitorPresets
             }
         }
 
+        public static void GetIconLocation(string linkPath, out string path, out int index)
+        {
+            path = "";
+            index = 0;
+            if (string.IsNullOrEmpty(linkPath) || !File.Exists(linkPath)) return;
+            object obj = null;
+            try
+            {
+                obj = Activator.CreateInstance(Type.GetTypeFromCLSID(ShellLinkClsid));
+                IPersistFile file = (IPersistFile)obj;
+                file.Load(linkPath, 0);
+                StringBuilder buffer = new StringBuilder(1024);
+                ((IShellLinkW)obj).GetIconLocation(buffer, buffer.Capacity, out index);
+                path = buffer.ToString();
+            }
+            finally
+            {
+                if (obj != null) Marshal.ReleaseComObject(obj);
+            }
+        }
+
+        public static void SetIconLocation(string linkPath, string path, int index)
+        {
+            if (string.IsNullOrEmpty(linkPath) || !File.Exists(linkPath)) return;
+            object obj = null;
+            try
+            {
+                obj = Activator.CreateInstance(Type.GetTypeFromCLSID(ShellLinkClsid));
+                IPersistFile file = (IPersistFile)obj;
+                file.Load(linkPath, 0);
+                ((IShellLinkW)obj).SetIconLocation(path ?? "", index);
+                file.Save(linkPath, true);
+            }
+            finally
+            {
+                if (obj != null) Marshal.ReleaseComObject(obj);
+            }
+        }
+
         public static void Rename(ShortcutEntry entry, string newName, List<ShortcutEntry> all, string iconPath)
         {
             if (entry == null || string.IsNullOrEmpty(newName)) return;

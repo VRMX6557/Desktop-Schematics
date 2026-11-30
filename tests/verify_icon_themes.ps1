@@ -43,4 +43,23 @@ $entryGuards = ([regex]::Matches($code, 'if \(IsDefault\(id\)\) return null;')).
 Check ($boolGuards -ge 2 -and $entryGuards -ge 1) 'store.defaultImmutable'
 Check ($code.Contains('state.ActiveId = DefaultId;')) 'store.removeActiveFallsBack'
 
+# Task 2: icon extraction, tint and COM icon location.
+$art = try { Src 'Services.IconThemeArt.cs' } catch { '' }
+$link = try { Src 'Services.ShortcutLink.cs' } catch { '' }
+$icons = try { Src 'Services.ShortcutIcons.cs' } catch { '' }
+$proj = try { Src 'MonitorPresets.csproj' } catch { '' }
+Check ($art.Contains('public static class IconThemeArt')) 'art.type'
+Check ($art.Contains('public static void SplitIconLocation(string location, out string path, out int index)')) 'art.splitSignature'
+Check ($art.Contains('public static Bitmap Extract(string location)')) 'art.extractSignature'
+Check ($art.Contains('public static Bitmap Tint(Bitmap source, IconThemeEntry theme)')) 'art.tintSignature'
+Check ($art.Contains('public static string CachePath(IconThemeEntry theme, string sourceLocation)')) 'art.cacheSignature'
+Check ($art.Contains('ExtractIconEx')) 'art.extractIconEx'
+Check ($art.Contains('CornerRadius') -and $art.Contains('Transparency')) 'art.templateShape'
+Check ($art.Contains('MD5.Create()') -and $art.Contains('icon-theme-cache')) 'art.cacheHash'
+Check ($link.Contains('public static void GetIconLocation(string linkPath, out string path, out int index)')) 'com.getSignature'
+Check ($link.Contains('public static void SetIconLocation(string linkPath, string path, int index)')) 'com.setSignature'
+Check ($link.Contains('file.Load(') -and $link.Contains('file.Save(')) 'com.persistLoadSave'
+Check ($icons.Contains('public static void WriteIco(Bitmap bitmap, string path)')) 'icons.writeIcoPublic'
+Check ($proj.Contains('<Compile Include="Services.IconThemeArt.cs" />')) 'csproj.compile'
+
 Finalize
