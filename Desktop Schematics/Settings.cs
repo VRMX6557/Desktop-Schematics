@@ -1004,7 +1004,8 @@ namespace MonitorPresets
                 // Многострочные подсказки собраны из Run; привязанные Run не трогаем.
                 if (tb.Inlines.Count > 1)
                 {
-                    foreach (Inline inline in tb.Inlines)
+                    List<Inline> inlines = new List<Inline>(tb.Inlines);
+                    foreach (Inline inline in inlines)
                     {
                         var run = inline as Run;
                         if (run == null || string.IsNullOrEmpty(run.Text)) continue;

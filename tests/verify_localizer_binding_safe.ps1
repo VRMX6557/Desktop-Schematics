@@ -72,5 +72,9 @@ $locCalls = ([regex]::Matches($translate, 'Loc\.T\(')).Count
 Check ($locCalls -ge 10) ('binding.locTKept (' + $locCalls + ')')
 Check ($settings.Contains('En[')) 'binding.enMapKept'
 
+$inlinesDirect = [regex]::IsMatch($translate, 'foreach\s*\([^)]*\bInline\b[^)]*\bin\s+[^)]*tb\.Inlines')
+Check (-not $inlinesDirect) 'localizer.inlinesSnapshotNoDirectForeach'
+$inlinesSnapshot = [regex]::IsMatch($translate, 'new\s+List\s*<\s*Inline\s*>\s*\(\s*tb\.Inlines\s*\)') -or [regex]::IsMatch($translate, 'tb\.Inlines\.ToArray\s*\(')
+Check ($inlinesSnapshot) 'localizer.inlinesMaterialized'
 Write-Output ('HARNESS_FAIL=' + $fail)
 Finalize
