@@ -937,7 +937,7 @@
                         <RowDefinition Height="*"/>
                         <RowDefinition Height="Auto"/>
                     </Grid.RowDefinitions>
-                    <ScrollViewer Grid.Row="0" VerticalScrollBarVisibility="Auto" Padding="10">
+                    <ScrollViewer x:Name="SettingsScroll" Grid.Row="0" VerticalScrollBarVisibility="Auto" Padding="10">
                         <StackPanel Margin="6,2">
 
                         <!-- Внешний вид -->
@@ -1016,7 +1016,7 @@
                                             HorizontalAlignment="Left" Padding="14,5" Width="150"
                                             Click="BtnSettingsClearLog_Click"/>
                                 </StackPanel>
-                                <Grid Margin="0,10,0,0" Height="360">
+                                <Grid Margin="0,10,0,0" Height="120">
                                     <Grid.RowDefinitions>
                                         <RowDefinition Height="Auto"/>
                                         <RowDefinition x:Name="LogRow" Height="*"/>
@@ -1034,7 +1034,17 @@
                     </ScrollViewer>
 
                     <!-- Применить и О программе: закреплены у нижнего края вкладки -->
-                    <DockPanel Grid.Row="1" LastChildFill="False" VerticalAlignment="Bottom" Margin="16,6,16,10">
+                    <DockPanel Grid.Row="1" LastChildFill="False" VerticalAlignment="Bottom">
+                        <DockPanel.Style>
+                            <Style TargetType="DockPanel">
+                                <Setter Property="Margin" Value="16,6,16,10"/>
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding ComputedVerticalScrollBarVisibility, ElementName=SettingsScroll}" Value="Visible">
+                                        <Setter Property="Margin" Value="16,6,20.5,10"/>
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </DockPanel.Style>
                         <Button x:Name="BtnSettingsApply" Content="Применить" IsEnabled="False"
                                 DockPanel.Dock="Left" Padding="14,5" Click="SettingsApply_Click"/>
                         <Button x:Name="BtnAbout" Content="О программе"

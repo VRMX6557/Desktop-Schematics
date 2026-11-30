@@ -16,8 +16,9 @@ $appearance = if ($appearanceStart -ge 0 -and $auto -gt $appearanceStart) { $xam
 $system = if ($auto -ge 0 -and $log -gt $auto) { $xaml.Substring($auto, $log - $auto) } else { '' }
 $journalStart = if ($log -ge 0) { [Math]::Max(0, $log - 200) } else { -1 }
 $journal = if ($journalStart -ge 0 -and $apply -gt $journalStart) { $xaml.Substring($journalStart, $apply - $journalStart) } else { '' }
-$footerStart = if ($apply -ge 0) { [Math]::Max(0, $apply - 200) } else { -1 }
-$footer = if ($footerStart -ge 0) { $xaml.Substring($footerStart, [Math]::Min(220, $xaml.Length - $footerStart)) } else { '' }
+$footerStart = $xaml.IndexOf('<DockPanel Grid.Row="1"')
+$footerEnd = if ($footerStart -ge 0) { $xaml.IndexOf('</DockPanel>', $footerStart) } else { -1 }
+$footer = if ($footerStart -ge 0 -and $footerEnd -gt $footerStart) { $xaml.Substring($footerStart, $footerEnd - $footerStart + 12) } else { '' }
 
 Check ($appearance -match 'Padding="12"') 'spacing.appearancePadding'
 Check (-not ($appearance -match 'Padding="12,12,12,8"')) 'spacing.noTightPadding'
@@ -27,7 +28,7 @@ Check ([regex]::Matches($system, 'Margin="0,0,8,0"').Count -eq 3) 'spacing.syste
 Check (-not ($system -match 'Margin="8,0,0,0"')) 'spacing.systemNoOddGap'
 Check ($journal -match 'Margin="0,0,0,0"[\s\S]*x:Name="BtnSettingsClearLog"') 'spacing.logButtonsNoGap'
 Check ($journal -match 'Margin="0,10,0,0"') 'spacing.logSingleGap'
-Check ($journal -match 'Height="360"') 'spacing.logHeight'
-Check ($footer -match 'Margin="16,6,16,10"') 'spacing.footerAligned'
+Check ($journal -match 'Height="120"') 'spacing.logHeight'
+Check ($footer -match 'Value="16,6,16,10"') 'spacing.footerAligned'
 
 Finalize
