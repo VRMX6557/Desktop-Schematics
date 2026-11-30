@@ -341,6 +341,8 @@ namespace MonitorPresets
             { "Раскладка окон удалена: ", "Window layout deleted: " },
             { "Сценарии", "Scenarios" },
             { "Горячие клавиши", "Hotkeys" },
+            { "Горячие клавиши появятся здесь", "Hotkeys will appear here" },
+            { "Нажмите «Создать», чтобы назначить сочетание для профиля или схемы.", "Click \"Create\" to assign a shortcut for a profile or scheme." },
             { "События", "Events" },
             { "Добавить", "Add" },
             { "Создать", "Create" },
