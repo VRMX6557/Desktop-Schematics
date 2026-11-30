@@ -120,6 +120,7 @@
     <Compile Include="Services.Monitors.cs" />
     <Compile Include="Services.Store.cs" />
     <Compile Include="Services.Shortcuts.cs" />
+    <Compile Include="Services.ShortcutIcons.cs" />
     <Compile Include="Profiles.cs" />
     <Compile Include="BindingProfiles.cs" />
     <Compile Include="PreviewHelper.cs" />

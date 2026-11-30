@@ -23,4 +23,19 @@ Check ($store.Contains('Tools.WriteTextAtomic')) 'store.atomicWrite'
 Check ($store.Contains('Guid.NewGuid().ToString("N")')) 'store.guidId'
 Check ($store.Contains('catch') -and $store.Contains('new List<ShortcutEntry>()')) 'store.corruptFile'
 
+$icons = try { Src 'Services.ShortcutIcons.cs' } catch { '' }
+
+Check ($icons.Contains('class ShortcutIcons')) 'icons.classFound'
+Check ($icons.Contains('public static string Ensure(ShortcutEntry entry)')) 'icons.ensureSignature'
+Check ($icons.Contains('public static string GlyphFor(string category)')) 'icons.glyphSignature'
+Check ($icons.Contains('public static string[] SchemeColors(ShortcutEntry entry)')) 'icons.colorsSignature'
+Check ($icons.Contains('\u25A3') -and $icons.Contains('\u25A4') -and $icons.Contains('\u25C6') -and $icons.Contains('\u25E7')) 'icons.categoryGlyphs'
+Check ($icons.Contains('HasBrightnessData && HasDimmingData')) 'icons.schemeBothFlags'
+Check ($icons.Contains('HasBrightnessData')) 'icons.schemeSunFlag'
+Check ($icons.Contains('HasDimmingData')) 'icons.schemeMoonFlag'
+Check ($icons.Contains('#FFD35C') -and $icons.Contains('#FFC9AEFF') -and $icons.Contains('#FFC8C8CE') -and $icons.Contains('#FF58B6FF')) 'icons.themeColors'
+Check ($icons.Contains('Clear(Color.Transparent)') -or ($icons.Contains('PixelFormat.Format32bppArgb') -and $icons.Contains('MakeTransparent'))) 'icons.transparentBackground'
+Check ($icons.Contains('class ShortcutIcons') -and -not $icons.Contains('ApplyIconBg')) 'icons.noApplyIconBackplate'
+Check ($icons.Contains('Tools.SafeName(entry.Id)')) 'icons.icoNamedById'
+
 Finalize
