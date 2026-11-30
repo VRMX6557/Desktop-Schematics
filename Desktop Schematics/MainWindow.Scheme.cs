@@ -937,6 +937,7 @@ namespace MonitorPresets
                     {
                         emLocal.BrightnessOn = on;
                         SetStatus(Loc.T("Яркость ") + NameOf(emLocal) + (on ? Loc.T(": включена") : Loc.T(": выключена")) + Loc.T(" (после «Применить»)"));
+                        RenderScheme();
                     }, "SchemeBrightnessSlider");
                 var dimCol = BuildDisplayControl(
                     Loc.T("Затемнение"),
@@ -951,6 +952,7 @@ namespace MonitorPresets
                     {
                         emLocal.DimmingOn = on;
                         SetStatus(Loc.T("Затемнение ") + NameOf(emLocal) + (on ? Loc.T(": включено") : Loc.T(": выключено")) + Loc.T(" (после «Применить»)"));
+                        RenderScheme();
                     }, "SchemeDimmingSlider");
                 // Верхние 8 px — из BuildDisplayControl; левые 12 px — зазор,
                 // идентичный отступу правой колонки полей (right/rightControls).
@@ -1267,6 +1269,8 @@ namespace MonitorPresets
                 // в сохранённую схему пишется null, а не старое число.
                 int? pillBrightness = SchemeDisplayToggles.WriteValue(schemeApplyBrightness,
                     em.BrightnessOn, ClampDisplayValue(em.Brightness));
+                BrightnessInfo brightInfo = DisplayService.GetBrightnessInfo(em.Info);
+                if (brightInfo.Kind == BrightnessKind.None) pillBrightness = null;
                 int? pillDimming = SchemeDisplayToggles.WriteValue(schemeApplyDimming,
                     em.DimmingOn, ClampDisplayValue(em.Dimming));
                 overlay.Children.Add(MonitorDataPills.Build(pillBrightness, pillDimming,

@@ -25,5 +25,12 @@ Check ($body -match 'slider\.IsEnabled\s*=\s*localOn') 'labels.sliderFollowsTogg
 Check ($dark -match 'x:Key="Fg"\s+Color="#FFE1E1E1"') 'labels.darkFgColor'
 Check ($dark -match 'x:Key="FgDim"\s+Color="#FF9A9A9A"') 'labels.darkFgDimColor'
 
+$xaml = Src 'MainWindow.xaml'
+$i = $xaml.IndexOf('<Style x:Key="SchemeValueToggle"')
+$j = if ($i -ge 0) { $xaml.IndexOf('</Style>', $i) } else { -1 }
+$style = if ($i -ge 0 -and $j -gt $i) { $xaml.Substring($i, $j - $i) } else { '' }
+Check ($style.Length -gt 0) 'labels.toggleStyleFound'
+Check (-not ($style -match 'IsMouseOver|IsKeyboardFocused')) 'labels.noUnconditionalAccentTrigger'
+
 Write-Output ('HARNESS_FAIL=' + $fail)
 Finalize

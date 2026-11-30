@@ -1,17 +1,17 @@
 # Graph Report - Desktop Schematics  (2026-11-30)
 
 ## Corpus Check
-- 432 files · ~296,852 words
+- 433 files · ~297,065 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 77 file(s) not represented in the graph (top: .exe 30, .dll 27, (none) 5)
 
 ## Summary
-- 3835 nodes · 7297 edges · 365 communities (225 shown, 140 thin omitted)
+- 3837 nodes · 7299 edges · 357 communities (222 shown, 135 thin omitted)
 - Extraction: 84% EXTRACTED · 16% INFERRED · 0% AMBIGUOUS · INFERRED: 1154 edges (avg confidence: 0.92)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `607ccdb1`
+- Built from commit: `7e060b10`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -20,7 +20,7 @@
 - DimOverlayManager
 - steps
 - MonitorPresets
-- EventStore
+- Review Focus
 - Two-choice hotkey dialog
 - ScheduleTrigger.IsTrue
 - [General]
@@ -52,15 +52,15 @@
 - Window
 - ResourceDictionary
 - [Setup]
-- SchemeStore.Save
+- Scheme
 - ShotViewer
 - ProfileItem
-- Window
+- ComboBox
 - EventManager
 - run.py
 - Партия 1 (текущая)
-- Scheme
-- ProfileStore.Load
+- DimOverlayManager.UpdateFocused
+- Review Focus
 - Удаление распознавания речи — короткий дизайн
 - Дизайн: карточки в колонке «Горячие клавиши»
 - Спека: переименование поля привязок `preset` → `scheme`
@@ -85,13 +85,13 @@
 - Подменю «Пресеты» в трее — короткий дизайн
 - Исправление доступности категорий рядом с «Применить»
 - Tools
-- EventBinding
+- Монтаж в коде
 - HotkeyDialog
 - Global Constraints
 - Src
 - ProfileCompatibility.Check
 - [DesktopOK]
-- MarkedName
+- EventDialog.EventDialog
 - Review Focus
 - Профили: компактная кнопка «Применить»
 - IconPreviewImage
@@ -104,12 +104,12 @@
 - Review Focus
 - Знак схемы в карточке профиля по выбранным яркости/затемнению
 - App
-- Window
+- MainWindow.BuildCategories
 - Дизайн: колонка «События» (вкладка «Сценарии»)
 - DesktopCapture.PathOf
 - Review Focus
 - Идеи для будущего развития Desktop Schematics
-- WindowLayoutStore.Load
+- MainWindow.BtnProfileShot_Click
 - EventDialog.DigitOnly_PreviewTextInput
 - Review Focus
 - Отключение переключателей яркости/затемнения при отсутствии данных в схеме
@@ -120,7 +120,7 @@
 - Дорожная карта идей — Desktop Schematics
 - Review Focus
 - Дизайн: компактный диалог «Профиль»
-- MonitorRef
+- Дизайн: управление яркостью и искусственное затемнение мониторов (этап 47)
 - Сводные списки
 - Дизайн: отображение поворота монитора на схеме
 - Review Focus
@@ -130,7 +130,7 @@
 - Review Focus
 - Пункт 8 — полная локализация и тёмные диалоги
 - PART_Popup
-- UX-пакет 30.11.2026 — спецификация (пункты 1–7)
+- Дизайн: отдельное применение яркости и затемнения (этап 117)
 - Чистая сетка редактора «Схемы» — короткий дизайн
 - Удаление существующих триггеров событий — короткий дизайн
 - WindowPickerDialog
@@ -146,14 +146,14 @@
 - Публикация Desktop Schematics: приватная разработка и выборочные публичные версии
 - AppUiSettings
 - Публикация Desktop Schematics — инструкция для будущих агентов
-- BackupService.ImportBackup
+- Design — иконки служебных пунктов пикера «Схема расположения»
 - Desktop Schematics
 - Window
 - Review Focus
 - Review Focus
 - AppSettings
 - SchemeDisplayToggles
-- IntPtr
+- Разные цвета ползунков яркости и затемнения — дизайн
 - Profile Apply Icons Implementation Plan
 - Review Focus
 - Review Focus
@@ -163,8 +163,8 @@
 - ProfilePreviewCanvas
 - Review Focus
 - Design — иконки служебных пунктов пикера «Схема расположения»
-- Чекбокс «Запретить создание скриншотов» и кнопка «Удалить скриншоты» — короткий дизайн
-- По-мониторные переключатели яркости и затемнения — дизайн
+- NameMarks
+- Решение
 - Review Focus
 - Profile Icon Tooltips Implementation Plan
 - Дизайн: кнопки голосового ввода в диалоге события (этап 50)
@@ -175,12 +175,12 @@
 - Удаление подчёркивания подписей «Яркость» и «Затемнение»
 - Дизайн: сохранение яркости/затемнения по флагам и метки в списке схем
 - Повтор «Один раз» — исправление поля даты (дизайн)
-- HotkeyDialog.BtnOk_Click
-- WindowLayout
+- HANDOFF.md
+- Подменю «Значки» и «Окна» в меню трея — план реализации
 - Компактная строка режима — дизайн
 - Grid
 - Toggle
-- Схема: зум с привязкой к курсору
+- MainWindow.CurrentScale
 - PART_EditableTextBox
 - Дизайн: отдельная кнопка «Создать» во вкладке «Профили»
 - Review Focus
@@ -203,7 +203,7 @@
 - Профили: яркость/затемнение зависят от переключателя схемы — план реализации
 - CommonStates
 - Review Focus
-- PreviewHelper
+- Проект: освобождение кадров просмотра и общий LRU-кэш
 - Снятие затемнения при значении 100
 - AddTimeButton
 - Border
@@ -217,13 +217,13 @@
 - Знак схемы по выбранным яркости/затемнению — план реализации
 - App.App_Startup
 - План: снятие затемнения при 100
-- Task 3: UI колонки «События» и диалог
-- Дизайн: пикер схем, сохранение и контекстное меню
-- Зависимость переключателей яркости/затемнения от схемы профиля
+- Log.Write
+- Profile Card Type Icons Implementation Plan
+- Выравнивание пилюль данных монитора
 - MainWindow.RenderScheme
 - ListBox
 - ProfilePreviewScroll
-- Review Focus
+- Решение (подход 2)
 - ForegroundTrigger
 - PART_TextBox
 - Path
@@ -238,14 +238,11 @@
 - Профили: предпросмотр схемы по ширине мониторов
 - Этап 100 — векторные пиктограммы типов в списках
 - Localizer.Apply
-- Review Focus
 - MainWindow
 - ProfileCategoryItem
-- PickerRow
 - Review Focus
 - EventDialog
 - План: выравнивание пилюль данных монитора
-- SchemeLayout.Load
 - Disabled-вид недоступных категорий в тогглах рядом с «Применить»
 - Профили: исправление сдвига элементов в комбобоксе — план реализации
 - Пилюли данных монитора только со значением и цветом
@@ -253,22 +250,16 @@
 - LogBox
 - Пилюли мониторов только со значением — план
 - PART_Calendar
-- HotkeyDialog.ComboText_PreviewKeyDown
 - Исправление горизонтального сдвига элементов в комбобоксах диалога «Профиль»
-- TextBlock
 - ThemedMessageBox
 - Спека: уборка формулировок «Пресет» в интерфейсе
 - Неактивные переключатели рядом с «Применить» для невыбранных категорий профиля
 - Review Focus
-- По-мониторные переключатели яркости и затемнения Implementation Plan
 - 0.0.7 beta — 22.11.2026
-- DelayLabel
 - OnceDatePicker
-- TimeList
-- Дизайн: пикер схем на вкладке «Схема»
 - Отступы вкладки «Настройки»: единая сетка и видимая нижняя граница журнала
 - Профили: нейтральные знаки категорий и плотные горизонтальные отступы — план реализации
-- ImportDialog
+- ShotViewer.BuildToolbar
 
 ## God Nodes (most connected - your core abstractions)
 1. `MainWindow` - 219 edges
@@ -291,8 +282,8 @@
   docs/superpowers/plans/2026-11-24-voice-mic-buttons.md → Desktop Schematics/Events.cs
 - `Что не меняется` --references--> `EventBinding`  [INFERRED]
   docs/superpowers/specs/2026-11-24-voice-commands-fix-design.md → Desktop Schematics/Events.cs
-- `Данные` --references--> `EventBinding`  [INFERRED]
-  docs/superpowers/specs/2026-11-25-smart-schedule-design.md → Desktop Schematics/Events.cs
+- `Код` --references--> `EventBinding`  [INFERRED]
+  docs/superpowers/specs/2026-11-28-remove-speech-recognition-design.md → Desktop Schematics/Events.cs
 
 ## Import Cycles
 - None detected.
@@ -302,11 +293,11 @@
 - **Hotkey binding application flow** — docs_superpowers_plans_2026_11_19_hotkeys_hotkey_binding, docs_superpowers_plans_2026_11_19_hotkeys_hotkey_store, docs_superpowers_plans_2026_11_19_hotkeys_hotkey_manager, docs_superpowers_specs_2026_11_19_hotkeys_design_apply_preset_in_background, docs_superpowers_plans_2026_11_19_hotkeys_hotkey_dialog [EXTRACTED 1.00]
 - **Icon operations in the Presets tab** — docs_superpowers_plans_2026_11_19_icon_buttons_btn_icons_apply, docs_superpowers_specs_2026_11_19_icon_buttons_design_btn_icons_load, docs_superpowers_plans_2026_11_19_icon_buttons_icon_layout_store, docs_superpowers_specs_2026_11_19_icon_buttons_design_icon_sidecars [EXTRACTED 1.00]
 
-## Communities (365 total, 140 thin omitted)
+## Communities (357 total, 135 thin omitted)
 
 ### Community 1 - "DimOverlayManager"
-Cohesion: 0.10
-Nodes (11): 0.0.16b — 26.11.2026, DimOverlayManager, BLENDFUNCTION, Overlay, POINT, Rect, SIZE, Task 2: Слой искусственного затемнения (+3 more)
+Cohesion: 0.11
+Nodes (8): DimOverlayManager, BLENDFUNCTION, Overlay, POINT, Rect, SIZE, HotkeyManager, Task 2: Слой искусственного затемнения
 
 ### Community 2 - "steps"
 Cohesion: 0.13
@@ -316,57 +307,57 @@ Nodes (14): runs-on, steps, jobs, build-and-verify, name, on, pull_request, push
 Cohesion: 0.10
 Nodes (3): MonitorPresets, D, WaitCondition
 
-### Community 4 - "EventStore"
-Cohesion: 0.11
-Nodes (14): EventStore, HistoryPath, Marker, EventStoreData, history, rules, Global Constraints, Review Focus (+6 more)
+### Community 4 - "Review Focus"
+Cohesion: 0.22
+Nodes (8): Global Constraints, Review Focus, Self-Review, Task 1: RED-харнес совместимости формата, Task 2: помощник нормализации и точки загрузки, Task 3: переименование поля и обновление ожиданий харнесов, Task 4: релиз 0.0.13b и полная проверка, Переименование поля привязок `preset` → `scheme` Implementation Plan
 
 ### Community 5 - "Two-choice hotkey dialog"
 Cohesion: 0.08
 Nodes (31): FromPreset / None constants, IconCombo, IconLayoutStore.List, verify_hotkey_dialog_two_choices.ps1, BtnIconsApply_Click, DesktopOkLoad, IconLayoutStore, Icon library (IconList) (+23 more)
 
 ### Community 6 - "ScheduleTrigger.IsTrue"
-Cohesion: 0.11
-Nodes (18): ScheduleTrigger, Global Constraints, Review Focus, Task 1: RED-харнесы расписания, Task 3: GREEN — диалог, локализация, история, Task 4: Релиз 0.0.15b и проверки, Умное расписание Implementation Plan, Этап 4 — Умное расписание (+10 more)
+Cohesion: 0.06
+Nodes (35): EventBinding, delay, enabled, icons, param, profile, profileIcons, profileMode (+27 more)
 
 ### Community 7 - "[General]"
 Cohesion: 0.09
 Nodes (22): AlwaysOnTop, AlwaysOnTopMonitorPreview, AutoRefresh, CopySetMonitorsMode, DrawCursorPreview, HideInactiveMonitors, LoadConfigUseMonitorID, LoadConfigUseSerialNumber (+14 more)
 
 ### Community 8 - "BindingProfiles.Description"
-Cohesion: 0.12
-Nodes (14): Global Constraints, Review Focus, Task 1: Отступ пилюль дней недели, Task 2: Профиль в одну строку с режимом, Task 3: Только профиль на карточке, Task 4: Релиз 0.0.15.3b, Вторая партия визуальной полировки — Implementation Plan, Этап 37 — Курсивная метка «удалена» в ссылках (+6 more)
+Cohesion: 0.08
+Nodes (25): BindingProfiles, Global Constraints, Review Focus, Task 1: Модель, помощник и обратная совместимость, Task 2: Диалоги — режим, профиль и чекбоксы, Task 3: Применение профиля в горячих клавишах и событиях, Task 4: Обновление устаревшего утверждения плана, версия и релиз 0.0.11b, Task 5: GUI-проверка создания карточек (+17 more)
 
 ### Community 9 - "Review Focus"
 Cohesion: 0.18
 Nodes (10): File ownership (не_crossing), Global Constraints, Review Focus, Task A — Инфраструктура, версия, установщик, тесты, документы, Task B — Локализация, мелочи UX, разбиение ShotViewer, Task C — Backup v2, Task D — Поведение приложения, Task E — Уборка мёртвого кода (+2 more)
 
 ### Community 10 - "BackupService"
-Cohesion: 0.15
-Nodes (3): BackupService, Этап 12 — Выборочный экспорт/импорт настроек, Этап 83 — Бэкап перед обновлением версии
+Cohesion: 0.11
+Nodes (4): BackupService, RollbackItem, Этап 12 — Выборочный экспорт/импорт настроек, Этап 83 — Бэкап перед обновлением версии
 
 ### Community 11 - "List"
-Cohesion: 0.12
-Nodes (6): MonitorInfo, Header, OrientIndex, Summary, MonitorService, StateCheck
+Cohesion: 0.13
+Nodes (3): MonitorService, StateCheck, CfgMonitor
 
 ### Community 12 - "CHANGELOG.md"
 Cohesion: 0.03
-Nodes (76): 0.0.10.1b — 22.11.2026, 0.0.10.2b — 22.11.2026, 0.0.10.3b — 22.11.2026, 0.0.10.4b — 22.11.2026, 0.0.10.5b — 22.11.2026, 0.0.10.6b — 22.11.2026, 0.0.10.7b — 22.11.2026, 0.0.10.8b — 22.11.2026 (+68 more)
+Nodes (79): 0.0.10.1b — 22.11.2026, 0.0.10.2b — 22.11.2026, 0.0.10.3b — 22.11.2026, 0.0.10.4b — 22.11.2026, 0.0.10.5b — 22.11.2026, 0.0.10.6b — 22.11.2026, 0.0.10.7b — 22.11.2026, 0.0.10.8b — 22.11.2026 (+71 more)
 
 ### Community 13 - "SchemeStore.LoadAll"
-Cohesion: 0.15
-Nodes (16): RenameDialog, Result, Global Constraints, Review Focus, Scheme Picker Implementation Plan, Task 1: Харнес пикера (RED), Task 2: XAML, локализация и переименование кнопки, Task 3: Логика пикера (+8 more)
+Cohesion: 0.11
+Nodes (22): RenameDialog, Result, SchemeGateSync, Review Focus, Task 1: Помощник доступности и редактор схемы, Task 2: Диалог профиля, Task 3: Вкладка «Профили», релиз и GUI 3, Task 2: Автоподгон ширины `SchemePicker` (+14 more)
 
 ### Community 14 - "EventItemTemplateSelector"
-Cohesion: 0.23
+Cohesion: 0.24
 Nodes (7): EventItemTemplateSelector, CreateTemplate, EntryTemplate, HistoryTemplate, HotkeyItemTemplateSelector, CreateTemplate, EntryTemplate
 
 ### Community 15 - "DesktopCapture.PhysicalMonitorRects"
-Cohesion: 0.21
+Cohesion: 0.23
 Nodes (6): DisplayDevices, DisplayModes, NativeDisplay, DEVMODE, DISPLAY_DEVICE, Этап 21 — Отказ от сторонних утилит
 
 ### Community 16 - "DisplayService"
-Cohesion: 0.10
-Nodes (13): BrightnessInfo, BrightnessKind, DdcCi, None, Wmi, DisplayService, MonitorEnumProc, Rect (+5 more)
+Cohesion: 0.08
+Nodes (23): MonitorInfo, Header, OrientIndex, Summary, BrightnessInfo, BrightnessKind, DdcCi, None (+15 more)
 
 ### Community 19 - "DesktopCapture"
 Cohesion: 0.10
@@ -389,16 +380,16 @@ Cohesion: 0.12
 Nodes (15): Выравнивание в режиме «Отдельно», Дизайн: правки внешнего вида вкладок и диалогов, Дополнительно — вкладка «Пресеты», Дополнительно — переименование вкладки «Схема», Картинка 1 — вкладка «Профили», Картинка 2 — диалоги «Горячая клавиша» и «Событие», режим «Отдельно», Картинка 3 — диалог «Событие», режим «Профиль», Намерение и причина (+7 more)
 
 ### Community 24 - "HotkeyBinding"
-Cohesion: 0.09
-Nodes (17): HotkeyBinding, combo, enabled, icons, profile, profileIcons, profileMode, profileScheme (+9 more)
+Cohesion: 0.10
+Nodes (15): HotkeyBinding, combo, enabled, icons, profile, profileIcons, profileMode, profileScheme (+7 more)
 
 ### Community 25 - "TextBlock"
 Cohesion: 0.14
 Nodes (15): Description, EventText, HotkeyText, IconDetails, IconPreviewHint, LangLabel, LogLabel, ProfilePreviewCaptionText (+7 more)
 
 ### Community 26 - "DllImport"
-Cohesion: 0.10
-Nodes (14): WindowLayoutStore, Dir, EnumWindowsProc, MonitorInfo, NativePoint, NativeRect, Path, ShotsDir (+6 more)
+Cohesion: 0.11
+Nodes (12): WindowLayoutStore, Dir, EnumWindowsProc, MonitorInfo, NativePoint, NativeRect, Path, ShotsDir (+4 more)
 
 ### Community 27 - "Deferred settings apply"
 Cohesion: 0.31
@@ -414,19 +405,19 @@ Nodes (36): BitsPerPixel, DisplayFlags, DisplayFrequency, DisplayOrientation, He
 
 ### Community 30 - "Button"
 Cohesion: 0.09
-Nodes (23): BtnAbout, BtnApplyScheme, BtnBackupExport, BtnBackupImport, BtnDeleteScreenshots, BtnEventClearHistory, BtnEventHistory, BtnIconLoad (+15 more)
+Nodes (22): BtnApplyScheme, BtnBackupExport, BtnBackupImport, BtnDeleteScreenshots, BtnEventClearHistory, BtnEventHistory, BtnIconLoad, BtnIconNew (+14 more)
 
 ### Community 31 - "[Monitor0]"
 Cohesion: 0.15
 Nodes (12): BitsPerPixel, DisplayFlags, DisplayFrequency, DisplayOrientation, Height, MonitorID, Name, PositionX (+4 more)
 
 ### Community 32 - "Window"
-Cohesion: 0.09
-Nodes (40): Day1Check, Day2Check, Day3Check, Day4Check, Day5Check, Day6Check, Day7Check, DelayPanel (+32 more)
+Cohesion: 0.11
+Nodes (30): Day1Check, Day2Check, Day3Check, Day4Check, Day5Check, Day6Check, Day7Check, DelayLabel (+22 more)
 
 ### Community 33 - "Window"
 Cohesion: 0.08
-Nodes (25): Brush, Categories, EventTypeName, HotkeyTooltip, MarksVisible, SchemeIconBrush, DisplayName.Kind, DisplayName.Text (+17 more)
+Nodes (24): Brush, Categories, EventTypeName, HotkeyTooltip, MarksVisible, SchemeIconBrush, DisplayName.Kind, DisplayName.Text (+16 more)
 
 ### Community 34 - "ResourceDictionary"
 Cohesion: 0.22
@@ -436,37 +427,37 @@ Nodes (12): DisplayMode, Foreground, HasItems, Tag, accent, bd, box, calBd (+4 m
 Cohesion: 0.06
 Nodes (30): if CurPageID, if CurUninstallStep, english.DesktopIcon, english.ProgramFilesError, russian.DesktopIcon, russian.ProgramFilesError, [Code], [CustomMessages] (+22 more)
 
-### Community 36 - "SchemeStore.Save"
-Cohesion: 0.21
-Nodes (8): SchemeStore, Task 1: Scheme type and SchemeStore, Task 2: Switch scheme consumers from Preset to Scheme, Task 1: Модель, хранилище и метки имён, Этап 36 — Контекстное меню схемы: переименовать, дублировать, удалить, Подходы и выбор, Проектирование (как builder должно быть построено), Конкретные решения
+### Community 36 - "Scheme"
+Cohesion: 0.07
+Nodes (43): Scheme, ApplyBrightness, ApplyDimming, HasBrightnessData, HasDimmingData, SchemeLayout, SchemeStore, MonitorRef (+35 more)
 
 ### Community 37 - "ShotViewer"
-Cohesion: 0.09
-Nodes (10): ShotViewer, Этап 113 — Сравнение «Снимок / Сейчас» разделителем, Итог GUI-проверки (0.0.17.28b), Итог реализации (0.0.17.28b), Намерение, Ограничения, Оставшееся исполнителю, Подходы (+2 more)
+Cohesion: 0.15
+Nodes (3): ShotViewer, Task 4: Проверка и релиз (только после одобрения), Этап 113 — Сравнение «Снимок / Сейчас» разделителем
 
 ### Community 38 - "ProfileItem"
 Cohesion: 0.10
-Nodes (18): ProfileItem, Categories, Info, IconItem, DisplayName, Name, Saved, WindowItem (+10 more)
+Nodes (21): 0.0.19.15b — 30.11.2026, ProfileItem, Categories, DisplayName, Info, IconItem, DisplayName, Name (+13 more)
 
-### Community 39 - "Window"
-Cohesion: 0.13
-Nodes (13): Monitor, Proc, Selected, Title, bd, BtnCancel, BtnOk, ModeCombo (+5 more)
+### Community 39 - "ComboBox"
+Cohesion: 0.14
+Nodes (14): ForegroundCombo, ForegroundModeCombo, IconCombo, MonitorCombo, PowerConditionCombo, PowerModeCombo, PresetCombo, ProcessCombo (+6 more)
 
 ### Community 40 - "EventManager"
-Cohesion: 0.09
-Nodes (15): EventManager, EventTriggers, PowerTrigger, Global Constraints, Review Focus, Task 11: `EventManager` — таймер, состояния, задержка B, гейтирование, Task 13: Главное окно — редактирование, дублирование, карточка, Reload, Task 15: Интеграция, полный прогон, деплой (+7 more)
+Cohesion: 0.12
+Nodes (11): EventManager, Global Constraints, Review Focus, Task 11: `EventManager` — таймер, состояния, задержка B, гейтирование, Task 13: Главное окно — редактирование, дублирование, карточка, Reload, Task 15: Интеграция, полный прогон, деплой, Task 1: Модель правила — `param`, `delay`, шесть типов, валидация, Task 2: Локализация новых типов и редакторов (+3 more)
 
 ### Community 42 - "Партия 1 (текущая)"
 Cohesion: 0.14
 Nodes (13): Значки, Настройки, Окна, Отклонено, Партия 1 (текущая), Партия 2 (не реализуется сейчас), План: реализация одобренных правок полной GUI-проверки (26.11.2026), Порядок работ (+5 more)
 
-### Community 43 - "Scheme"
-Cohesion: 0.10
-Nodes (20): Scheme, ApplyBrightness, ApplyDimming, HasBrightnessData, HasDimmingData, Global Constraints, Review Focus, Task 1: Модель и хранение флагов (+12 more)
+### Community 43 - "DimOverlayManager.UpdateFocused"
+Cohesion: 0.22
+Nodes (8): Global Constraints, Review Focus, Task 2: Логика применения в фоне, Task 3: Переключатели во вкладке «Схемы», Task 4: Переключатели в профилях, Task 5: Версия, проверки и релиз, Отдельное применение яркости и затемнения — план реализации, Применение
 
-### Community 44 - "ProfileStore.Load"
-Cohesion: 0.11
-Nodes (18): BindingProfiles, Global Constraints, Review Focus, Task 1: Модель, помощник и обратная совместимость, Task 2: Диалоги — режим, профиль и чекбоксы, Task 3: Применение профиля в горячих клавишах и событиях, Task 4: Обновление устаревшего утверждения плана, версия и релиз 0.0.11b, Task 5: GUI-проверка создания карточек (+10 more)
+### Community 44 - "Review Focus"
+Cohesion: 0.29
+Nodes (6): Global Constraints, Review Focus, Task 1: RED-проверки подменю «Профили», Task 2: GREEN — локализация, подменю и помощник, Task 3: Релиз 0.0.14.9b (CLOSED), Профили в меню трея Implementation Plan
 
 ### Community 45 - "Удаление распознавания речи — короткий дизайн"
 Cohesion: 0.13
@@ -482,7 +473,7 @@ Nodes (15): EventFile, history, rules, Критерий готовности, Н
 
 ### Community 48 - "Log.Write"
 Cohesion: 0.12
-Nodes (9): ProfileShotWarningDialog, IconLayoutStore, Dir, ShotsDir, Task 2: Реализация подменю (GREEN), Self-review, Task 3: Освобождение при смене вкладки и перезаписи снимка, Подменю «Окна» (+1 more)
+Nodes (8): IconLayoutStore, Dir, ShotsDir, Task 2: Реализация подменю (GREEN), Этап 118 — Кастомизация значков рабочего стола, Этап 51 — Ярлыки действий на рабочем столе, Этап 73 — Идемпотентность Apply для значков и окон, Проверка
 
 ### Community 50 - "Решение"
 Cohesion: 0.18
@@ -509,12 +500,12 @@ Cohesion: 0.12
 Nodes (16): AGENTS.md — проект Desktop Schematics, Визуальные изменения, Жёсткие запреты, Жёсткие запреты, Код и архитектура, Память, Полезные детали, Публикация (+8 more)
 
 ### Community 56 - "SchemeDataAvailability"
-Cohesion: 0.36
-Nodes (4): SchemeDataAvailability, Global Constraints, Self-Review, Отключение переключателей данных схемы Implementation Plan
+Cohesion: 0.18
+Nodes (9): SchemeDataAvailability, Global Constraints, Self-Review, Отключение переключателей данных схемы Implementation Plan, Зависимость переключателей яркости/затемнения от схемы профиля, Контекст, Ограничения, Подход и альтернативы (+1 more)
 
 ### Community 57 - "Новые триггеры событий — дизайн"
-Cohesion: 0.10
-Nodes (19): UI (`EventDialog.xaml`, `EventDialog.xaml.cs`), Антицели, Архитектура детекции, Вычислитель условий (новый файл `EventTriggers.cs`, добавить в `csproj`), Главное окно (`MainWindow.xaml.cs`), Локализация (`Settings.cs`), Модель (`Events.cs`), Намерение (+11 more)
+Cohesion: 0.15
+Nodes (12): Антицели, Архитектура детекции, Намерение, Не цели, Новые триггеры событий — дизайн, Ограничения, Подходы, Почему (+4 more)
 
 ### Community 58 - "CheckBox"
 Cohesion: 0.25
@@ -525,7 +516,7 @@ Cohesion: 0.05
 Nodes (36): BitsPerPixel, DisplayFlags, DisplayFrequency, DisplayOrientation, Height, MonitorID, Name, PositionX (+28 more)
 
 ### Community 60 - "NameKind"
-Cohesion: 0.12
+Cohesion: 0.13
 Nodes (15): MarkVisual, NameKind, CreateScheme, Icon, None, NoScheme, Profile, Scheme (+7 more)
 
 ### Community 61 - "Button"
@@ -550,7 +541,7 @@ Nodes (15): Аудио, Выбор движка, Дизайн: русский г
 
 ### Community 66 - "MainWindow.ApplyPendingSettings"
 Cohesion: 0.09
-Nodes (18): Global Constraints, Review Focus, Task 1: RED-харнесс и регистрация, Task 2: GREEN — модель, UI, guards, удаление, Task 3: проверки и деплой, Настройки скриншотов Implementation Plan, Global Constraints, Review Focus (+10 more)
+Nodes (16): Review Focus, Task 1: RED-харнесс и регистрация, Task 2: GREEN — модель, UI, guards, удаление, Task 3: проверки и деплой, Global Constraints, Review Focus, Task 1: RED-харнесс, Task 2: GREEN-реализация и проверки (+8 more)
 
 ### Community 68 - "Подменю «Пресеты» в трее — короткий дизайн"
 Cohesion: 0.25
@@ -561,28 +552,28 @@ Cohesion: 0.29
 Nodes (6): Root cause, Альтернативы, Исправление доступности категорий рядом с «Применить», Контекст, Критерии, Решение
 
 ### Community 71 - "Tools"
-Cohesion: 0.18
-Nodes (9): Tools, Dok, EventsDir, HotkeysDir, Mmt, PresetFilesDir, PresetsDir, SettingsPath (+1 more)
+Cohesion: 0.15
+Nodes (10): Tools, Dok, EventsDir, HotkeysDir, Mmt, PresetFilesDir, PresetsDir, SettingsPath (+2 more)
 
-### Community 72 - "EventBinding"
-Cohesion: 0.11
-Nodes (18): EventBinding, delay, Description, enabled, icons, param, profile, profileIcons (+10 more)
+### Community 72 - "Монтаж в коде"
+Cohesion: 0.18
+Nodes (10): Локализация, Монтаж в коде, Намерение, Не делаем, Ограничения / оговорки, Подменю «Значки», Подменю «Значки» и «Окна» в меню трея — короткий дизайн, Структура меню (+2 more)
 
 ### Community 73 - "HotkeyDialog"
-Cohesion: 0.18
-Nodes (4): HotkeyDialog, KBDLLHOOKSTRUCT, LowLevelKeyboardProc, Result
+Cohesion: 0.07
+Nodes (24): BtnCancel, BtnOk, ComboText, ErrorText, IconCombo, ModeCombo, PresetCombo, ProfileCombo (+16 more)
 
 ### Community 76 - "Global Constraints"
 Cohesion: 0.33
 Nodes (5): Global Constraints, Profiles Compact Apply Implementation Plan, Task 1: RED-харнес компактной панели, Task 2: GREEN — правка XAML, Task 3: Релиз 0.0.12.11b
 
 ### Community 108 - "ProfileCompatibility.Check"
-Cohesion: 0.31
-Nodes (5): CompatibilityResult, ProfileCompatibility, Этап 77 — Подсказка о совместимости схемы, Этап 8 — Автоподбор профиля по мониторам, Что не входит
+Cohesion: 0.36
+Nodes (4): CompatibilityResult, ProfileCompatibility, Этап 77 — Подсказка о совместимости схемы, Этап 8 — Автоподбор профиля по мониторам
 
-### Community 131 - "MarkedName"
+### Community 131 - "EventDialog.EventDialog"
 Cohesion: 0.12
-Nodes (18): 0.0.19.15b — 30.11.2026, Description, DisplayName, Description, DisplayName, MarkedName, HasBrightness, HasDimming (+10 more)
+Nodes (15): Description, EventStore, HistoryPath, Marker, Description, Description, DisplayName, Global Constraints (+7 more)
 
 ### Community 135 - "Review Focus"
 Cohesion: 0.29
@@ -629,20 +620,20 @@ Cohesion: 0.25
 Nodes (7): Знак схемы в карточке профиля по выбранным яркости/затемнению, Итог реализации (0.0.19.6b), Контекст, Не goals, Ограничения, Подход и альтернативы, Решение (одобрено пользователем, вариант A макета `profile-scheme-icon-selection-mockup.png`)
 
 ### Community 153 - "App"
-Cohesion: 0.05
-Nodes (27): Application, App, BackgroundActive, Global Constraints, Review Focus, Self-Review (заполняется автором плана), Task 1: RED-харнесс и регистрация в агрегаторе, Task 3: Интеграция, проверки и деплой (+19 more)
+Cohesion: 0.07
+Nodes (6): Application, App, BackgroundActive, Этап 82 — Тема высокого контраста, Решение о применении, 8б. Стрелки подменю трея
 
-### Community 154 - "Window"
-Cohesion: 0.17
-Nodes (14): ErrorText, IconCombo, ModeCombo, ProfileCombo, ProfileIconsCheck, ProfilePanel, ProfileSchemeCheck, ProfileWindowsCheck (+6 more)
+### Community 154 - "MainWindow.BuildCategories"
+Cohesion: 0.31
+Nodes (5): ProfileStore, Path, Решение (одобренный вариант A), Не-цели, Не цели / антицели
 
 ### Community 155 - "Дизайн: колонка «События» (вкладка «Сценарии»)"
 Cohesion: 0.20
 Nodes (9): Анти-цели, Дизайн: колонка «События» (вкладка «Сценарии»), Мои решения (можно поправить), Намерение и почему, Не-цели, Ограничения, Подходы (рассмотрены), Цели (+1 more)
 
 ### Community 156 - "DesktopCapture.PathOf"
-Cohesion: 0.20
-Nodes (7): Global Constraints, Review Focus, Task 2: Общий предпросмотр без дублирования, Task 3: Вкладка «Профили», диалог и применение, Task 4: DATA-политика и совместимость, Task 5: Релиз `0.0.10b`, Профили Implementation Plan
+Cohesion: 0.17
+Nodes (10): Loc, Global Constraints, Review Focus, Task 1: Модель, хранилище и метки имён, Task 3: Вкладка «Профили», диалог и применение, Task 4: DATA-политика и совместимость, Task 5: Релиз `0.0.10b`, Профили Implementation Plan (+2 more)
 
 ### Community 157 - "Review Focus"
 Cohesion: 0.29
@@ -652,9 +643,9 @@ Nodes (6): Dialog Spacing Implementation Plan, Global Constraints, Review Focus,
 Cohesion: 0.33
 Nodes (5): 1. Профили / «рабочие режимы» — рекомендуется начать с этого, 2. Безопасное применение / Undo, 3. Умное расписание, 4. Перенос настроек одним файлом, Идеи для будущего развития Desktop Schematics
 
-### Community 159 - "WindowLayoutStore.Load"
-Cohesion: 0.10
-Nodes (5): WindowDataDto, layouts, Проверка совместимости по мониторам, Решения, RowDefinition
+### Community 159 - "MainWindow.BtnProfileShot_Click"
+Cohesion: 0.11
+Nodes (9): ProfileShotWarningDialog, WindowDataDto, layouts, WindowEntry, WindowLayout, Этап 28 — Состояние окон при сохранении раскладки, Подменю «Окна», Решения (+1 more)
 
 ### Community 160 - "EventDialog.DigitOnly_PreviewTextInput"
 Cohesion: 0.32
@@ -669,8 +660,8 @@ Cohesion: 0.22
 Nodes (8): Итог fix-pass после GUI 3 и финального review (0.0.17.27b), Итог реализации (0.0.17.26b), Намерение и причина, Ограничения, Оставшееся исполнителю, Отключение переключателей яркости/затемнения при отсутствии данных в схеме, Подходы, Цели
 
 ### Community 166 - "PreviewHelper.RenderMonitors"
-Cohesion: 0.22
-Nodes (6): MonitorDataPills, Выравнивание пилюль данных монитора, Контекст, Ограничения, Подход и альтернативы, Решение (одобрено пользователем, вариант A макета `monitor-pills-even-mockup.png`)
+Cohesion: 0.13
+Nodes (9): MonitorDataPills, PreviewHelper, Review Focus, Task 2: Перевод `PreviewHelper` и `ShotViewer` на общий кэш, Global Constraints, Task 1: Хелпер пилюль и оба рендера, Task 2: Релиз `0.0.19.7b`, Пилюли яркости/затемнения мониторов — план (+1 more)
 
 ### Community 168 - "Дизайн: плотное расположение списков в диалогах"
 Cohesion: 0.29
@@ -682,7 +673,7 @@ Nodes (10): IdleTrigger, LASTINPUTINFO, Task 10: Общая верификаци
 
 ### Community 173 - "Дорожная карта идей — Desktop Schematics"
 Cohesion: 0.02
-Nodes (82): Дорожная карта идей — Desktop Schematics, Критерий готовности любого этапа, Принципы приоритизации, Этап 0 — Уборка формулировок и харнес локализации (релиз 0.0.12.11b), Этап 101 — Мягкие тени у всплывающих слоёв, Этап 102 — Семантическая палитра для проверок и ошибок, Этап 103 — Единая типографическая шкала, Этап 104 — Три уровня скругления по вложенности (+74 more)
+Nodes (83): Дорожная карта идей — Desktop Schematics, Критерий готовности любого этапа, Принципы приоритизации, Этап 0 — Уборка формулировок и харнес локализации (релиз 0.0.12.11b), Этап 101 — Мягкие тени у всплывающих слоёв, Этап 102 — Семантическая палитра для проверок и ошибок, Этап 103 — Единая типографическая шкала, Этап 104 — Три уровня скругления по вложенности (+75 more)
 
 ### Community 174 - "Review Focus"
 Cohesion: 0.25
@@ -692,9 +683,9 @@ Nodes (7): Global Constraints, Review Focus, Task 1: Харнес визуаль
 Cohesion: 0.14
 Nodes (13): XAML `ProfileDialog.xaml`, Детали реализации, Дизайн: компактный диалог «Профиль», Зачем, Код `ProfileDialog.xaml.cs`, Ограничения, Подход, Проверка (+5 more)
 
-### Community 177 - "MonitorRef"
-Cohesion: 0.06
-Nodes (30): MonitorRef, Важные пути, Команды, Оговорки и ловушки, Открытые вопросы для новой сессии, Правила пользователя (действуют), Публикация (решение 23.11.2026), Текущее состояние (+22 more)
+### Community 177 - "Дизайн: управление яркостью и искусственное затемнение мониторов (этап 47)"
+Cohesion: 0.20
+Nodes (9): Дизайн: управление яркостью и искусственное затемнение мониторов (этап 47), Намерение, Не-цели, Ограничения, Подходы и выбор, Проверка, Решения по хранению, Слой затемнения (+1 more)
 
 ### Community 178 - "Сводные списки"
 Cohesion: 0.67
@@ -709,8 +700,8 @@ Cohesion: 0.22
 Nodes (8): Global Constraints, Review Focus, Task 1: Vosk P/Invoke-обёртка и нативная библиотека, Task 2: Модель рядом с exe и в установщике, Task 3: Выбор движка по языку приложения, Task 4: Vosk-распознавание и жизненный цикл, Task 5: Сборка, установщик, проверки, релиз 0.0.14.3b (CLOSED), Vosk Russian Dictation Implementation Plan
 
 ### Community 181 - "Review Focus"
-Cohesion: 0.14
-Nodes (13): Global Constraints, Review Focus, Task A1: Отсоединённый монитор, Task A2: Приглушение подписей яркости/затемнения, Task A3: Пилюля при выключении значения, Task B1: Заголовки «Расположение …», Task B2: Предпросмотр — подпись и кнопка, Task B3: Удалить чекбокс «Метки» и заглушку «Журнал» (+5 more)
+Cohesion: 0.15
+Nodes (12): Global Constraints, Review Focus, Task A1: Отсоединённый монитор, Task A2: Приглушение подписей яркости/затемнения, Task A3: Пилюля при выключении значения, Task B1: Заголовки «Расположение …», Task B2: Предпросмотр — подпись и кнопка, Task B3: Удалить чекбокс «Метки» и заглушку «Журнал» (+4 more)
 
 ### Community 184 - "Дизайн: тёмная тема окна «О программе»"
 Cohesion: 0.29
@@ -728,25 +719,25 @@ Nodes (8): 8а. Полная локализация RU/EN, 8в. Безопасн
 Cohesion: 0.50
 Nodes (4): IsSubmenuOpen, PART_Popup, Popup, Popup
 
-### Community 191 - "UX-пакет 30.11.2026 — спецификация (пункты 1–7)"
-Cohesion: 0.15
-Nodes (11): Loc, Task C4: Заголовки в карте локализации, 1. Физически отсоединённый монитор (вариант 1 — исчезает), 2. Предпросмотр профиля, 3. Приглушение подписей при выключенных яркости/затемнении, 4. Удалить чекбокс «Метки» и возможность отключать метки, 5. Удалить пустую поле-заглушку в разделе «Журнал», 6. Заголовки (+3 more)
+### Community 191 - "Дизайн: отдельное применение яркости и затемнения (этап 117)"
+Cohesion: 0.22
+Nodes (8): Дизайн: отдельное применение яркости и затемнения (этап 117), Интерфейс, Намерение, Не-цели и антицели, Ограничения, Проверка, Решения (как реализации), Цели
 
 ### Community 192 - "Чистая сетка редактора «Схемы» — короткий дизайн"
 Cohesion: 0.25
 Nodes (7): Goals, Non-goals, Намерение, Ограничения, Подходы, Чистая сетка редактора «Схемы» — короткий дизайн, Что остаётся исполнителю
 
 ### Community 193 - "Удаление существующих триггеров событий — короткий дизайн"
-Cohesion: 0.14
-Nodes (13): `EventDialog.xaml.cs`, `MainWindow.xaml.cs`, `Settings.cs`, Антицели, Намерение, Не цели, Ограничения, Подходы (+5 more)
+Cohesion: 0.22
+Nodes (8): Антицели, Намерение, Не цели, Ограничения, Подходы, Удаление существующих триггеров событий — короткий дизайн, Цели, Что остаётся на исполнителю
 
 ### Community 194 - "WindowPickerDialog"
-Cohesion: 0.14
-Nodes (9): SelectAllCheck, WindowList, WindowPickerDialog, AllChecked, Mode, Result, CheckBox, ListBox (+1 more)
+Cohesion: 0.06
+Nodes (28): Monitor, Proc, Selected, Title, WindowInfo, bd, BtnCancel, BtnOk (+20 more)
 
 ### Community 195 - "ProfileBinding"
-Cohesion: 0.14
-Nodes (16): ProfileBinding, ApplyBrightness, ApplyDimming, applyIcons, applyScheme, applyWindows, icons, name (+8 more)
+Cohesion: 0.18
+Nodes (10): ProfileBinding, ApplyBrightness, ApplyDimming, applyIcons, applyScheme, applyWindows, icons, name (+2 more)
 
 ### Community 196 - "Значки: переименовать «Загрузить» в «Применить» — дизайн"
 Cohesion: 0.25
@@ -785,24 +776,28 @@ Cohesion: 0.20
 Nodes (9): Анти-цели, Намерение, Не-цели, Ограничения, Подходы и выбор, Публикация Desktop Schematics: приватная разработка и выборочные публичные версии, Решения (мои, не требовали отдельного вопроса), Цели (+1 more)
 
 ### Community 206 - "AppUiSettings"
-Cohesion: 0.21
-Nodes (11): AppUiSettings, ForbidScreenshots, Marks, RunInBackground, ShowLog, Этап 105 — Призрак текущего состояния под схемой, Этап 115 — Проверка интерфейса скиллом `impeccable`, Этап 41 — Режим «только чтение» (+3 more)
+Cohesion: 0.10
+Nodes (21): AppUiSettings, ForbidScreenshots, Marks, RunInBackground, ShowLog, Global Constraints, Настройки скриншотов Implementation Plan, Этап 105 — Призрак текущего состояния под схемой (+13 more)
 
 ### Community 207 - "Публикация Desktop Schematics — инструкция для будущих агентов"
 Cohesion: 0.25
 Nodes (7): 0. Сначала определить тип публикации, 1. Общие шаги (для обоих типов), 2. Закрытая публикация (CLOSED), 3. Открытая публикация (OPEN), 4. Жёсткие запреты, 5. Ссылки, Публикация Desktop Schematics — инструкция для будущих агентов
+
+### Community 208 - "Design — иконки служебных пунктов пикера «Схема расположения»"
+Cohesion: 0.22
+Nodes (8): Design — иконки служебных пунктов пикера «Схема расположения», Итог повторной GUI-проверки и второй fix-pass, Намерение, Не-цели, Ограничения, Решения (как реализовать), Цели, Что остаётся реализатору
 
 ### Community 209 - "Desktop Schematics"
 Cohesion: 0.25
 Nodes (7): Desktop Schematics, Возможности, Лицензия, Проверки, Релизы, Сборка, Установка
 
 ### Community 211 - "Window"
-Cohesion: 0.21
-Nodes (10): AppPathRow, BuildRow, DeveloperLabel, LogPathRow, ProgramRow, VersionRow, Window, AboutDialog (+2 more)
+Cohesion: 0.15
+Nodes (11): AppPathRow, BuildRow, DeveloperLabel, LogPathRow, ProgramRow, VersionRow, Window, AboutDialog (+3 more)
 
 ### Community 212 - "Review Focus"
-Cohesion: 0.20
-Nodes (9): Global Constraints, Review Focus, Self-review, Task 1: Модель, данные и тип события, Task 2: Служба распознавания и подключение к EventManager, Task 3: UI — тип события и настройки микрофона, Task 4: Жизненный цикл и интеграция, Task 5: DATA-политика, бэкап, харнесы и релиз 0.0.9b (+1 more)
+Cohesion: 0.22
+Nodes (8): Global Constraints, Review Focus, Self-review, Task 1: Модель, данные и тип события, Task 3: UI — тип события и настройки микрофона, Task 4: Жизненный цикл и интеграция, Task 5: DATA-политика, бэкап, харнесы и релиз 0.0.9b, Голосовые команды Implementation Plan
 
 ### Community 214 - "Review Focus"
 Cohesion: 0.33
@@ -813,12 +808,12 @@ Cohesion: 0.31
 Nodes (7): AppSettings, EffectiveLang, EffectiveTheme, English, Hotkeys, Lang, Theme
 
 ### Community 216 - "SchemeDisplayToggles"
-Cohesion: 0.38
-Nodes (4): SchemeDisplayToggles, Task 1: Чистая логика разрешения записи, Критерии приёмки, Program
+Cohesion: 0.06
+Nodes (30): SchemeDisplayToggles, Global Constraints, Review Focus, Task 1: Чистая логика разрешения записи, Task 2: Состояние мониторов, сохранение и применение, Task 3: Глобальный gate и кликабельные подписи, Task 4: Релиз 0.0.18b, По-мониторные переключатели яркости и затемнения Implementation Plan (+22 more)
 
-### Community 217 - "IntPtr"
-Cohesion: 0.18
-Nodes (3): HotkeyManager, MonitorInfoEx, PhysicalMonitor
+### Community 217 - "Разные цвета ползунков яркости и затемнения — дизайн"
+Cohesion: 0.22
+Nodes (8): Итог GUI-проверки (0.0.17.28b), Итог реализации (0.0.17.28b), Намерение, Ограничения, Оставшееся исполнителю, Подходы, Разные цвета ползунков яркости и затемнения — дизайн, Что видит пользователь
 
 ### Community 218 - "Profile Apply Icons Implementation Plan"
 Cohesion: 0.29
@@ -833,8 +828,8 @@ Cohesion: 0.20
 Nodes (9): Global Constraints, Review Focus, Self-review, Task 1: Event model without `Voice` + safe legacy load, Task 2: Remove voice UI and service/app integration, Task 3: Delete voice service, Vosk wrappers, dependencies and resources, Task 4: Realign harnesses and full verification, Task 5: Release steps (blocked until explicit approval) (+1 more)
 
 ### Community 224 - "ShotCache"
-Cohesion: 0.14
-Nodes (13): ShotCache, Count, Global Constraints, Task 1: `ShotCache` и харнес, Общий кэш кадров и освобождение при уходе с вкладки — план реализации, Approaches (обсуждены с пользователем), Constraints, Goals (+5 more)
+Cohesion: 0.21
+Nodes (7): ShotCache, Count, Global Constraints, Task 1: `ShotCache` и харнес, Общий кэш кадров и освобождение при уходе с вкладки — план реализации, Выбранное решение (как), Что остаётся реализатору
 
 ### Community 225 - "Review Focus"
 Cohesion: 0.29
@@ -849,16 +844,16 @@ Cohesion: 0.25
 Nodes (7): Global Constraints, Repeat order and cards Implementation Plan, Review Focus, Task 1: Короткая дата и тёмный календарь, Task 2: Повтор перед временем, Task 3: Повтор на карточках событий, Task 4: Релиз 0.0.15.3.1b
 
 ### Community 228 - "Design — иконки служебных пунктов пикера «Схема расположения»"
-Cohesion: 0.12
-Nodes (15): Global Constraints, Review Focus, Task 1: Сохранение по флагам и признаки наличия данных, Task 2: Метки ☀/☾ в списке схем, Task 3: Релиз 0.0.17.20b, Сохранение яркости/затемнения по флагам и метки в списке схем — Implementation Plan, Design — иконки служебных пунктов пикера «Схема расположения», Итог повторной GUI-проверки и второй fix-pass (+7 more)
+Cohesion: 0.27
+Nodes (7): Global Constraints, Review Focus, Task 1: Сохранение по флагам и признаки наличия данных, Task 2: Метки ☀/☾ в списке схем, Task 3: Релиз 0.0.17.20b, Сохранение яркости/затемнения по флагам и метки в списке схем — Implementation Plan, Подходы
 
-### Community 231 - "Чекбокс «Запретить создание скриншотов» и кнопка «Удалить скриншоты» — короткий дизайн"
-Cohesion: 0.22
-Nodes (8): Намерение, Не делаем, Оговорки, Подходы, Проверка, Цели, Чекбокс «Запретить создание скриншотов» и кнопка «Удалить скриншоты» — короткий дизайн, Что решил пользователь
+### Community 231 - "NameMarks"
+Cohesion: 0.25
+Nodes (6): NameMarks, Task C2: Метки всегда включены, Этап 100 — Векторные пиктограммы типов в списках, Этап 13 — Поиск и фильтр в списках, Этап 43 — Метка «применено сейчас» в списках, Этап 59 — Иконки вкладок и переходы
 
-### Community 232 - "По-мониторные переключатели яркости и затемнения — дизайн"
-Cohesion: 0.29
-Nodes (6): Review Focus, Визуальные ограничения, По-мониторные переключатели яркости и затемнения — дизайн, Поведение в редакторе, Решение, Требование пользователя
+### Community 232 - "Решение"
+Cohesion: 0.25
+Nodes (8): UI (`EventDialog.xaml`, `EventDialog.xaml.cs`), Вычислитель условий (новый файл `EventTriggers.cs`, добавить в `csproj`), Главное окно (`MainWindow.xaml.cs`), Локализация (`Settings.cs`), Менеджер (`Events.cs`, `EventManager`), Модель (`Events.cs`), Решение, Харнессы (`Temp\opencode`)
 
 ### Community 233 - "Review Focus"
 Cohesion: 0.29
@@ -877,8 +872,8 @@ Cohesion: 0.40
 Nodes (4): Global Constraints, Task 1: Тогглы невыбранных категорий сняты и неактивны, Task 2: Релиз `0.0.19.11b`, Профили: неактивные тогглы для невыбранных категорий — план реализации
 
 ### Community 238 - "Профили / рабочие режимы — дизайн"
-Cohesion: 0.22
-Nodes (8): Интерфейс, Метки имён, Подход к предпросмотру, Проверки, Профили / рабочие режимы — дизайн, Релиз, Цель, Что не входит
+Cohesion: 0.20
+Nodes (9): Интерфейс, Метки имён, Подход к предпросмотру, Проверка совместимости по мониторам, Проверки, Профили / рабочие режимы — дизайн, Релиз, Цель (+1 more)
 
 ### Community 239 - "Нейтральный цвет и плотные горизонтальные отступы строк категорий профиля"
 Cohesion: 0.29
@@ -893,16 +888,16 @@ Cohesion: 0.25
 Nodes (7): Дизайн: сохранение яркости/затемнения по флагам и метки в списке схем, Намерение, Не-цели и антицели, Ограничения, Подходы, Проверка, Цели
 
 ### Community 243 - "Повтор «Один раз» — исправление поля даты (дизайн)"
-Cohesion: 0.25
-Nodes (7): Намерение, Не-цели и анти-цели, Повтор «Один раз» — исправление поля даты (дизайн), Подходы, Решения (приняты), Цели, Что остаётся исполнителю
+Cohesion: 0.11
+Nodes (14): RepeatCombo, Global Constraints, Review Focus, Task 1: Разделитель и подсказка, Task 2: Тёмный DatePicker с иконкой календаря, Task 3: Сборка, GUI-перепроверка и релиз 0.0.15.2b, Повтор «Один раз»: исправление поля даты Implementation Plan, Намерение (+6 more)
 
-### Community 244 - "HotkeyDialog.BtnOk_Click"
-Cohesion: 0.22
-Nodes (4): BtnCancel, BtnOk, PresetCombo, Button
+### Community 244 - "HANDOFF.md"
+Cohesion: 0.29
+Nodes (6): Важные пути, Команды, Оговорки и ловушки, Открытые вопросы для новой сессии, Правила пользователя (действуют), Публикация (решение 23.11.2026)
 
-### Community 245 - "WindowLayout"
-Cohesion: 0.22
-Nodes (9): WindowEntry, WindowLayout, WindowLayoutDto, mode, name, savedAt, windows, Этап 28 — Состояние окон при сохранении раскладки (+1 more)
+### Community 245 - "Подменю «Значки» и «Окна» в меню трея — план реализации"
+Cohesion: 0.29
+Nodes (6): Global Constraints, Review Focus, Self-Review (заполняется автором плана), Task 1: RED-харнесс и регистрация в агрегаторе, Task 3: Интеграция, проверки и деплой, Подменю «Значки» и «Окна» в меню трея — план реализации
 
 ### Community 246 - "Компактная строка режима — дизайн"
 Cohesion: 0.25
@@ -916,9 +911,9 @@ Nodes (4): PART_MonthView, PART_Root, PART_YearView, Grid
 Cohesion: 0.67
 Nodes (3): IsDropDownOpen, Toggle, ToggleButton
 
-### Community 250 - "Схема: зум с привязкой к курсору"
-Cohesion: 0.29
-Nodes (6): Намерение, Не цели, Ограничения, Подходы, Схема: зум с привязкой к курсору, Цели
+### Community 250 - "MainWindow.CurrentScale"
+Cohesion: 0.07
+Nodes (21): 0.0.14.1b — 24.11.2026, Global Constraints, Review Focus, Task 1: RED-харнес привязки зума, Task 2: GREEN — правка `MainWindow.Scheme.cs`, Task 3: Релиз `0.0.13.1b`, Привязка зума схемы к курсору: Implementation Plan, Global Constraints (+13 more)
 
 ### Community 251 - "PART_EditableTextBox"
 Cohesion: 0.67
@@ -942,7 +937,7 @@ Nodes (8): Голосовые команды — дизайн, Два режим
 
 ### Community 256 - "Review Focus"
 Cohesion: 0.29
-Nodes (6): Global Constraints, Review Focus, Task 1: Разделитель и подсказка, Task 2: Тёмный DatePicker с иконкой календаря, Task 3: Сборка, GUI-перепроверка и релиз 0.0.15.2b, Повтор «Один раз»: исправление поля даты Implementation Plan
+Nodes (6): Global Constraints, Review Focus, Task 1: RED-харнесс для подменю «Пресеты», Task 2: GREEN — модель, харнесс-помощник и CreateTray, Task 3: Проверки и деплой, Подменю «Пресеты» в трее Implementation Plan
 
 ### Community 257 - "About Dialog Dark Theme Implementation Plan"
 Cohesion: 0.33
@@ -957,8 +952,8 @@ Cohesion: 0.25
 Nodes (7): Значок схемы с цветом по данным — дизайн, Макет, Намерение, Не goals, Ограничения, Подходы, Решения
 
 ### Community 260 - "EventRecord"
-Cohesion: 0.11
-Nodes (20): EventRecord, Param, Preset, Result, Time, Type, Result, Task 14: История — поле `Param` в записи и дедупликация (+12 more)
+Cohesion: 0.09
+Nodes (23): EventRecord, Param, Preset, Result, Time, Type, EventStoreData, history (+15 more)
 
 ### Community 261 - "PART_DisabledVisual"
 Cohesion: 0.30
@@ -1000,9 +995,9 @@ Nodes (6): Completion contract, Global Constraints, Review Focus, Task 1: Зав
 Cohesion: 0.25
 Nodes (7): Global Constraints, Profile dialog UX fixes Implementation Plan, Review Focus, Task 1: RED harnesses, Task 2: GREEN XAML layout, Task 3: GREEN code-behind, Task 4: Verification and release
 
-### Community 274 - "PreviewHelper"
-Cohesion: 0.27
-Nodes (6): 0.0.10b — 22.11.2026, PreviewHelper, Review Focus, Task 2: Перевод `PreviewHelper` и `ShotViewer` на общий кэш, Task 4: Проверка и релиз (только после одобрения), Этап 11 — Предпросмотр «до/после» профиля
+### Community 274 - "Проект: освобождение кадров просмотра и общий LRU-кэш"
+Cohesion: 0.29
+Nodes (6): Approaches (обсуждены с пользователем), Constraints, Goals, Intent / why, Non-goals / anti-goals, Проект: освобождение кадров просмотра и общий LRU-кэш
 
 ### Community 275 - "Снятие затемнения при значении 100"
 Cohesion: 0.29
@@ -1037,48 +1032,48 @@ Cohesion: 0.29
 Nodes (6): Calendar Popup Theme Fix Implementation Plan, Global Constraints, Review Focus, Task 1: Structural harness for reachable CalendarItem style, Task 2: Move style and fix foreground, Task 3: Release and verification
 
 ### Community 288 - "WindowEntryDto"
-Cohesion: 0.18
-Nodes (11): WindowEntryDto, height, maximized, minimized, monitor, path, proc, title (+3 more)
+Cohesion: 0.12
+Nodes (16): WindowEntryDto, height, maximized, minimized, monitor, path, proc, title (+8 more)
 
 ### Community 289 - "Знак схемы по выбранным яркости/затемнению — план реализации"
 Cohesion: 0.33
 Nodes (5): Global Constraints, Review Focus, Task 1: Исправить знак в карточке профиля, Task 2: Релиз `0.0.19.6b` (после параллельной сессии), Знак схемы по выбранным яркости/затемнению — план реализации
 
 ### Community 290 - "App.App_Startup"
-Cohesion: 0.18
-Nodes (6): Ограничения, Поведение интерфейса, Проверки, Профили в меню трея — дизайн, Решение о применении, Цель
+Cohesion: 0.33
+Nodes (5): Ограничения, Поведение интерфейса, Проверки, Профили в меню трея — дизайн, Цель
 
 ### Community 291 - "План: снятие затемнения при 100"
 Cohesion: 0.40
 Nodes (4): Task 1: RED-харнес, Task 2: исправление источника, Task 3: релиз `0.0.19.3b`, План: снятие затемнения при 100
 
-### Community 293 - "Task 3: UI колонки «События» и диалог"
-Cohesion: 0.25
-Nodes (7): EventCreateMarker, Global Constraints, Review Focus, Task 1: Общий стиль карточки привязки, Task 3: UI колонки «События» и диалог, Task 5: Локализация и итоговая проверка, События и карточки сценариев: Implementation Plan
+### Community 293 - "Log.Write"
+Cohesion: 0.14
+Nodes (5): EventCreateMarker, Task 3: UI колонки «События» и диалог, Task 4: EventManager и общий путь применения, Task 2: Реализация диалога, UI — вкладка «Сценарии», правая колонка (`MainWindow.xaml` 466-476)
 
-### Community 296 - "Дизайн: пикер схем, сохранение и контекстное меню"
+### Community 296 - "Profile Card Type Icons Implementation Plan"
 Cohesion: 0.33
-Nodes (5): Дизайн: пикер схем, сохранение и контекстное меню, Зачем, Ограничения и проверки, Подходы, Цели
+Nodes (5): Global Constraints, Profile Card Type Icons Implementation Plan, Review Focus, Task 2: Release 0.0.19b, Task 3: GUI check with exactly 3 subagents
 
-### Community 297 - "Зависимость переключателей яркости/затемнения от схемы профиля"
+### Community 297 - "Выравнивание пилюль данных монитора"
 Cohesion: 0.33
-Nodes (5): Зависимость переключателей яркости/затемнения от схемы профиля, Контекст, Ограничения, Подход и альтернативы, Решение
+Nodes (5): Выравнивание пилюль данных монитора, Контекст, Ограничения, Подход и альтернативы, Решение (одобрено пользователем, вариант A макета `monitor-pills-even-mockup.png`)
 
 ### Community 298 - "MainWindow.RenderScheme"
-Cohesion: 0.06
-Nodes (34): 0.0.14.1b — 24.11.2026, Grid, EditableMonitor, Global Constraints, Review Focus, Task 1: RED-харнесс проверки связности схемы, Task 2: GREEN — реализация автоисправления, Task 3: Проверки и деплой (+26 more)
+Cohesion: 0.12
+Nodes (17): Grid, EditableMonitor, Global Constraints, Review Focus, Task 1: RED-харнесс проверки связности схемы, Task 2: GREEN — реализация автоисправления, Task 3: Проверки и деплой, Автоматическое восстановление касания мониторов — план реализации (+9 more)
 
 ### Community 300 - "ListBox"
 Cohesion: 0.33
 Nodes (6): EventList, HotkeyList, IconList, ProfilesList, WindowList, ListBox
 
-### Community 302 - "Review Focus"
-Cohesion: 0.33
-Nodes (5): Global Constraints, Review Focus, Task 2: Мгновенная перерисовка и указатель края, Task 3: Полная верификация, Отображение поворота монитора на схеме — план реализации
+### Community 302 - "Решение (подход 2)"
+Cohesion: 0.40
+Nodes (5): `EventDialog.xaml.cs`, `MainWindow.xaml.cs`, `Settings.cs`, Решение (подход 2), Харнессы (`Temp\opencode`)
 
 ### Community 303 - "ForegroundTrigger"
-Cohesion: 0.14
-Nodes (10): ForegroundTrigger, ProcessTrigger, Global Constraints, Review Focus, Task 1: Модель и валидация, Task 2: Детектор «Процесс», Task 3: Диалоги, Task 4: Применение раскладки окон (+2 more)
+Cohesion: 0.11
+Nodes (13): ForegroundTrigger, EventTriggers, PowerTrigger, ProcessTrigger, Global Constraints, Review Focus, Task 1: Модель и валидация, Task 2: Детектор «Процесс» (+5 more)
 
 ### Community 306 - "Path"
 Cohesion: 0.50
@@ -1093,16 +1088,16 @@ Cohesion: 0.29
 Nodes (6): Global Constraints, Review Focus, Task 1: Конвертер цвета иконки схемы, Task 3: Релиз `0.0.17.22b`, Task 4: GUI-проверка `GUI 5`, Значок схемы с цветом по данным — план реализации
 
 ### Community 311 - "Привязка профилей к горячим клавишам и событиям — дизайн"
-Cohesion: 0.29
-Nodes (6): Валидация, Модель и данные, Подход (вариант 1, выбран пользователем), Привязка профилей к горячим клавишам и событиям — дизайн, Проверки, Цель
+Cohesion: 0.22
+Nodes (8): Валидация, Модель и данные, Подход (вариант 1, выбран пользователем), Привязка профилей к горячим клавишам и событиям — дизайн, Применение, Проверки, Цель, Что не входит
 
 ### Community 312 - "Кнопки «Создать» и контекстное меню в «Значках» / «Окнах» — дизайн"
 Cohesion: 0.29
 Nodes (6): Кнопки «Создать» и контекстное меню в «Значках» / «Окнах» — дизайн, Намерение, Не-цели, Ограничения, Подходы, Цели
 
 ### Community 314 - "CompareShot"
-Cohesion: 0.19
-Nodes (6): CompareShot, Category, DisplayName, IsEnabled, Name, Path
+Cohesion: 0.15
+Nodes (7): CompareShot, Category, DisplayName, IsEnabled, Name, Path, Task 2: Общий предпросмотр без дублирования
 
 ### Community 315 - "SchemeIconBrushConverter"
 Cohesion: 0.21
@@ -1120,33 +1115,25 @@ Nodes (15): Global Constraints, Review Focus, Self-review notes, Task 1 — Ти
 Cohesion: 0.22
 Nodes (7): Localizer, Намерение, Не-цели (партия 1), Ограничения, Подход, Спецификация: реализация одобренных правок полной GUI-проверки (26.11.2026), Цели
 
-### Community 320 - "Review Focus"
-Cohesion: 0.25
-Nodes (7): Global Constraints, Independent Types (Scheme / Icons / Windows) Implementation Plan, Review Focus, Task 3: Icons independent of presets, Task 4: Presets tab stub, tab order, and Preset removal, Task 5: Compatibility, harnesses, release 0.0.12b, Task 6: GUI verification (after explicit permission)
-
 ### Community 321 - "MainWindow"
-Cohesion: 0.06
-Nodes (9): MainWindow, SelectedEvent, SelectedHotkey, SelectedIcon, SelectedProfile, SelectedWindow, PickerCreateText, SelectedRunInBackground (+1 more)
+Cohesion: 0.07
+Nodes (9): MainWindow, SelectedEvent, SelectedHotkey, SelectedIcon, SelectedProfile, SelectedWindow, SelectedRunInBackground, Self-review (+1 more)
 
 ### Community 322 - "ProfileCategoryItem"
 Cohesion: 0.15
 Nodes (12): ProfileCategoryItem, Brush, IconWidth, Kind, Name, Opacity, Значки типов в карточках профилей — дизайн, Итог реализации (0.0.19.1b) (+4 more)
 
-### Community 323 - "PickerRow"
-Cohesion: 0.29
-Nodes (6): WindowInfo, PickerRow, Monitor, Proc, Selected, Title
-
 ### Community 324 - "Review Focus"
 Cohesion: 0.33
 Nodes (5): Global Constraints, Review Focus, Task 1: Триггер disabled-стиля, Task 2: Релиз `0.0.19.12b`, Профили: disabled-вид недоступных тогглов рядом с «Применить» — план реализации
 
+### Community 325 - "EventDialog"
+Cohesion: 0.13
+Nodes (5): ModeCombo, TimeList, EventDialog, Binding, ListBox
+
 ### Community 326 - "План: выравнивание пилюль данных монитора"
 Cohesion: 0.40
 Nodes (4): Global constraints, Task 1: RED→GREEN выравнивания, Task 2: Релиз 0.0.19.10b, План: выравнивание пилюль данных монитора
-
-### Community 327 - "SchemeLayout.Load"
-Cohesion: 0.18
-Nodes (11): SchemeLayout, CfgMonitor, Global Constraints, Task 1: Хелпер пилюль и оба рендера, Task 2: Релиз `0.0.19.7b`, Пилюли яркости/затемнения мониторов — план, Контекст, Ограничения (+3 more)
 
 ### Community 328 - "Disabled-вид недоступных категорий в тогглах рядом с «Применить»"
 Cohesion: 0.33
@@ -1161,8 +1148,8 @@ Cohesion: 0.40
 Nodes (4): Альтернативы, Ограничения, Пилюли данных монитора только со значением и цветом, Решения
 
 ### Community 331 - "Профили и предпросмотр: независимость чекбоксов, клик по снимку, снимки значков"
-Cohesion: 0.33
-Nodes (5): Намерение, Ограничения и не-цели, Подходы, Профили и предпросмотр: независимость чекбоксов, клик по снимку, снимки значков, Цели
+Cohesion: 0.40
+Nodes (4): Намерение, Ограничения и не-цели, Профили и предпросмотр: независимость чекбоксов, клик по снимку, снимки значков, Цели
 
 ### Community 333 - "Пилюли мониторов только со значением — план"
 Cohesion: 0.50
@@ -1171,10 +1158,6 @@ Nodes (3): Task 1: RED→GREEN, Task 2: Релиз 0.0.19.9b, Пилюли мо�
 ### Community 338 - "Исправление горизонтального сдвига элементов в комбобоксах диалога «Профиль»"
 Cohesion: 0.29
 Nodes (6): Альтернативы, Исправление горизонтального сдвига элементов в комбобоксах диалога «Профиль», Контекст, Ограничения, Причина, Решение (одобрено пользователем, вариант A макета `combobox-item-shift-mockup.png`)
-
-### Community 344 - "TextBlock"
-Cohesion: 0.50
-Nodes (4): ErrorText, OnceHint, TimeErrorText, TextBlock
 
 ### Community 347 - "Спека: уборка формулировок «Пресет» в интерфейсе"
 Cohesion: 0.33
@@ -1188,14 +1171,6 @@ Nodes (4): Контекст, Неактивные переключатели р�
 Cohesion: 0.33
 Nodes (5): Global Constraints, Review Focus, Task 1: Единая сетка и видимая граница журнала, Task 2: Релиз `0.0.20.3b`, Настройки: единая сетка и видимый низ журнала — план реализации
 
-### Community 350 - "По-мониторные переключатели яркости и затемнения Implementation Plan"
-Cohesion: 0.29
-Nodes (6): SchemeGateSync, Global Constraints, Review Focus, Task 3: Глобальный gate и кликабельные подписи, Task 4: Релиз 0.0.18b, По-мониторные переключатели яркости и затемнения Implementation Plan
-
-### Community 355 - "Дизайн: пикер схем на вкладке «Схема»"
-Cohesion: 0.33
-Nodes (5): Дизайн: пикер схем на вкладке «Схема», Намерение и причина, Не-цели / анти-цели, Ограничения, Что остаётся исполнителю
-
 ### Community 362 - "Отступы вкладки «Настройки»: единая сетка и видимая нижняя граница журнала"
 Cohesion: 0.33
 Nodes (5): Контекст, Ограничения, Отступы вкладки «Настройки»: единая сетка и видимая нижняя граница журнала, Подход и альтернативы, Решение (одобрено пользователем, ответ «А»)
@@ -1204,25 +1179,29 @@ Nodes (5): Контекст, Ограничения, Отступы вкладк
 Cohesion: 0.40
 Nodes (4): Global Constraints, Review Focus, Task 2: Релиз `0.0.19.2b`, Профили: нейтральные знаки категорий и плотные горизонтальные отступы — план реализации
 
+### Community 364 - "ShotViewer.BuildToolbar"
+Cohesion: 0.17
+Nodes (4): ImportDialog, Selected, LogRow, RowDefinition
+
 ## Knowledge Gaps
 - **243 isolated node(s):** `Run`, `BackgroundActive`, `DatePicker`, `ListBox`, `Label` (+238 more)
-  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 1886 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
-- **140 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
+  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 1888 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
+- **135 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `MainWindow` connect `MainWindow` to `Loc.T`, `MonitorPresets`, `List`, `SchemeStore.LoadAll`, `PreviewHelper`, `HotkeyBinding`, `WindowLayoutStore.Load`, `Window`, `App.App_Startup`, `ShotViewer`, `PreviewHelper.RenderMonitors`, `ProfileItem`, `MainWindow.RenderScheme`, `Scheme`, `ProfileStore.Load`, `Log.Write`, `NameKind`, `ProfileCategoryItem`, `ProfileBinding`, `MainWindow.ApplyPendingSettings`, `EventDialog`, `EventBinding`, `HotkeyDialog.ComboText_PreviewKeyDown`, `Dictionary`, `ThemedMessageBox`?**
-  _High betweenness centrality (0.120) - this node is a cross-community bridge._
+- **Why does `MainWindow` connect `MainWindow` to `Loc.T`, `MonitorPresets`, `ScheduleTrigger.IsTrue`, `List`, `SchemeStore.LoadAll`, `DisplayService`, `HotkeyBinding`, `App`, `MainWindow.BuildCategories`, `MainWindow.BtnProfileShot_Click`, `Window`, `App.App_Startup`, `Scheme`, `ShotViewer`, `PreviewHelper.RenderMonitors`, `Log.Write`, `ProfileItem`, `MainWindow.RenderScheme`, `DimOverlayManager.UpdateFocused`, `Review Focus`, `Log.Write`, `NameKind`, `ProfileCategoryItem`, `WindowPickerDialog`, `MainWindow.ApplyPendingSettings`, `ProfileBinding`, `Window`, `Dictionary`, `ThemedMessageBox`, `MainWindow.CurrentScale`?**
+  _High betweenness centrality (0.125) - this node is a cross-community bridge._
 - **Are the 15 inferred relationships involving `MainWindow` (e.g. with `App.ShowMain()` and `Task 4: EventManager и общий путь применения`) actually correct?**
   _`MainWindow` has 15 INFERRED edges - model-reasoned connections that need verification._
 - **What connects `Run`, `BackgroundActive`, `DatePicker` to the rest of the system?**
   _243 weakly-connected nodes found - possible documentation gaps or missing edges._
 - **Should `Loc.T` be split into smaller, more focused modules?**
-  _Cohesion score 0.08819875776397515 - nodes in this community are weakly interconnected._
-- **Why does `EventBinding` connect `EventBinding` to `Loc.T`, `MonitorPresets`, `EventStore`, `MarkedName`, `ScheduleTrigger.IsTrue`, `EventRecord`, `HotkeyBinding`, `Кнопки голосового ввода в диалоге события — план реализации`, `Task 3: UI колонки «События» и диалог`, `EventManager`, `Scheme`, `Tasks 4–9: шесть изолированных детекторов (параллельная фаза)`, `ProfileStore.Load`, `Удаление распознавания речи — короткий дизайн`, `Спека: переименование поля привязок `preset` → `scheme``, `ForegroundTrigger`, `Review Focus`, `MonitorService.GetMonitors`, `Дизайн: исправление голосовых команд (этап 49)`, `Привязка профилей к горячим клавишам и событиям — дизайн`, `Новые триггеры событий — дизайн`, `MainWindow`, `EventDialog`, `Review Focus`, `Review Focus`?**
-  _High betweenness centrality (0.060) - this node is a cross-community bridge._
+  _Cohesion score 0.08758503401360544 - nodes in this community are weakly interconnected._
+- **Why does `EventBinding` connect `ScheduleTrigger.IsTrue` to `Loc.T`, `MonitorPresets`, `EventDialog.EventDialog`, `EventRecord`, `Review Focus`, `BindingProfiles.Description`, `HotkeyBinding`, `App`, `Кнопки голосового ввода в диалоге события — план реализации`, `Scheme`, `Log.Write`, `EventManager`, `Tasks 4–9: шесть изолированных детекторов (параллельная фаза)`, `Удаление распознавания речи — короткий дизайн`, `Спека: переименование поля привязок `preset` → `scheme``, `ForegroundTrigger`, `Review Focus`, `MonitorService.GetMonitors`, `Дизайн: исправление голосовых команд (этап 49)`, `Привязка профилей к горячим клавишам и событиям — дизайн`, `MainWindow`, `EventDialog`, `Review Focus`, `Review Focus`, `Решение`?**
+  _High betweenness centrality (0.056) - this node is a cross-community bridge._
 - **Are the 36 inferred relationships involving `EventBinding` (e.g. with `EventDialog.BtnOk_Click()` and `Task 2: Модель и хранилище событий`) actually correct?**
   _`EventBinding` has 36 INFERRED edges - model-reasoned connections that need verification._
 - **Should `DimOverlayManager` be split into smaller, more focused modules?**
-  _Cohesion score 0.10476190476190476 - nodes in this community are weakly interconnected._
+  _Cohesion score 0.11336032388663968 - nodes in this community are weakly interconnected._
