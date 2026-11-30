@@ -122,6 +122,7 @@
     <Compile Include="Services.Shortcuts.cs" />
     <Compile Include="Services.ShortcutIcons.cs" />
     <Compile Include="Services.ShortcutLink.cs" />
+    <Compile Include="Services.IconThemes.cs" />
     <Compile Include="MainWindow.Shortcuts.cs" />
     <Compile Include="Profiles.cs" />
     <Compile Include="BindingProfiles.cs" />
