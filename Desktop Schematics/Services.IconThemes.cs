@@ -50,7 +50,7 @@ namespace MonitorPresets
             get { return Path.Combine(Tools.Root, "app.icon_theme_originals.json"); }
         }
 
-        static bool IsDefault(string id)
+        public static bool IsDefault(string id)
         {
             return string.Equals(id, DefaultId, StringComparison.OrdinalIgnoreCase);
         }

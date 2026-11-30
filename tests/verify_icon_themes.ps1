@@ -62,4 +62,26 @@ Check ($link.Contains('file.Load(') -and $link.Contains('file.Save(')) 'com.pers
 Check ($icons.Contains('public static void WriteIco(Bitmap bitmap, string path)')) 'icons.writeIcoPublic'
 Check ($proj.Contains('<Compile Include="Services.IconThemeArt.cs" />')) 'csproj.compile'
 
+# Task 3: apply and restore service.
+$service = try { Src 'Services.IconThemeService.cs' } catch { '' }
+Check ($service.Contains('public static class IconThemeService')) 'apply.serviceType'
+Check ($service.Contains('public static List<string> DesktopLinks()')) 'apply.desktopLinks'
+Check ($service.Contains('public static void ApplyAll()')) 'apply.applyAll'
+Check ($service.Contains('public static void RestoreAll()')) 'apply.restoreAll'
+Check ($service.Contains('public static void ApplyTo(string linkPath)')) 'apply.applyTo'
+Check ($service.Contains('public static void Restore(string linkPath)')) 'apply.restore'
+Check ($service.Contains('public static IconThemeEntry ActiveTheme()')) 'apply.activeTheme'
+Check ($service.Contains('public static void ApplyNewShortcut(ShortcutEntry entry, string linkPath)')) 'apply.applyNew'
+Check ($service.Contains('foreach (string linkPath in DesktopLinks())')) 'apply.loopsDesktop'
+Check ($service.Contains('IconThemeStore.IsDefault(theme.Id)') -and $service.Contains('Restore(linkPath);')) 'apply.defaultRestores'
+Check ($code.Contains('if (string.Equals(record.LinkPath') -and $code.Contains('return;')) 'apply.rememberOnce'
+Check ($service.Contains('IconThemeArt.Extract(') -and $service.Contains('IconThemeArt.Tint(')) 'apply.usesArt'
+Check ($service.Contains('ShortcutIcons.WriteIco(') -and $service.Contains('ShortcutLink.SetIconLocation(')) 'apply.writesLink'
+Check ($service.Contains('Directory.CreateDirectory(')) 'apply.cacheDir'
+Check ($service.Contains('string.IsNullOrEmpty(location)') -and $service.Contains('return;')) 'apply.emptyLocationFallback'
+Check ($service.Contains('records.RemoveAll(') -and $service.Contains('IconThemeStore.SaveOriginals(records);')) 'apply.restoreClearsRecord'
+Check ($service.Contains('Log.Write(')) 'apply.logsErrors'
+Check (-not $service.Contains('userdata')) 'apply.noUserData'
+Check ($proj.Contains('<Compile Include="Services.IconThemeService.cs" />')) 'apply.csprojCompile'
+
 Finalize
