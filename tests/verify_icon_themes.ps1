@@ -84,4 +84,33 @@ Check ($service.Contains('Log.Write(')) 'apply.logsErrors'
 Check (-not $service.Contains('userdata')) 'apply.noUserData'
 Check ($proj.Contains('<Compile Include="Services.IconThemeService.cs" />')) 'apply.csprojCompile'
 
+# Task 4: theme subtab UI and creation prompt.
+$xaml = try { Src 'MainWindow.xaml' } catch { '' }
+$ui = try { Src 'MainWindow.IconThemes.cs' } catch { '' }
+$shortcuts = try { Src 'MainWindow.Shortcuts.cs' } catch { '' }
+$settings = try { Src 'Settings.cs' } catch { '' }
+$codeBehind = try { Src 'MainWindow.xaml.cs' } catch { '' }
+Check ($xaml.Contains('x:Name="ThemeList"')) 'ui.themeList'
+Check ($xaml.Contains('x:Name="BtnIconThemeNew"')) 'ui.createButton'
+Check ($xaml.Contains('IconThemeEdit_Click') -and $xaml.Contains('IconThemeDuplicate_Click') -and $xaml.Contains('IconThemeDelete_Click')) 'ui.contextMenu'
+Check ($xaml.Contains('x:Name="ThemeAccent"') -and $xaml.Contains('x:Name="ThemeSecondary"') -and $xaml.Contains('x:Name="ThemeGradient"')) 'ui.colors'
+Check ($xaml.Contains('x:Name="ThemeCornerRadius"') -and $xaml.Contains('x:Name="ThemeBackground"') -and $xaml.Contains('x:Name="ThemeTransparency"')) 'ui.surface'
+Check ($xaml.Contains('x:Name="ThemeAskNew"')) 'ui.askNew'
+Check ($xaml.Contains('x:Name="BtnThemeApply"') -and $xaml.Contains('x:Name="BtnThemeRestore"')) 'ui.actionButtons'
+Check ($xaml.Contains('x:Name="ThemePreviewTitle"') -and $xaml.Contains('x:Name="ThemePreviewHint"')) 'ui.preview'
+Check ($xaml.Contains('Opened="ThemeContextMenu_Opened"')) 'ui.builtInMenuDisabled'
+Check ($ui.Contains('public partial class MainWindow : Window')) 'ui.partial'
+Check ($ui.Contains('void RefreshIconThemes()')) 'ui.refresh'
+Check ($ui.Contains('IconThemeEntry SelectedIconTheme')) 'ui.selectedProperty'
+Check ($ui.Contains('void BtnIconThemeNew_Click') -and $ui.Contains('void IconThemeEdit_Click') -and $ui.Contains('void IconThemeDuplicate_Click') -and $ui.Contains('void IconThemeDelete_Click')) 'ui.itemHandlers'
+Check ($ui.Contains('void BtnThemeApply_Click') -and $ui.Contains('void BtnThemeRestore_Click')) 'ui.applyHandlers'
+Check ($ui.Contains('void ThemeAskNew_Changed') -and $ui.Contains('void ThemeField_Changed')) 'ui.fieldHandlers'
+Check ($ui.Contains('IconThemeService.ApplyAll()') -and $ui.Contains('IconThemeService.RestoreAll()')) 'ui.serviceCalls'
+Check ($ui.Contains('IconThemeStore.SetActive(')) 'ui.setActive'
+Check ($codeBehind.Contains('RefreshIconThemes();')) 'ui.refreshOnLoad'
+Check ($shortcuts.Contains('IconThemeService.ApplyNewShortcut(') -and $shortcuts.Contains('Loc.T(')) 'ui.promptHook'
+Check ($proj.Contains('<Compile Include="MainWindow.IconThemes.cs" />')) 'ui.csprojCompile'
+$locKeys = @('"Apply current theme?"', '"Default"', '"Built-in"', '"Theme template"', '"Accent color"', '"Secondary color"', '"Gradient"', '"Corner radius"', '"Background"', '"Transparency"', '"Ask when creating a new .lnk"', '"Apply to all .lnk"', '"Restore standard icons"')
+foreach ($key in $locKeys) { Check ($settings.Contains($key)) ('loc.' + $key.Replace('"', '').Replace(' ', '_')) }
+
 Finalize

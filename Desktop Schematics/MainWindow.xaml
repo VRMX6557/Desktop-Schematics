@@ -748,9 +748,96 @@
                     </TabItem>
                     <TabItem Header="Тема">
                         <Grid Margin="10">
-                            <TextBlock Text="Управление темами значков появится позже."
-                                       Foreground="{StaticResource FgDim}" HorizontalAlignment="Center"
-                                       VerticalAlignment="Center" TextWrapping="Wrap" MaxWidth="360"/>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="330"/>
+                                <ColumnDefinition Width="*"/>
+                            </Grid.ColumnDefinitions>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="*"/>
+                                <RowDefinition Height="Auto"/>
+                            </Grid.RowDefinitions>
+
+                            <Border Grid.Column="0" Grid.Row="0" Background="{StaticResource PanelBg}"
+                                    BorderBrush="{StaticResource BorderCol}" BorderThickness="1"
+                                    CornerRadius="3" Padding="4" Margin="0,0,10,8">
+                                <ListBox x:Name="ThemeList" Background="Transparent" BorderThickness="0"
+                                         SelectionChanged="ThemeList_SelectionChanged">
+                                    <ListBox.ContextMenu>
+                                        <ContextMenu Opened="ThemeContextMenu_Opened">
+                                            <MenuItem x:Name="ThemeEditItem" Header="Изменить" Click="IconThemeEdit_Click"/>
+                                            <MenuItem x:Name="ThemeDuplicateItem" Header="Дублировать" Click="IconThemeDuplicate_Click"/>
+                                            <MenuItem x:Name="ThemeDeleteItem" Header="Удалить" Click="IconThemeDelete_Click"/>
+                                        </ContextMenu>
+                                    </ListBox.ContextMenu>
+                                    <ListBox.ItemTemplate>
+                                        <DataTemplate>
+                                            <Border Style="{StaticResource BindingCardStyle}">
+                                                <StackPanel>
+                                                    <TextBlock Text="{Binding Name}" FontWeight="SemiBold"/>
+                                                    <TextBlock Text="{Binding Accent}" Foreground="{StaticResource FgDim}" FontSize="11"/>
+                                                    <TextBlock Text="Встроенная" Foreground="{StaticResource FgDim}" FontSize="11">
+                                                        <TextBlock.Style>
+                                                            <Style TargetType="TextBlock">
+                                                                <Setter Property="Visibility" Value="Collapsed"/>
+                                                                <Style.Triggers>
+                                                                    <DataTrigger Binding="{Binding BuiltIn}" Value="True">
+                                                                        <Setter Property="Visibility" Value="Visible"/>
+                                                                    </DataTrigger>
+                                                                </Style.Triggers>
+                                                            </Style>
+                                                        </TextBlock.Style>
+                                                    </TextBlock>
+                                                </StackPanel>
+                                            </Border>
+                                        </DataTemplate>
+                                    </ListBox.ItemTemplate>
+                                </ListBox>
+                            </Border>
+                            <Button x:Name="BtnIconThemeNew" Grid.Column="0" Grid.Row="1" Content="Создать"
+                                    Click="BtnIconThemeNew_Click" HorizontalAlignment="Left" Margin="4,0,0,0"
+                                    Background="{DynamicResource BtnBg}" Foreground="{DynamicResource Fg}"
+                                    BorderBrush="{DynamicResource BorderCol}"/>
+
+                            <Grid Grid.Column="1" Grid.RowSpan="2" Margin="0,0,0,8">
+                                <Grid.RowDefinitions>
+                                    <RowDefinition Height="Auto"/>
+                                    <RowDefinition Height="*"/>
+                                    <RowDefinition Height="Auto"/>
+                                </Grid.RowDefinitions>
+                                <StackPanel Grid.Row="0" Margin="0,0,0,8">
+                                    <TextBlock x:Name="ThemePreviewTitle" Text="Шаблон темы" FontSize="17"
+                                               FontWeight="SemiBold" Margin="0,0,0,4"/>
+                                    <TextBlock x:Name="ThemePreviewHint" Foreground="{StaticResource FgDim}"
+                                               TextWrapping="Wrap" Text="Исходный значок без темы, запрос не показывается."/>
+                                </StackPanel>
+
+                                <Border Grid.Row="1" Background="{StaticResource PanelBg}"
+                                        BorderBrush="{StaticResource BorderCol}" BorderThickness="1"
+                                        CornerRadius="3" Padding="10" ClipToBounds="True">
+                                    <StackPanel>
+                                        <TextBlock Text="Акцентный цвет" Foreground="{StaticResource FgDim}"/>
+                                        <TextBox x:Name="ThemeAccent" TextChanged="ThemeField_Changed" Margin="0,2,0,8"/>
+                                        <TextBlock Text="Второй цвет" Foreground="{StaticResource FgDim}"/>
+                                        <TextBox x:Name="ThemeSecondary" TextChanged="ThemeField_Changed" Margin="0,2,0,8"/>
+                                        <CheckBox x:Name="ThemeGradient" Content="Градиент" Click="ThemeField_Changed" Margin="0,0,0,8"/>
+                                        <TextBlock Text="Скругление" Foreground="{StaticResource FgDim}"/>
+                                        <TextBox x:Name="ThemeCornerRadius" TextChanged="ThemeField_Changed" Margin="0,2,0,8"/>
+                                        <TextBlock Text="Фон" Foreground="{StaticResource FgDim}"/>
+                                        <TextBox x:Name="ThemeBackground" TextChanged="ThemeField_Changed" Margin="0,2,0,8"/>
+                                        <TextBlock Text="Прозрачность" Foreground="{StaticResource FgDim}"/>
+                                        <TextBox x:Name="ThemeTransparency" TextChanged="ThemeField_Changed" Margin="0,2,0,8"/>
+                                        <CheckBox x:Name="ThemeAskNew" Content="Спрашивать при создании .lnk"
+                                                  Click="ThemeAskNew_Changed"/>
+                                    </StackPanel>
+                                </Border>
+
+                                <StackPanel Grid.Row="2" Orientation="Horizontal" Margin="0,8,0,0">
+                                    <Button x:Name="BtnThemeApply" Content="Применить ко всем .lnk"
+                                            Click="BtnThemeApply_Click" MinWidth="150" Margin="0,0,8,0"/>
+                                    <Button x:Name="BtnThemeRestore" Content="Вернуть стандартные"
+                                            Click="BtnThemeRestore_Click" MinWidth="150"/>
+                                </StackPanel>
+                            </Grid>
                         </Grid>
                     </TabItem>
                 </TabControl>

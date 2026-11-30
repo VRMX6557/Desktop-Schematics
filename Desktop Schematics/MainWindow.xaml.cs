@@ -112,6 +112,8 @@ namespace MonitorPresets
             RefreshSettingsUi();
             try { RefreshIconLibrary(); }
             catch (Exception ex) { Log.Write("icon library refresh error: " + ex); }
+            try { RefreshIconThemes(); }
+            catch (Exception ex) { Log.Write("icon theme refresh error: " + ex); }
             try { RefreshWindowLibrary(); }
             catch (Exception ex) { Log.Write("window library refresh error: " + ex); }
             try { RefreshProfiles(); }
