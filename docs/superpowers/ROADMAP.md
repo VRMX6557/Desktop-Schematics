@@ -10,7 +10,7 @@ brainstorming → spec → plan → TDD-реализация → релиз. Н�
 
 ## Где мы сейчас
 
-- Версия **0.0.21.1b**, установщик `DS_0.0.21.1b_setup.exe`, приложение
+- Версия **0.0.21.3b**, установщик `DS_0.0.21.3b_setup.exe`, приложение
   задеплоено (`hash match: True`). Полный прогон `tests\run_verify_all.ps1`:
   `TOTAL=100`, `HARNESS_FAIL=0`, `FILES=19`, `PRESETS_IDENTICAL=True`.
   Завершены этапы 117 (яркость/затемнение и флаги применения), 47 и 100

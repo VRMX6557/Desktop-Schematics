@@ -1,8 +1,8 @@
 {
   "README_DesktopSchematics.txt": {
-    "mtime": 1796042107.8455791,
-    "seen": 1796042167.9323173,
-    "ast_hash": "0c82aba3237d6d3eaed538b949d1f49d",
+    "mtime": 1796044374.208814,
+    "seen": 1796044490.941546,
+    "ast_hash": "0bfef5af6719afab0cb14b0e3cd45ae8",
     "semantic_hash": ""
   },
   "docs/superpowers/plans/2026-11-19-hotkey-dialog-two-choices.md": {
@@ -186,8 +186,8 @@
     "semantic_hash": ""
   },
   "Desktop Schematics/MainWindow.xaml.cs": {
-    "mtime": 1796042125.943834,
-    "seen": 1796042167.9323173,
+    "mtime": 1796044381.8940678,
+    "seen": 1796044490.9405255,
     "ast_hash": "c4584e9001e89c47134a4dfa639d9aa3",
     "semantic_hash": ""
   },
@@ -330,9 +330,9 @@
     "semantic_hash": ""
   },
   "Desktop Schematics/AssemblyInfo.cs": {
-    "mtime": 1796042125.9426873,
-    "seen": 1796042167.9323173,
-    "ast_hash": "06740a670fda5e8a9316bd64ea695291",
+    "mtime": 1796044381.893059,
+    "seen": 1796044490.9405255,
+    "ast_hash": "e1f5d510070131b11ec3911ddbfd48e6",
     "semantic_hash": ""
   },
   "Desktop Schematics/MainWindow.Converters.cs": {
@@ -432,9 +432,9 @@
     "semantic_hash": ""
   },
   "installer/DesktopSchematics.iss": {
-    "mtime": 1796042107.8455791,
-    "seen": 1796042167.9323173,
-    "ast_hash": "93cc2027298c02ff5ec2f297ff056ad7",
+    "mtime": 1796044374.2073078,
+    "seen": 1796044490.9405255,
+    "ast_hash": "6a67928ca380024a4b8677393c5adae5",
     "semantic_hash": ""
   },
   "Desktop Schematics/ShotViewer.Bounds.cs": {
@@ -486,9 +486,9 @@
     "semantic_hash": ""
   },
   "tests/verify_app_version.ps1": {
-    "mtime": 1796042107.8500845,
-    "seen": 1796042167.9323173,
-    "ast_hash": "4e6f990bdab173f08d1729400cf9f5e8",
+    "mtime": 1796044374.2098205,
+    "seen": 1796044490.9405255,
+    "ast_hash": "c7f4aa31096b33b2f3c92cc8be5a718d",
     "semantic_hash": ""
   },
   "tests/verify_backup_package.ps1": {
@@ -600,9 +600,9 @@
     "semantic_hash": ""
   },
   "tests/verify_installer.ps1": {
-    "mtime": 1796042107.851071,
-    "seen": 1796042167.9323173,
-    "ast_hash": "39795b7184bc33e7f1572fe474503c84",
+    "mtime": 1796044374.210821,
+    "seen": 1796044490.9405255,
+    "ast_hash": "de6cc958ea77dcea357bfce332618f1d",
     "semantic_hash": ""
   },
   "tests/verify_localization.ps1": {
@@ -774,9 +774,9 @@
     "semantic_hash": ""
   },
   "docs/superpowers/specs/2026-11-21-data-policy-and-release.md": {
-    "mtime": 1796042107.8465798,
-    "seen": 1796042167.9323173,
-    "ast_hash": "9b495ea0edae7cb395ab24eae2ddc7cb",
+    "mtime": 1796044374.2118213,
+    "seen": 1796044490.941546,
+    "ast_hash": "1dcffc5b672cc6aec0d36bb68a7acd11",
     "semantic_hash": ""
   },
   "tests/presets_before_icon.txt": {
@@ -948,9 +948,9 @@
     "semantic_hash": ""
   },
   "CHANGELOG.md": {
-    "mtime": 1796042119.1206646,
-    "seen": 1796042167.9323173,
-    "ast_hash": "c48ee8ff026fc0c65d3a8847358d751a",
+    "mtime": 1796044366.5356178,
+    "seen": 1796044490.941546,
+    "ast_hash": "dca742fea4ab687805bb4bd1111d736a",
     "semantic_hash": ""
   },
   "Desktop Schematics/EventTriggers.Process.cs": {
@@ -1158,9 +1158,9 @@
     "semantic_hash": ""
   },
   "tests/verify_independent_types_compat.ps1": {
-    "mtime": 1796042088.8979628,
-    "seen": 1796042167.9323173,
-    "ast_hash": "d185e3c388ffd1657345a73423c75ecd",
+    "mtime": 1796044374.210821,
+    "seen": 1796044490.9405255,
+    "ast_hash": "7c3a7c004f40470d0f09713acc2ee9d7",
     "semantic_hash": ""
   },
   "tests/verify_independent_types_scheme.ps1": {
@@ -1392,9 +1392,9 @@
     "semantic_hash": ""
   },
   "docs/superpowers/ROADMAP.md": {
-    "mtime": 1796042107.8500845,
-    "seen": 1796042167.9323173,
-    "ast_hash": "0109ca489bf146e42feddbc40d333ebc",
+    "mtime": 1796044374.2153418,
+    "seen": 1796044490.941546,
+    "ast_hash": "ac91de34f566df6b966cd8388e533778",
     "semantic_hash": ""
   },
   "docs/superpowers/plans/2026-11-23-create-buttons-icons-windows.md": {
@@ -4998,15 +4998,15 @@
     "semantic_hash": ""
   },
   "Desktop Schematics/MainWindow.Shortcuts.cs": {
-    "mtime": 1796041835.9128394,
-    "seen": 1796042167.9323173,
-    "ast_hash": "d433c54b5440e9a1a7b2ff4ad86ece4c",
+    "mtime": 1796043372.6075935,
+    "seen": 1796044490.9405255,
+    "ast_hash": "c69c231fe456b6e3ded2f2e20f1d5104",
     "semantic_hash": ""
   },
   "Desktop Schematics/Services.ShortcutIcons.cs": {
-    "mtime": 1796040040.6253636,
-    "seen": 1796042167.9323173,
-    "ast_hash": "647bf4b1eca3b53743722e354b7a7952",
+    "mtime": 1796044304.7157385,
+    "seen": 1796044490.9405255,
+    "ast_hash": "97bbd9157e293367a850a2c2d2dc95fd",
     "semantic_hash": ""
   },
   "Desktop Schematics/Services.ShortcutLink.cs": {
@@ -5022,9 +5022,9 @@
     "semantic_hash": ""
   },
   "tests/verify_desktop_shortcuts.ps1": {
-    "mtime": 1796040358.2940652,
-    "seen": 1796042167.9323173,
-    "ast_hash": "37506c57a7a504cb9706e9d18ea4a50b",
+    "mtime": 1796044273.777594,
+    "seen": 1796044490.9405255,
+    "ast_hash": "bde71f0aee81c1365716c1fa055d9933",
     "semantic_hash": ""
   },
   "docs/prototypes/stage51-shortcut-context-menu.html": {
@@ -5343,6 +5343,126 @@
     "mtime": 1796040177.8665142,
     "seen": 1796042167.9333224,
     "ast_hash": "3c576c6a193b5f65f458962da2cd8dc5",
+    "semantic_hash": ""
+  },
+  "docs/prototypes/gui-check-shortcuts-desktop/01-app-before.png": {
+    "mtime": 1796042692.785598,
+    "seen": 1796044490.941546,
+    "ast_hash": "a5e49e147f15f3f02124f35bbca609d0",
+    "semantic_hash": ""
+  },
+  "docs/prototypes/gui-check-shortcuts-desktop/02-after-click.png": {
+    "mtime": 1796043776.962044,
+    "seen": 1796044490.941546,
+    "ast_hash": "04e8b47d7bc868a6030fc4d628c66612",
+    "semantic_hash": ""
+  },
+  "docs/prototypes/gui-check-shortcuts-desktop/03-menu.png": {
+    "mtime": 1796042830.4965758,
+    "seen": 1796044490.941546,
+    "ast_hash": "040c2abf332bc0bfb893319c19013c2e",
+    "semantic_hash": ""
+  },
+  "docs/prototypes/gui-check-shortcuts-desktop/04-after-menu-click.png": {
+    "mtime": 1796042856.9408114,
+    "seen": 1796044490.941546,
+    "ast_hash": "a7fe18f34efcee9e42bb29149082a6dd",
+    "semantic_hash": ""
+  },
+  "docs/prototypes/gui-check-shortcuts-desktop/05-menu-highlight.png": {
+    "mtime": 1796042911.9775186,
+    "seen": 1796044490.941546,
+    "ast_hash": "9545ec04f33a2b0faa29288cd0448ebf",
+    "semantic_hash": ""
+  },
+  "docs/prototypes/gui-check-shortcuts-desktop/06-menu-down3.png": {
+    "mtime": 1796043025.8200788,
+    "seen": 1796044490.941546,
+    "ast_hash": "4e74ffe1950eee0a015acae213f1b8c3",
+    "semantic_hash": ""
+  },
+  "docs/prototypes/gui-check-shortcuts-desktop/07-menu-before-click.png": {
+    "mtime": 1796043129.2636518,
+    "seen": 1796044490.941546,
+    "ast_hash": "e04ec238c87fdb50285622add11a1a73",
+    "semantic_hash": ""
+  },
+  "docs/prototypes/gui-check-shortcuts-desktop/08-after-ref-click.png": {
+    "mtime": 1796043201.2884266,
+    "seen": 1796044490.941546,
+    "ast_hash": "2a284f6687ab62f7eb20a2904668a137",
+    "semantic_hash": ""
+  },
+  "docs/prototypes/gui-check-shortcuts-desktop/09-schemes-tab.png": {
+    "mtime": 1796043514.7442658,
+    "seen": 1796044490.941546,
+    "ast_hash": "e1a4cdceaf01b1ca7ffad3f4fe0634c0",
+    "semantic_hash": ""
+  },
+  "docs/prototypes/gui-check-shortcuts-desktop/10-scheme-dropdown.png": {
+    "mtime": 1796043530.3338532,
+    "seen": 1796044490.941546,
+    "ast_hash": "1d624fd29779987dd4b65ebfa5502332",
+    "semantic_hash": ""
+  },
+  "docs/prototypes/gui-check-shortcuts-desktop/11-scheme-dropdown2.png": {
+    "mtime": 1796043565.6597996,
+    "seen": 1796044490.941546,
+    "ast_hash": "fd84c0f88f12cce0eb35ae02312e6a3b",
+    "semantic_hash": ""
+  },
+  "docs/prototypes/gui-check-shortcuts-desktop/12-combo-open.png": {
+    "mtime": 1796043608.3915272,
+    "seen": 1796044490.941546,
+    "ast_hash": "9fddb738f5bcc81393e3959dec19a1ad",
+    "semantic_hash": ""
+  },
+  "docs/prototypes/gui-check-shortcuts-desktop/13-combo-alt.png": {
+    "mtime": 1796043624.2248151,
+    "seen": 1796044490.941546,
+    "ast_hash": "4f747ed004e20aaf196d1b075229d0fa",
+    "semantic_hash": ""
+  },
+  "docs/prototypes/gui-check-shortcuts-desktop/14-desktop-shortcuts.png": {
+    "mtime": 1796043809.1900566,
+    "seen": 1796044490.941546,
+    "ast_hash": "153d4a925302b3ca31a1a244c4d93a2f",
+    "semantic_hash": ""
+  },
+  "docs/prototypes/gui-check-shortcuts-desktop/15-desktop-refreshed.png": {
+    "mtime": 1796043844.0846052,
+    "seen": 1796044490.941546,
+    "ast_hash": "13277e929e00803669cb3731268b5aa9",
+    "semantic_hash": ""
+  },
+  "docs/prototypes/gui-check-shortcuts-desktop/16-shortcut-zoom.png": {
+    "mtime": 1796043949.567328,
+    "seen": 1796044490.941546,
+    "ast_hash": "25a03fb0f430f09b5ca59791dff61dd0",
+    "semantic_hash": ""
+  },
+  "docs/prototypes/gui-check-shortcuts-desktop/17-windows-shortcut-zoom.png": {
+    "mtime": 1796044018.3476884,
+    "seen": 1796044490.941546,
+    "ast_hash": "728680aa295cc9065e7a7bc1ad92b371",
+    "semantic_hash": ""
+  },
+  "docs/prototypes/gui-check-shortcuts-desktop/18-profile-list-zoom.png": {
+    "mtime": 1796044084.943203,
+    "seen": 1796044490.941546,
+    "ast_hash": "144373095ec6d8bf1f0291f6b6723227",
+    "semantic_hash": ""
+  },
+  "docs/prototypes/gui-check-shortcuts-desktop/1b80462f21594648890b38a7fb63ebac.png": {
+    "mtime": 1796043924.8755183,
+    "seen": 1796044490.941546,
+    "ast_hash": "86a1df3ff463ed129ddf5a13dee84d31",
+    "semantic_hash": ""
+  },
+  "docs/prototypes/gui-check-shortcuts-desktop/e5ea410f35be49febf4c1ebf024c2214.png": {
+    "mtime": 1796043924.8765125,
+    "seen": 1796044490.941546,
+    "ast_hash": "6c8a7cc5928966b79ba4d32c7899f7de",
     "semantic_hash": ""
   }
 }

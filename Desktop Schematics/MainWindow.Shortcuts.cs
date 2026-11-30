@@ -42,8 +42,8 @@ namespace MonitorPresets
 
         void ProfileShortcut_Click(object sender, RoutedEventArgs e)
         {
-            MarkedName item = ProfilesList.SelectedItem as MarkedName;
-            if (item != null) CreateShortcut(ShortcutStore.Profile, item.Name);
+            ProfileItem item = ProfilesList.SelectedItem as ProfileItem;
+            if (item != null && item.Profile != null) CreateShortcut(ShortcutStore.Profile, item.Profile.name);
         }
 
         void SchemeShortcut_Click(object sender, RoutedEventArgs e)
@@ -54,13 +54,13 @@ namespace MonitorPresets
 
         void IconShortcut_Click(object sender, RoutedEventArgs e)
         {
-            MarkedName item = IconList.SelectedItem as MarkedName;
+            IconItem item = IconList.SelectedItem as IconItem;
             if (item != null) CreateShortcut(ShortcutStore.Icons, item.Name);
         }
 
         void WindowShortcut_Click(object sender, RoutedEventArgs e)
         {
-            MarkedName item = WindowList.SelectedItem as MarkedName;
+            WindowItem item = WindowList.SelectedItem as WindowItem;
             if (item != null) CreateShortcut(ShortcutStore.Windows, item.Name);
         }
 

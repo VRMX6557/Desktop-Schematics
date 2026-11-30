@@ -27,14 +27,14 @@ $icons = try { Src 'Services.ShortcutIcons.cs' } catch { '' }
 
 Check ($icons.Contains('class ShortcutIcons')) 'icons.classFound'
 Check ($icons.Contains('public static string Ensure(ShortcutEntry entry)')) 'icons.ensureSignature'
-Check ($icons.Contains('public static string GlyphFor(string category)')) 'icons.glyphSignature'
+Check ($icons.Contains('public static Geometry GeometryFor(string category)')) 'icons.geometrySignature'
 Check ($icons.Contains('public static string[] SchemeColors(ShortcutEntry entry)')) 'icons.colorsSignature'
-Check ($icons.Contains('\u25A3') -and $icons.Contains('\u25A4') -and $icons.Contains('\u25C6') -and $icons.Contains('\u25E7')) 'icons.categoryGlyphs'
+Check ($icons.Contains('ProfileMarkGeometry') -and $icons.Contains('SchemeMarkGeometry') -and $icons.Contains('IconMarkGeometry') -and $icons.Contains('WindowMarkGeometry')) 'icons.categoryGeometries'
 Check ($icons.Contains('HasBrightnessData && HasDimmingData')) 'icons.schemeBothFlags'
 Check ($icons.Contains('HasBrightnessData')) 'icons.schemeSunFlag'
 Check ($icons.Contains('HasDimmingData')) 'icons.schemeMoonFlag'
 Check ($icons.Contains('#FFD35C') -and $icons.Contains('#FFC9AEFF') -and $icons.Contains('#FFC8C8CE') -and $icons.Contains('#FF58B6FF')) 'icons.themeColors'
-Check ($icons.Contains('Clear(Color.Transparent)') -or ($icons.Contains('PixelFormat.Format32bppArgb') -and $icons.Contains('MakeTransparent'))) 'icons.transparentBackground'
+Check ($icons.Contains('PixelFormats.Pbgra32') -and $icons.Contains('TransparentBackground')) 'icons.transparentBackground'
 Check ($icons.Contains('class ShortcutIcons') -and -not $icons.Contains('ApplyIconBg')) 'icons.noApplyIconBackplate'
 Check ($icons.Contains('Tools.SafeName(entry.Id)')) 'icons.icoNamedById'
 
@@ -68,7 +68,10 @@ Check ($actions.Contains('void CreateShortcut(string category, string name)')) '
 Check ($actions.Contains('void ProfileShortcut_Click(object sender, RoutedEventArgs e)') -and $actions.Contains('void SchemeShortcut_Click(object sender, RoutedEventArgs e)') -and $actions.Contains('void IconShortcut_Click(object sender, RoutedEventArgs e)') -and $actions.Contains('void WindowShortcut_Click(object sender, RoutedEventArgs e)')) 'handlers.clickSignatures'
 Check ($actions.Contains('ShortcutStore.Add') -and $actions.Contains('ShortcutIcons.Ensure') -and $actions.Contains('ShortcutLink.Create')) 'handlers.wiring'
 Check ($actions.Contains('ShortcutStore.Remove(') -and $actions.Contains('ThemedMessageBox')) 'handlers.rollback'
-Check ($actions.Contains('MarkedName') -and $actions.Contains('SchemeNameFromMenu(sender)')) 'handlers.markedName'
+Check ($actions.Contains('ProfileItem item = ProfilesList.SelectedItem as ProfileItem') -and $actions.Contains('item.Profile.name')) 'handlers.profileUsesProfileItem'
+Check ($actions.Contains('IconItem item = IconList.SelectedItem as IconItem') -and $actions.Contains('item.Name')) 'handlers.iconUsesIconItem'
+Check ($actions.Contains('WindowItem item = WindowList.SelectedItem as WindowItem') -and $actions.Contains('item.Name')) 'handlers.windowUsesWindowItem'
+Check ($actions.Contains('SchemeNameFromMenu(sender)')) 'handlers.schemeMenu'
 
 $app = try { Src 'App.xaml.cs' } catch { '' }
 $appStore = try { Src 'Services.Store.cs' } catch { '' }
@@ -166,5 +169,17 @@ Check ($settingsUi.Contains('ShortcutIcons.InvalidateAll()')) 'review.settingsTh
 Check ($gitIgnore.Contains('/app.shortcuts.json') -and $gitIgnore.Contains('/shortcut-icons/')) 'review.dataIgnore'
 Check ($policy.Contains('app.shortcuts.json') -and $policy.Contains('shortcut-icons')) 'review.dataPolicy'
 Check (Test-Path (Join-Path $PSScriptRoot 'verify_shortcut_runtime.ps1')) 'review.runtimeHarnessExists'
+
+# Shortcut icons must reuse the application's vector category marks,
+# not text glyphs from the approved mockup.
+Check ($icons.Contains('MarkVisual.GeometryFor(') -and $icons.Contains('Geometry.Parse(')) 'vector.geometryApi'
+Check ($icons.Contains('NameKind.Profile') -and $icons.Contains('ProfileMarkGeometry')) 'vector.profileMark'
+Check ($icons.Contains('NameKind.Scheme') -and $icons.Contains('SchemeMarkGeometry')) 'vector.schemeMark'
+Check ($icons.Contains('NameKind.Icon') -and $icons.Contains('IconMarkGeometry')) 'vector.iconMark'
+Check ($icons.Contains('NameKind.Window') -and $icons.Contains('WindowMarkGeometry')) 'vector.windowMark'
+Check (-not $icons.Contains('GlyphFor(') -and -not $icons.Contains('Segoe UI Symbol') -and -not $icons.Contains('DrawString(')) 'vector.noTextGlyph'
+Check ($icons.Contains('ApplyIconGlyph') -and $icons.Contains('SchemeIconBrushConverter')) 'vector.themeBrushes'
+Check ($icons.Contains('RenderTargetBitmap') -and $icons.Contains('DrawingContext')) 'vector.wpfRender'
+Check ($icons.Contains('Transparent') -and $icons.Contains('PixelFormats.Pbgra32')) 'vector.transparent'
 
 Finalize
