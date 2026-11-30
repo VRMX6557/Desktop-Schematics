@@ -70,4 +70,38 @@ Check ($actions.Contains('ShortcutStore.Add') -and $actions.Contains('ShortcutIc
 Check ($actions.Contains('ShortcutStore.Remove(') -and $actions.Contains('ThemedMessageBox')) 'handlers.rollback'
 Check ($actions.Contains('MarkedName') -and $actions.Contains('SchemeNameFromMenu(sender)')) 'handlers.markedName'
 
+$app = try { Src 'App.xaml.cs' } catch { '' }
+$appStore = try { Src 'Services.Store.cs' } catch { '' }
+
+Check ($store.Contains('public const string ShortcutName = "DesktopSchematics_Shortcut"')) 'ipc.shortcutName'
+Check ($appStore.Contains('public static bool IsShortcutLaunch(string[] args, out string id)')) 'ipc.argParser'
+Check ($store.Contains('class ShortcutTask')) 'ipc.taskClass'
+Check ($store.Contains('public static void Write(string id)') -and $store.Contains('public static bool TryRead(out string id)') -and $store.Contains('public static void Clear()')) 'ipc.taskSignatures'
+Check ($store.Contains('task.json')) 'ipc.taskFile'
+Check ($store.Contains('class ShortcutTask') -and $store.Contains('Tools.WriteTextAtomic')) 'ipc.atomicTask'
+Check ($app.Contains('WaitHandle.WaitAny(') -and $app.Contains('wake') -and $app.Contains('shortcut')) 'ipc.waitAny'
+Check ($app.Contains('void ProcessShortcutTask()')) 'ipc.processMethod'
+Check ($app.Contains('shortcutPending')) 'ipc.pendingFlag'
+Check ($app.Contains('ShortcutTask.Write(')) 'ipc.writeTask'
+$i = $app.IndexOf('if (shortcutLaunch)')
+$branch = ''
+if ($i -ge 0) { $branch = $app.Substring($i, [Math]::Min(1200, $app.Length - $i)) }
+$j = $branch.IndexOf('Shutdown()')
+if ($j -ge 0) { $branch = $branch.Substring(0, $j) }
+Check ($branch.Contains('ShortcutTask.Write(') -and -not $branch.Contains('SignalWake')) 'ipc.noWakeInShortcutBranch'
+$k = $app.IndexOf('void ProcessShortcutTask()')
+$proc = ''
+if ($k -ge 0) { $proc = $app.Substring($k, [Math]::Min(3500, $app.Length - $k)) }
+Check ($proc.Contains('ApplyProfileFromTray') -and $proc.Contains('ApplySchemeFromTray') -and $proc.Contains('ApplyIconLayoutFromTray') -and $proc.Contains('ApplyWindowLayoutFromTray')) 'ipc.fourApplyCalls'
+Check ($proc.Contains('void ProcessShortcutTask()') -and -not $proc.Contains('ShowMain()')) 'ipc.noShowMain'
+Check ($proc.Contains('ShortcutTask.Clear()')) 'ipc.clearTask'
+$i2 = $app.IndexOf('if (shortcutLaunch)', $i + 1)
+$closingBranch = ''
+if ($i2 -ge 0) {
+  $closingBranch = $app.Substring($i2, [Math]::Min(900, $app.Length - $i2))
+  $k2 = $closingBranch.IndexOf('Shutdown()')
+  if ($k2 -ge 0) { $closingBranch = $closingBranch.Substring(0, $k2) }
+}
+Check ($i2 -ge 0 -and $closingBranch.Contains('ShortcutTask.Write(') -and $closingBranch.Contains('ev.Set();') -and -not $closingBranch.Contains('SignalWake')) 'ipc.closingRace'
+
 Finalize

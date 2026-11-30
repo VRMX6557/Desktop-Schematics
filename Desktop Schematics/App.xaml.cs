@@ -26,9 +26,12 @@ namespace MonitorPresets
         private ContextMenuStrip trayMenu;
         private Mutex mutex;
         private EventWaitHandle wake;
+        private EventWaitHandle shortcut;
         private EventWaitHandle closingEvent;
         private Task wakeTask;
         private volatile bool running = true;
+        // Ярлык применён в фоне: главное окно при этом старте не показываем.
+        private bool shortcutPending;
         private bool trayApplying;
         // Принудительный фоновый режим действует только в текущей сессии и не пишется в настройки.
         public static bool ForceBackgroundSession;
@@ -58,6 +61,8 @@ namespace MonitorPresets
         void App_Startup(object sender, StartupEventArgs e)
         {
             ApplyResources();
+            string shortcutId;
+            bool shortcutLaunch = AutoStart.IsShortcutLaunch(e.Args, out shortcutId);
             bool createdNew;
             mutex = new Mutex(false, MutexName, out createdNew);
             bool acquired = false;
@@ -65,9 +70,29 @@ namespace MonitorPresets
             {
                 try { acquired = mutex.WaitOne(0); }
                 catch (AbandonedMutexException) { acquired = true; }
+                if (shortcutLaunch)
+                {
+                    shortcutPending = true;
+                    ShortcutTask.Write(shortcutId);
+                }
             }
             else
             {
+                if (shortcutLaunch)
+                {
+                    // Второй экземпляр только передаёт задание и уходит, окно не открывает.
+                    ShortcutTask.Write(shortcutId);
+                    try
+                    {
+                        using (EventWaitHandle ev = EventWaitHandle.OpenExisting(ShortcutTask.ShortcutName))
+                            ev.Set();
+                    }
+                    catch (Exception ex) { Log.Write("shortcut signal error: " + ex.Message); }
+                    mutex.Dispose();
+                    mutex = null;
+                    Shutdown();
+                    return;
+                }
                 // Второй запуск: если первый ещё жив, просим его показать окно.
                 // Если он уже закрывается, ждём освобождения мьютекса — иначе
                 //双击 из Проводника молча завершался и пользователь видел «ничего не происходит».
@@ -111,6 +136,7 @@ namespace MonitorPresets
 
             closingEvent = new EventWaitHandle(false, EventResetMode.ManualReset, ClosingName);
             wake = new EventWaitHandle(false, EventResetMode.AutoReset, WakeName);
+            shortcut = new EventWaitHandle(false, EventResetMode.AutoReset, ShortcutTask.ShortcutName);
             this.DispatcherUnhandledException += OnUnhandled;
             Log.Write("=== app started ===");
             // Автозапуск с флагом --tray открывает только трей; старые записи реестра
@@ -129,7 +155,8 @@ namespace MonitorPresets
             {
                 ShutdownMode = ShutdownMode.OnMainWindowClose;
             }
-            if (!trayLaunch) ShowMain();
+            if (shortcutPending) ProcessShortcutTask();
+            if (!trayLaunch && !shortcutPending) ShowMain();
             // Окно создано — показываем комбинации, занятые при запуске.
             if (hotkeyFailures.Count > 0)
             {
@@ -146,8 +173,15 @@ namespace MonitorPresets
             {
                 while (running)
                 {
-                    if (!wake.WaitOne(1000)) continue;
+                    int signaled = WaitHandle.WaitAny(new WaitHandle[] { wake, shortcut }, 1000);
+                    if (signaled == WaitHandle.WaitTimeout) continue;
                     if (!running) return;
+                    if (signaled == 1)
+                    {
+                        try { ProcessShortcutTask(); }
+                        catch (Exception ex) { Log.Write("shortcut dispatch error: " + ex.Message); }
+                        continue;
+                    }
                     try { Dispatcher.Invoke(delegate { ShowMain(); }); }
                     catch (Exception ex) { Log.Write("wake dispatch error: " + ex.Message); }
                 }
@@ -932,6 +966,29 @@ namespace MonitorPresets
             }
             Log.Write("=== exit ===");
             base.OnExit(e);
+        }
+
+        // Применение действия ярлыка: никакого показа окна и второго экземпляра.
+        void ProcessShortcutTask()
+        {
+            string id;
+            if (!ShortcutTask.TryRead(out id)) return;
+            ShortcutEntry entry = ShortcutStore.Find(id);
+            if (entry == null)
+            {
+                Log.Write("Shortcut task: unknown id " + id);
+                ShortcutTask.Clear();
+                return;
+            }
+            try
+            {
+                if (entry.Category == ShortcutStore.Profile) ApplyProfileFromTray(entry.Name);
+                else if (entry.Category == ShortcutStore.Scheme) ApplySchemeFromTray(entry.Name);
+                else if (entry.Category == ShortcutStore.Icons) ApplyIconLayoutFromTray(entry.Name);
+                else if (entry.Category == ShortcutStore.Windows) ApplyWindowLayoutFromTray(entry.Name);
+            }
+            catch (Exception ex) { Log.Write("Shortcut task apply error: " + ex.Message); }
+            ShortcutTask.Clear();
         }
     }
 }

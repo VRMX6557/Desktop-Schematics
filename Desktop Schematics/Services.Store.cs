@@ -153,6 +153,7 @@ namespace MonitorPresets
         const string Key = @"Software\Microsoft\Windows\CurrentVersion\Run";
         const string Val = "MonitorPresetsApp";
         public const string TrayArg = "--tray";
+        public const string ShortcutArg = "--shortcut";
 
         public static bool IsEnabled()
         {
@@ -179,6 +180,21 @@ namespace MonitorPresets
             if (args == null) return false;
             for (int i = 0; i < args.Length; i++)
                 if (string.Equals(args[i], TrayArg, StringComparison.OrdinalIgnoreCase)) return true;
+            return false;
+        }
+
+        public static bool IsShortcutLaunch(string[] args, out string id)
+        {
+            id = null;
+            if (args == null) return false;
+            for (int i = 0; i < args.Length; i++)
+            {
+                if (string.Equals(args[i], ShortcutArg, StringComparison.OrdinalIgnoreCase))
+                {
+                    if (i + 1 < args.Length) id = args[i + 1];
+                    return !string.IsNullOrEmpty(id);
+                }
+            }
             return false;
         }
 

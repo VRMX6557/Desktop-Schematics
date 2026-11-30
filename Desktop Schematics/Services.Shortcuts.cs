@@ -118,4 +118,52 @@ namespace MonitorPresets
             return false;
         }
     }
+
+    // Задание второго экземпляра: маленький JSON во временном каталоге.
+    public static class ShortcutTask
+    {
+        // Имя события, которым второй экземпляр будит первый для выполнения задания.
+        public const string ShortcutName = "DesktopSchematics_Shortcut";
+
+        static string TaskPath
+        {
+            get { return Path.Combine(Path.GetTempPath(), "DesktopSchematics", "shortcut", "task.json"); }
+        }
+
+        public static void Write(string id)
+        {
+            if (string.IsNullOrEmpty(id)) return;
+            var js = new JavaScriptSerializer();
+            Tools.WriteTextAtomic(TaskPath, js.Serialize(new ShortcutEntry { Id = id }),
+                                  new UTF8Encoding(false));
+        }
+
+        public static bool TryRead(out string id)
+        {
+            id = null;
+            try
+            {
+                if (!File.Exists(TaskPath)) return false;
+                var js = new JavaScriptSerializer();
+                ShortcutEntry entry = js.Deserialize<ShortcutEntry>(File.ReadAllText(TaskPath));
+                if (entry == null || string.IsNullOrEmpty(entry.Id)) return false;
+                id = entry.Id;
+                return true;
+            }
+            catch (Exception ex)
+            {
+                Log.Write("ShortcutTask.TryRead error: " + ex.Message);
+                return false;
+            }
+        }
+
+        public static void Clear()
+        {
+            try
+            {
+                if (File.Exists(TaskPath)) File.Delete(TaskPath);
+            }
+            catch (Exception ex) { Log.Write("ShortcutTask.Clear error: " + ex.Message); }
+        }
+    }
 }
