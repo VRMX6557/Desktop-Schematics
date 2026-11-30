@@ -80,18 +80,52 @@ namespace MonitorPresets
             {
                 if (shortcutLaunch)
                 {
-                    // Второй экземпляр только передаёт задание и уходит, окно не открывает.
+                    // Второй экземпляр передаёт задание и уходит, окно не открывает.
+                    // Если первый уже закрывается, ждём мьютекс и становимся новым
+                    // владельцем: иначе задание осталось бы без получателя.
                     ShortcutTask.Write(shortcutId);
+                    bool shortcutClosing = false;
                     try
                     {
-                        using (EventWaitHandle ev = EventWaitHandle.OpenExisting(ShortcutTask.ShortcutName))
-                            ev.Set();
+                        using (EventWaitHandle ev = EventWaitHandle.OpenExisting(ClosingName))
+                            shortcutClosing = ev.WaitOne(0);
                     }
-                    catch (Exception ex) { Log.Write("shortcut signal error: " + ex.Message); }
-                    mutex.Dispose();
-                    mutex = null;
-                    Shutdown();
-                    return;
+                    catch (Exception) { }
+                    if (shortcutClosing)
+                    {
+                        try
+                        {
+                            for (int attempt = 0; attempt < MutexWaitAttempts; attempt++)
+                            {
+                                try
+                                {
+                                    using (EventWaitHandle ev = EventWaitHandle.OpenExisting(ShortcutTask.ShortcutName))
+                                        ev.Set();
+                                }
+                                catch (Exception) { }
+                                if (mutex.WaitOne(MutexWaitStepMs))
+                                {
+                                    acquired = true;
+                                    shortcutPending = true;
+                                    break;
+                                }
+                            }
+                        }
+                        catch (AbandonedMutexException) { acquired = true; shortcutPending = true; }
+                    }
+                    if (!acquired)
+                    {
+                        try
+                        {
+                            using (EventWaitHandle ev = EventWaitHandle.OpenExisting(ShortcutTask.ShortcutName))
+                                ev.Set();
+                        }
+                        catch (Exception ex) { Log.Write("shortcut signal error: " + ex.Message); }
+                        mutex.Dispose();
+                        mutex = null;
+                        Shutdown();
+                        return;
+                    }
                 }
                 // Второй запуск: если первый ещё жив, просим его показать окно.
                 // Если он уже закрывается, ждём освобождения мьютекса — иначе
@@ -616,6 +650,7 @@ namespace MonitorPresets
         public void SwitchTheme()
         {
             AppSettings.Theme = AppSettings.Theme == "light" ? "dark" : "light";
+            ShortcutIcons.InvalidateAll();
             ApplyResources();
             RebuildUi();
         }

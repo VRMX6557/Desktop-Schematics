@@ -240,7 +240,7 @@ namespace MonitorPresets
                     if (index >= 0) IconList.SelectedIndex = index;
                     return;
                 }
-                hit = VisualTreeHelper.GetParent(hit);
+                hit = ParentOf(hit);
             }
         }
 

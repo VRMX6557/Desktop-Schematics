@@ -20,6 +20,8 @@ graphify-out/cache/
 /app.events.json
 /app.ui.settings.json
 /app.profiles.json
+/app.shortcuts.json
+/shortcut-icons/
 /presets.settings.json
 /icon2.png
 

@@ -1,0 +1,6 @@
+﻿2026-11-30 13:08:33  FATAL: System.InvalidOperationException: Семейство изменено, выполнение операции перечисления невозможно.
+2026-11-30 14:48:36  FATAL: System.InvalidOperationException: "System.Windows.Documents.Run" не является Visual или Visual3D.
+   в System.Windows.Media.VisualTreeHelper.GetParent(DependencyObject reference)
+   в MonitorPresets.MainWindow.IconList_PreviewMouseRightButtonUp(Object sender, MouseButtonEventArgs e)
+2026-11-30 14:52:35  FATAL: System.InvalidOperationException: "System.Windows.Documents.Run" не является Visual или Visual3D.
+   в System.Windows.Media.VisualTreeHelper.GetParent(DependencyObject reference)

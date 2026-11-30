@@ -218,14 +218,6 @@ namespace MonitorPresets
             SchemeDataAvailability.Apply(ProfileDimmingToggle, s != null && s.HasDimmingData, savedDimming, schemeOn);
         }
 
-        static DependencyObject ParentOf(DependencyObject obj)
-        {
-            TextElement text = obj as TextElement;
-            if (text != null) return text.Parent;
-            if (obj is Visual || obj is Visual3D) return VisualTreeHelper.GetParent(obj);
-            return null;
-        }
-
         void ProfilesList_PreviewMouseRightButtonUp(object sender, System.Windows.Input.MouseButtonEventArgs e)
         {
             if (ProfilesList == null) return;

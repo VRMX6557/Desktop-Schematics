@@ -176,7 +176,11 @@ namespace MonitorPresets
 
             if (themeChanged || langChanged)
             {
-                if (themeChanged) App.ApplyResources();
+                if (themeChanged)
+                {
+                    ShortcutIcons.InvalidateAll();
+                    App.ApplyResources();
+                }
                 // Окно пересоздаётся один раз для темы и/или языка.
                 ((App)Application.Current).RebuildUiPublic();
                 MainWindow current = Application.Current.MainWindow as MainWindow;

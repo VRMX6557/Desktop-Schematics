@@ -1,11 +1,24 @@
 using System;
 using System.Collections.Generic;
 using System.Windows;
+using System.Windows.Documents;
+using System.Windows.Media;
+using System.Windows.Media.Media3D;
 
 namespace MonitorPresets
 {
     public partial class MainWindow : Window
     {
+        // InputHitTest can return a Run inside a TextBlock. VisualTreeHelper.GetParent
+        // throws for TextElement, so walk text parents separately.
+        static DependencyObject ParentOf(DependencyObject obj)
+        {
+            TextElement text = obj as TextElement;
+            if (text != null) return text.Parent;
+            if (obj is Visual || obj is Visual3D) return VisualTreeHelper.GetParent(obj);
+            return null;
+        }
+
         void CreateShortcut(string category, string name)
         {
             if (string.IsNullOrEmpty(name)) return;
@@ -21,7 +34,7 @@ namespace MonitorPresets
             }
             catch (Exception ex)
             {
-                if (!string.IsNullOrEmpty(id)) ShortcutStore.Remove(category, name);
+                if (!string.IsNullOrEmpty(id)) ShortcutStore.RemoveById(id);
                 ThemedMessageBox.Show(this, Loc.T("Не удалось создать ярлык: ") + ex.Message,
                     Loc.T("Ошибка"), MessageBoxButton.OK, MessageBoxImage.Error);
             }
@@ -54,34 +67,43 @@ namespace MonitorPresets
         void SyncShortcutRename(string category, string oldName, string newName)
         {
             if (string.IsNullOrEmpty(oldName) || string.IsNullOrEmpty(newName) || oldName == newName) return;
-            ShortcutEntry entry = ShortcutStore.Find(category, oldName);
-            if (entry == null) return;
-            List<ShortcutEntry> all = ShortcutStore.Load();
-            string icon = ShortcutIcons.Ensure(entry);
-            if (!ShortcutStore.Rename(category, oldName, newName)) return;
             try
             {
-                ShortcutLink.Rename(entry, newName, all, icon);
+                ShortcutEntry entry = ShortcutStore.Find(category, oldName);
+                if (entry == null) return;
+                List<ShortcutEntry> all = ShortcutStore.Load();
+                string icon = ShortcutIcons.Ensure(entry, true);
+                if (!ShortcutStore.Rename(category, oldName, newName)) return;
+                try
+                {
+                    ShortcutLink.Rename(entry, newName, all, icon);
+                }
+                catch (Exception ex)
+                {
+                    ShortcutStore.Rename(category, newName, oldName);
+                    Log.Write("shortcut rename error: " + ex.Message);
+                }
             }
             catch (Exception ex)
             {
-                Log.Write("shortcut rename error: " + ex.Message);
+                Log.Write("shortcut rename sync error: " + ex.Message);
             }
         }
 
         void SyncShortcutRemove(string category, string name)
         {
             if (string.IsNullOrEmpty(name)) return;
-            ShortcutEntry entry = ShortcutStore.Find(category, name);
-            if (entry == null) return;
-            if (!ShortcutStore.Remove(category, name)) return;
             try
             {
-                ShortcutLink.Remove(entry, ShortcutStore.Load());
+                ShortcutEntry entry = ShortcutStore.Find(category, name);
+                if (entry == null) return;
+                List<ShortcutEntry> all = ShortcutStore.Load();
+                if (!ShortcutStore.Remove(category, name)) return;
+                ShortcutLink.Remove(entry, all);
             }
             catch (Exception ex)
             {
-                Log.Write("shortcut remove error: " + ex.Message);
+                Log.Write("shortcut remove sync error: " + ex.Message);
             }
         }
 
@@ -90,7 +112,7 @@ namespace MonitorPresets
             foreach (ShortcutEntry entry in ShortcutStore.Load())
             {
                 if (entry != null && entry.Category == ShortcutStore.Scheme)
-                    ShortcutIcons.Ensure(entry);
+                    ShortcutIcons.Ensure(entry, true);
             }
         }
     }

@@ -85,7 +85,7 @@ namespace MonitorPresets
             // месту — меню колонки.
             DependencyObject hit = EventList.InputHitTest(e.GetPosition(EventList)) as DependencyObject;
             while (hit != null && !(hit is ListBoxItem))
-                hit = VisualTreeHelper.GetParent(hit);
+                hit = ParentOf(hit);
             ListBoxItem row = hit as ListBoxItem;
             object item = row == null ? null : EventList.ItemContainerGenerator.ItemFromContainer(row);
             if (item is EventBinding)

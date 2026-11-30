@@ -52,52 +52,76 @@ namespace MonitorPresets
 
         public static string Ensure(ShortcutEntry entry)
         {
+            return Ensure(entry, false);
+        }
+
+        public static string Ensure(ShortcutEntry entry, bool force)
+        {
             string dir = Path.Combine(Tools.Root, "shortcut-icons");
             Directory.CreateDirectory(dir);
             string path = Path.Combine(dir, Tools.SafeName(entry.Id) + ".ico");
-            if (File.Exists(path)) return path;
+            if (File.Exists(path) && !force) return path;
 
+            using (Bitmap bitmap = BuildIcon(entry))
+                WriteIco(bitmap, path);
+            return path;
+        }
+
+        public static Bitmap BuildIcon(ShortcutEntry entry)
+        {
             string glyph = GlyphFor(entry.Category);
             string[] colors = entry.Category == ShortcutStore.Scheme
                 ? SchemeColors(entry)
                 : new string[] { string.Equals(AppSettings.EffectiveTheme, "light", StringComparison.OrdinalIgnoreCase) ? LightAccent : DarkAccent };
 
-            using (Bitmap bitmap = new Bitmap(32, 32, PixelFormat.Format32bppArgb))
+            Bitmap bitmap = new Bitmap(32, 32, PixelFormat.Format32bppArgb);
+            using (Graphics g = Graphics.FromImage(bitmap))
             {
-                using (Graphics g = Graphics.FromImage(bitmap))
+                g.Clear(Color.Transparent);
+                g.SmoothingMode = System.Drawing.Drawing2D.SmoothingMode.HighQuality;
+                g.TextRenderingHint = System.Drawing.Text.TextRenderingHint.AntiAliasGridFit;
+                using (Font font = new Font("Segoe UI Symbol", 26f, FontStyle.Regular, GraphicsUnit.Pixel))
+                using (StringFormat format = new StringFormat())
                 {
-                    g.Clear(Color.Transparent);
-                    g.SmoothingMode = System.Drawing.Drawing2D.SmoothingMode.HighQuality;
-                    g.TextRenderingHint = System.Drawing.Text.TextRenderingHint.AntiAliasGridFit;
-                    using (Font font = new Font("Segoe UI Symbol", 26f, FontStyle.Regular, GraphicsUnit.Pixel))
+                    format.Alignment = StringAlignment.Center;
+                    format.LineAlignment = StringAlignment.Center;
+                    Rectangle bounds = new Rectangle(0, 0, 32, 32);
+                    if (colors.Length == 2)
                     {
-                        StringFormat format = new StringFormat();
-                        format.Alignment = StringAlignment.Center;
-                        format.LineAlignment = StringAlignment.Center;
-                        Rectangle bounds = new Rectangle(0, 0, 32, 32);
-                        if (colors.Length == 2)
-                        {
-                            g.SetClip(new Rectangle(0, 0, 16, 32));
-                            g.DrawString(glyph, font, BrushFor(colors[0]), bounds, format);
-                            g.SetClip(new Rectangle(16, 0, 16, 32));
-                            g.DrawString(glyph, font, BrushFor(colors[1]), bounds, format);
-                            g.ResetClip();
-                        }
-                        else
-                        {
-                            g.DrawString(glyph, font, BrushFor(colors[0]), bounds, format);
-                        }
-                        format.Dispose();
+                        g.SetClip(new Rectangle(0, 0, 16, 32));
+                        g.DrawString(glyph, font, BrushFor(colors[0]), bounds, format);
+                        g.SetClip(new Rectangle(16, 0, 16, 32));
+                        g.DrawString(glyph, font, BrushFor(colors[1]), bounds, format);
+                        g.ResetClip();
+                    }
+                    else
+                    {
+                        g.DrawString(glyph, font, BrushFor(colors[0]), bounds, format);
                     }
                 }
-                WriteIco(bitmap, path);
             }
-            return path;
+            return bitmap;
+        }
+
+        public static void InvalidateAll()
+        {
+            string dir = Path.Combine(Tools.Root, "shortcut-icons");
+            if (!Directory.Exists(dir)) return;
+            foreach (string path in Directory.GetFiles(dir, "*.ico"))
+            {
+                try { File.Delete(path); }
+                catch (Exception ex) { Log.Write("shortcut icon cleanup error: " + ex.Message); }
+            }
+        }
+
+        public static Color ColorFor(string hex)
+        {
+            return ColorTranslator.FromHtml(hex);
         }
 
         static Brush BrushFor(string hex)
         {
-            return new SolidBrush(ColorTranslator.FromHtml("#FF" + hex.Substring(1)));
+            return new SolidBrush(ColorFor(hex));
         }
 
         static void WriteIco(Bitmap bitmap, string path)

@@ -59,6 +59,8 @@ namespace MonitorPresets
 
         public static ShortcutEntry Add(string category, string name)
         {
+            ShortcutEntry existing = Find(category, name);
+            if (existing != null) return existing;
             var entry = new ShortcutEntry
             {
                 Id = Guid.NewGuid().ToString("N"),
@@ -91,31 +93,40 @@ namespace MonitorPresets
         {
             if (string.IsNullOrEmpty(newName)) return false;
             List<ShortcutEntry> entries = Load();
+            bool changed = false;
             foreach (ShortcutEntry e in entries)
             {
                 if (e.Category == category && e.Name == oldName)
                 {
                     e.Name = newName;
-                    Save(entries);
-                    return true;
+                    changed = true;
                 }
             }
-            return false;
+            if (changed) Save(entries);
+            return changed;
         }
 
         public static bool Remove(string category, string name)
         {
             List<ShortcutEntry> entries = Load();
-            for (int i = 0; i < entries.Count; i++)
-            {
-                if (entries[i].Category == category && entries[i].Name == name)
-                {
-                    entries.RemoveAt(i);
-                    Save(entries);
-                    return true;
-                }
-            }
-            return false;
+            List<ShortcutEntry> doomed = new List<ShortcutEntry>();
+            foreach (ShortcutEntry e in entries)
+                if (e.Category == category && e.Name == name) doomed.Add(e);
+            foreach (ShortcutEntry e in doomed) entries.Remove(e);
+            if (doomed.Count > 0) Save(entries);
+            return doomed.Count > 0;
+        }
+
+        public static bool RemoveById(string id)
+        {
+            if (string.IsNullOrEmpty(id)) return false;
+            List<ShortcutEntry> entries = Load();
+            List<ShortcutEntry> doomed = new List<ShortcutEntry>();
+            foreach (ShortcutEntry e in entries)
+                if (string.Equals(e.Id, id, StringComparison.OrdinalIgnoreCase)) doomed.Add(e);
+            foreach (ShortcutEntry e in doomed) entries.Remove(e);
+            if (doomed.Count > 0) Save(entries);
+            return doomed.Count > 0;
         }
     }
 

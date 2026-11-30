@@ -5,10 +5,11 @@ $ErrorActionPreference = 'Stop'
 $fail = 0
 
 $code = try { Src 'MainWindow.Profiles.cs' } catch { '' }
+$shared = try { Src 'MainWindow.Shortcuts.cs' } catch { '' }
 
-Check ($code -match 'using System\.Windows\.Documents;') 'crash.usingDocuments'
-Check ($code -match 'TextElement') 'crash.textContent'
-Check ($code -match 'ParentOf\(') 'crash.parentHelper'
+Check ($shared -match 'using System\.Windows\.Documents;') 'crash.usingDocuments'
+Check ($shared -match 'TextElement') 'crash.textContent'
+Check ($shared -match 'static DependencyObject ParentOf\(') 'crash.parentHelper'
 Check ($code -match 'hit = ParentOf\(hit\)') 'crash.walkUsesHelper'
 Check (-not ($code -match 'VisualTreeHelper\.GetParent\(hit\)')) 'crash.noDirectParent'
 

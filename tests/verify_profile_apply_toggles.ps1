@@ -11,7 +11,7 @@ $end = if ($start -ge 0) { $xaml.IndexOf('x:Key="ProfileSchemeIconToggle"', $sta
 $style = if ($start -ge 0 -and $end -gt $start) { $xaml.Substring($start, $end - $start) } else { '' }
 
 $rs = $code.IndexOf('void RefreshProfileDataToggles(')
-$re = if ($rs -ge 0) { $code.IndexOf('static DependencyObject ParentOf(', $rs) } else { -1 }
+$re = if ($rs -ge 0) { $code.IndexOf('void ProfilesList_PreviewMouseRightButtonUp(', $rs) } else { -1 }
 $refresh = if ($rs -ge 0 -and $re -gt $rs) { $code.Substring($rs, $re - $rs) } else { '' }
 
 $hs = $code.IndexOf('void ProfileApplyFlag_Changed(')

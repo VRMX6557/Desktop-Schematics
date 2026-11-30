@@ -54,7 +54,7 @@ namespace MonitorPresets
             // По строке — меню строки; по пустому месту — меню колонки.
             DependencyObject hit = HotkeyList.InputHitTest(e.GetPosition(HotkeyList)) as DependencyObject;
             while (hit != null && !(hit is ListBoxItem))
-                hit = VisualTreeHelper.GetParent(hit);
+                hit = ParentOf(hit);
             ListBoxItem row = hit as ListBoxItem;
             object item = row == null ? null : HotkeyList.ItemContainerGenerator.ItemFromContainer(row);
             // Строка «Создать» тоже является ListBoxItem, растянутым на всю ширину списка.

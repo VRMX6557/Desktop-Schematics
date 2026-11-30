@@ -184,7 +184,7 @@ namespace MonitorPresets
                     if (index >= 0) WindowList.SelectedIndex = index;
                     return;
                 }
-                hit = VisualTreeHelper.GetParent(hit);
+                hit = ParentOf(hit);
             }
         }
 
