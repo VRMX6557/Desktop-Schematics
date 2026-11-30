@@ -76,6 +76,7 @@ namespace MonitorPresets
             };
             ApplyDataToggles();
             Localizer.Apply(this);
+            Loaded += delegate { Localizer.Apply(this); };
         }
 
         Scheme SchemeFor(string name)

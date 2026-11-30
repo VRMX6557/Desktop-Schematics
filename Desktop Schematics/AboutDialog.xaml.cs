@@ -19,6 +19,7 @@ namespace MonitorPresets
             AppPathRow.Text = Loc.T("Путь программы") + ": " + appPath;
             LogPathRow.Text = Loc.T("Путь журнала") + ": " + logPath;
             Localizer.Apply(this);
+            Loaded += delegate { Localizer.Apply(this); };
         }
 
         void Hyperlink_RequestNavigate(object sender, RequestNavigateEventArgs e)

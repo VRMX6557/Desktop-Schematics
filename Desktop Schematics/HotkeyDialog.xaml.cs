@@ -136,7 +136,11 @@ namespace MonitorPresets
             loading = false;
 
             Localizer.Apply(this);
-            Loaded += delegate { InstallHook(); };
+            Loaded += delegate
+            {
+                Localizer.Apply(this);
+                InstallHook();
+            };
             Closed += delegate { UninstallHook(); };
         }
 

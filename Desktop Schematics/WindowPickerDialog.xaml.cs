@@ -73,6 +73,7 @@ namespace MonitorPresets
             WindowList.ItemsSource = rows;
             RecalcSelectAll();
             Localizer.Apply(this);
+            Loaded += delegate { Localizer.Apply(this); };
         }
 
         void RecalcSelectAll()

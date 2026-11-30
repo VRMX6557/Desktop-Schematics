@@ -939,37 +939,63 @@ namespace MonitorPresets
         public static void Apply(DependencyObject root)
         {
             if (root == null) return;
-            Translate(root);
-            var count = VisualTreeHelper.GetChildrenCount(root);
+            var visited = new HashSet<DependencyObject>();
+            if (!visited.Add(root)) return;
+            Walk(root, visited);
+        }
+
+        // Обход с visited-set: повторный Apply не должен снимать привязки, а
+        // ToolTip.Content может ссылаться на владельца (цикл) — такой узел пропускаем.
+        static void Walk(DependencyObject node, HashSet<DependencyObject> visited)
+        {
+            Translate(node);
+            var count = VisualTreeHelper.GetChildrenCount(node);
             for (int i = 0; i < count; i++)
-                Apply(VisualTreeHelper.GetChild(root, i));
+            {
+                var child = VisualTreeHelper.GetChild(node, i);
+                if (visited.Add(child)) Walk(child, visited);
+            }
             // Закрытые ComboBox/Menu не открывают свои элементы в visual tree:
             // обходим Items явно, иначе подписи выпадающих списков остаются RU.
-            var itemsControl = root as ItemsControl;
+            var itemsControl = node as ItemsControl;
             if (itemsControl != null)
             {
                 foreach (object item in itemsControl.Items)
                 {
                     var child = item as DependencyObject;
-                    if (child != null) Apply(child);
+                    if (child != null && visited.Add(child)) Walk(child, visited);
                 }
             }
             // Логические дети (ContextMenu, ToolTip и т.п. не всегда в visual tree).
-            var fe = root as FrameworkElement;
+            var fe = node as FrameworkElement;
             if (fe != null)
             {
-                if (fe.ContextMenu != null) Apply(fe.ContextMenu);
+                if (fe.ContextMenu != null && visited.Add(fe.ContextMenu)) Walk(fe.ContextMenu, visited);
                 var tip = fe.ToolTip as ToolTip;
-                if (tip != null && tip.Content is DependencyObject)
-                    Apply((DependencyObject)tip.Content);
+                if (tip != null)
+                {
+                    if (visited.Add(tip)) Walk(tip, visited);
+                    if (tip.Content is DependencyObject)
+                    {
+                        var tipContent = (DependencyObject)tip.Content;
+                        if (visited.Add(tipContent)) Walk(tipContent, visited);
+                    }
+                }
             }
+        }
+
+        // Привязанное значение принадлежит источнику данных, а не локализатору:
+        // запись Loc.T поверх него снимает Binding и портит пользовательские данные.
+        static bool HasBinding(DependencyObject obj, DependencyProperty prop)
+        {
+            return obj != null && System.Windows.Data.BindingOperations.GetBindingExpression(obj, prop) != null;
         }
 
         static void Translate(DependencyObject o)
         {
             // ToolTip может быть обычной строкой (ToolTipService/FrameworkElement.ToolTip),
             // а не элементом ToolTip — такой объект в visual tree не попадается.
-            if (ToolTipService.GetToolTip(o) is string)
+            if (ToolTipService.GetToolTip(o) is string && !HasBinding(o, ToolTipService.ToolTipProperty))
                 ToolTipService.SetToolTip(o, Loc.T((string)ToolTipService.GetToolTip(o)));
 
             var tb = o as TextBlock;
@@ -982,32 +1008,42 @@ namespace MonitorPresets
                     {
                         var run = inline as Run;
                         if (run == null || string.IsNullOrEmpty(run.Text)) continue;
-                        if (System.Windows.Data.BindingOperations.GetBindingExpression(run, Run.TextProperty) != null) continue;
+                        if (HasBinding(run, Run.TextProperty)) continue;
                         run.Text = Loc.T(run.Text);
                     }
                 }
-                else if (!string.IsNullOrEmpty(tb.Text)) { tb.Text = Loc.T(tb.Text); return; }
+                else if (!string.IsNullOrEmpty(tb.Text) && !HasBinding(tb, TextBlock.TextProperty))
+                { tb.Text = Loc.T(tb.Text); return; }
             }
             var label = o as Label;
-            if (label != null && label.Content is string) { label.Content = Loc.T((string)label.Content); return; }
+            if (label != null && label.Content is string && !HasBinding(label, Label.ContentProperty))
+            { label.Content = Loc.T((string)label.Content); return; }
             var btn = o as Button;
-            if (btn != null && btn.Content is string) { btn.Content = Loc.T((string)btn.Content); return; }
+            if (btn != null && btn.Content is string && !HasBinding(btn, Button.ContentProperty))
+            { btn.Content = Loc.T((string)btn.Content); return; }
             var cb = o as CheckBox;
-            if (cb != null && cb.Content is string) { cb.Content = Loc.T((string)cb.Content); return; }
+            if (cb != null && cb.Content is string && !HasBinding(cb, CheckBox.ContentProperty))
+            { cb.Content = Loc.T((string)cb.Content); return; }
             var ci = o as ComboBoxItem;
-            if (ci != null && ci.Content is string) { ci.Content = Loc.T((string)ci.Content); return; }
+            if (ci != null && ci.Content is string && !HasBinding(ci, ComboBoxItem.ContentProperty))
+            { ci.Content = Loc.T((string)ci.Content); return; }
             var mi = o as MenuItem;
-            if (mi != null && mi.Header is string) { mi.Header = Loc.T((string)mi.Header); return; }
+            if (mi != null && mi.Header is string && !HasBinding(mi, MenuItem.HeaderProperty))
+            { mi.Header = Loc.T((string)mi.Header); return; }
             var ti = o as TabItem;
-            if (ti != null && ti.Header is string) { ti.Header = Loc.T((string)ti.Header); return; }
+            if (ti != null && ti.Header is string && !HasBinding(ti, TabItem.HeaderProperty))
+            { ti.Header = Loc.T((string)ti.Header); return; }
             var win = o as Window;
-            if (win != null && !string.IsNullOrEmpty(win.Title)) { win.Title = Loc.T(win.Title); return; }
+            if (win != null && !string.IsNullOrEmpty(win.Title) && !HasBinding(win, Window.TitleProperty))
+            { win.Title = Loc.T(win.Title); return; }
             var tt = o as ToolTip;
-            if (tt != null && tt.Content is string) { tt.Content = Loc.T((string)tt.Content); return; }
+            if (tt != null && tt.Content is string && !HasBinding(tt, ToolTip.ContentProperty))
+            { tt.Content = Loc.T((string)tt.Content); return; }
             var sp = o as Separator;
             if (sp != null) return;
             var cp = o as ContentPresenter;
-            if (cp != null && cp.Content is string) cp.Content = Loc.T((string)cp.Content);
+            if (cp != null && cp.Content is string && !HasBinding(cp, ContentPresenter.ContentProperty))
+                cp.Content = Loc.T((string)cp.Content);
         }
     }
 }

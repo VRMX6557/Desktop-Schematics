@@ -223,6 +223,7 @@ namespace MonitorPresets
             loading = false;
             UpdateEditorVisibility();
             Localizer.Apply(this);
+            Loaded += delegate { Localizer.Apply(this); };
         }
 
         static void AddChoice(ComboBox combo, MarkedName name, string tag, bool dim)

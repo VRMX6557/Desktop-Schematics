@@ -15,6 +15,7 @@ using System.Windows.Input;
 using System.Windows.Media;
 using System.Windows.Media.Effects;
 using System.Windows.Media.Imaging;
+using System.Windows.Threading;
 using Microsoft.Win32;              // SaveFileDialog (WPF)
 using WinForms = System.Windows.Forms;
 
@@ -202,6 +203,10 @@ namespace MonitorPresets
             // SelectionChanged всплывает от вложенных ComboBox/ListBox — без этой
             // проверки выбор пункта пикера снова вызывает RefreshSchemePicker.
             if (e != null && e.OriginalSource != MainTabs) return;
+
+            // Содержимое неактивных вкладок ещё не реализовано в визуальном дереве,
+            // поэтому конструктор/Loaded не переводят его. Ждём появления вкладки.
+            Dispatcher.BeginInvoke(DispatcherPriority.Loaded, new Action(delegate { Localizer.Apply(this); }));
 
             if (_lastMainTabIndex != MainTabs.SelectedIndex)
             {
@@ -559,10 +564,13 @@ namespace MonitorPresets
 
         void SchemeContextMenu_Opened(object sender, RoutedEventArgs e)
         {
-            ContextMenu_Opened(sender, e);
-            string raw = SchemeNameFromMenu(sender);
             ContextMenu menu = sender as ContextMenu;
             if (menu == null) return;
+            // Пункты меню не лежат в визуальном дереве до открытия: переводим
+            // до измерения ширины, чтобы сдвиг учитывал англоязычные подписи.
+            Localizer.Apply(menu);
+            ContextMenu_Opened(sender, e);
+            string raw = SchemeNameFromMenu(sender);
             foreach (object o in menu.Items)
             {
                 MenuItem mi = o as MenuItem;
