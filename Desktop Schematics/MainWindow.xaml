@@ -758,11 +758,11 @@
                             </Grid.RowDefinitions>
 
                             <Border Grid.Column="0" Grid.Row="0" BorderBrush="{DynamicResource BorderCol}"
-                                    BorderThickness="1">
+                                    BorderThickness="1" Margin="0,0,10,8">
                                 <StackPanel Orientation="Vertical">
                                     <ListBox x:Name="ThemeList" VerticalAlignment="Top" Margin="2" Background="Transparent" BorderThickness="0" SelectionChanged="ThemeList_SelectionChanged">
                                     <ListBox.ContextMenu>
-                                        <ContextMenu Opened="ThemeContextMenu_Opened">
+                                        <ContextMenu FlowDirection="LeftToRight" Placement="MousePoint" Opened="ThemeContextMenu_Opened">
                                             <MenuItem x:Name="ThemeEditItem" Header="Изменить" Click="IconThemeEdit_Click"/>
                                             <MenuItem x:Name="ThemeDuplicateItem" Header="Дублировать" Click="IconThemeDuplicate_Click"/>
                                             <MenuItem x:Name="ThemeDeleteItem" Header="Удалить" Click="IconThemeDelete_Click"/>
@@ -813,7 +813,7 @@
 
                                 <Border Grid.Row="1" Background="{StaticResource PanelBg}"
                                         BorderBrush="{StaticResource BorderCol}" BorderThickness="1"
-                                        CornerRadius="3" ClipToBounds="True">
+                                        CornerRadius="3" Margin="0,6,0,0" ClipToBounds="True">
                                     <StackPanel>
                                         <TextBlock Text="Акцентный цвет" Foreground="{StaticResource FgDim}"/>
                                         <TextBox x:Name="ThemeAccent" TextChanged="ThemeField_Changed" Margin="0,2,0,8"/>
