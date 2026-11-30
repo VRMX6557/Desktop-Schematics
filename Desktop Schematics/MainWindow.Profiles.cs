@@ -532,8 +532,10 @@ namespace MonitorPresets
             if (p == null) { Warn(Loc.T("Выберите профиль.")); return; }
             if (ThemedMessageBox.Show(Loc.T("Удалить профиль «") + p.name + "»?", Loc.T("Профили"),
                     MessageBoxButton.YesNo, MessageBoxImage.Question) != MessageBoxResult.Yes) return;
+            string oldName = p.name;
             profiles.Remove(p);
             ProfileStore.Save(profiles);
+            SyncShortcutRemove(ShortcutStore.Profile, oldName);
             RefreshProfiles();
         }
 
@@ -550,6 +552,7 @@ namespace MonitorPresets
                 target = new ProfileBinding();
                 profiles.Add(target);
             }
+            string oldName = editing != null ? editing.name : null;
             target.name = dlg.Chosen.Name;
             target.scheme = dlg.Chosen.Scheme;
             target.icons = dlg.Chosen.Icons;
@@ -560,6 +563,8 @@ namespace MonitorPresets
             target.applyBrightness = dlg.Chosen.ApplyBrightness;
             target.applyDimming = dlg.Chosen.ApplyDimming;
             ProfileStore.Save(profiles);
+            if (!string.IsNullOrEmpty(oldName) && oldName != target.name)
+                SyncShortcutRename(ShortcutStore.Profile, oldName, target.name);
             RefreshProfiles();
         }
 

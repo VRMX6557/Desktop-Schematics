@@ -238,6 +238,7 @@ namespace MonitorPresets
             try
             {
                 WindowLayoutStore.Rename(old, dlg.Result);
+                SyncShortcutRename(ShortcutStore.Windows, old, dlg.Result);
                 RefreshWindowLibrary();
                 LogUi(Loc.T("Раскладка окон переименована: ") + old + " → " + dlg.Result);
             }
@@ -255,6 +256,7 @@ namespace MonitorPresets
             try
             {
                 WindowLayoutStore.Delete(name);
+                SyncShortcutRemove(ShortcutStore.Windows, name);
                 RefreshWindowLibrary();
                 LogUi(Loc.T("Раскладка окон удалена: ") + name);
             }

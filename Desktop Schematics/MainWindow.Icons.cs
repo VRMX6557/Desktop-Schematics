@@ -288,6 +288,7 @@ namespace MonitorPresets
             try
             {
                 IconLayoutStore.Rename(old, dlg.Result);
+                SyncShortcutRename(ShortcutStore.Icons, old, dlg.Result);
                 RefreshIconLibrary();
                 LogUi(Loc.T("Раскладка значков переименована: ") + old + " → " + dlg.Result);
             }
@@ -309,6 +310,7 @@ namespace MonitorPresets
             try
             {
                 IconLayoutStore.Delete(name);
+                SyncShortcutRemove(ShortcutStore.Icons, name);
                 RefreshIconLibrary();
                 LogUi(Loc.T("Раскладка значков удалена: ") + name);
             }

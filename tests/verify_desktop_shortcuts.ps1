@@ -104,4 +104,32 @@ if ($i2 -ge 0) {
 }
 Check ($i2 -ge 0 -and $closingBranch.Contains('ShortcutTask.Write(') -and $closingBranch.Contains('ev.Set();') -and -not $closingBranch.Contains('SignalWake')) 'ipc.closingRace'
 
+$syncCode = try { Src 'MainWindow.Shortcuts.cs' } catch { '' }
+$scheme = try { Src 'MainWindow.Scheme.cs' } catch { '' }
+$profiles = try { Src 'MainWindow.Profiles.cs' } catch { '' }
+$iconsCode = try { Src 'MainWindow.Icons.cs' } catch { '' }
+$windows = try { Src 'MainWindow.Windows.cs' } catch { '' }
+$start = $syncCode.IndexOf('void SyncShortcutRename(')
+$renameBody = ''
+if ($start -ge 0) { $renameBody = $syncCode.Substring($start, [Math]::Min(700, $syncCode.Length - $start)) }
+$start2 = $syncCode.IndexOf('void SyncShortcutRemove(')
+$removeBody = ''
+if ($start2 -ge 0) { $removeBody = $syncCode.Substring($start2, [Math]::Min(500, $syncCode.Length - $start2)) }
+
+Check ($syncCode.Contains('class MainWindow')) 'sync.sourceLoaded'
+Check ($syncCode.Contains('void SyncShortcutRename(string category, string oldName, string newName)')) 'sync.renameHelper'
+Check ($syncCode.Contains('void SyncShortcutRemove(string category, string name)')) 'sync.removeHelper'
+Check ($syncCode.Contains('void RefreshSchemeShortcutIcons()')) 'sync.schemeIconsHelper'
+Check ($renameBody.Contains('ShortcutStore.Find(') -and $renameBody.Contains('ShortcutStore.Rename(') -and $renameBody.Contains('ShortcutLink.Rename(')) 'sync.renameWiring'
+$storeRenameStart = $store.IndexOf('public static bool Rename(')
+$storeRenameBody = ''
+if ($storeRenameStart -ge 0) { $storeRenameBody = $store.Substring($storeRenameStart, [Math]::Min(400, $store.Length - $storeRenameStart)) }
+Check ($storeRenameBody.Contains('e.Name = newName;') -and -not $storeRenameBody.Contains('e.Id =')) 'sync.renameKeepsId'
+Check ($removeBody.Contains('ShortcutStore.Find(') -and $removeBody.Contains('ShortcutStore.Remove(') -and $removeBody.Contains('ShortcutLink.Remove(')) 'sync.removeWiring'
+Check ($scheme.Contains('SyncShortcutRename(ShortcutStore.Scheme') -and $scheme.Contains('SyncShortcutRemove(ShortcutStore.Scheme')) 'sync.schemeHooks'
+Check ($profiles.Contains('SyncShortcutRename(ShortcutStore.Profile') -and $profiles.Contains('SyncShortcutRemove(ShortcutStore.Profile')) 'sync.profileHooks'
+Check ($iconsCode.Contains('SyncShortcutRename(ShortcutStore.Icons') -and $iconsCode.Contains('SyncShortcutRemove(ShortcutStore.Icons')) 'sync.iconsHooks'
+Check ($windows.Contains('SyncShortcutRename(ShortcutStore.Windows') -and $windows.Contains('SyncShortcutRemove(ShortcutStore.Windows')) 'sync.windowsHooks'
+Check ($scheme.Contains('RefreshSchemeShortcutIcons()')) 'sync.schemeIconRefresh'
+
 Finalize

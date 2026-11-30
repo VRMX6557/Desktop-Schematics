@@ -592,6 +592,7 @@ namespace MonitorPresets
             if (dlg.ShowDialog() != true) return;
             try { SchemeStore.Rename(sc, dlg.Result); }
             catch (IOException) { Warn(Loc.T("Схема с таким именем уже существует.")); return; }
+            SyncShortcutRename(ShortcutStore.Scheme, raw, dlg.Result);
             RefreshSchemePicker();
             if (editingScheme != null && editingScheme.name == raw) editingScheme = sc;
             _pickerSync = true;
@@ -679,6 +680,7 @@ namespace MonitorPresets
             if (confirm != MessageBoxResult.Yes) return;
             try { SchemeStore.Delete(raw); }
             catch (Exception ex) { Warn(Loc.T("Не удалось удалить схему: ") + ex.Message); return; }
+            SyncShortcutRemove(ShortcutStore.Scheme, raw);
             if (editingScheme != null && editingScheme.name == raw) editingScheme = null;
             RefreshSchemePicker();
             LogUi(Loc.T("Схема удалена: ") + raw);
@@ -1718,6 +1720,7 @@ namespace MonitorPresets
 
             try { SaveScheme(target, SchemeSnapshot()); }
             catch (Exception ex) { Warn(Loc.T("Не удалось сохранить схему: ") + ex.Message); return; }
+            RefreshSchemeShortcutIcons();
             editingScheme = target;
             schemeApplyBrightness = target.ApplyBrightness;
             schemeApplyDimming = target.ApplyDimming;
