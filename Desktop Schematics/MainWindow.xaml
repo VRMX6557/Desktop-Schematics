@@ -757,11 +757,10 @@
                                 <RowDefinition Height="Auto"/>
                             </Grid.RowDefinitions>
 
-                            <Border Grid.Column="0" Grid.Row="0" Background="{StaticResource PanelBg}"
-                                    BorderBrush="{StaticResource BorderCol}" BorderThickness="1"
-                                    CornerRadius="3" Padding="4" Margin="0,0,10,8">
-                                <ListBox x:Name="ThemeList" Background="Transparent" BorderThickness="0"
-                                         SelectionChanged="ThemeList_SelectionChanged">
+                            <Border Grid.Column="0" Grid.Row="0" BorderBrush="{DynamicResource BorderCol}"
+                                    BorderThickness="1">
+                                <StackPanel Orientation="Vertical">
+                                    <ListBox x:Name="ThemeList" VerticalAlignment="Top" Margin="2" Background="Transparent" BorderThickness="0" SelectionChanged="ThemeList_SelectionChanged">
                                     <ListBox.ContextMenu>
                                         <ContextMenu Opened="ThemeContextMenu_Opened">
                                             <MenuItem x:Name="ThemeEditItem" Header="Изменить" Click="IconThemeEdit_Click"/>
@@ -791,12 +790,13 @@
                                             </Border>
                                         </DataTemplate>
                                     </ListBox.ItemTemplate>
-                                </ListBox>
+                                    </ListBox>
+                                    <Button x:Name="BtnIconThemeNew" Content="Создать"
+                                            Click="BtnIconThemeNew_Click" HorizontalAlignment="Left" Margin="7,4,0,0"
+                                            Background="{DynamicResource BtnBg}" Foreground="{DynamicResource Fg}"
+                                            BorderBrush="{DynamicResource BorderCol}"/>
+                                </StackPanel>
                             </Border>
-                            <Button x:Name="BtnIconThemeNew" Grid.Column="0" Grid.Row="1" Content="Создать"
-                                    Click="BtnIconThemeNew_Click" HorizontalAlignment="Left" Margin="4,0,0,0"
-                                    Background="{DynamicResource BtnBg}" Foreground="{DynamicResource Fg}"
-                                    BorderBrush="{DynamicResource BorderCol}"/>
 
                             <Grid Grid.Column="1" Grid.RowSpan="2" Margin="0,0,0,8">
                                 <Grid.RowDefinitions>
@@ -813,7 +813,7 @@
 
                                 <Border Grid.Row="1" Background="{StaticResource PanelBg}"
                                         BorderBrush="{StaticResource BorderCol}" BorderThickness="1"
-                                        CornerRadius="3" Padding="10" ClipToBounds="True">
+                                        CornerRadius="3" ClipToBounds="True">
                                     <StackPanel>
                                         <TextBlock Text="Акцентный цвет" Foreground="{StaticResource FgDim}"/>
                                         <TextBox x:Name="ThemeAccent" TextChanged="ThemeField_Changed" Margin="0,2,0,8"/>
@@ -824,7 +824,7 @@
                                         <TextBox x:Name="ThemeCornerRadius" TextChanged="ThemeField_Changed" Margin="0,2,0,8"/>
                                         <TextBlock Text="Фон" Foreground="{StaticResource FgDim}"/>
                                         <TextBox x:Name="ThemeBackground" TextChanged="ThemeField_Changed" Margin="0,2,0,8"/>
-                                        <TextBlock Text="Прозрачность" Foreground="{StaticResource FgDim}"/>
+                                        <TextBlock Text="Прозрачность фона" Foreground="{StaticResource FgDim}"/>
                                         <TextBox x:Name="ThemeTransparency" TextChanged="ThemeField_Changed" Margin="0,2,0,8"/>
                                         <CheckBox x:Name="ThemeAskNew" Content="Спрашивать при создании .lnk"
                                                   Click="ThemeAskNew_Changed"/>

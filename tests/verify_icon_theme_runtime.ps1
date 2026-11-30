@@ -32,12 +32,12 @@ if ($null -ne $asm) {
 
     if ($null -ne $entryType) {
       $theme = [Activator]::CreateInstance($entryType)
-      $entryType.GetField('Accent').SetValue($theme, '#FFFF0000')
-      $entryType.GetField('Secondary').SetValue($theme, '#FF0000FF')
-      $entryType.GetField('Gradient').SetValue($theme, $false)
-      $entryType.GetField('CornerRadius').SetValue($theme, 8)
-      $entryType.GetField('Background').SetValue($theme, '')
-      $entryType.GetField('Transparency').SetValue($theme, 100)
+      $entryType.GetProperty('Accent').SetValue($theme, '#FFFF0000')
+      $entryType.GetProperty('Secondary').SetValue($theme, '#FF0000FF')
+      $entryType.GetProperty('Gradient').SetValue($theme, $false)
+      $entryType.GetProperty('CornerRadius').SetValue($theme, 8)
+      $entryType.GetProperty('Background').SetValue($theme, '')
+      $entryType.GetProperty('Transparency').SetValue($theme, 100)
 
       $source = New-Object System.Drawing.Bitmap 32, 32
       for ($x = 0; $x -lt 32; $x++) {

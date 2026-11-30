@@ -322,7 +322,7 @@ namespace MonitorPresets
             { "Градиент", "Gradient" },
             { "Скругление", "Corner radius" },
             { "Фон", "Background" },
-            { "Прозрачность", "Transparency" },
+            { "Прозрачность фона", "Transparency" },
             { "Спрашивать при создании .lnk", "Ask when creating a new .lnk" },
             { "Применить ко всем .lnk", "Apply to all .lnk" },
             { "Вернуть стандартные", "Restore standard icons" },

@@ -11,11 +11,11 @@ $defaultName = U @(1055,1086,32,1091,1084,1086,1083,1095,1072,1085,1080,1102)
 Check ($code.Contains('public sealed class IconThemeEntry')) 'store.entryType'
 Check ($code.Contains('public sealed class IconThemeState')) 'store.stateType'
 Check ($code.Contains('public sealed class IconOriginalRecord')) 'store.originalType'
-Check ($code.Contains('public string Id;') -and $code.Contains('public string Name;')) 'store.entryFields'
-Check ($code.Contains('public string Accent;') -and $code.Contains('public string Secondary;')) 'store.templateColors'
-Check ($code.Contains('public bool Gradient;') -and $code.Contains('public int CornerRadius;')) 'store.templateShape'
-Check ($code.Contains('public string Background;') -and $code.Contains('public int Transparency;')) 'store.templateSurface'
-Check ($code.Contains('public bool BuiltIn;')) 'store.builtInFlag'
+Check ($code.Contains('public string Id { get; set; }') -and $code.Contains('public string Name { get; set; }')) 'store.entryProperties'
+Check ($code.Contains('public string Accent { get; set; }') -and $code.Contains('public string Secondary { get; set; }')) 'store.templateColors'
+Check ($code.Contains('public bool Gradient { get; set; }') -and $code.Contains('public int CornerRadius { get; set; }')) 'store.templateShape'
+Check ($code.Contains('public string Background { get; set; }') -and $code.Contains('public int Transparency { get; set; }')) 'store.templateSurface'
+Check ($code.Contains('public bool BuiltIn { get; set; }')) 'store.builtInFlag'
 Check ($code.Contains('public string ActiveId;') -and $code.Contains('public bool AskOnCreate;')) 'store.stateFields'
 Check ($code.Contains('public string LinkPath;') -and $code.Contains('public string IconPath;') -and $code.Contains('public int IconIndex;')) 'store.originalFields'
 Check ($code.Contains('public const string DefaultId = "default"')) 'store.defaultId'
@@ -112,5 +112,12 @@ Check ($shortcuts.Contains('IconThemeService.ApplyNewShortcut(') -and $shortcuts
 Check ($proj.Contains('<Compile Include="MainWindow.IconThemes.cs" />')) 'ui.csprojCompile'
 $locKeys = @('"Apply current theme?"', '"Default"', '"Built-in"', '"Theme template"', '"Accent color"', '"Secondary color"', '"Gradient"', '"Corner radius"', '"Background"', '"Transparency"', '"Ask when creating a new .lnk"', '"Apply to all .lnk"', '"Restore standard icons"')
 foreach ($key in $locKeys) { Check ($settings.Contains($key)) ('loc.' + $key.Replace('"', '').Replace(' ', '_')) }
+$locStart = $settings.IndexOf('static readonly Dictionary<string, string> En')
+$locEnd = $settings.IndexOf("`n        };", $locStart)
+$locBlock = $settings.Substring($locStart, $locEnd - $locStart)
+$locSeen = New-Object 'System.Collections.Generic.HashSet[string]' ([System.StringComparer]::Ordinal)
+$locDup = $false
+foreach ($m in [regex]::Matches($locBlock, '\{\s*"([^"]+)"\s*,')) { if (-not $locSeen.Add($m.Groups[1].Value)) { $locDup = $true } }
+Check (-not $locDup) 'loc.noDuplicateKeys'
 
 Finalize

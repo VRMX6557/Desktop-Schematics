@@ -9,15 +9,16 @@ namespace MonitorPresets
     // Attached to a theme by a hidden id; the visible name can change freely.
     public sealed class IconThemeEntry
     {
-        public string Id;
-        public string Name;
-        public string Accent;
-        public string Secondary;
-        public bool Gradient;
-        public int CornerRadius;
-        public string Background;
-        public int Transparency;
-        public bool BuiltIn;
+        // WPF bindings (theme cards) work with properties only.
+        public string Id { get; set; }
+        public string Name { get; set; }
+        public string Accent { get; set; }
+        public string Secondary { get; set; }
+        public bool Gradient { get; set; }
+        public int CornerRadius { get; set; }
+        public string Background { get; set; }
+        public int Transparency { get; set; }
+        public bool BuiltIn { get; set; }
     }
 
     public sealed class IconThemeState
