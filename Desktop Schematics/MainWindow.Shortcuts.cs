@@ -22,8 +22,8 @@ namespace MonitorPresets
             catch (Exception ex)
             {
                 if (!string.IsNullOrEmpty(id)) ShortcutStore.Remove(category, name);
-                ThemedMessageBox.Show(this, "Не удалось создать ярлык: " + ex.Message,
-                    "Ошибка", MessageBoxButton.OK, MessageBoxImage.Error);
+                ThemedMessageBox.Show(this, Loc.T("Не удалось создать ярлык: ") + ex.Message,
+                    Loc.T("Ошибка"), MessageBoxButton.OK, MessageBoxImage.Error);
             }
         }
 

@@ -93,7 +93,7 @@ namespace MonitorPresets
             catch
             {
                 try { if (File.Exists(path)) File.Delete(path); }
-                catch { }
+                catch (Exception ex) { Log.Write("shortcut rollback delete error: " + ex.Message); }
                 throw;
             }
             finally
@@ -126,7 +126,7 @@ namespace MonitorPresets
             catch
             {
                 try { Create(entry, before, iconPath); }
-                catch { }
+                catch (Exception ex) { Log.Write("shortcut restore error: " + ex.Message); }
                 throw;
             }
         }

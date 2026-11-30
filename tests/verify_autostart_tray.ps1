@@ -51,7 +51,7 @@ Check ($startup.Contains('AutoStart.IsTrayLaunch(e.Args)') -and
 # A legacy Run record has no flag, so the upgrade must run on every launch,
 # not only when the flag was already present.
 Check ([regex]::IsMatch($startup, '(?m)^\s*AutoStart\.UpgradeLegacyCommand\(\);\s*$')) 'autostart.legacy.unconditional'
-Check ($startup.Contains('if (!trayLaunch) ShowMain();')) 'autostart.manual.window'
+Check ($startup.Contains('if (!trayLaunch && !shortcutPending) ShowMain();') -and $startup.Contains('shortcutPending')) 'autostart.manual.window'
 
 # A tray launch forces background mode for this session only, without persisting it.
 $ixBg = $startup.IndexOf('if (BackgroundActive)')
