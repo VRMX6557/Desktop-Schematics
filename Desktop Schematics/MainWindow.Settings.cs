@@ -51,14 +51,8 @@ namespace MonitorPresets
                 SettingsThemeCombo.Width = SettingsLangCombo.Width =
                     Math.Max(SettingsThemeCombo.Width, SettingsLangCombo.Width);
                 SettingsAutostart.IsChecked = selAutostart;
-                SettingsShowLog.IsChecked = selShowLog;
                 SettingsBackground.IsChecked = selBackground;
                 SettingsForbidScreenshots.IsChecked = selForbidScreenshots;
-
-                Visibility logVisibility = selShowLog ? Visibility.Visible : Visibility.Collapsed;
-                LogLabel.Visibility = logVisibility;
-                LogBox.Visibility = logVisibility;
-                LogRow.Height = selShowLog ? new GridLength(1, GridUnitType.Star) : new GridLength(0);
             }
             finally { _suppress = false; }
             UpdatePendingMarkers();
@@ -104,14 +98,6 @@ namespace MonitorPresets
             UpdatePendingMarkers();
         }
 
-        void SettingsShowLog_Changed(object sender, RoutedEventArgs e)
-        {
-            if (_suppress) return;
-            App.AppliedSettings.Clear();
-            selShowLog = SettingsShowLog.IsChecked == true;
-            UpdatePendingMarkers();
-        }
-
         void SettingsBackground_Changed(object sender, RoutedEventArgs e)
         {
             if (_suppress) return;
@@ -133,7 +119,6 @@ namespace MonitorPresets
             return selTheme != baseTheme
                 || selLang != baseLang
                 || selAutostart != baseAutostart
-                || selShowLog != baseShowLog
                 || selBackground != baseBackground
                 || selForbidScreenshots != baseForbidScreenshots;
         }
@@ -154,7 +139,6 @@ namespace MonitorPresets
             SetItalic(ThemeLabel, selTheme != baseTheme);
             SetItalic(LangLabel, selLang != baseLang);
             SetItalic(SettingsAutostart, selAutostart != baseAutostart);
-            SetItalic(SettingsShowLog, selShowLog != baseShowLog);
             SetItalic(SettingsBackground, selBackground != baseBackground);
             SetItalic(SettingsForbidScreenshots, selForbidScreenshots != baseForbidScreenshots);
             BtnSettingsApply.IsEnabled = HasPendingChanges();
@@ -173,7 +157,6 @@ namespace MonitorPresets
             // Старый ключ "marks" больше не пишется и не влияет на интерфейс:
             // метки показываются всегда (AppUiSettings.Marks).
             AutoStart.Set(selAutostart);
-            AppUiSettings.ShowLog = selShowLog;
             AppUiSettings.RunInBackground = selBackground;
             AppUiSettings.ForbidScreenshots = selForbidScreenshots;
             App.SetRunInBackground(selBackground);
@@ -183,14 +166,12 @@ namespace MonitorPresets
             if (themeChanged) App.AppliedSettings.Add("theme");
             if (langChanged) App.AppliedSettings.Add("lang");
             if (selAutostart != baseAutostart) App.AppliedSettings.Add("autostart");
-            if (selShowLog != baseShowLog) App.AppliedSettings.Add("showlog");
             if (selBackground != baseBackground) App.AppliedSettings.Add("background");
             if (selForbidScreenshots != baseForbidScreenshots) App.AppliedSettings.Add("screenshots");
 
             SetStatus(Loc.T("Настройки применены."));
 
-            // Базовое значение обновляем до пересоздания окна: иначе новый экземпляр
-            // увидит старый флаг и покажет чекбокс как изменённый.
+            // Базовое значение обновляем до пересоздания окна.
             baseForbidScreenshots = selForbidScreenshots;
 
             if (themeChanged || langChanged)
@@ -206,7 +187,6 @@ namespace MonitorPresets
             baseTheme = selTheme;
             baseLang = selLang;
             baseAutostart = selAutostart;
-            baseShowLog = selShowLog;
             baseBackground = selBackground;
 
             try
@@ -218,9 +198,6 @@ namespace MonitorPresets
             }
             catch (Exception ex) { Warn("Ошибка обновления меток: " + ex.Message); }
 
-            Visibility logVisibility = selShowLog ? Visibility.Visible : Visibility.Collapsed;
-            LogLabel.Visibility = logVisibility;
-            LogBox.Visibility = logVisibility;
             RefreshSettingsUi();
         }
 

@@ -952,7 +952,7 @@
                         <TextBlock Text="Внешний вид" FontSize="17" FontWeight="SemiBold" Margin="6,0,0,8"/>
                         <Border Background="{StaticResource PanelBg}"
                                 BorderBrush="{StaticResource BorderCol}" BorderThickness="1"
-                                CornerRadius="3" Padding="12" Margin="0,0,0,12">
+                                CornerRadius="3" Padding="12,12,12,8" Margin="0,0,0,12">
                             <StackPanel>
                                 <StackPanel Orientation="Horizontal" Margin="0,0,0,8">
                                     <TextBlock x:Name="ThemeLabel" Text="Тема:" VerticalAlignment="Center" Margin="0,0,8,0"/>
@@ -963,7 +963,7 @@
                                         <ComboBoxItem Content="Светлая"/>
                                     </ComboBox>
                                 </StackPanel>
-                                <StackPanel Orientation="Horizontal" Margin="0,0,0,8">
+                                <StackPanel Orientation="Horizontal" Margin="0,0,0,0">
                                     <TextBlock x:Name="LangLabel" Text="Язык:" VerticalAlignment="Center" Margin="0,0,8,0"/>
                                     <ComboBox x:Name="SettingsLangCombo" Width="140"
                                               SelectionChanged="SettingsLangCombo_SelectionChanged">
@@ -1016,16 +1016,14 @@
                                 BorderBrush="{StaticResource BorderCol}" BorderThickness="1"
                                 CornerRadius="3" Padding="12" Margin="0,0,0,12">
                             <StackPanel>
-                                <StackPanel Orientation="Horizontal" Margin="0,2,0,10">
-                                    <CheckBox x:Name="SettingsShowLog" Content="Отображать журнал"
-                                              Checked="SettingsShowLog_Changed" Unchecked="SettingsShowLog_Changed"/>
+                                <StackPanel Orientation="Horizontal" Margin="0,0,0,10">
+                                    <Button x:Name="BtnSettingsOpenLog" Content="Открыть журнал"
+                                            HorizontalAlignment="Left" Padding="14,5" Margin="0,0,8,0"
+                                            Width="150" Click="BtnSettingsOpenLog_Click"/>
+                                    <Button x:Name="BtnSettingsClearLog" Content="Очистить журнал"
+                                            HorizontalAlignment="Left" Padding="14,5" Width="150"
+                                            Click="BtnSettingsClearLog_Click"/>
                                 </StackPanel>
-                                <Button x:Name="BtnSettingsOpenLog" Content="Открыть журнал"
-                                        HorizontalAlignment="Left" Padding="14,5" Margin="0,0,0,10"
-                                        Width="150" Click="BtnSettingsOpenLog_Click"/>
-                                <Button x:Name="BtnSettingsClearLog" Content="Очистить журнал"
-                                        HorizontalAlignment="Left" Padding="14,5" Width="150"
-                                        Click="BtnSettingsClearLog_Click"/>
                                 <Grid Margin="0,10,0,0" Height="460">
                                     <Grid.RowDefinitions>
                                         <RowDefinition Height="Auto"/>

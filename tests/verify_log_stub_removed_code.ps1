@@ -10,11 +10,12 @@ Check (-not $settings.Contains('DetailsPanel')) 'log.noDetailsPanel'
 Check (-not $settings.Contains('PreviewRow')) 'log.noPreviewRow'
 Check (-not $settings.Contains('GridLength(240)')) 'log.noStubHeight'
 
-# The working log controls and handlers must survive the removal.
-Check ($settings.Contains('SettingsShowLog.IsChecked')) 'log.showLogKept'
-Check ($settings.Contains('LogLabel.Visibility')) 'log.labelVisibilityKept'
-Check ($settings.Contains('LogBox.Visibility')) 'log.boxVisibilityKept'
-Check ($settings.Contains('LogRow.Height')) 'log.rowHeightKept'
+# The log is always visible; obsolete show-log model and visibility toggles are gone.
+Check (-not $settings.Contains('SettingsShowLog')) 'log.showLogRemoved'
+Check (-not $settings.Contains('selShowLog')) 'log.selShowLogRemoved'
+Check (-not $settings.Contains('baseShowLog')) 'log.baseShowLogRemoved'
+Check (-not $settings.Contains('LogBox.Visibility')) 'log.noBoxVisibilityToggle'
+Check (-not $settings.Contains('LogRow.Height')) 'log.noRowToggle'
 Check ($settings.Contains('void BtnSettingsOpenLog_Click')) 'log.openButtonHandlerKept'
 Check ($settings.Contains('void BtnSettingsClearLog_Click')) 'log.clearButtonHandlerKept'
 Check ($settings.Contains('LogBox.Clear()')) 'log.clearBoxKept'

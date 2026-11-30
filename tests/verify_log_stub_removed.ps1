@@ -10,7 +10,7 @@ Check (-not $xaml.Contains('x:Name="DetailsBorder"')) 'log.stubBorderRemoved'
 Check (-not $xaml.Contains('x:Name="DetailsPanel"')) 'log.stubPanelRemoved'
 Check (-not $xaml.Contains('x:Name="PreviewRow"')) 'log.stubRowRemoved'
 
-Check ($xaml.Contains('x:Name="SettingsShowLog"')) 'log.showLogKept'
+Check (-not $xaml.Contains('SettingsShowLog')) 'log.showLogRemoved'
 Check ($xaml.Contains('x:Name="BtnSettingsOpenLog"')) 'log.openButtonKept'
 Check ($xaml.Contains('x:Name="BtnSettingsClearLog"')) 'log.clearButtonKept'
 Check ($xaml.Contains('x:Name="LogLabel"')) 'log.labelKept'

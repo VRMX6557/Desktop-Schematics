@@ -42,13 +42,11 @@ namespace MonitorPresets
         string baseTheme;
         string baseLang;
         bool baseAutostart;
-        bool baseShowLog;
         bool baseBackground;
         bool baseForbidScreenshots;
         string selTheme;
         string selLang;
         bool selAutostart;
-        bool selShowLog;
         bool selBackground;
         bool selForbidScreenshots;
         Point _dragStart;
@@ -99,13 +97,11 @@ namespace MonitorPresets
             baseTheme = AppSettings.Theme;
             baseLang = AppSettings.Lang;
             baseAutostart = AutoStart.IsEnabled();
-            baseShowLog = AppUiSettings.ShowLog;
             baseBackground = AppUiSettings.RunInBackground;
             baseForbidScreenshots = AppUiSettings.ForbidScreenshots;
             selTheme = baseTheme;
             selLang = baseLang;
             selAutostart = baseAutostart;
-            selShowLog = baseShowLog;
             selBackground = baseBackground;
             selForbidScreenshots = baseForbidScreenshots;
             RefreshSettingsUi();

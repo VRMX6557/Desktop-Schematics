@@ -11,14 +11,14 @@ $root = Join-Path $repo 'Desktop Schematics'
 $xaml = ReadText (Join-Path $root 'MainWindow.xaml')
 $code = ReadText (Join-Path $root 'MainWindow.Settings.cs')
 
-$names = @('Theme','Lang','Autostart','ShowLog','Background','ForbidScreenshots')
+$names = @('Theme','Lang','Autostart','Background','ForbidScreenshots')
 foreach ($n in $names) {
     Check (-not $xaml.Contains('x:Name="' + $n + 'Dirty"')) ('xaml.noDirty.' + $n)
     Check (-not $xaml.Contains('x:Name="' + $n + 'Applied"')) ('xaml.noApplied.' + $n)
 }
 Check ($xaml.Contains('x:Name="ThemeLabel"')) 'xaml.themeLabelNamed'
 Check ($xaml.Contains('x:Name="LangLabel"')) 'xaml.langLabelNamed'
-Check ($xaml.Contains('<CheckBox x:Name="SettingsShowLog"')) 'xaml.checkBoxesNamed'
+Check ($xaml.Contains('<CheckBox x:Name="SettingsAutostart"')) 'xaml.checkBoxesNamed'
 Check ($code.Contains('static void SetItalic(') -or $code.Contains('void SetItalic(')) 'code.setItalicHelper'
 Check ($code.Contains('FontStyles.Italic')) 'code.fontItalic'
 Check ($code.Contains('FontStyles.Normal')) 'code.fontNormal'
