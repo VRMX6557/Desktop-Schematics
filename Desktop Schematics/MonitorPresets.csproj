@@ -121,6 +121,8 @@
     <Compile Include="Services.Store.cs" />
     <Compile Include="Services.Shortcuts.cs" />
     <Compile Include="Services.ShortcutIcons.cs" />
+    <Compile Include="Services.ShortcutLink.cs" />
+    <Compile Include="MainWindow.Shortcuts.cs" />
     <Compile Include="Profiles.cs" />
     <Compile Include="BindingProfiles.cs" />
     <Compile Include="PreviewHelper.cs" />

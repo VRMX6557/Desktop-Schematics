@@ -38,4 +38,36 @@ Check ($icons.Contains('Clear(Color.Transparent)') -or ($icons.Contains('PixelFo
 Check ($icons.Contains('class ShortcutIcons') -and -not $icons.Contains('ApplyIconBg')) 'icons.noApplyIconBackplate'
 Check ($icons.Contains('Tools.SafeName(entry.Id)')) 'icons.icoNamedById'
 
+$link = try { Src 'Services.ShortcutLink.cs' } catch { '' }
+$menu = try { Src 'MainWindow.xaml' } catch { '' }
+$actions = try { Src 'MainWindow.Shortcuts.cs' } catch { '' }
+
+Check ($link.Contains('class ShortcutLink')) 'link.classFound'
+Check ($link.Contains('IShellLinkW') -and $link.Contains('IPersistFile')) 'link.comInterfaces'
+Check ($link.Contains('--shortcut ')) 'link.argument'
+Check ($link.Contains('public static string FileName(ShortcutEntry entry, List<ShortcutEntry> all)')) 'link.fileNameSignature'
+Check ($link.Contains('public static void Create(ShortcutEntry entry, List<ShortcutEntry> all, string iconPath)')) 'link.createSignature'
+Check ($link.Contains('public static void Rename(ShortcutEntry entry, string newName, List<ShortcutEntry> all, string iconPath)')) 'link.renameSignature'
+Check ($link.Contains('public static void Remove(ShortcutEntry entry, List<ShortcutEntry> all)')) 'link.removeSignature'
+Check ($link.Contains('Environment.SpecialFolder.DesktopDirectory')) 'link.desktopFolder'
+Check ($link.Contains('catch') -and $link.Contains('File.Delete')) 'link.rollback'
+Check ($link.Contains('all.Any(') -and $link.Contains('Category != entry.Category')) 'link.conflictSuffix'
+Check ($menu.Contains('x:Key="ShortcutLabel"') -and $menu.Contains('MethodName="T"')) 'menu.labelProvider'
+Check ($menu.Contains('Click="ProfileShortcut_Click"') -and $menu.Contains('Click="SchemeShortcut_Click"') -and $menu.Contains('Click="IconShortcut_Click"') -and $menu.Contains('Click="WindowShortcut_Click"')) 'menu.fourHandlers'
+foreach ($h in @('ProfileShortcut_Click','SchemeShortcut_Click','IconShortcut_Click','WindowShortcut_Click')) {
+  $i = $menu.IndexOf('Click="' + $h + '"')
+  $near = ''
+  if ($i -ge 0) {
+    $from = [Math]::Max(0, $i - 500)
+    $len = [Math]::Min(800, $menu.Length - $from)
+    $near = $menu.Substring($from, $len)
+  }
+  Check ($near.Contains('ShortcutLabel') -and -not $near.Contains('<Separator')) ('menu.noSeparator.' + $h)
+}
+Check ($actions.Contains('void CreateShortcut(string category, string name)')) 'handlers.createSignature'
+Check ($actions.Contains('void ProfileShortcut_Click(object sender, RoutedEventArgs e)') -and $actions.Contains('void SchemeShortcut_Click(object sender, RoutedEventArgs e)') -and $actions.Contains('void IconShortcut_Click(object sender, RoutedEventArgs e)') -and $actions.Contains('void WindowShortcut_Click(object sender, RoutedEventArgs e)')) 'handlers.clickSignatures'
+Check ($actions.Contains('ShortcutStore.Add') -and $actions.Contains('ShortcutIcons.Ensure') -and $actions.Contains('ShortcutLink.Create')) 'handlers.wiring'
+Check ($actions.Contains('ShortcutStore.Remove(') -and $actions.Contains('ThemedMessageBox')) 'handlers.rollback'
+Check ($actions.Contains('MarkedName') -and $actions.Contains('SchemeNameFromMenu(sender)')) 'handlers.markedName'
+
 Finalize

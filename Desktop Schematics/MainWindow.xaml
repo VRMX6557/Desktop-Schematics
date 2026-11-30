@@ -17,6 +17,11 @@
                 <sys:String>Создать</sys:String>
             </ObjectDataProvider.MethodParameters>
         </ObjectDataProvider>
+        <ObjectDataProvider x:Key="ShortcutLabel" ObjectType="{x:Type local:Loc}" MethodName="T">
+            <ObjectDataProvider.MethodParameters>
+                <sys:String>Создать ярлык</sys:String>
+            </ObjectDataProvider.MethodParameters>
+        </ObjectDataProvider>
         <local:HotkeyTooltipConverter x:Key="HotkeyTooltip"/>
         <local:EventTypeNameConverter x:Key="EventTypeName"/>
         <local:MarkIconConverter x:Key="MarkIcon"/>
@@ -179,6 +184,7 @@
                      Placement="MousePoint" Opened="SchemeContextMenu_Opened">
             <MenuItem Header="Переименовать" Click="BtnSchemeRename_Click"/>
             <MenuItem Header="Дублировать" Click="BtnSchemeDuplicate_Click"/>
+            <MenuItem Header="{Binding Source={StaticResource ShortcutLabel}}" Click="SchemeShortcut_Click"/>
             <MenuItem Header="Удалить" Click="BtnSchemeDelete_Click"/>
         </ContextMenu>
         <!-- Отдельный экземпляр для самого ComboBox: WPF не делит один
@@ -187,6 +193,7 @@
                      Placement="MousePoint" Opened="SchemeContextMenu_Opened">
             <MenuItem Header="Переименовать" Click="BtnSchemeRename_Click"/>
             <MenuItem Header="Дублировать" Click="BtnSchemeDuplicate_Click"/>
+            <MenuItem Header="{Binding Source={StaticResource ShortcutLabel}}" Click="SchemeShortcut_Click"/>
             <MenuItem Header="Удалить" Click="BtnSchemeDelete_Click"/>
         </ContextMenu>
         <!-- Пункт «Создать» выделяется только полужирным шрифтом -->
@@ -384,6 +391,7 @@
                                              Placement="MousePoint" Opened="ContextMenu_Opened">
                                     <MenuItem Header="Изменить" Click="BtnProfileEdit_Click"/>
                                     <MenuItem Header="Дублировать" Click="BtnProfileDuplicate_Click"/>
+                                    <MenuItem Header="{Binding Source={StaticResource ShortcutLabel}}" Click="ProfileShortcut_Click"/>
                                     <MenuItem Header="Удалить" Click="BtnProfileDelete_Click"/>
                                 </ContextMenu>
                             </ListBox.ContextMenu>
@@ -671,6 +679,7 @@
                                     <ContextMenu FlowDirection="LeftToRight" Placement="MousePoint" Opened="ContextMenu_Opened">
                                         <MenuItem Header="Изменить" Click="BtnIconRename_Click"/>
                                         <MenuItem Header="Дублировать" Click="BtnIconDuplicate_Click"/>
+                                        <MenuItem Header="{Binding Source={StaticResource ShortcutLabel}}" Click="IconShortcut_Click"/>
                                         <MenuItem Header="Удалить" Click="BtnIconDelete_Click"/>
                                     </ContextMenu>
                                 </ListBox.ContextMenu>
@@ -764,6 +773,7 @@
                                     <ContextMenu FlowDirection="LeftToRight" Placement="MousePoint" Opened="ContextMenu_Opened">
                                         <MenuItem Header="Изменить" Click="BtnWindowRename_Click"/>
                                         <MenuItem Header="Дублировать" Click="BtnWindowDuplicate_Click"/>
+                                        <MenuItem Header="{Binding Source={StaticResource ShortcutLabel}}" Click="WindowShortcut_Click"/>
                                         <MenuItem Header="Удалить" Click="BtnWindowDelete_Click"/>
                                     </ContextMenu>
                                 </ListBox.ContextMenu>
