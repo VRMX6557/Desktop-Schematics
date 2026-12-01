@@ -859,22 +859,7 @@
                                         BorderBrush="{StaticResource BorderCol}" BorderThickness="1"
                                         CornerRadius="3" Margin="0,6,0,0" ClipToBounds="True">
                                     <StackPanel>
-                                        <Grid Margin="0,0,0,10">
-                                            <Grid.ColumnDefinitions>
-                                                <ColumnDefinition Width="*"/><ColumnDefinition Width="*"/><ColumnDefinition Width="*"/><ColumnDefinition Width="*"/>
-                                            </Grid.ColumnDefinitions>
-                                            <Grid.RowDefinitions>
-                                                <RowDefinition Height="Auto"/><RowDefinition Height="Auto"/>
-                                            </Grid.RowDefinitions>
-                                            <StackPanel Grid.Row="0" Grid.Column="0" HorizontalAlignment="Center"><Border Width="54" Height="54" CornerRadius="6" Margin="0,2" Background="{Binding Accent, Converter={StaticResource ThemeColor}}"/><TextBlock Text="Папка" HorizontalAlignment="Center" FontSize="11"/></StackPanel>
-                                            <StackPanel Grid.Row="0" Grid.Column="1" HorizontalAlignment="Center"><Border Width="54" Height="54" CornerRadius="6" Margin="0,2" Background="{Binding Accent, Converter={StaticResource ThemeColor}}"/><TextBlock Text="Документы" HorizontalAlignment="Center" FontSize="11"/></StackPanel>
-                                            <StackPanel Grid.Row="0" Grid.Column="2" HorizontalAlignment="Center"><Border Width="54" Height="54" CornerRadius="6" Margin="0,2" Background="{Binding Accent, Converter={StaticResource ThemeColor}}"/><TextBlock Text="Фото" HorizontalAlignment="Center" FontSize="11"/></StackPanel>
-                                            <StackPanel Grid.Row="0" Grid.Column="3" HorizontalAlignment="Center"><Border Width="54" Height="54" CornerRadius="6" Margin="0,2" Background="{Binding Accent, Converter={StaticResource ThemeColor}}"/><TextBlock Text="Музыка" HorizontalAlignment="Center" FontSize="11"/></StackPanel>
-                                            <StackPanel Grid.Row="1" Grid.Column="0" HorizontalAlignment="Center"><Border Width="54" Height="54" CornerRadius="6" Margin="0,2" Background="{Binding Accent, Converter={StaticResource ThemeColor}}"/><TextBlock Text="Браузер" HorizontalAlignment="Center" FontSize="11"/></StackPanel>
-                                            <StackPanel Grid.Row="1" Grid.Column="1" HorizontalAlignment="Center"><Border Width="54" Height="54" CornerRadius="6" Margin="0,2" Background="{Binding Accent, Converter={StaticResource ThemeColor}}"/><TextBlock Text="Настройки" HorizontalAlignment="Center" FontSize="11"/></StackPanel>
-                                            <StackPanel Grid.Row="1" Grid.Column="2" HorizontalAlignment="Center"><Border Width="54" Height="54" CornerRadius="6" Margin="0,2" Background="{Binding Accent, Converter={StaticResource ThemeColor}}"/><TextBlock Text="Корзина" HorizontalAlignment="Center" FontSize="11"/></StackPanel>
-                                            <StackPanel Grid.Row="1" Grid.Column="3" HorizontalAlignment="Center"><Border Width="54" Height="54" CornerRadius="6" Margin="0,2" Background="{Binding Accent, Converter={StaticResource ThemeColor}}"/><TextBlock Text="Почта" HorizontalAlignment="Center" FontSize="11"/></StackPanel>
-                                        </Grid>
+                                        <Image x:Name="ThemePreviewImage" Width="96" Height="96" Margin="0,0,0,10" Stretch="Uniform" HorizontalAlignment="Center" RenderOptions.BitmapScalingMode="HighQuality"/>
                                         <TextBlock Text="Акцентный цвет" Foreground="{StaticResource FgDim}"/>
                                         <TextBox x:Name="ThemeAccent" TextChanged="ThemeField_Changed" Margin="0,2,0,8"/>
                                         <TextBlock Text="Второй цвет" Foreground="{StaticResource FgDim}"/>
@@ -923,7 +908,9 @@
                                                 <TextBox x:Name="ThemeMaskThreshold" TextChanged="ThemeFormField_Changed" Margin="0,2,0,8"/>
                                             </StackPanel>
                                             <Border x:Name="ThemeFormPreview" Width="54" Height="54" CornerRadius="5" HorizontalAlignment="Center"
-                                                    BorderBrush="{DynamicResource BorderCol}" BorderThickness="1" Background="{Binding PlateColor1, Converter={StaticResource ThemeColor}}"/>
+                                                    BorderBrush="{DynamicResource BorderCol}" BorderThickness="1" ClipToBounds="True">
+                                                    <Image x:Name="ThemeFormPreviewImage" Stretch="Uniform" RenderOptions.BitmapScalingMode="HighQuality"/>
+                                                </Border>
                                             <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,10,0,0">
                                                 <Button x:Name="BtnThemeCancel" Content="Отмена" Click="BtnThemeCancel_Click" MinWidth="90" Margin="0,0,8,0"/>
                                                 <Button x:Name="BtnThemeSave" Content="Сохранить" Click="BtnThemeSave_Click" MinWidth="110"/>

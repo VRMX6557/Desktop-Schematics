@@ -180,9 +180,9 @@
     "semantic_hash": ""
   },
   "Desktop Schematics/MainWindow.xaml": {
-    "mtime": 1796111947.1945856,
-    "seen": 1796113224.0270846,
-    "ast_hash": "1c20dc96689c604e7de9b219287f2e18",
+    "mtime": 1796139440.2884576,
+    "seen": 1796139639.2393074,
+    "ast_hash": "a58ace6f9a69dabd9b642369880d9cc5",
     "semantic_hash": ""
   },
   "Desktop Schematics/MainWindow.xaml.cs": {
@@ -5814,9 +5814,9 @@
     "semantic_hash": ""
   },
   "Desktop Schematics/MainWindow.IconThemes.cs": {
-    "mtime": 1796111957.9084277,
-    "seen": 1796113224.0270846,
-    "ast_hash": "72a503dd4302cffdd1dc2fe9ef03fb5d",
+    "mtime": 1796139350.6092975,
+    "seen": 1796139639.2393074,
+    "ast_hash": "1dd6316114e890dc17a54797d3844c69",
     "semantic_hash": ""
   },
   "Desktop Schematics/Services.IconThemeArt.cs": {
@@ -5838,9 +5838,9 @@
     "semantic_hash": ""
   },
   "app.icon_themes.json": {
-    "mtime": 1796114118.0548172,
-    "seen": 1796114150.9442549,
-    "ast_hash": "9af8a9d0ebe215bcd7fb65fc36d9d106",
+    "mtime": 1796139603.366575,
+    "seen": 1796139639.2393074,
+    "ast_hash": "c633781cea7f76930eb358d389d8b23a",
     "semantic_hash": ""
   },
   "tests/verify_icon_theme_runtime.ps1": {
@@ -5952,8 +5952,8 @@
     "semantic_hash": ""
   },
   "app.icon_theme_originals.json": {
-    "mtime": 1796061900.233324,
-    "seen": 1796062037.7695534,
+    "mtime": 1796139116.2105925,
+    "seen": 1796139639.2393074,
     "ast_hash": "4c5719a7e96761b804cfd99165106c4b",
     "semantic_hash": ""
   },

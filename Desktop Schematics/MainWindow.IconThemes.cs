@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Globalization;
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Media.Imaging;
 
 namespace MonitorPresets
 {
@@ -65,6 +66,7 @@ namespace MonitorPresets
 
                 ThemeAccent.IsEnabled = !builtIn;
                 ThemePreviewPanel.DataContext = theme;
+                RenderBasePreview(theme);
                 ThemeSecondary.IsEnabled = !builtIn;
                 ThemeGradient.IsEnabled = !builtIn;
                 ThemeCornerRadius.IsEnabled = !builtIn;
@@ -259,7 +261,115 @@ namespace MonitorPresets
             if (ThemePlateFields != null)
                 ThemePlateFields.Visibility = plate ? Visibility.Visible : Visibility.Collapsed;
             IconThemeEntry source = ThemeFormPreview == null ? null : ThemeFormPreview.DataContext as IconThemeEntry;
-            if (source != null && ThemePlateColor1 != null) source.PlateColor1 = ThemePlateColor1.Text.Trim();
+            if (ThemeFormPreviewImage == null) return;
+            try
+            {
+                IconThemeEntry tmp = new IconThemeEntry();
+                if (source != null) CopyTheme(source, tmp);
+                FillSnapshotFromForm(tmp);
+                ThemeFormPreviewImage.Source = RenderThemePreviewImage(tmp);
+            }
+            catch { ThemeFormPreviewImage.Source = null; }
+        }
+
+        void RenderBasePreview(IconThemeEntry theme)
+        {
+            if (ThemePreviewImage == null) return;
+            try { ThemePreviewImage.Source = RenderThemePreviewImage(theme); }
+            catch { ThemePreviewImage.Source = null; }
+        }
+
+        static System.Windows.Media.Imaging.BitmapSource RenderThemePreviewImage(IconThemeEntry theme)
+        {
+            System.Drawing.Bitmap source = PreviewSample();
+            if (source == null) return null;
+            try
+            {
+                if (theme == null || IconThemeStore.IsDefault(theme.Id))
+                    return ToBitmapSource(source);
+                bool plate = string.Equals(theme.Mode, IconThemeStore.ModePlateGlyph, StringComparison.OrdinalIgnoreCase);
+                System.Drawing.Bitmap rendered = plate
+                    ? IconThemeArt.PlateTint(source, theme)
+                    : IconThemeArt.Tint(source, theme);
+                try { return ToBitmapSource(rendered); }
+                finally { rendered.Dispose(); }
+            }
+            catch { return null; }
+        }
+
+        static System.Drawing.Bitmap previewSample;
+        static System.Drawing.Bitmap PreviewSample()
+        {
+            if (previewSample != null) return previewSample;
+            try
+            {
+                string exe = System.Reflection.Assembly.GetExecutingAssembly().Location;
+                previewSample = IconThemeArt.Extract(exe);
+            }
+            catch { previewSample = null; }
+            if (previewSample == null) previewSample = BuildSyntheticSample();
+            return previewSample;
+        }
+
+        static System.Drawing.Bitmap BuildSyntheticSample()
+        {
+            var bmp = new System.Drawing.Bitmap(64, 64, System.Drawing.Imaging.PixelFormat.Format32bppArgb);
+            using (var g = System.Drawing.Graphics.FromImage(bmp))
+            {
+                g.SmoothingMode = System.Drawing.Drawing2D.SmoothingMode.AntiAlias;
+                g.Clear(System.Drawing.Color.Transparent);
+                using (var br = new System.Drawing.SolidBrush(System.Drawing.Color.White))
+                    g.FillEllipse(br, 8, 8, 48, 48);
+            }
+            return bmp;
+        }
+
+        static System.Windows.Media.Imaging.BitmapSource ToBitmapSource(System.Drawing.Bitmap bmp)
+        {
+            using (var ms = new System.IO.MemoryStream())
+            {
+                bmp.Save(ms, System.Drawing.Imaging.ImageFormat.Png);
+                ms.Position = 0;
+                var img = new System.Windows.Media.Imaging.BitmapImage();
+                img.BeginInit();
+                img.CacheOption = System.Windows.Media.Imaging.BitmapCacheOption.OnLoad;
+                img.StreamSource = ms;
+                img.EndInit();
+                img.Freeze();
+                return img;
+            }
+        }
+
+        static void CopyTheme(IconThemeEntry from, IconThemeEntry to)
+        {
+            to.Id = from.Id; to.Name = from.Name; to.Accent = from.Accent; to.Secondary = from.Secondary;
+            to.Gradient = from.Gradient; to.CornerRadius = from.CornerRadius; to.Background = from.Background;
+            to.Transparency = from.Transparency; to.BuiltIn = from.BuiltIn; to.Mode = from.Mode;
+            to.PlateColor1 = from.PlateColor1; to.PlateColor2 = from.PlateColor2; to.GlyphColor = from.GlyphColor;
+            to.PlateGradient = from.PlateGradient; to.PlateAngle = from.PlateAngle; to.PlateOpacity = from.PlateOpacity;
+            to.GlyphOpacity = from.GlyphOpacity; to.PlateRadiusPercent = from.PlateRadiusPercent;
+            to.MaskThreshold = from.MaskThreshold; to.Created = from.Created; to.IsActive = from.IsActive;
+        }
+
+        void FillSnapshotFromForm(IconThemeEntry tmp)
+        {
+            if (ThemeModeCombo != null)
+                tmp.Mode = ThemeModeCombo.SelectedIndex == 1 ? IconThemeStore.ModePlateGlyph : "";
+            if (ThemeAccent != null) tmp.Accent = ThemeAccent.Text.Trim();
+            if (ThemeSecondary != null) tmp.Secondary = ThemeSecondary.Text.Trim();
+            if (ThemeGradient != null) tmp.Gradient = ThemeGradient.IsChecked == true;
+            if (ThemeCornerRadius != null) tmp.CornerRadius = FormInt(ThemeCornerRadius, tmp.CornerRadius);
+            if (ThemeBackground != null) tmp.Background = ThemeBackground.Text.Trim();
+            if (ThemeTransparency != null) tmp.Transparency = FormInt(ThemeTransparency, tmp.Transparency);
+            if (ThemePlateColor1 != null) tmp.PlateColor1 = ThemePlateColor1.Text.Trim();
+            if (ThemePlateColor2 != null) tmp.PlateColor2 = ThemePlateColor2.Text.Trim();
+            if (ThemeGlyphColor != null) tmp.GlyphColor = ThemeGlyphColor.Text.Trim();
+            if (ThemePlateGradient != null) tmp.PlateGradient = ThemePlateGradient.IsChecked == true;
+            if (ThemePlateAngle != null) tmp.PlateAngle = FormInt(ThemePlateAngle, tmp.PlateAngle);
+            if (ThemePlateOpacity != null) tmp.PlateOpacity = FormInt(ThemePlateOpacity, tmp.PlateOpacity);
+            if (ThemeGlyphOpacity != null) tmp.GlyphOpacity = FormInt(ThemeGlyphOpacity, tmp.GlyphOpacity);
+            if (ThemePlateRadiusPercent != null) tmp.PlateRadiusPercent = FormInt(ThemePlateRadiusPercent, tmp.PlateRadiusPercent);
+            if (ThemeMaskThreshold != null) tmp.MaskThreshold = FormInt(ThemeMaskThreshold, tmp.MaskThreshold);
         }
 
         void BtnThemeCancel_Click(object sender, RoutedEventArgs e)
