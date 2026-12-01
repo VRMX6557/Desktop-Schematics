@@ -4,6 +4,26 @@
 `AGENTS.md` в корне проекта; леджер решений — `%TEMP%\opencode\sdd-new-triggers\progress.md`.
 Леджер текущего плана: `.superpowers\sdd\2026-11-26-display-brightness-and-dimming\progress.md`.
 
+## Актуальное состояние (2026-12-01)
+
+- Версия **0.0.23.1b** (`build\version.txt`, `AssemblyVersion`/`AssemblyFileVersion`=`0.0.23.1`, `DATE=01.12.2026`).
+  HEAD `6c700c8` `release: 0.0.23.1b icon Theme tab style + PlateGlyph preview`.
+- Этап **PlateGlyph**: аддитивная тема значков «Подложка + глиф» (`Services.IconThemeArt.PlateTint`,
+  `IconThemeStore.ModePlateGlyph`, поля PlateColor1/2/GlyphColor/PlateGradient/PlateAngle/PlateOpacity/
+  GlyphOpacity/PlateRadiusPercent/MaskThreshold), `WriteIco` 16/32/48/256, `ApplyAll`+`SHChangeNotify`
+  раз, оригиналы `app.icon_theme_originals.json` + `Restore`, `AskOnCreate`. `Tint`/`Transparency`/`CornerRadius` не изменены.
+- Вкладка «Значки → Тема»: стиль как у «Расположения»/«Окна»; левая широкая «Применить», правая «Вернуть стандартные»;
+  форма создания/правки в той же рамке; предпросмотр-сетка 8 перекрашенных плиток внутри приложения (без изменения `.lnk`);
+  добавлены Loc-ключи (`Активна`, `Режим`, `Папка`, `Документы`, `Фото`, `Музыка`, `Браузер`, `Корзина`, `Почта`).
+- Сборка `MSBUILD_EXIT=0`, deploy `hash match: True`, установщик `DS_0.0.23.1b_setup.exe` `SETUP_EXIT=0`.
+  `tests\run_verify_all.ps1`: **HARNESS_FAIL=2** — только известный дрейф машины `PRESETS_IDENTICAL=False` +
+  `userdata.hashesMatch`; `userdata\`, `app.*.json` не трогались и не коммитятся.
+  `verify_graph_extractor` `graph.fresh` PASS.
+- GUI-проверка: GUI 3 (субагенты + `impeccable`); подагент №2 завершился ошибкой `Free usage limit reached`;
+  модель не проверяет пиксели, AX не раскрывает внутренние контролы вкладки; «Применить»/мониторы не нажимались.
+- Отложено: presets-чипы «Закат/Океан/Мята/Стекло»; настоящий live-предпросмотр по реальным `.lnk`;
+  точное название `.lnk`-кнопки; P3 `IsActive` в JSON `default`.
+
 ## Текущее состояние
 
 - Фактический HEAD: коммит релиза 0.0.16.24b («запуск только в трее при автозапуске»).

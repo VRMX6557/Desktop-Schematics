@@ -894,9 +894,9 @@
     "semantic_hash": ""
   },
   "docs/superpowers/HANDOFF.md": {
-    "mtime": 1795944025.924285,
-    "seen": 1795945076.6735737,
-    "ast_hash": "02c081807870b809f538c155252b472c",
+    "mtime": 1796115005.4202936,
+    "seen": 1796115033.2988005,
+    "ast_hash": "cf06a8669153a73681bceb60c8de9125",
     "semantic_hash": ""
   },
   ".github/workflows/verify.yml": {
