@@ -64,6 +64,7 @@ namespace MonitorPresets
                 bool builtIn = theme == null || IconThemeStore.IsDefault(theme.Id);
 
                 ThemeAccent.IsEnabled = !builtIn;
+                ThemePreviewPanel.DataContext = theme;
                 ThemeSecondary.IsEnabled = !builtIn;
                 ThemeGradient.IsEnabled = !builtIn;
                 ThemeCornerRadius.IsEnabled = !builtIn;

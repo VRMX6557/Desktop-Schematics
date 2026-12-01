@@ -756,6 +756,7 @@
                             <Grid.RowDefinitions>
                                 <RowDefinition Height="*"/>
                                 <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="Auto"/>
                             </Grid.RowDefinitions>
 
                             <Border Grid.Column="0" Grid.Row="0" BorderBrush="{DynamicResource BorderCol}"
@@ -824,8 +825,15 @@
                             </Border>
                             <CheckBox x:Name="ThemeAskNew" Grid.Row="1" Content="Спрашивать при создании ярлыка"
                                       Click="ThemeAskNew_Changed" HorizontalAlignment="Left" Margin="7,6,0,0"/>
+                            <StackPanel Grid.Row="2" Margin="0,8,0,0">
+                                <Border BorderBrush="{StaticResource BorderCol}" BorderThickness="1" CornerRadius="3" Padding="4">
+                                    <Button x:Name="BtnThemeApply" Content="Применить" Click="BtnThemeApply_Click"
+                                            Margin="2,0" Padding="2,4" FontSize="11" Background="{DynamicResource BtnBg}"
+                                            Foreground="{DynamicResource Fg}" BorderBrush="{DynamicResource BorderCol}"/>
+                                </Border>
+                            </StackPanel>
 
-                            <Grid Grid.Column="1" Grid.RowSpan="2" Margin="0,0,0,8">
+                            <Grid Grid.Column="1" Grid.RowSpan="3" Margin="0,0,0,8">
                                 <Grid.RowDefinitions>
                                     <RowDefinition Height="Auto"/>
                                     <RowDefinition Height="*"/>
@@ -836,10 +844,10 @@
                                         <TextBlock x:Name="ThemePreviewTitle" Text="Шаблон темы" FontSize="17"
                                                    FontWeight="SemiBold" Margin="0,0,0,4" DockPanel.Dock="Left"/>
                                         <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
-                                            <Button x:Name="BtnThemeEdit" Content="Изменить" Click="BtnThemeEdit_Click" Margin="0,0,6,0" Padding="8,2" FontSize="11"/>
-                                            <Button x:Name="BtnThemeDuplicate" Content="Дублировать" Click="IconThemeDuplicate_Click" Margin="0,0,6,0" Padding="8,2" FontSize="11"/>
-                                            <Button x:Name="BtnThemeRename" Content="Переименовать" Click="BtnThemeRename_Click" Margin="0,0,6,0" Padding="8,2" FontSize="11"/>
-                                            <Button x:Name="BtnThemeDelete" Content="Удалить" Click="IconThemeDelete_Click" Padding="8,2" FontSize="11"/>
+                                            <Button x:Name="BtnThemeEdit" Content="Изменить" Click="BtnThemeEdit_Click" Margin="0,0,6,0" Padding="8,2" FontSize="11" Background="{DynamicResource BtnBg}" Foreground="{DynamicResource Fg}" BorderBrush="{DynamicResource BorderCol}"/>
+                                            <Button x:Name="BtnThemeDuplicate" Content="Дублировать" Click="IconThemeDuplicate_Click" Margin="0,0,6,0" Padding="8,2" FontSize="11" Background="{DynamicResource BtnBg}" Foreground="{DynamicResource Fg}" BorderBrush="{DynamicResource BorderCol}"/>
+                                            <Button x:Name="BtnThemeRename" Content="Переименовать" Click="BtnThemeRename_Click" Margin="0,0,6,0" Padding="8,2" FontSize="11" Background="{DynamicResource BtnBg}" Foreground="{DynamicResource Fg}" BorderBrush="{DynamicResource BorderCol}"/>
+                                            <Button x:Name="BtnThemeDelete" Content="Удалить" Click="IconThemeDelete_Click" Padding="8,2" FontSize="11" Background="{DynamicResource BtnBg}" Foreground="{DynamicResource Fg}" BorderBrush="{DynamicResource BorderCol}"/>
                                         </StackPanel>
                                     </DockPanel>
                                     <TextBlock x:Name="ThemeMeta" Foreground="{StaticResource FgDim}" TextWrapping="Wrap" Margin="0,0,0,4"/>
@@ -851,6 +859,22 @@
                                         BorderBrush="{StaticResource BorderCol}" BorderThickness="1"
                                         CornerRadius="3" Margin="0,6,0,0" ClipToBounds="True">
                                     <StackPanel>
+                                        <Grid Margin="0,0,0,10">
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="*"/><ColumnDefinition Width="*"/><ColumnDefinition Width="*"/><ColumnDefinition Width="*"/>
+                                            </Grid.ColumnDefinitions>
+                                            <Grid.RowDefinitions>
+                                                <RowDefinition Height="Auto"/><RowDefinition Height="Auto"/>
+                                            </Grid.RowDefinitions>
+                                            <StackPanel Grid.Row="0" Grid.Column="0" HorizontalAlignment="Center"><Border Width="54" Height="54" CornerRadius="6" Margin="0,2" Background="{Binding Accent, Converter={StaticResource ThemeColor}}"/><TextBlock Text="Папка" HorizontalAlignment="Center" FontSize="11"/></StackPanel>
+                                            <StackPanel Grid.Row="0" Grid.Column="1" HorizontalAlignment="Center"><Border Width="54" Height="54" CornerRadius="6" Margin="0,2" Background="{Binding Accent, Converter={StaticResource ThemeColor}}"/><TextBlock Text="Документы" HorizontalAlignment="Center" FontSize="11"/></StackPanel>
+                                            <StackPanel Grid.Row="0" Grid.Column="2" HorizontalAlignment="Center"><Border Width="54" Height="54" CornerRadius="6" Margin="0,2" Background="{Binding Accent, Converter={StaticResource ThemeColor}}"/><TextBlock Text="Фото" HorizontalAlignment="Center" FontSize="11"/></StackPanel>
+                                            <StackPanel Grid.Row="0" Grid.Column="3" HorizontalAlignment="Center"><Border Width="54" Height="54" CornerRadius="6" Margin="0,2" Background="{Binding Accent, Converter={StaticResource ThemeColor}}"/><TextBlock Text="Музыка" HorizontalAlignment="Center" FontSize="11"/></StackPanel>
+                                            <StackPanel Grid.Row="1" Grid.Column="0" HorizontalAlignment="Center"><Border Width="54" Height="54" CornerRadius="6" Margin="0,2" Background="{Binding Accent, Converter={StaticResource ThemeColor}}"/><TextBlock Text="Браузер" HorizontalAlignment="Center" FontSize="11"/></StackPanel>
+                                            <StackPanel Grid.Row="1" Grid.Column="1" HorizontalAlignment="Center"><Border Width="54" Height="54" CornerRadius="6" Margin="0,2" Background="{Binding Accent, Converter={StaticResource ThemeColor}}"/><TextBlock Text="Настройки" HorizontalAlignment="Center" FontSize="11"/></StackPanel>
+                                            <StackPanel Grid.Row="1" Grid.Column="2" HorizontalAlignment="Center"><Border Width="54" Height="54" CornerRadius="6" Margin="0,2" Background="{Binding Accent, Converter={StaticResource ThemeColor}}"/><TextBlock Text="Корзина" HorizontalAlignment="Center" FontSize="11"/></StackPanel>
+                                            <StackPanel Grid.Row="1" Grid.Column="3" HorizontalAlignment="Center"><Border Width="54" Height="54" CornerRadius="6" Margin="0,2" Background="{Binding Accent, Converter={StaticResource ThemeColor}}"/><TextBlock Text="Почта" HorizontalAlignment="Center" FontSize="11"/></StackPanel>
+                                        </Grid>
                                         <TextBlock Text="Акцентный цвет" Foreground="{StaticResource FgDim}"/>
                                         <TextBox x:Name="ThemeAccent" TextChanged="ThemeField_Changed" Margin="0,2,0,8"/>
                                         <TextBlock Text="Второй цвет" Foreground="{StaticResource FgDim}"/>
@@ -908,12 +932,11 @@
                                     </ScrollViewer>
                                 </Border>
 
-                                <StackPanel Grid.Row="2" Orientation="Horizontal" Margin="0,8,0,0">
-                                    <Button x:Name="BtnThemeApply" Content="Применить ко всем .lnk"
-                                            Click="BtnThemeApply_Click" MinWidth="150" Margin="0,0,8,0"/>
-                                    <Button x:Name="BtnThemeRestore" Content="Вернуть стандартные"
-                                            Click="BtnThemeRestore_Click" MinWidth="150"/>
-                                </StackPanel>
+                                <Border Grid.Row="2" BorderBrush="{StaticResource BorderCol}" BorderThickness="1" CornerRadius="3" Padding="4" Margin="0,8,0,0">
+                                    <UniformGrid Columns="2" Rows="1">
+                                        <Button x:Name="BtnThemeRestore" Content="Вернуть стандартные" Click="BtnThemeRestore_Click" Margin="2,0" Padding="2,4" FontSize="11" Background="{DynamicResource BtnBg}" Foreground="{DynamicResource Fg}" BorderBrush="{DynamicResource BorderCol}"/>
+                                    </UniformGrid>
+                                </Border>
                             </Grid>
                         </Grid>
                     </TabItem>

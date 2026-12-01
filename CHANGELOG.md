@@ -5,6 +5,10 @@
 (`0.0.9b`). Суффикс `b` означает предварительный релиз и пишется слитно.
 Единый источник версии — `build\version.txt`.
 
+## 0.0.23.1b — 01.12.2026
+- Стиль подвкладки «Тема» приведён к общему языку вкладок: кнопки header и нижние «Применить/Вернуть стандартные» получили `BtnBg`/`Fg`/`BorderCol`, нижние действия — в рамке `BorderCol`/`CornerRadius=3`/`Padding=4` с `Padding="2,4"`/`FontSize="11"`, как на вкладках «Значки»/«Окна».
+- Харнесы зелёные; `MSBUILD_EXIT=0`.
+
 ## 0.0.23b — 01.12.2026
 - Добавлен аддитивный режим «Подложка + глиф» (`PlateGlyph`) в подвкладке «Значки → Тема»; режим `Tint` и existing темы не изменены.
 - `IconThemeEntry`: новые свойства `Mode`, `PlateColor1/2`, `GlyphColor`, `PlateGradient`, `PlateAngle`, `PlateOpacity`, `GlyphOpacity`, `PlateRadiusPercent`, `MaskThreshold`; дефолты заданы в конструкторе (C#5, `JavaScriptSerializer`), миграции JSON нет. `Transparency` и `CornerRadius` режима `Tint` не тронуты.
