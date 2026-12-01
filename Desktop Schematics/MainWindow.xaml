@@ -26,6 +26,7 @@
         <local:EventTypeNameConverter x:Key="EventTypeName"/>
         <local:MarkIconConverter x:Key="MarkIcon"/>
         <local:SchemeIconBrushConverter x:Key="SchemeIconBrush"/>
+        <local:ThemeColorConverter x:Key="ThemeColor"/>
         <BooleanToVisibilityConverter x:Key="MarksVisible"/>
         <!-- Переключатели яркости/затемнения и иконки применяемых типов профиля:
              цвета включенного состояния заданы темой, выключенного - тоже. -->
@@ -771,22 +772,46 @@
                                     <ListBox.ItemTemplate>
                                         <DataTemplate>
                                             <Border Style="{StaticResource BindingCardStyle}">
-                                                <StackPanel>
-                                                    <TextBlock Text="{Binding Name}" FontWeight="SemiBold"/>
-                                                    <TextBlock Text="{Binding Accent}" Foreground="{StaticResource FgDim}" FontSize="11"/>
-                                                    <TextBlock Text="Встроенная" Foreground="{StaticResource FgDim}" FontSize="11">
-                                                        <TextBlock.Style>
-                                                            <Style TargetType="TextBlock">
-                                                                <Setter Property="Visibility" Value="Collapsed"/>
-                                                                <Style.Triggers>
-                                                                    <DataTrigger Binding="{Binding BuiltIn}" Value="True">
-                                                                        <Setter Property="Visibility" Value="Visible"/>
-                                                                    </DataTrigger>
-                                                                </Style.Triggers>
-                                                            </Style>
-                                                        </TextBlock.Style>
-                                                    </TextBlock>
-                                                </StackPanel>
+                                                <Grid>
+                                                    <Grid.ColumnDefinitions>
+                                                        <ColumnDefinition Width="Auto"/>
+                                                        <ColumnDefinition Width="*"/>
+                                                    </Grid.ColumnDefinitions>
+                                                    <Border Width="24" Height="24" CornerRadius="5" Margin="0,0,6,0"
+                                                            BorderBrush="{DynamicResource BorderCol}" BorderThickness="1"
+                                                            Background="{Binding Accent, Converter={StaticResource ThemeColor}}"/>
+                                                    <StackPanel Grid.Column="1">
+                                                        <TextBlock Text="{Binding Name}" FontWeight="SemiBold"/>
+                                                        <StackPanel Orientation="Horizontal">
+                                                            <TextBlock Text="{Binding ModeLabel}" Foreground="{StaticResource FgDim}" FontSize="11" Margin="0,0,6,0"/>
+                                                            <TextBlock Text="{Binding Created}" Foreground="{StaticResource FgDim}" FontSize="11"/>
+                                                        </StackPanel>
+                                                        <TextBlock Text="Встроенная" Foreground="{StaticResource FgDim}" FontSize="11">
+                                                            <TextBlock.Style>
+                                                                <Style TargetType="TextBlock">
+                                                                    <Setter Property="Visibility" Value="Collapsed"/>
+                                                                    <Style.Triggers>
+                                                                        <DataTrigger Binding="{Binding BuiltIn}" Value="True">
+                                                                            <Setter Property="Visibility" Value="Visible"/>
+                                                                        </DataTrigger>
+                                                                    </Style.Triggers>
+                                                                </Style>
+                                                            </TextBlock.Style>
+                                                        </TextBlock>
+                                                        <TextBlock Text="Активна" Foreground="{DynamicResource Accent}" FontSize="11">
+                                                            <TextBlock.Style>
+                                                                <Style TargetType="TextBlock">
+                                                                    <Setter Property="Visibility" Value="Collapsed"/>
+                                                                    <Style.Triggers>
+                                                                        <DataTrigger Binding="{Binding IsActive}" Value="True">
+                                                                            <Setter Property="Visibility" Value="Visible"/>
+                                                                        </DataTrigger>
+                                                                    </Style.Triggers>
+                                                                </Style>
+                                                            </TextBlock.Style>
+                                                        </TextBlock>
+                                                    </StackPanel>
+                                                </Grid>
                                             </Border>
                                         </DataTemplate>
                                     </ListBox.ItemTemplate>
@@ -797,6 +822,8 @@
                                             BorderBrush="{DynamicResource BorderCol}"/>
                                 </StackPanel>
                             </Border>
+                            <CheckBox x:Name="ThemeAskNew" Grid.Row="1" Content="Спрашивать при создании ярлыка"
+                                      Click="ThemeAskNew_Changed" HorizontalAlignment="Left" Margin="7,6,0,0"/>
 
                             <Grid Grid.Column="1" Grid.RowSpan="2" Margin="0,0,0,8">
                                 <Grid.RowDefinitions>
@@ -805,13 +832,22 @@
                                     <RowDefinition Height="Auto"/>
                                 </Grid.RowDefinitions>
                                 <StackPanel Grid.Row="0" Margin="0,0,0,8">
-                                    <TextBlock x:Name="ThemePreviewTitle" Text="Шаблон темы" FontSize="17"
-                                               FontWeight="SemiBold" Margin="0,0,0,4"/>
+                                    <DockPanel>
+                                        <TextBlock x:Name="ThemePreviewTitle" Text="Шаблон темы" FontSize="17"
+                                                   FontWeight="SemiBold" Margin="0,0,0,4" DockPanel.Dock="Left"/>
+                                        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                                            <Button x:Name="BtnThemeEdit" Content="Изменить" Click="BtnThemeEdit_Click" Margin="0,0,6,0" Padding="8,2" FontSize="11"/>
+                                            <Button x:Name="BtnThemeDuplicate" Content="Дублировать" Click="IconThemeDuplicate_Click" Margin="0,0,6,0" Padding="8,2" FontSize="11"/>
+                                            <Button x:Name="BtnThemeRename" Content="Переименовать" Click="BtnThemeRename_Click" Margin="0,0,6,0" Padding="8,2" FontSize="11"/>
+                                            <Button x:Name="BtnThemeDelete" Content="Удалить" Click="IconThemeDelete_Click" Padding="8,2" FontSize="11"/>
+                                        </StackPanel>
+                                    </DockPanel>
+                                    <TextBlock x:Name="ThemeMeta" Foreground="{StaticResource FgDim}" TextWrapping="Wrap" Margin="0,0,0,4"/>
                                     <TextBlock x:Name="ThemePreviewHint" Foreground="{StaticResource FgDim}"
-                                               TextWrapping="Wrap" Text="Исходный значок без темы, запрос не показывается."/>
+                                               TextWrapping="Wrap" Text="Выберите тему и нажмите «Применить», чтобы применить значки к рабочему столу."/>
                                 </StackPanel>
 
-                                <Border Grid.Row="1" Background="{StaticResource PanelBg}"
+                                <Border x:Name="ThemePreviewPanel" Grid.Row="1" Background="{StaticResource PanelBg}"
                                         BorderBrush="{StaticResource BorderCol}" BorderThickness="1"
                                         CornerRadius="3" Margin="0,6,0,0" ClipToBounds="True">
                                     <StackPanel>
@@ -826,9 +862,50 @@
                                         <TextBox x:Name="ThemeBackground" TextChanged="ThemeField_Changed" Margin="0,2,0,8"/>
                                         <TextBlock Text="Прозрачность фона" Foreground="{StaticResource FgDim}"/>
                                         <TextBox x:Name="ThemeTransparency" TextChanged="ThemeField_Changed" Margin="0,2,0,8"/>
-                                        <CheckBox x:Name="ThemeAskNew" Content="Спрашивать при создании .lnk"
-                                                  Click="ThemeAskNew_Changed"/>
                                     </StackPanel>
+                                </Border>
+
+                                <Border x:Name="ThemeFormPanel" Grid.Row="1" Visibility="Collapsed" Background="{StaticResource PanelBg}"
+                                        BorderBrush="{StaticResource BorderCol}" BorderThickness="1"
+                                        CornerRadius="3" Margin="0,6,0,0" ClipToBounds="True">
+                                    <ScrollViewer VerticalScrollBarVisibility="Auto" Padding="8">
+                                        <StackPanel>
+                                            <TextBlock Text="Имя темы" Foreground="{StaticResource FgDim}"/>
+                                            <TextBox x:Name="ThemeName" Margin="0,2,0,8" TextChanged="ThemeFormField_Changed"/>
+                                            <TextBlock x:Name="ThemeFormError" Foreground="#FFFF8080" FontSize="11" Visibility="Collapsed" Margin="0,0,0,6"/>
+                                            <TextBlock Text="Режим" Foreground="{StaticResource FgDim}"/>
+                                            <ComboBox x:Name="ThemeModeCombo" Margin="0,2,0,8" SelectionChanged="ThemeModeCombo_Changed">
+                                                <ComboBoxItem Content="Tint" Tag=""/>
+                                                <ComboBoxItem Content="Подложка + глиф" Tag="PlateGlyph"/>
+                                            </ComboBox>
+                                            <TextBlock x:Name="ThemeFormPreviewLabel" Text="Параметры режима" Foreground="{StaticResource FgDim}" Margin="0,0,0,6"/>
+                                            <StackPanel x:Name="ThemePlateFields" Visibility="Collapsed">
+                                                <TextBlock Text="Подложка 1" Foreground="{StaticResource FgDim}"/>
+                                                <TextBox x:Name="ThemePlateColor1" TextChanged="ThemeFormField_Changed" Margin="0,2,0,8"/>
+                                                <TextBlock Text="Подложка 2" Foreground="{StaticResource FgDim}"/>
+                                                <TextBox x:Name="ThemePlateColor2" TextChanged="ThemeFormField_Changed" Margin="0,2,0,8"/>
+                                                <TextBlock Text="Глиф" Foreground="{StaticResource FgDim}"/>
+                                                <TextBox x:Name="ThemeGlyphColor" TextChanged="ThemeFormField_Changed" Margin="0,2,0,8"/>
+                                                <CheckBox x:Name="ThemePlateGradient" Content="Градиент (только подложка)" Click="ThemeFormField_Changed" Margin="0,0,0,8"/>
+                                                <TextBlock Text="Угол (0-360)" Foreground="{StaticResource FgDim}"/>
+                                                <TextBox x:Name="ThemePlateAngle" TextChanged="ThemeFormField_Changed" Margin="0,2,0,8"/>
+                                                <TextBlock Text="Непрозрачность подложки (0-100)" Foreground="{StaticResource FgDim}"/>
+                                                <TextBox x:Name="ThemePlateOpacity" TextChanged="ThemeFormField_Changed" Margin="0,2,0,8"/>
+                                                <TextBlock Text="Непрозрачность глифа (0-100)" Foreground="{StaticResource FgDim}"/>
+                                                <TextBox x:Name="ThemeGlyphOpacity" TextChanged="ThemeFormField_Changed" Margin="0,2,0,8"/>
+                                                <TextBlock Text="Скругление подложки (0-50%)" Foreground="{StaticResource FgDim}"/>
+                                                <TextBox x:Name="ThemePlateRadiusPercent" TextChanged="ThemeFormField_Changed" Margin="0,2,0,8"/>
+                                                <TextBlock Text="Порог маски по яркости (0-255)" Foreground="{StaticResource FgDim}"/>
+                                                <TextBox x:Name="ThemeMaskThreshold" TextChanged="ThemeFormField_Changed" Margin="0,2,0,8"/>
+                                            </StackPanel>
+                                            <Border x:Name="ThemeFormPreview" Width="54" Height="54" CornerRadius="5" HorizontalAlignment="Center"
+                                                    BorderBrush="{DynamicResource BorderCol}" BorderThickness="1" Background="{Binding PlateColor1, Converter={StaticResource ThemeColor}}"/>
+                                            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,10,0,0">
+                                                <Button x:Name="BtnThemeCancel" Content="Отмена" Click="BtnThemeCancel_Click" MinWidth="90" Margin="0,0,8,0"/>
+                                                <Button x:Name="BtnThemeSave" Content="Сохранить" Click="BtnThemeSave_Click" MinWidth="110"/>
+                                            </StackPanel>
+                                        </StackPanel>
+                                    </ScrollViewer>
                                 </Border>
 
                                 <StackPanel Grid.Row="2" Orientation="Horizontal" Margin="0,8,0,0">

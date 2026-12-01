@@ -82,4 +82,29 @@ namespace MonitorPresets
             return null;
         }
     }
+
+    // Theme list miniatures: #RRGGBB/#AARRGGBB string -> brush.
+    public sealed class ThemeColorConverter : IValueConverter
+    {
+        public object Convert(object value, Type targetType, object parameter, CultureInfo culture)
+        {
+            string text = value as string;
+            if (string.IsNullOrEmpty(text)) return System.Windows.Media.Brushes.Transparent;
+            try
+            {
+                System.Drawing.Color c = System.Drawing.ColorTranslator.FromHtml(text);
+                return new System.Windows.Media.SolidColorBrush(
+                    System.Windows.Media.Color.FromArgb(c.A, c.R, c.G, c.B));
+            }
+            catch
+            {
+                return System.Windows.Media.Brushes.Transparent;
+            }
+        }
+
+        public object ConvertBack(object value, Type targetType, object parameter, CultureInfo culture)
+        {
+            return Binding.DoNothing;
+        }
+    }
 }

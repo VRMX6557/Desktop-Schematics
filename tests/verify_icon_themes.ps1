@@ -137,4 +137,12 @@ Check ($icons.Contains('new System.Drawing.Size(sizes[i], sizes[i])') -and $icon
 Check ($service.Contains('SHChangeNotify') -and $service.Contains('SHCNE_ASSOCCHANGED')) 'shell.notify'
 Check ($service.Contains('ApplyToCore(') -and $service.Contains('RestoreCore(')) 'shell.singleNotify'
 
+Check ($ui.Contains('void BtnThemeEdit_Click') -and $ui.Contains('void BtnThemeRename_Click') -and $ui.Contains('void BtnThemeSave_Click')) 'ui.editActions'
+Check ($ui.Contains('void ShowThemeForm(') -and $ui.Contains('void HideThemeForm()')) 'ui.formToggle'
+Check ($xaml.Contains('x:Name="ThemeFormPanel"') -and $xaml.Contains('x:Name="ThemePreviewPanel"')) 'ui.formPanels'
+Check ($xaml.Contains('x:Name="ThemeName"') -and $xaml.Contains('x:Name="ThemeModeCombo"') -and $xaml.Contains('x:Name="ThemePlateColor1"')) 'ui.formFields'
+Check ($xaml.Contains('x:Name="BtnThemeEdit"') -and $xaml.Contains('x:Name="BtnThemeRename"') -and $xaml.Contains('x:Name="BtnThemeSave"')) 'ui.formButtons'
+Check ($xaml.Contains('x:Name="ThemeMeta"') -and $xaml.Contains('Converter={StaticResource ThemeColor}')) 'ui.cardMeta'
+Check ($proj.Contains('<Compile Include="MainWindow.Converters.cs" />')) 'ui.converterCompile'
+
 Finalize
