@@ -5004,9 +5004,9 @@
     "semantic_hash": ""
   },
   "Desktop Schematics/Services.ShortcutIcons.cs": {
-    "mtime": 1796050519.7179103,
-    "seen": 1796051703.9193296,
-    "ast_hash": "d3e7264fdcb98b640031b843812efcc5",
+    "mtime": 1796109673.5936198,
+    "seen": 1796109913.5308478,
+    "ast_hash": "f3f700cadb16449d00c4e5959ad5cc5a",
     "semantic_hash": ""
   },
   "Desktop Schematics/Services.ShortcutLink.cs": {
@@ -5820,39 +5820,39 @@
     "semantic_hash": ""
   },
   "Desktop Schematics/Services.IconThemeArt.cs": {
-    "mtime": 1796050532.9202907,
-    "seen": 1796051703.9193296,
-    "ast_hash": "0a48955ccfee8936b1655e9fa12c5ee0",
+    "mtime": 1796109590.3535037,
+    "seen": 1796109913.5308478,
+    "ast_hash": "72c3340c5d0b5ba8de3e2b61a3eb5678",
     "semantic_hash": ""
   },
   "Desktop Schematics/Services.IconThemeService.cs": {
-    "mtime": 1796050755.4471786,
-    "seen": 1796051703.9193296,
-    "ast_hash": "b6ef3dd5c31e8ef63e3fa8beae192e1e",
+    "mtime": 1796109653.7175045,
+    "seen": 1796109913.5308478,
+    "ast_hash": "01b27af9ee15201af35638286e4ae16c",
     "semantic_hash": ""
   },
   "Desktop Schematics/Services.IconThemes.cs": {
-    "mtime": 1796052168.904092,
-    "seen": 1796060101.5637267,
-    "ast_hash": "a79f1f887408130f4a6ca4a2863069fb",
+    "mtime": 1796109562.2781413,
+    "seen": 1796109913.5308478,
+    "ast_hash": "00d663accc4bd4b9c91524f3caf35de1",
     "semantic_hash": ""
   },
   "app.icon_themes.json": {
-    "mtime": 1796061990.5921595,
-    "seen": 1796062037.7695534,
+    "mtime": 1796066176.27049,
+    "seen": 1796109913.5308478,
     "ast_hash": "a311f0e682bc9fbc21e0ce9c62bd4492",
     "semantic_hash": ""
   },
   "tests/verify_icon_theme_runtime.ps1": {
-    "mtime": 1796052151.1360474,
-    "seen": 1796060101.5637267,
-    "ast_hash": "70b29f6f3234ea75d06fba257ffc4d6d",
+    "mtime": 1796109765.9488447,
+    "seen": 1796109913.5308478,
+    "ast_hash": "ab92522e658fabd9da48525fbfeae397",
     "semantic_hash": ""
   },
   "tests/verify_icon_themes.ps1": {
-    "mtime": 1796052145.8570771,
-    "seen": 1796060101.5637267,
-    "ast_hash": "dd7168b85c555e195efbb4b8055f21ee",
+    "mtime": 1796109728.0851803,
+    "seen": 1796109913.5308478,
+    "ast_hash": "7a59c711677b5d720b963964a33cb9f4",
     "semantic_hash": ""
   },
   "docs/prototypes/stage118-icon-theme-editor-v1.html": {
@@ -6015,6 +6015,12 @@
     "mtime": 1796054926.0813255,
     "seen": 1796060101.56574,
     "ast_hash": "16704e4589bb19ce8a44f6c259ce09a4",
+    "semantic_hash": ""
+  },
+  "docs/superpowers/mockups/theme-plate-glyph.html": {
+    "mtime": 1796066097.7437477,
+    "seen": 1796109913.5308478,
+    "ast_hash": "765e17000e1446b18e35cd83d8baf721",
     "semantic_hash": ""
   }
 }

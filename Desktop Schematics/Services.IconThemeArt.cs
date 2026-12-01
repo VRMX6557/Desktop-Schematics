@@ -73,6 +73,10 @@ namespace MonitorPresets
 
         public static Bitmap Tint(Bitmap source, IconThemeEntry theme)
         {
+            if (theme != null && string.Equals(theme.Mode, IconThemeStore.ModePlateGlyph,
+                                              StringComparison.OrdinalIgnoreCase))
+                return PlateTint(source, theme);
+
             const int size = 32;
             Bitmap result = new Bitmap(size, size, System.Drawing.Imaging.PixelFormat.Format32bppArgb);
 
@@ -128,6 +132,80 @@ namespace MonitorPresets
             return result;
         }
 
+        // PlateGlyph mode: rounded plate + recolor of the glyph silhouette.
+        // The old Tint mode above is intentionally untouched.
+        public static Bitmap PlateTint(Bitmap source, IconThemeEntry theme)
+        {
+            const int size = 32;
+            Bitmap result = new Bitmap(size, size, System.Drawing.Imaging.PixelFormat.Format32bppArgb);
+            string c1 = theme != null && !string.IsNullOrEmpty(theme.PlateColor1) ? theme.PlateColor1 : "#FF7850";
+            string c2 = theme != null && !string.IsNullOrEmpty(theme.PlateColor2) ? theme.PlateColor2 : "#C82878";
+            string gc = theme != null && !string.IsNullOrEmpty(theme.GlyphColor) ? theme.GlyphColor : "#FFFFFF";
+            Color p1 = ColorTranslator.FromHtml(c1);
+            Color p2 = ColorTranslator.FromHtml(c2);
+            Color glyphColor = ColorTranslator.FromHtml(gc);
+            bool grad = theme != null && theme.PlateGradient;
+            int angle = theme == null ? 160 : theme.PlateAngle;
+            int plateAlpha = Scale(theme == null ? 100 : theme.PlateOpacity);
+            int glyphAlpha = Scale(theme == null ? 100 : theme.GlyphOpacity);
+            int percent = theme == null ? 22 : theme.PlateRadiusPercent;
+            if (percent < 0) percent = 0;
+            if (percent > 50) percent = 50;
+            int radius = size * percent / 100;
+            int threshold = theme == null ? 128 : theme.MaskThreshold;
+            if (threshold < 0) threshold = 0;
+            if (threshold > 255) threshold = 255;
+            bool alphaMask = AlphaMask(source);
+
+            double rad = angle * System.Math.PI / 180.0;
+            double dx = System.Math.Cos(rad);
+            double dy = System.Math.Sin(rad);
+
+            for (int y = 0; y < size; y++)
+            {
+                for (int x = 0; x < size; x++)
+                {
+                    if (!InsideRounded(x, y, size, radius)) continue;
+                    double t = 0.5 + ((x - (size - 1) / 2.0) * dx + (y - (size - 1) / 2.0) * dy) / size;
+                    if (t < 0) t = 0;
+                    if (t > 1) t = 1;
+                    Color baseColor = grad ? Mix(p1, p2, t) : p1;
+                    Color plate = Color.FromArgb(Clamp(baseColor.A * plateAlpha / 255.0), baseColor.R, baseColor.G, baseColor.B);
+                    Color pixel = Sample(source, x, y, size);
+                    bool isGlyph = alphaMask ? pixel.A > 0 : Luminance(pixel) * 255.0 >= threshold;
+                    if (!isGlyph)
+                    {
+                        result.SetPixel(x, y, plate);
+                        continue;
+                    }
+                    Color fg = Color.FromArgb(glyphAlpha, glyphColor.R, glyphColor.G, glyphColor.B);
+                    result.SetPixel(x, y, Composite(fg, plate, plate.A));
+                }
+            }
+            return result;
+        }
+
+        static int Scale(int percent)
+        {
+            if (percent < 0) percent = 0;
+            if (percent > 100) percent = 100;
+            return (int)System.Math.Round(255.0 * percent / 100.0);
+        }
+
+        static double Luminance(Color color)
+        {
+            return (0.299 * color.R + 0.587 * color.G + 0.114 * color.B) / 255.0;
+        }
+
+        static bool AlphaMask(Bitmap source)
+        {
+            if (source == null) return false;
+            for (int y = 0; y < source.Height; y++)
+                for (int x = 0; x < source.Width; x++)
+                    if (source.GetPixel(x, y).A < 255) return true;
+            return false;
+        }
+
         public static string CachePath(IconThemeEntry theme, string sourceLocation)
         {
             StringBuilder seed = new StringBuilder();
@@ -135,6 +213,17 @@ namespace MonitorPresets
             {
                 seed.Append(theme.Id ?? "").Append('|');
                 seed.Append(theme.Name ?? "").Append('|');
+                seed.Append(theme.Mode ?? "").Append('|');
+                seed.Append(theme.PlateColor1 ?? "").Append('|');
+                seed.Append(theme.PlateColor2 ?? "").Append('|');
+                seed.Append(theme.GlyphColor ?? "").Append('|');
+                seed.Append(theme.PlateGradient ? "1" : "0").Append('|');
+                seed.Append(theme.PlateAngle).Append('|');
+                seed.Append(theme.PlateOpacity).Append('|');
+                seed.Append(theme.GlyphOpacity).Append('|');
+                seed.Append(theme.PlateRadiusPercent).Append('|');
+                seed.Append(theme.MaskThreshold).Append('|');
+                seed.Append(theme.Accent ?? "").Append('|');
                 seed.Append(theme.Accent ?? "").Append('|');
                 seed.Append(theme.Secondary ?? "").Append('|');
                 seed.Append(theme.Gradient ? "1" : "0").Append('|');

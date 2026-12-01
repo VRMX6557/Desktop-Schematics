@@ -73,7 +73,7 @@ Check ($service.Contains('public static void Restore(string linkPath)')) 'apply.
 Check ($service.Contains('public static IconThemeEntry ActiveTheme()')) 'apply.activeTheme'
 Check ($service.Contains('public static void ApplyNewShortcut(ShortcutEntry entry, string linkPath)')) 'apply.applyNew'
 Check ($service.Contains('foreach (string linkPath in DesktopLinks())')) 'apply.loopsDesktop'
-Check ($service.Contains('IconThemeStore.IsDefault(theme.Id)') -and $service.Contains('Restore(linkPath);')) 'apply.defaultRestores'
+Check ($service.Contains('IconThemeStore.IsDefault(theme.Id)') -and $service.Contains('RestoreCore(linkPath);')) 'apply.defaultRestores'
 Check ($code.Contains('if (string.Equals(record.LinkPath') -and $code.Contains('return;')) 'apply.rememberOnce'
 Check ($service.Contains('IconThemeArt.Extract(') -and $service.Contains('IconThemeArt.Tint(')) 'apply.usesArt'
 Check ($service.Contains('ShortcutIcons.WriteIco(') -and $service.Contains('ShortcutLink.SetIconLocation(')) 'apply.writesLink'
@@ -119,5 +119,22 @@ $locSeen = New-Object 'System.Collections.Generic.HashSet[string]' ([System.Stri
 $locDup = $false
 foreach ($m in [regex]::Matches($locBlock, '\{\s*"([^"]+)"\s*,')) { if (-not $locSeen.Add($m.Groups[1].Value)) { $locDup = $true } }
 Check (-not $locDup) 'loc.noDuplicateKeys'
+
+# Task 5: PlateGlyph mode (core + shell); RED until implementation lands.
+Check ($code.Contains('public const string ModePlateGlyph = "PlateGlyph"')) 'plate.modeConst'
+Check ($code.Contains('public string Mode { get; set; }')) 'plate.modeProperty'
+Check ($code.Contains('public string PlateColor1 { get; set; }') -and $code.Contains('public string PlateColor2 { get; set; }')) 'plate.colors'
+Check ($code.Contains('public string GlyphColor { get; set; }')) 'plate.glyphColor'
+Check ($code.Contains('public bool PlateGradient { get; set; }') -and $code.Contains('public int PlateAngle { get; set; }')) 'plate.gradient'
+Check ($code.Contains('public int PlateOpacity { get; set; }') -and $code.Contains('public int GlyphOpacity { get; set; }')) 'plate.opacity'
+Check ($code.Contains('public int PlateRadiusPercent { get; set; }') -and $code.Contains('public int MaskThreshold { get; set; }')) 'plate.radiusThreshold'
+Check ($code.Contains('PlateOpacity = 100') -and $code.Contains('GlyphOpacity = 100')) 'plate.intDefaults'
+Check ($code.Contains('PlateRadiusPercent = 22') -and $code.Contains('PlateAngle = 160')) 'plate.defaults'
+Check ($art.Contains('public static Bitmap PlateTint(Bitmap source, IconThemeEntry theme)')) 'plate.algorithm'
+Check ($art.Contains('AlphaMask') -and $art.Contains('luminance')) 'plate.mask'
+Check ($art.Contains('InsideRounded') -and $art.Contains('PlateRadiusPercent')) 'plate.plateShape'
+Check ($icons.Contains('new System.Drawing.Size(sizes[i], sizes[i])') -and $icons.Contains('int[] sizes = new int[] { 16, 32, 48, 256 }')) 'plate.icoSizes'
+Check ($service.Contains('SHChangeNotify') -and $service.Contains('SHCNE_ASSOCCHANGED')) 'shell.notify'
+Check ($service.Contains('ApplyToCore(') -and $service.Contains('RestoreCore(')) 'shell.singleNotify'
 
 Finalize

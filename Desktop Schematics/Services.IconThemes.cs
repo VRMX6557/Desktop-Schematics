@@ -10,6 +10,30 @@ namespace MonitorPresets
     public sealed class IconThemeEntry
     {
         // WPF bindings (theme cards) work with properties only.
+        public IconThemeEntry()
+        {
+            // C# 5: no auto-property initializers; JavaScriptSerializer calls this ctor,
+            // so fields missing from old JSON get the current-behaviour defaults.
+            Id = "";
+            Name = "";
+            Accent = "#FF58B6FF";
+            Secondary = "#FFC9AEFF";
+            Gradient = false;
+            CornerRadius = 8;
+            Background = "#1B3446";
+            Transparency = 100;
+            BuiltIn = false;
+            Mode = "";
+            PlateColor1 = "#FF7850";
+            PlateColor2 = "#C82878";
+            GlyphColor = "#FFFFFF";
+            PlateGradient = true;
+            PlateAngle = 160;
+            PlateOpacity = 100;
+            GlyphOpacity = 100;
+            PlateRadiusPercent = 22;
+            MaskThreshold = 128;
+        }
         public string Id { get; set; }
         public string Name { get; set; }
         public string Accent { get; set; }
@@ -19,6 +43,16 @@ namespace MonitorPresets
         public string Background { get; set; }
         public int Transparency { get; set; }
         public bool BuiltIn { get; set; }
+        public string Mode { get; set; }
+        public string PlateColor1 { get; set; }
+        public string PlateColor2 { get; set; }
+        public string GlyphColor { get; set; }
+        public bool PlateGradient { get; set; }
+        public int PlateAngle { get; set; }
+        public int PlateOpacity { get; set; }
+        public int GlyphOpacity { get; set; }
+        public int PlateRadiusPercent { get; set; }
+        public int MaskThreshold { get; set; }
     }
 
     public sealed class IconThemeState
@@ -40,6 +74,7 @@ namespace MonitorPresets
     {
         public const string DefaultId = "default";
         public const string DefaultName = "По умолчанию";
+        public const string ModePlateGlyph = "PlateGlyph";
 
         static string StorePath
         {

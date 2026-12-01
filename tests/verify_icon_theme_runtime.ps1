@@ -83,8 +83,8 @@ if ($null -ne $asm) {
           [void]$write.Invoke($null, $writeArgs)
           $bytes = [System.IO.File]::ReadAllBytes($path)
           $ok = ($bytes.Length -gt 22 -and $bytes[0] -eq 0 -and $bytes[1] -eq 0 -and
-                 $bytes[2] -eq 1 -and $bytes[3] -eq 0 -and $bytes[4] -eq 1 -and $bytes[5] -eq 0 -and
-                 $bytes[6] -eq 32 -and $bytes[7] -eq 32 -and $bytes[18] -eq 22 -and
+                 $bytes[2] -eq 1 -and $bytes[3] -eq 0 -and $bytes[4] -eq 4 -and $bytes[5] -eq 0 -and
+                 $bytes[6] -eq 16 -and $bytes[7] -eq 16 -and $bytes[18] -eq 70 -and
                  $bytes[19] -eq 0 -and $bytes[20] -eq 0 -and $bytes[21] -eq 0)
           Check $ok 'runtime.writeIcoHeader'
           [System.IO.File]::Delete($path)

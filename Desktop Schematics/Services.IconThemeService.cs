@@ -2,12 +2,22 @@ using System;
 using System.Collections.Generic;
 using System.Drawing;
 using System.IO;
+using System.Runtime.InteropServices;
 
 namespace MonitorPresets
 {
     // Применение и возврат темы значков для всех ярлыков Рабочего стола.
     public static class IconThemeService
     {
+        [DllImport("shell32.dll")]
+        static extern void SHChangeNotify(int eventId, uint flags, System.IntPtr item1, System.IntPtr item2);
+        const int SHCNE_ASSOCCHANGED = 0x08000000;
+        const uint SHCNF_IDLIST = 0x0000;
+
+        static void NotifyIcons()
+        {
+            SHChangeNotify(SHCNE_ASSOCCHANGED, SHCNF_IDLIST, System.IntPtr.Zero, System.IntPtr.Zero);
+        }
         public static List<string> DesktopLinks()
         {
             var result = new List<string>();
@@ -33,26 +43,34 @@ namespace MonitorPresets
             {
                 if (theme == null || IconThemeStore.IsDefault(theme.Id))
                 {
-                    Restore(linkPath);
+                    RestoreCore(linkPath);
                     continue;
                 }
-                ApplyTo(linkPath);
+                ApplyToCore(linkPath);
             }
+            NotifyIcons();
         }
 
         public static void RestoreAll()
         {
             foreach (string linkPath in DesktopLinks())
-                Restore(linkPath);
+                RestoreCore(linkPath);
+            NotifyIcons();
         }
 
         public static void ApplyTo(string linkPath)
+        {
+            ApplyToCore(linkPath);
+            NotifyIcons();
+        }
+
+        static void ApplyToCore(string linkPath)
         {
             if (string.IsNullOrEmpty(linkPath) || !File.Exists(linkPath)) return;
             IconThemeEntry theme = ActiveTheme();
             if (theme == null || IconThemeStore.IsDefault(theme.Id))
             {
-                Restore(linkPath);
+                RestoreCore(linkPath);
                 return;
             }
 
@@ -101,6 +119,12 @@ namespace MonitorPresets
         }
 
         public static void Restore(string linkPath)
+        {
+            RestoreCore(linkPath);
+            NotifyIcons();
+        }
+
+        static void RestoreCore(string linkPath)
         {
             if (string.IsNullOrEmpty(linkPath)) return;
             List<IconOriginalRecord> records = IconThemeStore.LoadOriginals();
