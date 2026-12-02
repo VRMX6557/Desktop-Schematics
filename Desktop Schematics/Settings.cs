@@ -489,6 +489,8 @@ namespace MonitorPresets
             { "Сохранить текущие", "Save current" },
             { "Загрузить", "Load" },
             { "Расположение значков", "Icon layout" },
+            { "Тема значков", "Icon theme" },
+            { "Выберите тему слева и нажмите «Применить», чтобы применить значки к рабочему столу.", "Select a theme on the left and click Apply to apply icons to the desktop." },
             { "Расположение окон", "Window layout" },
             { "Схема значков", "Icon layout" },
             { "Сохранить в библиотеку", "Save to library" },

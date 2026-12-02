@@ -1,4 +1,4 @@
-﻿# Передача состояния — Desktop Schematics
+# Передача состояния — Desktop Schematics
 
 Дата: 2026-11-27. Этот файл — краткая справка для новой сессии. Полные правила — в
 `AGENTS.md` в корне проекта; леджер решений — `%TEMP%\opencode\sdd-new-triggers\progress.md`.
@@ -6,16 +6,19 @@
 
 ## Актуальное состояние (2026-12-01)
 
-- Версия **0.0.23.1b** (`AssemblyVersion`/`AssemblyFileVersion`=0.0.23.1, `DATE=01.12.2026`).
+- Версия **0.0.23.3b** (`AssemblyVersion`/`AssemblyFileVersion`=0.0.23.3, `DATE=02.12.2026`).
+  Подвкладка «Тема» приведена к ритму «Расположения»: действия — в контекстном меню карточки,
+  поля Tint убраны в форму по «Изменить». Харнес `verify_theme_tab_layout.ps1` в агрегаторе.
+  GUI после сборки — по явной команде пользователя, ещё не проводился.
   HEAD `166f42a` `fix: real in-app icon preview via IconThemeArt (Tint/PlateTint)` ← `1ce5eb6` ← `c851448` ← `6c700c8`
-  (`release: 0.0.23.1b icon Theme tab style + PlateGlyph preview` → `c37b6be` релиз 0.0.23b).
+  (`release: 0.0.23.2b icon Theme tab style + PlateGlyph preview` → `c37b6be` релиз 0.0.23b).
 - Ключевая правка: **настоящий in-app предпросмотр**. `IconThemeArt.Tint/PlateTint` → `BitmapSource`
   (PNG MemoryStream + Freeze); `<Image x:Name="ThemePreviewImage">`; `<Image x:Name="ThemeFormPreviewImage">`;
   live-снимок формы (`FillSnapshotFromForm`) без мутации темы; `default` — оригинал, реальных `.lnk` не трогает.
-- Сборка `MSBUILD_EXIT=0`; deploy `hash match: True`; installer `DS_0.0.23.1b_setup.exe` `SETUP_EXIT=0`.
+- Сборка `MSBUILD_EXIT=0`; deploy `hash match: True`; installer `DS_0.0.23.2b_setup.exe` `SETUP_EXIT=0`.
   Полный харнес: **HARNESS_FAIL=2** — только известный дрейф машины (`PRESETS_IDENTICAL=False` +
   `userdata.hashesMatch`); `graph.fresh` PASS, `artifact.hashMatch` PASS, `compat.releaseVersion` исправлен
-  (пин `0.0.22`→`0.0.23.1`). `HARNESS_FAIL=0` не достигнут.
+  (пин `0.0.22`→`0.0.23.2`). `HARNESS_FAIL=0` не достигнут.
 - GUI: GUI 3 (impeccable, субагенты); подагент №2 — `Free usage limit reached`; №1 дал P1/P2; модель не
   читает пиксели; AX внутренних контролов не открывает. После правки предпросмотра GUI-прогон **не**
   запускался (нет явной команды `GUI`); не запускать `Apply`/GUI без разрешения. `ApplyAll` + один

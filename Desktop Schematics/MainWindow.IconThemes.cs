@@ -64,39 +64,21 @@ namespace MonitorPresets
                 IconThemeEntry theme = SelectedIconTheme;
                 bool builtIn = theme == null || IconThemeStore.IsDefault(theme.Id);
 
-                ThemeAccent.IsEnabled = !builtIn;
                 ThemePreviewPanel.DataContext = theme;
                 RenderBasePreview(theme);
-                ThemeSecondary.IsEnabled = !builtIn;
-                ThemeGradient.IsEnabled = !builtIn;
-                ThemeCornerRadius.IsEnabled = !builtIn;
-                ThemeBackground.IsEnabled = !builtIn;
-                ThemeTransparency.IsEnabled = !builtIn;
                 BtnThemeApply.IsEnabled = true;
                 BtnThemeRestore.IsEnabled = true;
-                if (BtnThemeEdit != null) BtnThemeEdit.IsEnabled = !builtIn;
-                if (BtnThemeDuplicate != null) BtnThemeDuplicate.IsEnabled = !builtIn;
-                if (BtnThemeRename != null) BtnThemeRename.IsEnabled = !builtIn;
-                if (BtnThemeDelete != null) BtnThemeDelete.IsEnabled = !builtIn;
                 if (ThemeMeta != null)
                     ThemeMeta.Text = theme == null ? "" :
                         Loc.T("Режим: ") + (theme.ModeLabel ?? "Tint") + " · " +
                         Loc.T("Создана: ") + (theme.Created ?? "—") + " · " +
                         Loc.T("Активна: ") + (theme.IsActive ? Loc.T("да") : Loc.T("нет"));
 
-                ThemePreviewTitle.Text = theme == null ? Loc.T("Шаблон темы") : theme.Name;
                 if (builtIn)
                     ThemePreviewHint.Text = Loc.T("Исходный значок без темы, запрос не показывается.");
                 else
                     ThemePreviewHint.Text = Loc.T("Шаблон применяется ко всем .lnk на рабочем столе.");
 
-                if (theme == null) return;
-                ThemeAccent.Text = theme.Accent ?? "";
-                ThemeSecondary.Text = theme.Secondary ?? "";
-                ThemeGradient.IsChecked = theme.Gradient;
-                ThemeCornerRadius.Text = theme.CornerRadius.ToString(CultureInfo.InvariantCulture);
-                ThemeBackground.Text = theme.Background ?? "";
-                ThemeTransparency.Text = theme.Transparency.ToString(CultureInfo.InvariantCulture);
             }
             finally
             {
@@ -120,11 +102,6 @@ namespace MonitorPresets
         void BtnIconThemeNew_Click(object sender, RoutedEventArgs e)
         {
             ShowThemeForm(null);
-        }
-
-        void BtnThemeEdit_Click(object sender, RoutedEventArgs e)
-        {
-            ShowThemeForm(SelectedIconTheme);
         }
 
         void IconThemeEdit_Click(object sender, RoutedEventArgs e)
@@ -176,41 +153,6 @@ namespace MonitorPresets
         {
             if (updatingThemes) return;
             IconThemeStore.SetAskOnCreate(ThemeAskNew.IsChecked == true);
-        }
-
-        void ThemeField_Changed(object sender, RoutedEventArgs e)
-        {
-            if (updatingThemes) return;
-            IconThemeEntry theme = SelectedIconTheme;
-            if (theme == null || IconThemeStore.IsDefault(theme.Id)) return;
-
-            int value;
-            theme.Accent = ThemeAccent.Text;
-            theme.Secondary = ThemeSecondary.Text;
-            theme.Gradient = ThemeGradient.IsChecked == true;
-            if (int.TryParse(ThemeCornerRadius.Text, NumberStyles.Integer,
-                             CultureInfo.InvariantCulture, out value))
-                theme.CornerRadius = value;
-            theme.Background = ThemeBackground.Text;
-            if (int.TryParse(ThemeTransparency.Text, NumberStyles.Integer,
-                             CultureInfo.InvariantCulture, out value))
-                theme.Transparency = value;
-
-            IconThemeState state = IconThemeStore.Load();
-            foreach (IconThemeEntry item in state.Themes)
-            {
-                if (string.Equals(item.Id, theme.Id, StringComparison.OrdinalIgnoreCase))
-                {
-                    item.Accent = theme.Accent;
-                    item.Secondary = theme.Secondary;
-                    item.Gradient = theme.Gradient;
-                    item.CornerRadius = theme.CornerRadius;
-                    item.Background = theme.Background;
-                    item.Transparency = theme.Transparency;
-                    break;
-                }
-            }
-            IconThemeStore.Save(state);
         }
 
         void ShowThemeForm(IconThemeEntry theme)
@@ -355,12 +297,6 @@ namespace MonitorPresets
         {
             if (ThemeModeCombo != null)
                 tmp.Mode = ThemeModeCombo.SelectedIndex == 1 ? IconThemeStore.ModePlateGlyph : "";
-            if (ThemeAccent != null) tmp.Accent = ThemeAccent.Text.Trim();
-            if (ThemeSecondary != null) tmp.Secondary = ThemeSecondary.Text.Trim();
-            if (ThemeGradient != null) tmp.Gradient = ThemeGradient.IsChecked == true;
-            if (ThemeCornerRadius != null) tmp.CornerRadius = FormInt(ThemeCornerRadius, tmp.CornerRadius);
-            if (ThemeBackground != null) tmp.Background = ThemeBackground.Text.Trim();
-            if (ThemeTransparency != null) tmp.Transparency = FormInt(ThemeTransparency, tmp.Transparency);
             if (ThemePlateColor1 != null) tmp.PlateColor1 = ThemePlateColor1.Text.Trim();
             if (ThemePlateColor2 != null) tmp.PlateColor2 = ThemePlateColor2.Text.Trim();
             if (ThemeGlyphColor != null) tmp.GlyphColor = ThemeGlyphColor.Text.Trim();
@@ -450,18 +386,6 @@ namespace MonitorPresets
                         break;
                     }
                 }
-        }
-
-        void BtnThemeRename_Click(object sender, RoutedEventArgs e)
-        {
-            IconThemeEntry theme = SelectedIconTheme;
-            if (theme == null || IconThemeStore.IsDefault(theme.Id)) return;
-            var names = new List<string>();
-            foreach (IconThemeEntry item in IconThemeStore.Load().Themes)
-                if (item != null) names.Add(item.Name);
-            var dlg = new RenameDialog(theme.Name, names);
-            if (dlg.ShowDialog() == true && IconThemeStore.Rename(theme.Id, dlg.Result))
-                RefreshIconThemes();
         }
     }
 }

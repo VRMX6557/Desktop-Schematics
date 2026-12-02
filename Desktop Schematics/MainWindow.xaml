@@ -840,38 +840,24 @@
                                     <RowDefinition Height="Auto"/>
                                 </Grid.RowDefinitions>
                                 <StackPanel Grid.Row="0" Margin="0,0,0,8">
-                                    <DockPanel>
-                                        <TextBlock x:Name="ThemePreviewTitle" Text="Шаблон темы" FontSize="17"
-                                                   FontWeight="SemiBold" Margin="0,0,0,4" DockPanel.Dock="Left"/>
-                                        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
-                                            <Button x:Name="BtnThemeEdit" Content="Изменить" Click="BtnThemeEdit_Click" Margin="0,0,6,0" Padding="8,2" FontSize="11" Background="{DynamicResource BtnBg}" Foreground="{DynamicResource Fg}" BorderBrush="{DynamicResource BorderCol}"/>
-                                            <Button x:Name="BtnThemeDuplicate" Content="Дублировать" Click="IconThemeDuplicate_Click" Margin="0,0,6,0" Padding="8,2" FontSize="11" Background="{DynamicResource BtnBg}" Foreground="{DynamicResource Fg}" BorderBrush="{DynamicResource BorderCol}"/>
-                                            <Button x:Name="BtnThemeRename" Content="Переименовать" Click="BtnThemeRename_Click" Margin="0,0,6,0" Padding="8,2" FontSize="11" Background="{DynamicResource BtnBg}" Foreground="{DynamicResource Fg}" BorderBrush="{DynamicResource BorderCol}"/>
-                                            <Button x:Name="BtnThemeDelete" Content="Удалить" Click="IconThemeDelete_Click" Padding="8,2" FontSize="11" Background="{DynamicResource BtnBg}" Foreground="{DynamicResource Fg}" BorderBrush="{DynamicResource BorderCol}"/>
-                                        </StackPanel>
-                                    </DockPanel>
+                                    <TextBlock x:Name="ThemePreviewTitle" Text="Тема значков" FontSize="17"
+                                               FontWeight="SemiBold" Margin="0,0,0,4"/>
                                     <TextBlock x:Name="ThemeMeta" Foreground="{StaticResource FgDim}" TextWrapping="Wrap" Margin="0,0,0,4"/>
                                     <TextBlock x:Name="ThemePreviewHint" Foreground="{StaticResource FgDim}"
-                                               TextWrapping="Wrap" Text="Выберите тему и нажмите «Применить», чтобы применить значки к рабочему столу."/>
+                                               TextWrapping="Wrap" Text="Выберите тему слева и нажмите «Применить», чтобы применить значки к рабочему столу."/>
                                 </StackPanel>
 
                                 <Border x:Name="ThemePreviewPanel" Grid.Row="1" Background="{StaticResource PanelBg}"
                                         BorderBrush="{StaticResource BorderCol}" BorderThickness="1"
                                         CornerRadius="3" Margin="0,6,0,0" ClipToBounds="True">
-                                    <StackPanel>
-                                        <Image x:Name="ThemePreviewImage" Width="96" Height="96" Margin="0,0,0,10" Stretch="Uniform" HorizontalAlignment="Center" RenderOptions.BitmapScalingMode="HighQuality"/>
-                                        <TextBlock Text="Акцентный цвет" Foreground="{StaticResource FgDim}"/>
-                                        <TextBox x:Name="ThemeAccent" TextChanged="ThemeField_Changed" Margin="0,2,0,8"/>
-                                        <TextBlock Text="Второй цвет" Foreground="{StaticResource FgDim}"/>
-                                        <TextBox x:Name="ThemeSecondary" TextChanged="ThemeField_Changed" Margin="0,2,0,8"/>
-                                        <CheckBox x:Name="ThemeGradient" Content="Градиент" Click="ThemeField_Changed" Margin="0,0,0,8"/>
-                                        <TextBlock Text="Скругление" Foreground="{StaticResource FgDim}"/>
-                                        <TextBox x:Name="ThemeCornerRadius" TextChanged="ThemeField_Changed" Margin="0,2,0,8"/>
-                                        <TextBlock Text="Фон" Foreground="{StaticResource FgDim}"/>
-                                        <TextBox x:Name="ThemeBackground" TextChanged="ThemeField_Changed" Margin="0,2,0,8"/>
-                                        <TextBlock Text="Прозрачность фона" Foreground="{StaticResource FgDim}"/>
-                                        <TextBox x:Name="ThemeTransparency" TextChanged="ThemeField_Changed" Margin="0,2,0,8"/>
-                                    </StackPanel>
+                                    <Grid>
+                                        <Image x:Name="ThemePreviewImage" Width="96" Height="96" Stretch="Uniform"
+                                               HorizontalAlignment="Center" VerticalAlignment="Center"
+                                               RenderOptions.BitmapScalingMode="HighQuality"/>
+                                        <TextBlock x:Name="ThemePreviewHintLarge" Foreground="{StaticResource FgDim}"
+                                                   HorizontalAlignment="Center" VerticalAlignment="Center"
+                                                   Visibility="Collapsed"/>
+                                    </Grid>
                                 </Border>
 
                                 <Border x:Name="ThemeFormPanel" Grid.Row="1" Visibility="Collapsed" Background="{StaticResource PanelBg}"

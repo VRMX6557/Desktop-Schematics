@@ -144,6 +144,7 @@ $harnesses = @(
   'verify_scheme_field.ps1',
   'verify_public_docs.ps1',
   'verify_public_publish.ps1',
+  'verify_theme_tab_layout.ps1',
   'verify_cleanup.ps1'
 )
 foreach ($h in $harnesses) {
