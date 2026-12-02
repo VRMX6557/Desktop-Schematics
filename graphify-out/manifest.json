@@ -894,9 +894,9 @@
     "semantic_hash": ""
   },
   "docs/superpowers/HANDOFF.md": {
-    "mtime": 1796115005.4202936,
-    "seen": 1796115033.2988005,
-    "ast_hash": "cf06a8669153a73681bceb60c8de9125",
+    "mtime": 1796202022.508088,
+    "seen": 1796202048.3765607,
+    "ast_hash": "405fd3d0120d3fe2ae62510c530bc242",
     "semantic_hash": ""
   },
   ".github/workflows/verify.yml": {
@@ -5838,9 +5838,9 @@
     "semantic_hash": ""
   },
   "app.icon_themes.json": {
-    "mtime": 1796139603.366575,
-    "seen": 1796139639.2393074,
-    "ast_hash": "c633781cea7f76930eb358d389d8b23a",
+    "mtime": 1796139817.6395543,
+    "seen": 1796202048.3765607,
+    "ast_hash": "9af8a9d0ebe215bcd7fb65fc36d9d106",
     "semantic_hash": ""
   },
   "tests/verify_icon_theme_runtime.ps1": {
