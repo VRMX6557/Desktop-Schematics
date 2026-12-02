@@ -7,7 +7,7 @@
 ## Актуальное состояние (2026-12-01)
 
 - Версия **0.0.24b** (`AssemblyVersion`/`AssemblyFileVersion`=0.0.24, `DATE=02.12.2026`).
-  HEAD `f9dd874` `release: 0.0.23.3b align Icons/Theme tab layout with Icons/Layout`.
+  HEAD `d7be2a7` `release: 0.0.24b icon tint engine (iOS Tinted)`.
   Подвкладка «Тема» приведена к ритму «Расположения»: действия — в контекстном меню карточки,
   поля Tint убраны в форму по «Изменить», превью ограничено 96×96 (GUI-правка).
   Харнес `verify_theme_tab_layout.ps1` (16 проверок) в агрегаторе, зелёный.
@@ -22,6 +22,9 @@
   `ColorUtils`, `TintOptions`, `IconTinter` (WriteableBitmap + Parallel.For, ByLuminance/Linear,
   Saturation/Opacity/BackgroundColor, кэш), харнес `verify_icon_tint.ps1` GREEN, csproj.compileOrder
   обновлён. `MSBUILD_EXIT=0`, installer `DS_0.0.24b_setup.exe`, deploy `hash match: True`.
+- Коммит релиза: `d7be2a7` `release: 0.0.24b icon tint engine (iOS Tinted)`. Файлы: ColorUtils.cs,
+  TintOptions.cs, IconTinter.cs, MonitorPresets.csproj, MainWindow*.cs, Settings.cs, version/iss/README,
+  CHANGELOG, graphify-out, харнесы.
   HEAD `166f42a` `fix: real in-app icon preview via IconThemeArt (Tint/PlateTint)` ← `1ce5eb6` ← `c851448` ← `6c700c8`
   (`release: 0.0.23.2b icon Theme tab style + PlateGlyph preview` → `c37b6be` релиз 0.0.23b).
 - Ключевая правка: **настоящий in-app предпросмотр**. `IconThemeArt.Tint/PlateTint` → `BitmapSource`
