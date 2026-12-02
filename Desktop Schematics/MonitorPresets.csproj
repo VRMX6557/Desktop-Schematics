@@ -160,6 +160,9 @@
     <Compile Include="ImportDialog.cs" />
     <Compile Include="TrayColors.cs" />
     <Compile Include="ThemedMessageBox.cs" />
+    <Compile Include="ColorUtils.cs" />
+    <Compile Include="TintOptions.cs" />
+    <Compile Include="IconTinter.cs" />
     <Resource Include="appicon.ico" />
   </ItemGroup>
   <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />

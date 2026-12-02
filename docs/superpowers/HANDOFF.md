@@ -6,10 +6,22 @@
 
 ## Актуальное состояние (2026-12-01)
 
-- Версия **0.0.23.3b** (`AssemblyVersion`/`AssemblyFileVersion`=0.0.23.3, `DATE=02.12.2026`).
+- Версия **0.0.24b** (`AssemblyVersion`/`AssemblyFileVersion`=0.0.24, `DATE=02.12.2026`).
+  HEAD `f9dd874` `release: 0.0.23.3b align Icons/Theme tab layout with Icons/Layout`.
   Подвкладка «Тема» приведена к ритму «Расположения»: действия — в контекстном меню карточки,
-  поля Tint убраны в форму по «Изменить». Харнес `verify_theme_tab_layout.ps1` в агрегаторе.
-  GUI после сборки — по явной команде пользователя, ещё не проводился.
+  поля Tint убраны в форму по «Изменить», превью ограничено 96×96 (GUI-правка).
+  Харнес `verify_theme_tab_layout.ps1` (16 проверок) в агрегаторе, зелёный.
+  GUI 0.0.23.3b пройден (impeccable, сам агент): ритм/структура совпадают, контекстное меню
+  «Изменить/Дублировать/Удалить» работает, «Применить» не нажимался.
+  Сборка `MSBUILD_EXIT=0`, deploy `hash match: True`, installer `DS_0.0.23.3b_setup.exe`
+  SHA256 `1A618C74F4FBFE60F8CFF90EA3EC9657E7A0BFF9DCFCEED3DE206B39B559A0E6`.
+  Агрегатор `HARNESS_FAIL=2` — только внешний дрейф `userdata`
+  (`verify_presets_unchanged`, `verify_userdata_folder`); все остальные зелёные.
+  Граф пересобран: 4218 узлов / 8269 связей / 379 сообществ, stamp обновлён.
+- Реализована фича тинтинга иконок рабочего стола в стиле iOS «Tinted» (версия 0.0.24b):
+  `ColorUtils`, `TintOptions`, `IconTinter` (WriteableBitmap + Parallel.For, ByLuminance/Linear,
+  Saturation/Opacity/BackgroundColor, кэш), харнес `verify_icon_tint.ps1` GREEN, csproj.compileOrder
+  обновлён. `MSBUILD_EXIT=0`, installer `DS_0.0.24b_setup.exe`, deploy `hash match: True`.
   HEAD `166f42a` `fix: real in-app icon preview via IconThemeArt (Tint/PlateTint)` ← `1ce5eb6` ← `c851448` ← `6c700c8`
   (`release: 0.0.23.2b icon Theme tab style + PlateGlyph preview` → `c37b6be` релиз 0.0.23b).
 - Ключевая правка: **настоящий in-app предпросмотр**. `IconThemeArt.Tint/PlateTint` → `BitmapSource`
