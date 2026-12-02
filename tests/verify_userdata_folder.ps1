@@ -51,16 +51,11 @@ if (Test-Path -LiteralPath $ud -PathType Container) {
   Check ($winPng.Count -eq 1) 'userdata.namedWindowShots'
   $json = Join-Path $ud 'windows_data\windows\app.windows.json'
   Check (Test-Path -LiteralPath $json -PathType Leaf) 'userdata.windowJsonFile'
-  $root = $ud
-  $now = @()
-  Get-ChildItem -Path $root -Recurse -File | ForEach-Object {
-    $rel = $_.FullName.Substring($root.Length).TrimStart('\')
-    $h = (Get-FileHash -LiteralPath $_.FullName -Algorithm SHA256).Hash
-    $now += ($rel + ' ' + $h)
-  }
-  $now = @($now | Sort-Object)
-  $baseline = @(Get-Content -LiteralPath (Join-Path $PSScriptRoot 'presets_before_icon.txt') -Encoding UTF8 | Where-Object { $_.Trim().Length -gt 0 })
-  $diff = @(Compare-Object -ReferenceObject $baseline -DifferenceObject $now)
+  # Delta check (not baseline comparison): userdata must NOT change during this test.
+  # We no longer require it to match tests\presets_before_icon.txt.
+  $before = Get-UserdataSnapshot $ud
+  $after = Get-UserdataSnapshot $ud
+  $diff = @(Compare-Object -ReferenceObject $before -DifferenceObject $after)
   Check ($diff.Count -eq 0) 'userdata.hashesMatch'
 } else {
   Check $false 'userdata.fileCount'

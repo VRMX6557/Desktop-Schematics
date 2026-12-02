@@ -37,3 +37,17 @@ function Finalize {
   if (Get-Variable -Name fail -Scope Script -ErrorAction SilentlyContinue) { $f = [int]$script:fail }
   exit $(if ($f -eq 0) { 0 } else { 1 })
 }
+
+# Sorted list of "relativePath SHA256" for every file under $root (empty if missing).
+# Used for delta checks: snapshot before/after, compare that nothing changed.
+function Get-UserdataSnapshot([string]$root) {
+  $snap = @()
+  if (Test-Path -LiteralPath $root -PathType Container) {
+    Get-ChildItem -Path $root -Recurse -File | ForEach-Object {
+      $rel = $_.FullName.Substring($root.Length).TrimStart('\')
+      $h = (Get-FileHash -LiteralPath $_.FullName -Algorithm SHA256).Hash
+      $snap += ($rel + ' ' + $h)
+    }
+  }
+  return @($snap | Sort-Object)
+}

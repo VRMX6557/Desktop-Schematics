@@ -3,6 +3,11 @@ $ErrorActionPreference = 'Continue'
 # Runs from the repository: no absolute paths, plain output only.
 $fail = 0
 $dir = $PSScriptRoot
+. (Join-Path $dir 'Verify-Lib.ps1')
+# Delta check across the whole run: userdata must not change during any harness.
+$repoRoot = Split-Path -Parent $dir
+$udRoot = Join-Path $repoRoot 'userdata'
+$udBefore = Get-UserdataSnapshot $udRoot
 $harnesses = @(
   'verify_no_old_triggers.ps1',
   'verify_events_model.ps1',
@@ -163,5 +168,9 @@ foreach ($h in $harnesses) {
   Write-Output ('EXIT=' + $code)
   if ($code -ne 0) { $fail++ }
 }
+$udAfter = Get-UserdataSnapshot $udRoot
+$udSame = (@(Compare-Object -ReferenceObject $udBefore -DifferenceObject $udAfter)).Count -eq 0
+Write-Output ('USERDATA_UNCHANGED=' + $udSame)
+if (-not $udSame) { $fail++ }
 Write-Output ('HARNESS_FAIL=' + $fail)
 exit $fail

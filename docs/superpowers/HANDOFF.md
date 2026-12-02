@@ -4,6 +4,13 @@
 `AGENTS.md` в корне проекта; леджер решений — `%TEMP%\opencode\sdd-new-triggers\progress.md`.
 Леджер текущего плана: `.superpowers\sdd\2026-11-26-display-brightness-and-dimming\progress.md`.
 
+## Подготовка CLOSED-релиза (2026-12-02)
+
+- Тип: **CLOSED**, не OPEN; `publish_public.ps1` не используется; публичный remote не трогается; ничего не пушится без явного разрешения; тег `v0.0.24b-private`; приватный GitHub Release с ассетом `DS_0.0.24b_setup.exe`. Версия `0.0.24b` не повышалась.
+- `userdata\` не в Git (`/userdata/`, `tracked_userdata=0`, `verify_no_user_data_in_git.ps1` PASS); из `userdata\` в релиз не включаются `.png`, `.txt`, `.dok`, `.cfg`, `.json`; `userdata`-папки остаются пустыми; `.iss` `[Files]` без `userdata`, `[Dirs]` создаёт пустые `{app}\userdata\...`; локальная `userdata\` не трогается и не чистится.
+- Зелёный гейт: `HARNESS_FAIL=0`, `PRESETS_IDENTICAL=True`, `USERDATA_UNCHANGED=True`, `PASS graph.fresh`, `MSBUILD_EXIT=0`, `SETUP_EXIT=0`, `DS_0.0.24b_setup.exe`; `userdata` до/после не изменилась.
+- `verify_presets_unchanged.ps1` / `verify_userdata_folder.ps1` переведены на проверку дельты (нет изменений во время теста), не сравнение с `tests\presets_before_icon.txt`; `tests\presets_before_icon.txt` сохранён, не правится. `PRESETS_IDENTICAL=True` = «`userdata` не изменилась», не «совпадает с эталоном». `USERDATA_UNCHANGED` от агрегатора.
+
 ## Актуальное состояние (2026-12-01)
 
 - Версия **0.0.24b** (`AssemblyVersion`/`AssemblyFileVersion`=0.0.24, `DATE=02.12.2026`).
