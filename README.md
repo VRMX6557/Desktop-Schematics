@@ -1,10 +1,5 @@
 # Desktop Schematics
 
-## Поддержать автора
-
-- [Boosty](https://boosty.to/vrmx)
-- [DonationAlerts](https://www.donationalerts.com/r/vrmx)
-
 Windows-утилита для сохранения и быстрого восстановления рабочего пространства:
 схемы мониторов, раскладки значков, позиции окон и объединяющие их профили.
 Работает вместе с внешними утилитами **MultiMonitorTool.exe** и **DesktopOK.exe**.
@@ -12,6 +7,20 @@ WPF-приложение на **.NET Framework 4.8**.
 
 Интерфейс по умолчанию русский; английский можно включить в настройках. Приложение
 сворачивается в трей и продолжает работать с горячими клавишами и событиями.
+
+## Поддержать автора
+
+- [Boosty](https://boosty.to/vrmx)
+- [DonationAlerts](https://www.donationalerts.com/r/vrmx)
+
+## Установка
+
+Обычным пользователям достаточно скачать установщик из **Releases**: `DS_*_setup.exe`
+(актуальное имя видно на странице релиза), и запустить его. Установка идёт в `%LOCALAPPDATA%`
+без прав администратора. Нужен **.NET Framework 4.8**.
+
+Если собираете из исходников, положите `MultiMonitorTool.exe` и `DesktopOK.exe` рядом
+с `Desktop Schematics.exe`. Сторонние утилиты в репозиторий не входят; скачайте их с сайтов разработчиков.
 
 ## Возможности
 
@@ -22,36 +31,15 @@ WPF-приложение на **.NET Framework 4.8**.
 - **Сценарии** — горячие клавиши и события: расписание, бездействие, питание, подключение монитора, активное приложение, процесс, голосовая команда.
 - **Настройки** — тема, язык, автозапуск, журнал, ограничения снимков, экспорт/импорт ZIP.
 
-## Установка
-
-Обычным пользователям достаточно скачать установщик из **Releases**:
-`DS_<версия><суффикс>_setup.exe`, и запустить его. Установка идёт в `%LOCALAPPDATA%`
-без прав администратора.
-
-Если собираете из исходников, положите `MultiMonitorTool.exe` и `DesktopOK.exe` рядом
-с `Desktop Schematics.exe`. Сторонние утилиты в репозиторий не входят; скачайте их с сайтов разработчиков.
-
-## Сборка
+## Для разработчиков
 
 Нужны **MSBuild из .NET Framework 4.8**, **.NET Framework 4.8 Targeting Pack** и для установщика **Inno Setup 6**.
 
 - `build\build_task12.ps1` — собрать приложение;
-- `build\build_installer.ps1` — собрать `DS_<версия><суффикс>_setup.exe`;
-- `build\set_version.ps1` — разнести версию из `build\version.txt` по проекту.
-
-## Проверки
-
-```
-powershell.exe -NoProfile -ExecutionPolicy Bypass -File 'tests\run_verify_all.ps1'
-```
-
-Пользовательские данные (`userdata\`, `app.settings.json`, `app.events.json`) не изменяются.
-
-## Релизы
-
-Обычные CLOSED-релизы остаются в приватном репозитории: коммит/тег + GitHub Releases
-с установщиком. Открытая OPEN-публикация — отдельный чистый снимок, не этот репозиторий.
-Пользовательские данные в Releases не выкладываются. Подробности для мейнтейнеров — `docs\superpowers\PUBLISHING.md`.
+- `build\build_installer.ps1` — собрать `DS_*_setup.exe`;
+- `build\set_version.ps1` — разнести версию из `build\version.txt` по проекту;
+- `powershell.exe -NoProfile -ExecutionPolicy Bypass -File 'tests\run_verify_all.ps1'` — проверки; пользовательские данные (`userdata\`, `app.settings.json`, `app.events.json`) не изменяются;
+- `docs\superpowers\PUBLISHING.md` — CLOSED/OPEN, теги, Releases, `userdata` не выкладывается; CLOSED-релизы остаются в приватном репозитории.
 
 ## Лицензия
 
