@@ -315,7 +315,7 @@ namespace MonitorPresets
             { "Управление темами значков появится позже.", "Icon theme management will be available later." },
             { "Окна", "Windows" },
             { "Выбрать все", "Select all" },
-            { "Запомнить свернутые", "Remember minimized" },
+            { "Свёрнутые", "Remember minimized" },
             { "Восстанавливать свёрнутые окна свёрнутыми", "Restore minimized windows as minimized" },
             { "Выбрать окна", "Choose windows" },
             { "Перемещено", "Moved" },

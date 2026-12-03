@@ -70,9 +70,9 @@
         <StackPanel Grid.Row="1" Margin="0,0,0,8">
             <Grid Margin="0,0,0,8">
                 <Grid.ColumnDefinitions>
-                    <ColumnDefinition/>
+                    <ColumnDefinition Width="Auto"/>
                     <ColumnDefinition Width="*"/>
-                    <ColumnDefinition/>
+                    <ColumnDefinition Width="Auto"/>
                 </Grid.ColumnDefinitions>
                 <!-- «Выбрать все» + «Запомнить свернутые» (этап 116): по умолчанию включён;
                      влияет только на восстановление свёрнутых окон, не на состав списка и снимок. -->
@@ -80,7 +80,7 @@
                     <CheckBox x:Name="SelectAllCheck" Content="Выбрать все"
                               Checked="SelectAllCheck_Checked" Unchecked="SelectAllCheck_Unchecked"
                               VerticalAlignment="Center"/>
-                    <CheckBox x:Name="RememberMinimizedCheck" Content="Запомнить свернутые"
+                    <CheckBox x:Name="RememberMinimizedCheck" Content="Свёрнутые"
                               IsChecked="True" Margin="16,0,0,0" VerticalAlignment="Center"
                               ToolTip="Восстанавливать свёрнутые окна свёрнутыми"/>
                     <!-- «Открывать приложения»: включено — открыть и переместить (OpenAndMove),
