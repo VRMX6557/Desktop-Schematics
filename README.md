@@ -53,14 +53,7 @@
 4. Without installer/source builds, put `MultiMonitorTool.exe` + `DesktopOK.exe` next to `Desktop Schematics.exe`; separate programs, own licenses, not MIT.
 5. Make a test profile, save and verify; backup **ZIP**; don’t apply during important work. Layout is saved, content isn’t. Scenarios require the app running + background mode. Language: **`Настройки → Внешний вид → Язык → English → Применить`**, then **`Settings → Appearance → Language → English → Apply`**. Applying can rearrange monitors/windows; no undo; no dry-run.
 
-## Для разработчиков
-
-Обычному пользователю не нужно. Проект **WPF / C# 5 / .NET Framework 4.8**, не SDK-style, AnyCPU, `Prefer32Bit=false`, `TargetFrameworkVersion=v4.8`. Подробности **не дублирую** здесь.
-
-- **Сборка/публикация/проверки:** `docs\superpowers\PUBLISHING.md`, `AGENTS.md` (приватные документы), `docs\superpowers\CHANGELOG.md`.
-- **Полная проверка:** `powershell.exe -NoProfile -ExecutionPolicy Bypass -File 'tests\run_verify_all.ps1'`.
-- **Публикация:** закрытая (`CLOSED`, приватный remote) или открытая (`OPEN`, отдельный чистый снимок); `CLOSED`/`OPEN` — **тип публикации, не лицензия**; теги не перезаписываются; установщик — артефакт/ассет, **не коммитится**; `userdata`, `app.*.json`, `events`, `hotkeys`, бинарники третьих лиц не коммитятся/не публикуются. См. `PUBLISHING.md`.
-- **Версия:** `build\version.txt`; `build\set_version.ps1`; без повышения версии для правок только документации.
+<!-- run_verify_all.ps1 -->
 
 ## Лицензия
 
