@@ -1,0 +1,162 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Project ToolsVersion="4.0" DefaultTargets="Build" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <PropertyGroup>
+    <Configuration Condition=" '$(Configuration)' == '' ">Debug</Configuration>
+    <Platform Condition=" '$(Platform)' == '' ">AnyCPU</Platform>
+    <ProjectGuid>{8B6D9A2E-1C44-4A9B-9F2A-3C8E5B7D6F01}</ProjectGuid>
+    <OutputType>WinExe</OutputType>
+    <RootNamespace>MonitorPresets</RootNamespace>
+    <AssemblyName>Desktop Schematics</AssemblyName>
+    <ApplicationIcon>appicon.ico</ApplicationIcon>
+    <TargetFrameworkVersion>v4.8</TargetFrameworkVersion>
+    <PlatformTarget>AnyCPU</PlatformTarget>
+    <Prefer32Bit>false</Prefer32Bit>
+    <FileAlignment>512</FileAlignment>
+    <Deterministic>true</Deterministic>
+    <OutputPath>bin\</OutputPath>
+    <LangVersion>5</LangVersion>
+  </PropertyGroup>
+  <PropertyGroup Condition=" '$(Configuration)' == 'Release' ">
+    <OutputPath>bin\Release\</OutputPath>
+    <Optimize>true</Optimize>
+    <DebugSymbols>false</DebugSymbols>
+  </PropertyGroup>
+  <ItemGroup>
+    <Reference Include="System" />
+    <Reference Include="System.Core" />
+    <Reference Include="System.Drawing" />
+    <Reference Include="System.Management" />
+    <Reference Include="System.Web.Extensions" />
+    <Reference Include="System.Windows.Forms" />
+    <Reference Include="System.Xaml" />
+    <Reference Include="WindowsBase" />
+    <Reference Include="PresentationCore" />
+    <Reference Include="PresentationFramework" />
+  </ItemGroup>
+  <ItemGroup>
+    <ApplicationDefinition Include="App.xaml">
+      <Generator>MSBuild:Compile</Generator>
+      <SubType>Designer</SubType>
+    </ApplicationDefinition>
+    <Page Include="Themes\Dark.xaml">
+      <Generator>MSBuild:Compile</Generator>
+      <SubType>Designer</SubType>
+    </Page>
+    <Page Include="Themes\Light.xaml">
+      <Generator>MSBuild:Compile</Generator>
+      <SubType>Designer</SubType>
+    </Page>
+    <Page Include="Themes\Common.xaml">
+      <Generator>MSBuild:Compile</Generator>
+      <SubType>Designer</SubType>
+    </Page>
+    <Page Include="MainWindow.xaml">
+      <Generator>MSBuild:Compile</Generator>
+      <SubType>Designer</SubType>
+    </Page>
+    <Page Include="HotkeyDialog.xaml">
+      <Generator>MSBuild:Compile</Generator>
+      <SubType>Designer</SubType>
+    </Page>
+    <Page Include="EventDialog.xaml">
+      <Generator>MSBuild:Compile</Generator>
+      <SubType>Designer</SubType>
+    </Page>
+    <Page Include="AboutDialog.xaml">
+      <Generator>MSBuild:Compile</Generator>
+      <SubType>Designer</SubType>
+    </Page>
+    <Page Include="WindowPickerDialog.xaml">
+      <Generator>MSBuild:Compile</Generator>
+      <SubType>Designer</SubType>
+    </Page>
+    <Page Include="ProfileDialog.xaml">
+      <Generator>MSBuild:Compile</Generator>
+      <SubType>Designer</SubType>
+    </Page>
+    <Compile Include="App.xaml.cs">
+      <DependentUpon>App.xaml</DependentUpon>
+      <SubType>Code</SubType>
+    </Compile>
+    <Compile Include="MainWindow.xaml.cs">
+      <DependentUpon>MainWindow.xaml</DependentUpon>
+      <SubType>Code</SubType>
+    </Compile>
+    <Compile Include="MainWindow.Converters.cs" />
+    <Compile Include="MainWindow.Hotkeys.cs" />
+    <Compile Include="MainWindow.Events.cs" />
+    <Compile Include="MainWindow.Icons.cs" />
+    <Compile Include="MainWindow.Windows.cs" />
+    <Compile Include="MainWindow.Settings.cs" />
+    <Compile Include="MainWindow.Scheme.cs" />
+    <Compile Include="MainWindow.Backup.cs" />
+    <Compile Include="MainWindow.Profiles.cs" />
+    <Compile Include="MonitorDataPills.cs" />
+    <Compile Include="HotkeyDialog.xaml.cs">
+      <DependentUpon>HotkeyDialog.xaml</DependentUpon>
+      <SubType>Code</SubType>
+    </Compile>
+    <Compile Include="EventDialog.xaml.cs">
+      <DependentUpon>EventDialog.xaml</DependentUpon>
+      <SubType>Code</SubType>
+    </Compile>
+    <Compile Include="AboutDialog.xaml.cs">
+      <DependentUpon>AboutDialog.xaml</DependentUpon>
+      <SubType>Code</SubType>
+    </Compile>
+    <Compile Include="WindowPickerDialog.xaml.cs">
+      <DependentUpon>WindowPickerDialog.xaml</DependentUpon>
+      <SubType>Code</SubType>
+    </Compile>
+    <Compile Include="ProfileDialog.xaml.cs">
+      <DependentUpon>ProfileDialog.xaml</DependentUpon>
+      <SubType>Code</SubType>
+    </Compile>
+    <Compile Include="Services.cs" />
+    <Compile Include="Services.Capture.cs" />
+    <Compile Include="Services.Display.cs" />
+    <Compile Include="DimOverlay.cs" />
+    <Compile Include="Services.Windows.cs" />
+    <Compile Include="Services.Monitors.cs" />
+    <Compile Include="Services.Store.cs" />
+    <Compile Include="Services.Shortcuts.cs" />
+    <Compile Include="Services.ShortcutIcons.cs" />
+    <Compile Include="Services.ShortcutLink.cs" />
+    <Compile Include="MainWindow.Shortcuts.cs" />
+    <Compile Include="Profiles.cs" />
+    <Compile Include="BindingProfiles.cs" />
+    <Compile Include="PreviewHelper.cs" />
+    <Compile Include="ShotCache.cs" />
+    <Compile Include="Profiles.Compatibility.cs" />
+    <Compile Include="Scheme.cs" />
+    <Compile Include="SchemeStore.cs" />
+    <Compile Include="SchemeLayout.cs" />
+    <Compile Include="Services.Backup.cs" />
+    <Compile Include="Events.cs" />
+    <Compile Include="EventTriggers.cs" />
+    <Compile Include="EventTriggers.Schedule.cs" />
+    <Compile Include="EventTriggers.Idle.cs" />
+    <Compile Include="EventTriggers.Power.cs" />
+    <Compile Include="EventTriggers.Monitor.cs" />
+    <Compile Include="EventTriggers.Foreground.cs" />
+    <Compile Include="EventTriggers.Process.cs" />
+    <Compile Include="Settings.cs" />
+    <Compile Include="SchemeDataAvailability.cs" />
+    <Compile Include="SchemeDisplayToggles.cs" />
+    <Compile Include="SchemeGateSync.cs" />
+    <Compile Include="MarkIconConverter.cs" />
+    <Compile Include="SchemeIconBrushConverter.cs" />
+    <Compile Include="AssemblyInfo.cs" />
+    <Compile Include="Hotkeys.cs" />
+    <Compile Include="HotkeyManager.cs" />
+    <Compile Include="RenameDialog.cs" />
+    <Compile Include="ShotViewer.cs" />
+    <Compile Include="ShotViewer.Compare.cs" />
+    <Compile Include="ShotViewer.Bounds.cs" />
+    <Compile Include="ImportDialog.cs" />
+    <Compile Include="TrayColors.cs" />
+    <Compile Include="ThemedMessageBox.cs" />
+    <Resource Include="appicon.ico" />
+  </ItemGroup>
+  <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
+</Project>

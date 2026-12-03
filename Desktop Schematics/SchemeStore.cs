@@ -1,0 +1,173 @@
+using System;
+using System.Collections.Generic;
+using System.IO;
+using System.Text;
+using System.Web.Script.Serialization;
+
+namespace MonitorPresets
+{
+    // Хранилище схем: schemes\*.scheme.json. Не читает старые preset-файлы.
+    public static class SchemeStore
+    {
+        public static string Dir()
+        {
+            return Path.Combine(Tools.Root, "schemes");
+        }
+
+        public static string PathOf(string name)
+        {
+            return Path.Combine(Dir(), Tools.SafeName(name) + ".scheme.json");
+        }
+
+        private static JavaScriptSerializer Js()
+        {
+            return new JavaScriptSerializer();
+        }
+
+        public static List<Scheme> LoadAll()
+        {
+            List<Scheme> res = new List<Scheme>();
+            if (!Directory.Exists(Dir())) return res;
+            foreach (string f in Directory.GetFiles(Dir(), "*.scheme.json"))
+            {
+                try { res.Add(FromJson(File.ReadAllText(f))); }
+                catch (Exception ex) { Log.Write("bad scheme " + f + ": " + ex.Message); }
+            }
+            int next = 0;
+            foreach (Scheme s in res) if (s.order < 0) s.order = next++;
+            res.Sort(delegate(Scheme a, Scheme b)
+            {
+                if (a.order != b.order) return a.order.CompareTo(b.order);
+                return string.Compare(a.name, b.name, StringComparison.OrdinalIgnoreCase);
+            });
+            return res;
+        }
+
+        public static void Save(Scheme s)
+        {
+            if (!Directory.Exists(Dir())) Directory.CreateDirectory(Dir());
+            Dictionary<string, object> d = new Dictionary<string, object>();
+            d["name"] = s.name;
+            d["created"] = s.created;
+            d["order"] = s.order;
+            if (s.applyBrightness.HasValue) d["applyBrightness"] = s.applyBrightness.Value;
+            if (s.applyDimming.HasValue) d["applyDimming"] = s.applyDimming.Value;
+            List<object> monitors = new List<object>();
+            foreach (MonitorRef m in s.monitors)
+            {
+                Dictionary<string, object> md = new Dictionary<string, object>();
+                md["name"] = m.name;
+                md["shortId"] = m.shortId;
+                md["monitorId"] = m.monitorId;
+                md["summary"] = m.summary;
+                md["enabled"] = m.enabled;
+                md["primary"] = m.primary;
+                if (m.brightness.HasValue) md["brightness"] = m.brightness.Value;
+                if (m.dimming.HasValue) md["dimming"] = m.dimming.Value;
+                monitors.Add(md);
+            }
+            d["monitors"] = monitors;
+            Tools.WriteTextAtomic(PathOf(s.name), Js().Serialize(d), new UTF8Encoding(true));
+            Log.Write("scheme saved: " + s.name);
+        }
+
+        public static void SaveOrder(IEnumerable<Scheme> list)
+        {
+            int i = 0;
+            foreach (Scheme s in list) { s.order = i++; Save(s); }
+            Log.Write("scheme order saved");
+        }
+
+        public static void Rename(Scheme s, string newName)
+        {
+            string oldSafe = Tools.SafeName(s.name);
+            string safeNew = Tools.SafeName(newName);
+            bool caseOnly = string.Equals(oldSafe, safeNew, StringComparison.OrdinalIgnoreCase);
+            string tag = Guid.NewGuid().ToString("N");
+            string[] exts = new string[] { ".scheme.json", ".cfg", ".png", ".shot.txt" };
+            List<object[]> moves = new List<object[]>();
+            foreach (string ext in exts)
+            {
+                string src = Path.Combine(Dir(), oldSafe + ext);
+                string staged = Path.Combine(Dir(), safeNew + ".ren." + tag + ext);
+                string final = Path.Combine(Dir(), safeNew + ext);
+                if (!caseOnly && File.Exists(final))
+                    throw new IOException("Схема с таким именем уже существует");
+                if (File.Exists(src)) moves.Add(new object[] { src, staged, final, ext });
+            }
+            try
+            {
+                foreach (object[] m in moves) File.Move((string)m[0], (string)m[1]);
+                foreach (object[] m in moves)
+                {
+                    string final = (string)m[2];
+                    if (File.Exists(final)) File.Delete(final);
+                    File.Move((string)m[1], final);
+                }
+                s.name = safeNew;
+                Save(s);
+            }
+            catch
+            {
+                foreach (object[] m in moves)
+                {
+                    if (File.Exists((string)m[1]) && !File.Exists((string)m[0]))
+                        File.Move((string)m[1], (string)m[0]);
+                }
+                throw;
+            }
+        }
+
+        public static void Delete(string name)
+        {
+            string safe = Tools.SafeName(name);
+            string[] exts = new string[] { ".scheme.json", ".cfg", ".png", ".shot.txt" };
+            foreach (string ext in exts)
+            {
+                string path = Path.Combine(Dir(), safe + ext);
+                if (File.Exists(path)) File.Delete(path);
+            }
+            Log.Write("scheme deleted: " + name);
+        }
+
+        private static Scheme FromJson(string json)
+        {
+            Dictionary<string, object> d = Js().Deserialize<Dictionary<string, object> >(json);
+            Scheme s = new Scheme();
+            object v;
+            if (d.TryGetValue("name", out v) && v != null) s.name = v.ToString();
+            if (d.TryGetValue("created", out v) && v != null) s.created = v.ToString();
+            if (d.TryGetValue("order", out v) && v != null)
+            {
+                int o; if (int.TryParse(v.ToString(), out o)) s.order = o;
+            }
+            if (d.TryGetValue("applyBrightness", out v) && v != null) s.applyBrightness = Convert.ToBoolean(v);
+            if (d.TryGetValue("applyDimming", out v) && v != null) s.applyDimming = Convert.ToBoolean(v);
+            object ms;
+            if (d.TryGetValue("monitors", out ms) && ms != null)
+            {
+                System.Collections.ArrayList arr = ms as System.Collections.ArrayList;
+                if (arr != null)
+                {
+                    foreach (object item in arr)
+                    {
+                        Dictionary<string, object> md = item as Dictionary<string, object>;
+                        if (md == null) continue;
+                        MonitorRef m = new MonitorRef();
+                        object mv;
+                        if (md.TryGetValue("name", out mv) && mv != null) m.name = mv.ToString();
+                        if (md.TryGetValue("shortId", out mv) && mv != null) m.shortId = mv.ToString();
+                        if (md.TryGetValue("monitorId", out mv) && mv != null) m.monitorId = mv.ToString();
+                        if (md.TryGetValue("summary", out mv) && mv != null) m.summary = mv.ToString();
+                        if (md.TryGetValue("enabled", out mv) && mv != null) m.enabled = Convert.ToBoolean(mv);
+                        if (md.TryGetValue("primary", out mv) && mv != null) m.primary = Convert.ToBoolean(mv);
+                        if (md.TryGetValue("brightness", out mv) && mv != null) m.brightness = Convert.ToInt32(mv);
+                        if (md.TryGetValue("dimming", out mv) && mv != null) m.dimming = Convert.ToInt32(mv);
+                        s.monitors.Add(m);
+                    }
+                }
+            }
+            return s;
+        }
+    }
+}
