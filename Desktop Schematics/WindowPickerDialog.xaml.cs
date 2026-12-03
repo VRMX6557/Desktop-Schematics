@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Collections.ObjectModel;
 using System.ComponentModel;
 using System.IO;
 using System.Windows;
@@ -72,7 +73,7 @@ namespace MonitorPresets
             return false;
         }
 
-        readonly List<PickerRow> rows;
+        readonly ObservableCollection<PickerRow> rows;
 
         bool updating;
 
@@ -92,7 +93,7 @@ namespace MonitorPresets
 
             RememberMinimized = true;
 
-            rows = new List<PickerRow>();
+            rows = new ObservableCollection<PickerRow>();
 
             if (windows != null)
             {
