@@ -1544,7 +1544,11 @@ namespace MonitorPresets
             Canvas.SetTop(dragBorder, top);
             dragEm.X = nx;
             dragEm.Y = ny;
-            var sp = dragBorder.Child as StackPanel;
+            // Карточка — это Grid с текстовым StackPanel внутри; обновляем
+            // координаты в нём на каждом движении мыши, а не только после броска.
+            var card = dragBorder.Child as Grid;
+            var sp = card == null || card.Children.Count == 0
+                ? null : card.Children[0] as StackPanel;
             if (sp != null && sp.Children.Count > 2)
                 ((TextBlock)sp.Children[2]).Text = nx + ", " + ny;
         }

@@ -1,8 +1,8 @@
 {
   "README_DesktopSchematics.txt": {
-    "mtime": 1796280658.655651,
-    "seen": 1796280756.894253,
-    "ast_hash": "0a4211831bfa83836d46796ddb72dffc",
+    "mtime": 1796281702.9683201,
+    "seen": 1796281767.4375534,
+    "ast_hash": "c22737f740c371565178f00381785f5a",
     "semantic_hash": ""
   },
   "docs/superpowers/plans/2026-11-19-hotkey-dialog-two-choices.md": {
@@ -186,8 +186,8 @@
     "semantic_hash": ""
   },
   "Desktop Schematics/MainWindow.xaml.cs": {
-    "mtime": 1796280688.4691453,
-    "seen": 1796280756.8932588,
+    "mtime": 1796281696.1239524,
+    "seen": 1796281767.4365618,
     "ast_hash": "c494c520c12a4ab5eaf72a7d7617bf43",
     "semantic_hash": ""
   },
@@ -270,9 +270,9 @@
     "semantic_hash": ""
   },
   "AGENTS.md": {
-    "mtime": 1796280244.9695628,
-    "seen": 1796280367.812115,
-    "ast_hash": "2f890774922134fdfd807dda89fd0889",
+    "mtime": 1796281204.8591254,
+    "seen": 1796281767.4375534,
+    "ast_hash": "f76f549f46f21f458c2dfaf72af7f8a2",
     "semantic_hash": ""
   },
   "docs/superpowers/plans/2026-11-20-events-hybrid.md": {
@@ -330,9 +330,9 @@
     "semantic_hash": ""
   },
   "Desktop Schematics/AssemblyInfo.cs": {
-    "mtime": 1796280688.4691453,
-    "seen": 1796280756.8932588,
-    "ast_hash": "c0be347f38688971179500a4c687080c",
+    "mtime": 1796281696.122447,
+    "seen": 1796281767.4365618,
+    "ast_hash": "9d1a0e49c352f7545de9b0b2bf1c4ef3",
     "semantic_hash": ""
   },
   "Desktop Schematics/MainWindow.Converters.cs": {
@@ -360,9 +360,9 @@
     "semantic_hash": ""
   },
   "Desktop Schematics/MainWindow.Scheme.cs": {
-    "mtime": 1796037685.7702823,
-    "seen": 1796038430.6091182,
-    "ast_hash": "99f021ce3e4b2d92ef04a53e248e681a",
+    "mtime": 1796281659.2121382,
+    "seen": 1796281767.4365618,
+    "ast_hash": "112a1442cd171bb831c8e14453c17414",
     "semantic_hash": ""
   },
   "Desktop Schematics/MainWindow.Settings.cs": {
@@ -432,9 +432,9 @@
     "semantic_hash": ""
   },
   "installer/DesktopSchematics.iss": {
-    "mtime": 1796280653.4335363,
-    "seen": 1796280756.8932588,
-    "ast_hash": "d759fb3cd4aa9fba8392c78342413636",
+    "mtime": 1796281702.9669745,
+    "seen": 1796281767.4365618,
+    "ast_hash": "88eb4c068954b2c86ac3c29a7a83a82b",
     "semantic_hash": ""
   },
   "Desktop Schematics/ShotViewer.Bounds.cs": {
@@ -474,9 +474,9 @@
     "semantic_hash": ""
   },
   "tests/run_verify_all.ps1": {
-    "mtime": 1796280627.3495216,
-    "seen": 1796280756.8932588,
-    "ast_hash": "dacbbe0bd4a4856b6acb3861c17b4140",
+    "mtime": 1796281676.5603776,
+    "seen": 1796281767.4375534,
+    "ast_hash": "b175b9a83ffe84bea229005528b23e0e",
     "semantic_hash": ""
   },
   "tests/test_installer_silent.ps1": {
@@ -486,9 +486,9 @@
     "semantic_hash": ""
   },
   "tests/verify_app_version.ps1": {
-    "mtime": 1796280671.456017,
-    "seen": 1796280756.8932588,
-    "ast_hash": "b698ecd634c46f98d2b0db13bb3926c2",
+    "mtime": 1796281702.9693189,
+    "seen": 1796281767.4375534,
+    "ast_hash": "ea50d211e87a53b4270c2321a8d1fe26",
     "semantic_hash": ""
   },
   "tests/verify_backup_package.ps1": {
@@ -600,9 +600,9 @@
     "semantic_hash": ""
   },
   "tests/verify_installer.ps1": {
-    "mtime": 1796280676.8820505,
-    "seen": 1796280756.8932588,
-    "ast_hash": "6cf0c31adcba3e4d869b274e31fa0c12",
+    "mtime": 1796281702.9693189,
+    "seen": 1796281767.4375534,
+    "ast_hash": "4cec40fb8bec7ea3ec258b5897c65139",
     "semantic_hash": ""
   },
   "tests/verify_localization.ps1": {
@@ -774,9 +774,9 @@
     "semantic_hash": ""
   },
   "docs/superpowers/specs/2026-11-21-data-policy-and-release.md": {
-    "mtime": 1796280665.3664248,
-    "seen": 1796280756.894253,
-    "ast_hash": "30a1a31c89b4d189757b7def4fc1723f",
+    "mtime": 1796281702.9683201,
+    "seen": 1796281767.4385371,
+    "ast_hash": "a818193e624e09a8976cab998433ad5e",
     "semantic_hash": ""
   },
   "tests/presets_before_icon.txt": {
@@ -894,9 +894,9 @@
     "semantic_hash": ""
   },
   "docs/superpowers/HANDOFF.md": {
-    "mtime": 1796280913.84683,
-    "seen": 1796280937.5027225,
-    "ast_hash": "8205cbf07e68a3c55651ad54eb34c369",
+    "mtime": 1796281365.517223,
+    "seen": 1796281767.4375534,
+    "ast_hash": "62ae606c2363ebf4c7ac8e66ac07e7ba",
     "semantic_hash": ""
   },
   ".github/workflows/verify.yml": {
@@ -1158,9 +1158,9 @@
     "semantic_hash": ""
   },
   "tests/verify_independent_types_compat.ps1": {
-    "mtime": 1796280682.4671662,
-    "seen": 1796280756.8932588,
-    "ast_hash": "e68d202b2f8770cae285823c21f43f4d",
+    "mtime": 1796281702.97032,
+    "seen": 1796281767.4375534,
+    "ast_hash": "2d23eeae7c4da492ece1291746b742d5",
     "semantic_hash": ""
   },
   "tests/verify_independent_types_scheme.ps1": {
@@ -5985,6 +5985,12 @@
     "mtime": 1796280206.383577,
     "seen": 1796280367.812115,
     "ast_hash": "096811ded951a3d3a35b7227922643cb",
+    "semantic_hash": ""
+  },
+  "tests/verify_drag_live_coordinates.ps1": {
+    "mtime": 1796281665.3522427,
+    "seen": 1796281767.4375534,
+    "ast_hash": "18361b4048fe9bfb470251442807f9d2",
     "semantic_hash": ""
   }
 }
