@@ -11,10 +11,9 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Setup MSBuild
-        uses: microsoft/setup-msbuild@v2
-        with:
-          vs-version: '[17.0,18.0)'
+      - name: Sync version from build\version.txt
+        shell: pwsh
+        run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File 'build\set_version.ps1'
 
       - name: Build application
         shell: pwsh
@@ -22,4 +21,4 @@ jobs:
 
       - name: Run verification harnesses
         shell: pwsh
-        run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File 'tests\run_verify_all.ps1'
+        run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File 'tests\run_verify_ci.ps1'
