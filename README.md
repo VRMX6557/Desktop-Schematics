@@ -1,5 +1,10 @@
 # Desktop Schematics
 
+## Поддержать автора
+
+- [Boosty](https://boosty.to/vrmx)
+- [DonationAlerts](https://www.donationalerts.com/r/vrmx)
+
 Windows-утилита для сохранения и быстрого восстановления рабочего пространства:
 схемы мониторов, раскладки значков, позиции окон и объединяющие их профили.
 Работает вместе с внешними утилитами **MultiMonitorTool.exe** и **DesktopOK.exe**.
