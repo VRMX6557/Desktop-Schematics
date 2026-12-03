@@ -15,7 +15,7 @@
 
 1. Установите **.NET Framework 4.8 Runtime**, если его нет ([Microsoft .NET Framework 4.8](https://dotnet.microsoft.com/en-us/download/dotnet-framework/net48)). Установка самого Runtime может требовать прав администратора; установщик приложения ставится без администратора.
 2. Откройте страницу **Releases** репозитория: [GitHub Releases](https://github.com/VRMX6557/Desktop-Schematics/releases). Это приватный репозиторий — нужен доступ к нему.
-3. Скачайте установщик **`DS_*_setup.exe`** и запустите. `*` — это **маска, а не буквальное имя и не то, что нужно вводить**: реальное имя `DS_<версия><суффикс>_setup.exe`, выбирайте файл с настоящим именем со страницы релиза; версия в README не зашита. Приложение ставится в `%LOCALAPPDATA%\Desktop Schematics`. В официальный установщик входят `MultiMonitorTool.exe` и `DesktopOK.exe`.
+3. На странице релиза скачайте установщик — файл `.exe`, имя которого начинается на `DS_` и заканчивается на `_setup.exe` (например, `DS_0.0.0b_setup.exe` — это только пример формата; берите актуальный файл со страницы релиза). Запустите его. Приложение ставится в `%LOCALAPPDATA%\Desktop Schematics`. В официальный установщик входят `MultiMonitorTool.exe` и `DesktopOK.exe`.
 4. Сделайте **тестовый профиль**, сохраните раскладку, измените её и восстановите; перед важной работой сделайте **экспорт ZIP** (резерв `userdata`).
 
 Язык: **Настройки → Внешний вид → Язык → English → Применить**; потом **Settings → Appearance → Language → English → Apply**. Кнопку применяет пользователь.
@@ -25,7 +25,7 @@
 ## Требования
 
 - **Windows**; **.NET Framework 4.8** (`v4.8`, не `.NET Core`/`.NET 8`). Пользователю нужен **Runtime**; для сборки из исходников — **Targeting Pack / Developer Pack**. Минимальная версия Windows **не заявляется**.
-- Установщик `DS_*_setup.exe` = `DS_<версия><суффикс>_setup.exe`, без администратора, в `%LOCALAPPDATA%\Desktop Schematics`; данные — `userdata\`.
+- Установщик — файл `.exe` со страницы релиза (имя вида `DS_..._setup.exe`), без администратора, в `%LOCALAPPDATA%\Desktop Schematics`; данные — `userdata\`.
 - `MultiMonitorTool.exe` + `DesktopOK.exe`: в официальном установщике есть; без установщика/из исходников — рядом с exe; отдельные программы, свои лицензии, **не** под MIT.
 
 ## Возможности
@@ -55,7 +55,7 @@
 
 1. Install **.NET Framework 4.8 Runtime** ([Microsoft](https://dotnet.microsoft.com/en-us/download/dotnet-framework/net48)); the app itself needs **no admin**. Minimum Windows is not claimed.
 2. Open [GitHub Releases](https://github.com/VRMX6557/Desktop-Schematics/releases) (private repository; access required).
-3. Download **`DS_*_setup.exe`**; `*` is a **mask, not a literal name or input**. Real name = `DS_<VERSION><SUFFIX>_setup.exe`; choose the real file. App installs to `%LOCALAPPDATA%\Desktop Schematics`; data `userdata\`. Official installer bundles `MultiMonitorTool.exe` + `DesktopOK.exe`.
+3. Download the installer from the release page — an `.exe` file whose name starts with `DS_` and ends with `_setup.exe` (e.g. `DS_0.0.0b_setup.exe` is only a format example; pick the actual file from the release page). App installs to `%LOCALAPPDATA%\Desktop Schematics`; data `userdata\`. Official installer bundles `MultiMonitorTool.exe` + `DesktopOK.exe`.
 4. Without installer/source builds, put `MultiMonitorTool.exe` + `DesktopOK.exe` next to `Desktop Schematics.exe`; separate programs, own licenses, not MIT.
 5. Make a test profile, save and verify; backup **ZIP**; don’t apply during important work. Layout is saved, content isn’t. Scenarios require the app running + background mode. Language: **`Настройки → Внешний вид → Язык → English → Применить`**, then **`Settings → Appearance → Language → English → Apply`**. Applying can rearrange monitors/windows; no undo; no dry-run.
 
