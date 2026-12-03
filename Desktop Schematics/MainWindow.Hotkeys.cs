@@ -22,24 +22,10 @@ namespace MonitorPresets
 {
     public partial class MainWindow : Window
     {
-        // Служебная кнопка «Создать» всегда присутствует в списке, поэтому
-        // пустоту определяем по реальным привязкам, а не по Items.Count.
-        public static readonly DependencyProperty HotkeysEmptyProperty =
-            DependencyProperty.Register("HotkeysEmpty", typeof(bool), typeof(MainWindow),
-                                        new PropertyMetadata(true));
-
-        public bool HotkeysEmpty
-        {
-            get { return (bool)GetValue(HotkeysEmptyProperty); }
-            set { SetValue(HotkeysEmptyProperty, value); }
-        }
-
         void RefreshHotkeys()
         {
             var items = new List<object>();
             foreach (HotkeyBinding h in HotkeyStore.Load()) items.Add(h);
-            bool empty = !items.Any(i => i is HotkeyBinding);
-            HotkeysEmpty = empty;
             items.Add(new HotkeyCreateMarker());
             HotkeyList.ItemsSource = items;
         }

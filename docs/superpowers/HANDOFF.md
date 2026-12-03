@@ -4,6 +4,22 @@
 `AGENTS.md` в корне проекта; леджер решений — `%TEMP%\opencode\sdd-new-triggers\progress.md`.
 Леджер текущего плана: `.superpowers\sdd\2026-11-26-display-brightness-and-dimming\progress.md`.
 
+## Актуальная версия 0.0.25.1b (2026-12-03)
+
+- По явной просьбе пользователя («можно без макета, делай сразу») удалена
+  подсказка-заглушка в пустом списке «Горячие клавиши»: слой с двумя TextBlock
+  в `MainWindow.xaml`, свойство `HotkeysEmpty` и его расчёт в
+  `MainWindow.Hotkeys.cs`, две строки в `Settings.cs`, харнес
+  `verify_scenarios_empty_state.ps1` и его вызов в агрегаторе. Кнопка «Создать»
+  в списке и контекстное меню сохранены.
+- Версия `0.0.25.1b` (`ASSEMBLY=0.0.25.1`, `DATE=03.12.2026`), обновлены `.iss`,
+  README, spec, ожидания `verify_app_version.ps1`, `verify_installer.ps1`,
+  `verify_independent_types_compat.ps1`. `MSBUILD_EXIT=0`, deploy
+  `hash match: True`, `DS_0.0.25.1b_setup.exe` SHA256
+  `295040BC94294F239C6157E87B07A64B620A23545161823694F94160BBB5A23A`.
+  Граф: 4111 узлов / 7910 связей / 377 сообществ, `PASS graph.fresh`. GUI не проверялся (команды
+  `GUI` не было).
+
 ## Точечный откат перекраски иконок (2026-12-03, версия 0.0.25b)
 
 - По решению пользователя удалена вся ветка «Значки → Тема» и тинтинга: исходники
