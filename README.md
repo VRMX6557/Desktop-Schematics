@@ -16,8 +16,6 @@
 1. Установите **.NET Framework 4.8 Runtime**, если его нет ([Microsoft .NET Framework 4.8](https://dotnet.microsoft.com/en-us/download/dotnet-framework/net48)). Установка самого Runtime может требовать прав администратора; установщик приложения ставится без администратора.
 2. Откройте страницу **Releases** репозитория: [GitHub Releases](https://github.com/VRMX6557/Desktop-Schematics/releases). Это приватный репозиторий — нужен доступ к нему.
 3. На странице релиза скачайте установщик — файл `.exe`, имя которого начинается на `DS_` и заканчивается на `_setup.exe` (например, `DS_0.0.0b_setup.exe` — это только пример формата; берите актуальный файл со страницы релиза). Запустите его. Приложение ставится в `%LOCALAPPDATA%\Desktop Schematics`. В официальный установщик входят `MultiMonitorTool.exe` и `DesktopOK.exe`.
-4. Сделайте **тестовый профиль**, сохраните раскладку, измените её и восстановите; перед важной работой сделайте **экспорт ZIP** (резерв `userdata`).
-
 Язык: **Настройки → Внешний вид → Язык → English → Применить**; потом **Settings → Appearance → Language → English → Apply**. Кнопку применяет пользователь.
 
 Если запускаете **без установщика / из исходников**, положите `MultiMonitorTool.exe` ([NirSoft](https://www.nirsoft.net/utils/multi_monitor_tool.html)) и `DesktopOK.exe` ([SoftwareOK](https://www.softwareok.com/?seite=Microsoft/DesktopOK)) рядом с `Desktop Schematics.exe`. Без них соответствующие мониторы/значки могут не работать. Это **отдельные программы** со своими лицензиями, **не** под MIT; качать с сайтов разработчиков.
