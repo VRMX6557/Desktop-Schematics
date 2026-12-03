@@ -66,4 +66,4 @@
 
 Собственный код и документация **Desktop Schematics** — **MIT**, см. [`LICENSE`](LICENSE); `Copyright (c) 2026 Desktop Schematics contributors`.
 
-**MIT касается только своего кода/документации.** Не покрывает `MultiMonitorTool.exe`, `DesktopOK.exe`, `.NET Framework 4.8`, `Inno Setup 6`, `Vosk`, Microsoft Speech, сторонние библиотеки и утилиты, `userdata`; у сторонних компонентов свои лицензии (`License`/`EULA`, условия Microsoft/NirSoft/SoftwareOK/Vosk) — соблюдайте их и условия их сайтов. Донат не меняет лицензию. Это документация, **не юридическая консультация**.
+**MIT касается только собственного кода и документации.** Не покрывает `MultiMonitorTool.exe`, `DesktopOK.exe`, `.NET Framework 4.8`, `Inno Setup 6`, другие сторонние программы/библиотеки и `userdata`; у сторонних компонентов свои лицензии/условия (Microsoft, NirSoft, SoftwareOK и др.) — соблюдайте их. Донат не меняет лицензию. Это документация, **не юридическая консультация**.
