@@ -47,10 +47,6 @@
 
 **Окна.** В «Открыть и переместить» приложение пытается открыть сохранённое окно/приложение (если путь/запуск доступен); если окно/приложение не запущено/не найдено/не сохранено, не гарантируется; точный итог смотрите в приложении.
 
-## Данные и резерв
-
-`userdata\` локальный (обычно `%LOCALAPPDATA%\Desktop Schematics\userdata`); настройки, `app.*.json`, `events`, `hotkeys`, `schemes`, `screenshots`, снимки — **локальные данные**, не редактировать вручную и **не публиковать**. Резерв — экспорт **ZIP**; перед обновлением/удалением сделайте бэкап `userdata`. Пользовательские данные не входят в git и в релиз; `userdata`-папки в релизе пустые. Обновление/удаление через установщик; свои данные перед удалением проверьте.
-
 ## English quick start
 
 1. Install **.NET Framework 4.8 Runtime** ([Microsoft](https://dotnet.microsoft.com/en-us/download/dotnet-framework/net48)); the app itself needs **no admin**. Minimum Windows is not claimed.
