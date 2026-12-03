@@ -14,7 +14,7 @@
 ## Быстрый старт
 
 1. Установите **.NET Framework 4.8 Runtime**, если его нет ([Microsoft](https://dotnet.microsoft.com/en-us/download/dotnet-framework/net48)).
-2. Откройте [GitHub Releases](https://github.com/VRMX6557/Desktop-Schematics/releases) (приватный репозиторий — нужен доступ).
+2. Откройте [GitHub Releases](https://github.com/VRMX6557/desktop-schematics-/releases).
 3. Скачайте установщик со страницы релиза — файл `.exe`, имя которого начинается на `DS_` и заканчивается на `_setup.exe` (например, `DS_0.0.0b_setup.exe` — это только пример формата; берите актуальный файл). Запустите его. Приложение ставится в `%LOCALAPPDATA%\Desktop Schematics`; в установщик входят `MultiMonitorTool.exe` и `DesktopOK.exe`.
 4. При запуске без установщика/из исходников положите `MultiMonitorTool.exe` ([NirSoft](https://www.nirsoft.net/utils/multi_monitor_tool.html)) и `DesktopOK.exe` ([SoftwareOK](https://www.softwareok.com/?seite=Microsoft/DesktopOK)) рядом с `Desktop Schematics.exe`. Это отдельные программы со своими лицензиями, не под MIT.
 
@@ -41,7 +41,7 @@
 ## English quick start
 
 1. Install **.NET Framework 4.8 Runtime** if needed ([Microsoft](https://dotnet.microsoft.com/en-us/download/dotnet-framework/net48)).
-2. Open [GitHub Releases](https://github.com/VRMX6557/Desktop-Schematics/releases) (private repo, access required).
+2. Open [GitHub Releases](https://github.com/VRMX6557/desktop-schematics-/releases).
 3. Download the installer `.exe` from Releases (name starts with `DS_`, ends with `_setup.exe`; pick the actual file from the release page). App installs to `%LOCALAPPDATA%\Desktop Schematics`; official installer bundles `MultiMonitorTool.exe` and `DesktopOK.exe`.
 4. Without installer/source build, place `MultiMonitorTool.exe` and `DesktopOK.exe` next to `Desktop Schematics.exe` (separate programs, own licenses, not MIT).
 
