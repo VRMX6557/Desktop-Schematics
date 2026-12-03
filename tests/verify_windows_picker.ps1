@@ -65,12 +65,11 @@ Check ($proj.Contains('<Page Include="WindowPickerDialog.xaml"')) 'picker.csproj
 Check ($proj.Contains('<Compile Include="WindowPickerDialog.xaml.cs"')) 'picker.csprojCompile'
 Check ($proj.Contains('<DependentUpon>WindowPickerDialog.xaml</DependentUpon>')) 'picker.csprojDependent'
 
-# --- Mode selector / columns / resize ---
-Check ($xaml.Contains('x:Name="ModeCombo"')) 'picker.modeCombo'
-Check ($xaml.Contains($modeOpen)) 'picker.modeOpenLabel'
-Check ($xaml.Contains($modeMove)) 'picker.modeMoveLabel'
-Check ($xaml.Contains('x:Name="ModeCombo"') -and $xaml.Contains('Width="170"')) 'picker.modeComboWidth170'
-Check (-not ($xaml.Contains('Width="Auto"') -or $xaml.Contains('Width="200"'))) 'picker.modeComboNotAutoNot200'
+# --- Open apps checkbox / columns / resize ---
+Check (-not $xaml.Contains('x:Name="ModeCombo"')) 'picker.modeComboRemoved'
+Check ($xaml.Contains('x:Name="OpenAppsCheck"')) 'picker.openAppsCheck'
+Check ($xaml.Contains('IsChecked="True"')) 'picker.openAppsDefaultChecked'
+Check (-not $xaml.Contains('Width="200"')) 'picker.noWide200'
 Check ($xaml.Contains('SizeChanged="WindowList_SizeChanged"')) 'picker.listSizeChanged'
 Check ($code.Contains('WindowList_SizeChanged')) 'picker.fillHandlerCode'
 Check ($code.Contains('MonitorColumn.Width')) 'picker.fillColumnWidth'
@@ -80,7 +79,7 @@ Check ([regex]::IsMatch($xaml, '<ColumnDefinition[^>]*x:Name="MonitorColumn"[^>]
 Check ($xaml.Contains('Text="' + $colProc + '" Margin="-24,0,0,0"')) 'picker.headerProcIndent'
 Check ($xaml.Contains('Text="' + $colTitle + '" Margin="6,0,0,0"')) 'picker.headerTitleIndent'
 Check ($xaml.Contains('Text="' + $colMon + '" Margin="6,0,0,0"')) 'picker.headerMonIndent'
-Check ($code.Contains('SelectedIndex')) 'picker.modeSelectedIndex'
+Check (-not $code.Contains('SelectedIndex')) 'picker.modeComboSelectedIndexGone'
 Check ($code.Contains('"OpenAndMove"')) 'picker.modeOpenValue'
 Check ($code.Contains('"MoveOnly"')) 'picker.modeMoveValue'
 Check ($code.Contains('Path = w.Path')) 'picker.pathCaptured'

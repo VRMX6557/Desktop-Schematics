@@ -66,7 +66,7 @@ namespace MonitorPresets
         {
             get
             {
-                string raw = Get("theme", "dark");
+                string raw = Get("theme", "system");
                 if (string.Equals(raw, "system", StringComparison.OrdinalIgnoreCase)) return "system";
                 return string.Equals(raw, "light", StringComparison.OrdinalIgnoreCase) ? "light" : "dark";
             }
@@ -77,7 +77,7 @@ namespace MonitorPresets
         {
             get
             {
-                string raw = Get("lang", "ru");
+                string raw = Get("lang", "system");
                 if (string.Equals(raw, "system", StringComparison.OrdinalIgnoreCase)) return "system";
                 return string.Equals(raw, "en", StringComparison.OrdinalIgnoreCase) ? "en" : "ru";
             }
@@ -315,6 +315,8 @@ namespace MonitorPresets
             { "Управление темами значков появится позже.", "Icon theme management will be available later." },
             { "Окна", "Windows" },
             { "Выбрать все", "Select all" },
+            { "Запомнить свернутые", "Remember minimized" },
+            { "Восстанавливать свёрнутые окна свёрнутыми", "Restore minimized windows as minimized" },
             { "Выбрать окна", "Choose windows" },
             { "Перемещено", "Moved" },
             { "Раскладка окон", "Window layout" },
@@ -626,6 +628,7 @@ namespace MonitorPresets
             En["Изменения не применены."] = "Changes were not applied.";
             En["Экспорт данных…"] = "Export data…";
             En["Импорт данных…"] = "Import data…";
+            En["Открывать приложения"] = "Open apps";
 
             // Вкладка «Сценарии» / колонка «События» (Task 5). Ключи «Создать»,
             // «Изменить», «Дублировать», «Удалить», «Из пресета», сообщения
@@ -674,6 +677,9 @@ namespace MonitorPresets
             En["Запуск приложения"] = "Application launch";
             En["По расписанию"] = "By schedule";
             En["Подключение монитора"] = "Monitor connection";
+            En["Подключение"] = "Connect";
+            En["Отключение"] = "Disconnect";
+            En["Оба"] = "Both";
             En["Состояние:"] = "State:";
             En["Запуск"] = "Start";
             En["Закрытие"] = "Stop";
@@ -891,6 +897,19 @@ namespace MonitorPresets
             En["Яркость "] = "Brightness ";
             En["не поддерживается"] = "not supported";
             En["Нет данных о мониторах: "] = "No monitor data: ";
+
+            // «Добавить» свой процесс по пути к программе/сценарию (окно «Выбор окон»).
+            // Точечно добавлены; существующие блоки (в т.ч. этапы 116/119) не трогаем;
+            // дефолты lang/theme = system сохранены. «Добавить»/«Отмена» уже есть выше.
+            En["Путь к программе/сценарию (.exe/.bat/.cmd/.ps1)"] = "Program/script path (.exe/.bat/.cmd/.ps1)";
+            En["Обзор…"] = "Browse…";
+            En["Пример: C:\\Tools\\MyTool.exe"] = "Example: C:\\Tools\\MyTool.exe";
+            En["Или перетащите сюда ярлык (.lnk), .exe, .bat, .cmd или .ps1"] = "Or drag a shortcut (.lnk), .exe, .bat, .cmd or .ps1 here";
+            En["Добавить свой процесс по пути к программе/сценарию (.exe/.bat/.cmd/.ps1; ярлык .lnk)"] = "Add your own process by program/script path (.exe/.bat/.cmd/.ps1; shortcut .lnk)";
+            En["Добавить процесс по пути к программе/сценарию"] = "Add process by program/script path";
+            En["Исполняемые и сценарии (*.exe;*.bat;*.cmd;*.ps1;*.lnk)|*.exe;*.bat;*.cmd;*.ps1;*.lnk"] = "Executables and scripts (*.exe;*.bat;*.cmd;*.ps1;*.lnk)|*.exe;*.bat;*.cmd;*.ps1;*.lnk";
+            En["Открыть выбор файла. Фильтр: Исполняемые и сценарии (*.exe;*.bat;*.cmd;*.ps1;*.lnk)"] = "Open file picker. Filter: Executables and scripts (*.exe;*.bat;*.cmd;*.ps1;*.lnk)";
+            En["—"] = "—";
         }
 
         public static string T(string ru)

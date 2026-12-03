@@ -97,6 +97,12 @@ namespace MonitorPresets
             catch (Exception ex) { Log.Write("event dialog monitors: " + ex.Message); }
             if (MonitorCombo.Items.Count > 0) MonitorCombo.SelectedIndex = 0;
 
+            // Событие «Подключение монитора»: направление — подключение / отключение / оба.
+            AddChoice(MonitorModeCombo, Loc.T("Подключение"), EventStore.MonitorModeConnect, false);
+            AddChoice(MonitorModeCombo, Loc.T("Отключение"), EventStore.MonitorModeDisconnect, false);
+            AddChoice(MonitorModeCombo, Loc.T("Оба"), EventStore.MonitorModeBoth, false);
+            SelectByTag(MonitorModeCombo, EventStore.MonitorModeConnect);
+
             // Приложения для триггера запуска/закрытия: имена процессов с расширением .exe.
             try
             {
@@ -197,6 +203,8 @@ namespace MonitorPresets
                         if (!string.IsNullOrEmpty(param) && !ContainsTag(MonitorCombo, param))
                             AddChoice(MonitorCombo, param + " (" + Loc.T("не подключён") + ")", param, false);
                         SelectByTag(MonitorCombo, param);
+                        // Направление из правила; старые записи без поля — «Подключение».
+                        SelectByTag(MonitorModeCombo, EventStore.MonitorModeOf(binding));
                         break;
                     case "foreground":
                     {
@@ -509,6 +517,7 @@ namespace MonitorPresets
                 enabled = EnabledCheck.IsChecked == true
             };
 
+            b.monitorMode = EventStore.MonitorModeOf(SelectedTag(MonitorModeCombo));
             b.param = BuildParam();
             ComboBoxItem repeatItem = RepeatCombo.SelectedItem as ComboBoxItem;
             b.scheduleMode = repeatItem == null || repeatItem.Tag == null ? "daily" : repeatItem.Tag.ToString();

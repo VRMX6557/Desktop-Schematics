@@ -37,6 +37,10 @@ namespace MonitorPresets
         public string scheduleDays { get; set; }
         // Дата в формате yyyy-MM-dd для режима once.
         public string scheduleDate { get; set; }
+        // Событие «Подключение монитора»: на что реагировать.
+        // connect (по умолчанию, «Подключение») / disconnect («Отключение») / both («Оба»).
+        // Пустое значение в старых записях трактуется как connect.
+        public string monitorMode { get; set; }
 
         public EventBinding()
         {
@@ -53,6 +57,7 @@ namespace MonitorPresets
             scheduleMode = "daily";
             scheduleDays = "";
             scheduleDate = "";
+            monitorMode = "connect";
         }
 
         // Только для отображения в карточке: локальное имя типа события,
@@ -203,6 +208,12 @@ namespace MonitorPresets
         // Шесть типов правил. Голосовые правила больше не поддерживаются:
         // старые записи игнорируются при загрузке, но остаются на диске.
         public static readonly string[] Types = new string[] { "schedule", "idle", "power", "monitor", "foreground", "process" };
+
+        // Направление события «Подключение монитора» (EventBinding.monitorMode).
+        // Токены данных — английские, как у остальных режимов; по умолчанию connect.
+        public const string MonitorModeConnect = "connect";
+        public const string MonitorModeDisconnect = "disconnect";
+        public const string MonitorModeBoth = "both";
 
         // Старый файл остаётся на диске как резерв; новые правила лежат по одному
         // в events\ev-*.json, история — в одном events\history.json.
@@ -355,6 +366,43 @@ namespace MonitorPresets
         {
             if (b == null || string.IsNullOrEmpty(b.windows)) return None;
             return b.windows;
+        }
+
+        // Направление события «Подключение монитора». Старые записи без поля,
+        // пустое и неизвестное значение трактуются как connect («Подключение»).
+        public static string MonitorModeOf(EventBinding b)
+        {
+            if (b == null) return MonitorModeConnect;
+            return MonitorModeOf(b.monitorMode);
+        }
+
+        // Нормализация сырого значения: регистронезависимые английские токены
+        // (connect/disconnect/both) и русские слова (подключение/отключение/оба);
+        // пустое/неизвестное → connect.
+        public static string MonitorModeOf(string raw)
+        {
+            if (string.IsNullOrEmpty(raw)) return MonitorModeConnect;
+            string mode = raw.Trim().ToLowerInvariant();
+            if (mode.Length == 0) return MonitorModeConnect;
+            switch (mode)
+            {
+                case MonitorModeDisconnect:
+                case "отключение":
+                case "off":
+                    return MonitorModeDisconnect;
+                case MonitorModeBoth:
+                case "оба":
+                case "обе":
+                case "подключение и отключение":
+                case "all":
+                    return MonitorModeBoth;
+                case MonitorModeConnect:
+                case "подключение":
+                case "on":
+                    return MonitorModeConnect;
+                default:
+                    return MonitorModeConnect;
+            }
         }
 
         // Для событий действует fail-closed: правила нет или оно выключено — не стреляем.
@@ -519,6 +567,9 @@ namespace MonitorPresets
         static DispatcherTimer timer;
         static Dictionary<string, bool> lastState;
         static Dictionary<string, DateTime> pending;
+        // Направление отложенного выстрела: true — сработало при появлении
+        // условия (false->true), false — при исчезновении (true->false).
+        static Dictionary<string, bool> pendingOnRise;
         static HwndSource notifyWindow;
         // Сброс флага происходит в фоновой задаче, чтение — на UI-потоке таймера.
         // volatile гарантирует, что false будет сразу виден всем потокам.
@@ -532,11 +583,13 @@ namespace MonitorPresets
         // Гашение во время применения пресета: поглощаем и переход, и истёкшую задержку.
         public static void SetApplying(bool value) { applying = value; }
 
-        // Ключ правила: тип + параметр + пресет + значки. Сдвиг настроек правилом
-        // меняет ключ, поэтому состояние переснимается без ложного выстрела.
+        // Ключ правила: тип + параметр + пресет + значки + направление монитора.
+        // Сдвиг настроек правилом меняет ключ, поэтому состояние переснимается
+        // без ложного выстрела; два правила с разным monitorMode не делят состояние.
         static string KeyOf(EventBinding b)
         {
-            return (b.type ?? "") + "|" + (b.param ?? "") + "|" + (b.scheme ?? "") + "|" + (b.icons ?? "");
+            return (b.type ?? "") + "|" + (b.param ?? "") + "|" + (b.scheme ?? "") + "|" + (b.icons ?? "")
+                   + "|" + EventStore.MonitorModeOf(b);
         }
 
         // Опрос мониторов и устройств дорог, поэтому он привязан к WM-уведомлениям.
@@ -550,6 +603,7 @@ namespace MonitorPresets
             onFired = callback;
             lastState = new Dictionary<string, bool>();
             pending = new Dictionary<string, DateTime>();
+            pendingOnRise = new Dictionary<string, bool>();
             applying = false;
             heavyDirty = 1;
             tickCount = 0;
@@ -605,22 +659,32 @@ namespace MonitorPresets
                     lastState[key] = now;
                     continue;
                 }
+                // Обычные события срабатывают на переходе false -> true.
+                // Событие «Подключение монитора» — по выбранному направлению:
+                // при появлении монитора (connect/both) и/или при исчезновении (disconnect/both).
+                bool fireOnRise = true;
+                bool fireOnFall = false;
+                if (b.type == "monitor")
+                {
+                    string monitorMode = EventStore.MonitorModeOf(b);
+                    fireOnRise = monitorMode == EventStore.MonitorModeConnect || monitorMode == EventStore.MonitorModeBoth;
+                    fireOnFall = monitorMode == EventStore.MonitorModeDisconnect || monitorMode == EventStore.MonitorModeBoth;
+                }
+
                 if (!previous && now)
                 {
-                    if (applying)
-                    {
-                        // Применение пресета само вызвало событие — полное поглощение.
-                        lastState[key] = now;
-                        continue;
-                    }
-                    if (b.type == "schedule" || b.delay <= 0) Fire(b);
-                    else pending[key] = DateTime.Now.AddSeconds(b.delay);
+                    if (applying) { lastState[key] = now; continue; }
+                    // Применение пресета само вызвало событие — полное поглощение.
+                    if (fireOnRise) ScheduleOrFire(b, key, true);
                     lastState[key] = now;
                 }
                 else if (previous && !now)
                 {
                     // Условие отпало — отложенный выстрел отменяется.
                     pending.Remove(key);
+                    pendingOnRise.Remove(key);
+                    // Событие «Подключение монитора» может срабатывать и при исчезновении монитора.
+                    if (!applying && fireOnFall) ScheduleOrFire(b, key, false);
                     lastState[key] = now;
                 }
             }
@@ -629,10 +693,10 @@ namespace MonitorPresets
             // Удалить ключи правил, которых больше нет (или которые отключили).
             var stale = new List<string>();
             foreach (string key in lastState.Keys) if (!seen.ContainsKey(key)) stale.Add(key);
-            foreach (string key in stale) { lastState.Remove(key); pending.Remove(key); }
+            foreach (string key in stale) { lastState.Remove(key); pending.Remove(key); pendingOnRise.Remove(key); }
             var stalePending = new List<string>();
             foreach (string key in pending.Keys) if (!seen.ContainsKey(key)) stalePending.Add(key);
-            foreach (string key in stalePending) pending.Remove(key);
+            foreach (string key in stalePending) { pending.Remove(key); pendingOnRise.Remove(key); }
 
             // Снимок: по истёкшим задержкам перепроверяем условие свежим опросом,
             // минуя гейт тяжёлых детекторов (событие уже произошло).
@@ -641,6 +705,9 @@ namespace MonitorPresets
             {
                 if (item.Value > DateTime.Now) continue;
                 pending.Remove(item.Key);
+                bool pendingRising;
+                if (!pendingOnRise.TryGetValue(item.Key, out pendingRising)) pendingRising = true;
+                pendingOnRise.Remove(item.Key);
                 EventBinding b = null;
                 foreach (EventBinding candidate in rules)
                 {
@@ -648,7 +715,27 @@ namespace MonitorPresets
                     if (KeyOf(candidate) == item.Key) { b = candidate; break; }
                 }
                 if (b == null) continue;
-                if (EventTriggers.IsTrue(b)) Fire(b);
+                // Перепроверяем свежим опросом именно то состояние, которое запустило задержку.
+                bool stillTriggered;
+                if (b.type == "monitor")
+                {
+                    bool presentNow = EventTriggers.IsTrue(b);
+                    stillTriggered = pendingRising ? presentNow : !presentNow;
+                }
+                else stillTriggered = EventTriggers.IsTrue(b);
+                if (stillTriggered) Fire(b);
+            }
+        }
+
+        // Сработать сразу или, если задана задержка, запланировать выстрел.
+        // rising — направление перехода для перепроверки по истечении задержки.
+        static void ScheduleOrFire(EventBinding b, string key, bool rising)
+        {
+            if (b.type == "schedule" || b.delay <= 0) Fire(b);
+            else
+            {
+                pending[key] = DateTime.Now.AddSeconds(b.delay);
+                pendingOnRise[key] = rising;
             }
         }
 
@@ -663,6 +750,7 @@ namespace MonitorPresets
         {
             if (lastState != null) lastState.Clear();
             if (pending != null) pending.Clear();
+            if (pendingOnRise != null) pendingOnRise.Clear();
             heavyDirty = 1;
         }
 
@@ -677,6 +765,7 @@ namespace MonitorPresets
             }
             if (lastState != null) lastState.Clear();
             if (pending != null) pending.Clear();
+            if (pendingOnRise != null) pendingOnRise.Clear();
             onFired = null;
         }
     }

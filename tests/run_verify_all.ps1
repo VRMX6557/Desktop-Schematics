@@ -103,6 +103,11 @@ $harnesses = @(
   'verify_binding_profiles_apply.ps1',
   'verify_windows_capture.ps1',
   'verify_windows_picker.ps1',
+  'verify_add_process.ps1',
+  'verify_layout_mode.ps1',
+  'verify_default_language.ps1',
+  'verify_remember_minimized.ps1',
+  'verify_window_picker_chips.ps1',
   'verify_windows_ui.ps1',
   'verify_event_card_order.ps1',
   'verify_power_labels.ps1',
@@ -149,6 +154,7 @@ $harnesses = @(
   'verify_scheme_field.ps1',
   'verify_public_docs.ps1',
   'verify_public_publish.ps1',
+  'verify_monitor_connect_mode.ps1',
   'verify_cleanup.ps1'
 )
 foreach ($h in $harnesses) {

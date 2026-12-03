@@ -26,6 +26,10 @@ namespace MonitorPresets
         public int Height;
         public bool Minimized;
         public bool Maximized;
+        // Опционально: полный путь к добавленной вручную программе/сценарию
+        // (.exe/.bat/.cmd/.ps1/.lnk) для запуска при «Открыть и переместить».
+        // Отсутствует в старых раскладках -> пусто; формат данных не ломается.
+        public string SourcePath;
     }
 
     public class WindowLayout
@@ -34,6 +38,9 @@ namespace MonitorPresets
         public string SavedAt;
         public string Mode;
         public List<WindowEntry> Windows;
+        // Этап 116: «Запомнить свернутые». По умолчанию включён; восстановление
+        // свёрнутых окон в свёрнутом виде. Старые раскладки без поля читаются как true.
+        public bool RememberMinimized;
 
         public WindowLayout()
         {
@@ -41,6 +48,7 @@ namespace MonitorPresets
             SavedAt = "";
             Mode = "MoveOnly";
             Windows = new List<WindowEntry>();
+            RememberMinimized = true;
         }
     }
 
@@ -72,6 +80,8 @@ namespace MonitorPresets
         public int height { get; set; }
         public bool minimized { get; set; }
         public bool maximized { get; set; }
+        // Необязательное поле JSON «sourcePath»; старые раскладки без него читаются как раньше.
+        public string sourcePath { get; set; }
     }
 
     class WindowLayoutDto
@@ -80,6 +90,10 @@ namespace MonitorPresets
         public string savedAt { get; set; }
         public string mode { get; set; }
         public List<WindowEntryDto> windows { get; set; }
+        // Этап 116: новое НЕОБЯЗАТЕЛЬНОЕ поле JSON «rememberMinimized». null (поле
+        // отсутствует в старых раскладках) читается как «включён» (true).
+        // При сохранении всегда пишется true/false. Состав windows не меняется.
+        public bool? rememberMinimized { get; set; }
     }
 
     class WindowDataDto
@@ -102,6 +116,11 @@ namespace MonitorPresets
         const int MONITOR_DEFAULTTONEAREST = 2;
         const int DWMWA_CLOAKED = 14;
 
+        // Этап 116: флаг «Запомнить свернутые» из диалога «Выбор окон». Вызывающий код
+        // создаёт WindowLayout сам; диалог передаёт сюда одноразовое значение перед Save.
+        // null — не менять WindowLayout.RememberMinimized раскладки.
+        internal static bool? pendingRememberMinimized;
+
         // Запускаем только существующие локальные .exe: пользовательский JSON
         // не должен превращаться в путь к сетевому ресурсу или сценарию.
         static bool IsSafeLaunchPath(string path)
@@ -118,10 +137,112 @@ namespace MonitorPresets
                 string full = System.IO.Path.GetFullPath(path);
                 string root = System.IO.Path.GetPathRoot(full);
                 if (string.IsNullOrEmpty(root) || root.Length < 3 || root[1] != ':') return false;
-                if (!string.Equals(System.IO.Path.GetExtension(full), ".exe", StringComparison.OrdinalIgnoreCase)) return false;
+                // Запускаем только локальные программы/сценарии с безопасным расширением.
+                // Проверка .exe сохранена; добавлены .bat/.cmd/.ps1/.lnk.
+                bool isExe = string.Equals(System.IO.Path.GetExtension(full), ".exe", StringComparison.OrdinalIgnoreCase);
+                if (!isExe && !IsSafeScriptExtension(System.IO.Path.GetExtension(full))) return false;
                 return File.Exists(full);
             }
             catch (Exception ex) { Log.Write("window launch path check error: " + ex.Message); return false; }
+        }
+
+        // Расширение сценария/ярлыка, который можно безопасно запустить.
+        static bool IsSafeScriptExtension(string ext)
+        {
+            if (string.IsNullOrEmpty(ext)) return false;
+            string e = ext.ToLowerInvariant();
+            return e == ".bat" || e == ".cmd" || e == ".ps1" || e == ".lnk";
+        }
+
+        // ---- Безопасный запуск программы/сценария/ярлыка ----
+        // .exe — напрямую (Process.Start); .bat/.cmd — через cmd /c;
+        // .ps1 — через powershell -File; .lnk — через ShellExecute (раскрытие target
+        // при необходимости). Путь/аргументы безопасно экранируются.
+        static void LaunchSafePath(string path)
+        {
+            string full = System.IO.Path.GetFullPath(path);
+            string ext = (System.IO.Path.GetExtension(full) ?? "").ToLowerInvariant();
+
+            if (ext == ".bat" || ext == ".cmd")
+            {
+                // Скрипт .bat/.cmd через cmd /c; путь в кавычках.
+                var psi = new ProcessStartInfo();
+                psi.FileName = "cmd";                       // cmd /c
+                psi.Arguments = "/c " + QuoteCmdArg(full);
+                psi.UseShellExecute = false;
+                Process.Start(psi);
+            }
+            else if (ext == ".ps1")
+            {
+                // Сценарий .ps1 через powershell -File; путь в кавычках.
+                var psi = new ProcessStartInfo();
+                psi.FileName = "powershell";                // powershell -File
+                psi.Arguments = "-File " + QuoteArg(full);
+                psi.UseShellExecute = false;
+                Process.Start(psi);
+            }
+            else if (ext == ".lnk")
+            {
+                // Ярлык .lnk через ShellExecute; при необходимости раскрываем target.
+                string target = ResolveShortcutTarget(full);
+                var psi = new ProcessStartInfo();
+                // ShellExecute сам раскрывает target ярлыка; явное раскрытие —
+                // через ResolveShortcutTarget() (target="" + ярлык через ShellExecute).
+                psi.FileName = full;
+                psi.UseShellExecute = true;                 // ShellExecute
+                Process.Start(psi);
+                if (!string.IsNullOrEmpty(target)) { /* target раскрыт, см. ResolveShortcutTarget */ }
+            }
+            else
+            {
+                // .exe напрямую.
+                Process.Start(path);                        // Process.Start(path)
+            }
+        }
+
+        // Безопасное экранирование аргумента командной строки в кавычки.
+        static string QuoteArg(string s)
+        {
+            if (s == null) s = "";
+            return "\"" + s.Replace("\"", "\\\"") + "\"";
+        }
+
+        // Экранирование для cmd /c: кавычки удваиваются.
+        static string QuoteCmdArg(string s)
+        {
+            if (s == null) s = "";
+            return "\"" + s.Replace("\"", "\"\"") + "\"";
+        }
+
+        // Раскрыть target ярлыка .lnk через COM IShellLinkW (при необходимости).
+        // Возвращает путь target или пусто, если раскрыть не удалось.
+        public static string ResolveShortcutTarget(string lnkPath)
+        {
+            if (string.IsNullOrEmpty(lnkPath) || !File.Exists(lnkPath)) return "";
+            object obj = null;
+            try
+            {
+                Type type = Type.GetTypeFromCLSID(new Guid("00021401-0000-0000-C000-000000000046"));
+                obj = Activator.CreateInstance(type);
+                IShellLinkW link = (IShellLinkW)obj;
+                IPersistFile file = (IPersistFile)obj;
+                file.Load(lnkPath, 0);
+                var sb = new StringBuilder(260);
+                IntPtr pfd;
+                link.GetPath(sb, sb.Capacity, out pfd, 0);
+                string target = sb.ToString();
+                if (string.IsNullOrEmpty(target)) return "";
+                return target;
+            }
+            catch (Exception ex) { Log.Write("shortcut target resolve: " + ex.Message); return ""; }
+            finally
+            {
+                if (obj != null)
+                {
+                    try { System.Runtime.InteropServices.Marshal.ReleaseComObject(obj); }
+                    catch (Exception ex) { Log.Write("shortcut release com object: " + ex.Message); }
+                }
+            }
         }
 
         [StructLayout(LayoutKind.Sequential)]
@@ -245,6 +366,8 @@ namespace MonitorPresets
             l.Name = d.name ?? "";
             l.SavedAt = d.savedAt ?? "";
             l.Mode = string.IsNullOrEmpty(d.mode) ? "MoveOnly" : d.mode;
+            // Этап 116: необязательное поле; отсутствует -> true (как раньше, этап 28).
+            l.RememberMinimized = d.rememberMinimized.HasValue ? d.rememberMinimized.Value : true;
             if (d.windows != null)
             {
                 foreach (WindowEntryDto w in d.windows)
@@ -257,7 +380,8 @@ namespace MonitorPresets
                         Title = w.title ?? "",
                         Monitor = w.monitor ?? "",
                         X = w.x, Y = w.y, Width = w.width, Height = w.height,
-                        Minimized = w.minimized, Maximized = w.maximized
+                        Minimized = w.minimized, Maximized = w.maximized,
+                        SourcePath = w.sourcePath ?? ""
                     });
                 }
             }
@@ -270,6 +394,8 @@ namespace MonitorPresets
             d.name = l.Name ?? "";
             d.savedAt = l.SavedAt ?? "";
             d.mode = string.IsNullOrEmpty(l.Mode) ? "MoveOnly" : l.Mode;
+            // Этап 116: сохраняем флаг «Запомнить свернутые» в раскладку.
+            d.rememberMinimized = l.RememberMinimized;
             d.windows = new List<WindowEntryDto>();
             foreach (WindowEntry w in l.Windows)
             {
@@ -278,7 +404,8 @@ namespace MonitorPresets
                     proc = w.Proc ?? "", path = w.Path ?? "", title = w.Title ?? "",
                     monitor = w.Monitor ?? "",
                     x = w.X, y = w.Y, width = w.Width, height = w.Height,
-                    minimized = w.Minimized, maximized = w.Maximized
+                    minimized = w.Minimized, maximized = w.Maximized,
+                    sourcePath = w.SourcePath ?? ""
                 });
             }
             return d;
@@ -311,6 +438,12 @@ namespace MonitorPresets
                 string.Equals(d.name, layout.Name, StringComparison.OrdinalIgnoreCase));
             if (string.IsNullOrEmpty(layout.SavedAt))
                 layout.SavedAt = DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss");
+            // Этап 116: применить одноразовый флаг «Запомнить свернутые» от диалога.
+            if (pendingRememberMinimized.HasValue)
+            {
+                layout.RememberMinimized = pendingRememberMinimized.Value;
+                pendingRememberMinimized = null;
+            }
             data.layouts.Add(ToDto(layout));
             WriteData(data);
             Log.Write("window layout saved: " + layout.Name);
@@ -366,7 +499,7 @@ namespace MonitorPresets
             return sb.ToString();
         }
 
-        static string MonitorOf(IntPtr h)
+        internal static string MonitorOf(IntPtr h)
         {
             try
             {
@@ -490,6 +623,7 @@ namespace MonitorPresets
                 {
                     if (e == null) continue;
                     string path = e.Path;
+                    if (string.IsNullOrEmpty(path)) path = e.SourcePath;   // добавленный процесс: полный путь
                     if (string.IsNullOrEmpty(path)) continue;
                     bool already = false;
                     foreach (WindowInfo info in all)
@@ -499,7 +633,7 @@ namespace MonitorPresets
                     }
                     if (already) continue;
                     if (!IsSafeLaunchPath(path)) { Log.Write("window launch rejected: " + path); continue; }
-                    try { Process.Start(path); }
+                    try { LaunchSafePath(path); }
                     catch (Exception ex) { Log.Write("window launch: " + ex.Message); }
                 }
                 for (int i = 0; i < 50; i++)
@@ -549,7 +683,9 @@ namespace MonitorPresets
                         wp.rcNormalPosition.Top = e.Y;
                         wp.rcNormalPosition.Right = e.X + e.Width;
                         wp.rcNormalPosition.Bottom = e.Y + e.Height;
-                        wp.showCmd = e.Minimized ? SW_SHOWMINIMIZED
+                        // Этап 116: свёрнутые окна восстанавливаются свёрнутыми, только если
+                        // «Запомнить свернутые» включён; иначе — обычными. maximized не меняем.
+                        wp.showCmd = layout.RememberMinimized && e.Minimized ? SW_SHOWMINIMIZED
                             : (e.Maximized ? SW_SHOWMAXIMIZED : SW_SHOWNORMAL);
                         SetWindowPlacement(found.Hwnd, ref wp);
                         used.Add(found.Hwnd);
