@@ -198,40 +198,29 @@ namespace MonitorPresets
             return brush;
         }
 
-        public static void WriteIco(Bitmap bitmap, string path)
+        static void WriteIco(Bitmap bitmap, string path)
         {
-            // One PNG frame per size. 256 stays a PNG (allowed by the ICO format).
-            int[] sizes = new int[] { 16, 32, 48, 256 };
-            byte[][] frames = new byte[sizes.Length][];
-            for (int i = 0; i < sizes.Length; i++)
+            byte[] png;
+            using (MemoryStream stream = new MemoryStream())
             {
-                using (Bitmap frame = new Bitmap(bitmap, new System.Drawing.Size(sizes[i], sizes[i])))
-                using (MemoryStream stream = new MemoryStream())
-                {
-                    frame.Save(stream, ImageFormat.Png);
-                    frames[i] = stream.ToArray();
-                }
+                bitmap.Save(stream, ImageFormat.Png);
+                png = stream.ToArray();
             }
             using (FileStream file = new FileStream(path, FileMode.Create, FileAccess.Write))
             using (BinaryWriter writer = new BinaryWriter(file))
             {
                 writer.Write((short)0);
                 writer.Write((short)1);
-                writer.Write((short)sizes.Length);
-                int offset = 6 + 16 * sizes.Length;
-                for (int i = 0; i < sizes.Length; i++)
-                {
-                    writer.Write((byte)sizes[i]);
-                    writer.Write((byte)sizes[i]);
-                    writer.Write((byte)0);
-                    writer.Write((byte)0);
-                    writer.Write((short)1);
-                    writer.Write((short)32);
-                    writer.Write(frames[i].Length);
-                    writer.Write(offset);
-                    offset += frames[i].Length;
-                }
-                for (int i = 0; i < sizes.Length; i++) writer.Write(frames[i]);
+                writer.Write((short)1);
+                writer.Write((byte)32);
+                writer.Write((byte)32);
+                writer.Write((byte)0);
+                writer.Write((byte)0);
+                writer.Write((short)1);
+                writer.Write((short)32);
+                writer.Write(png.Length);
+                writer.Write(22);
+                writer.Write(png);
             }
         }
     }

@@ -5,6 +5,10 @@
 (`0.0.9b`). Суффикс `b` означает предварительный релиз и пишется слитно.
 Единый источник версии — `build\version.txt`.
 
+## 0.0.25b — 03.12.2026
+- Точечный откат перекраски иконок: удалены подвкладка «Значки → Тема», движок тинтинга (`ColorUtils`, `TintOptions`, `IconTinter`, `Services.IconTheme*`, `Services.IconThemeArt`, `Services.IconThemeService`, `MainWindow.IconThemes.cs`) и соответствующие харнесы; вкладка «Значки» снова состоит только из «Расположения» без лишнего уровня подвкладок.
+- Сохранены все остальные наработки: CLOSED-релизные правки, проверки дельты `userdata` (`USERDATA_UNCHANGED`), публикационные правила, граф. Версия повышена до `0.0.25b` (`ASSEMBLY=0.0.25`, `BuildDate=03.12.2026`); `userdata\`, `app.*.json` и рабочие ярлыки не трогались.
+
 ## 0.0.24b — 02.12.2026
 - Реализована фича тинтинга иконок рабочего стола в стиле iOS «Tinted»: `ColorUtils` (RGB↔HSL, Luma, Clamp01), `TintOptions`, `IconTinter` (WriteableBitmap + Parallel.For, ByLuminance/Linear градиенты, Saturation/Opacity/BackgroundColor, кэш по пути и параметрам).
 - Харнес `verify_icon_tint.ps1` (RED 18 → GREEN 19) и обновление `verify_triggers_dispatch.ps1` (csproj.compileOrder) зелёные; `MSBUILD_EXIT=0`.

@@ -1,6 +1,5 @@
 using System;
 using System.Collections.Generic;
-using System.IO;
 using System.Windows;
 using System.Windows.Documents;
 using System.Windows.Media;
@@ -32,29 +31,6 @@ namespace MonitorPresets
                 id = entry.Id;
                 string icon = ShortcutIcons.Ensure(entry);
                 ShortcutLink.Create(entry, ShortcutStore.Load(), icon);
-
-                try
-                {
-                    IconThemeState themeState = IconThemeStore.Load();
-                    IconThemeEntry active = IconThemeStore.Find(themeState.ActiveId);
-                    if (themeState.AskOnCreate && active != null &&
-                        !IconThemeStore.IsDefault(active.Id))
-                    {
-                        MessageBoxResult answer = ThemedMessageBox.Show(this,
-                            Loc.T("Применить текущую тему?"), Loc.T("Тема"),
-                            MessageBoxButton.YesNo, MessageBoxImage.Question);
-                        if (answer == MessageBoxResult.Yes)
-                        {
-                            string linkPath = Path.Combine(ShortcutLink.DesktopDirectory,
-                                ShortcutLink.FileName(entry, ShortcutStore.Load()));
-                            IconThemeService.ApplyNewShortcut(entry, linkPath);
-                        }
-                    }
-                }
-                catch (Exception ex)
-                {
-                    Log.Write("icon theme prompt error: " + ex.Message);
-                }
             }
             catch (Exception ex)
             {

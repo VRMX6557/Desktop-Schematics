@@ -112,8 +112,6 @@ namespace MonitorPresets
             RefreshSettingsUi();
             try { RefreshIconLibrary(); }
             catch (Exception ex) { Log.Write("icon library refresh error: " + ex); }
-            try { RefreshIconThemes(); }
-            catch (Exception ex) { Log.Write("icon theme refresh error: " + ex); }
             try { RefreshWindowLibrary(); }
             catch (Exception ex) { Log.Write("window library refresh error: " + ex); }
             try { RefreshProfiles(); }
@@ -193,7 +191,7 @@ namespace MonitorPresets
 
 
         // Дата сборки текущей версии. Меняется вместе с атрибутами сборки.
-        const string BuildDate = "01.12.2026";
+        const string BuildDate = "03.12.2026";
 
         // Версия для пользователя: строковая из AssemblyInformationalVersion,
         // при её отсутствии — числовая версия сборки.

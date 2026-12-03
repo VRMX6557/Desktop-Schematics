@@ -4,6 +4,37 @@
 `AGENTS.md` в корне проекта; леджер решений — `%TEMP%\opencode\sdd-new-triggers\progress.md`.
 Леджер текущего плана: `.superpowers\sdd\2026-11-26-display-brightness-and-dimming\progress.md`.
 
+## Точечный откат перекраски иконок (2026-12-03, версия 0.0.25b)
+
+- По решению пользователя удалена вся ветка «Значки → Тема» и тинтинга: исходники
+  `ColorUtils.cs`, `TintOptions.cs`, `IconTinter.cs`, `MainWindow.IconThemes.cs`,
+  `Services.IconThemes.cs`, `Services.IconThemeArt.cs`, `Services.IconThemeService.cs`;
+  темы-правки в `MainWindow.xaml(.cs)`, `MainWindow.Converters.cs`,
+  `MainWindow.Shortcuts.cs`, `Services.ShortcutIcons.cs`, `Services.ShortcutLink.cs`,
+  `Settings.cs`, `MonitorPresets.csproj` возвращены к состоянию коммита `20d0b50`
+  (0.0.21.4b). Подвкладка-заглушка «Тема» и внешний `IconSubTabs` удалены полностью:
+  вкладка «Значки» теперь содержит только «Расположение» без лишнего уровня.
+- Харнесы `verify_icon_theme_tab.ps1`, `verify_icon_themes.ps1`,
+  `verify_icon_theme_runtime.ps1`, `verify_icon_tint.ps1`, `verify_theme_tab_layout.ps1`
+  удалены; их вызовы убраны из `tests\run_verify_all.ps1`. Все прочие проверки
+  (включая дельту `userdata`) сохранены.
+- Версия `0.0.25b` (`ASSEMBLY=0.0.25`, `DATE=03.12.2026`) проставлена через
+  `build\set_version.ps1`; обновлены `.iss`, README, spec версии, ожидания
+  `verify_app_version.ps1`, `verify_installer.ps1`, `verify_independent_types_compat.ps1`.
+- `userdata\`, `app.*.json`, `icon-theme-cache\`, `app.icon_themes.json`,
+  `app.icon_theme_originals.json` не трогались: данные тем остались на диске, но
+  приложением больше не используются. Рабочие ярлыки с уже применённой темой не
+  восстанавливались (отдельной команды не было); при необходимости — вручную из
+  `app.icon_theme_originals.json`.
+- Гейт после сборки: `MSBUILD_EXIT=0`, `SETUP_EXIT=0`, установщик
+  `DS_0.0.25b_setup.exe` SHA256 `43912785F8C21958B71163312D0C52577D8CDC976C64116D4465922A61740A14`,
+  deploy `hash match: True`, заголовок «Desktop Schematics v0.0.25b». Агрегатор
+  `HARNESS_FAIL=2` — только известный внешний дрейф `userdata`
+  (`verify_userdata_folder.ps1`: 21 файл вместо 19, 2 снимка окон вместо 1);
+  `USERDATA_UNCHANGED=True`, остальные `*_FAIL=0`. Граф пересобран:
+  4065 узлов / 7793 связей / 381 сообщество. GUI работающего приложения не
+  проверялся (явной команды `GUI` не было).
+
 ## Подготовка CLOSED-релиза (2026-12-02)
 
 - Тип: **CLOSED**, не OPEN; `publish_public.ps1` не используется; публичный remote не трогается; ничего не пушится без явного разрешения; тег `v0.0.24b-private`; приватный GitHub Release с ассетом `DS_0.0.24b_setup.exe`. Версия `0.0.24b` не повышалась.

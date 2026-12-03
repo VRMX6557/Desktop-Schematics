@@ -67,10 +67,10 @@ $expected = @(
  'MainWindow.Windows.cs','MainWindow.Settings.cs','MainWindow.Scheme.cs','MainWindow.Backup.cs','MainWindow.Profiles.cs','MonitorDataPills.cs',
  'HotkeyDialog.xaml.cs',
  'EventDialog.xaml.cs','AboutDialog.xaml.cs','WindowPickerDialog.xaml.cs','ProfileDialog.xaml.cs','Services.cs','Services.Capture.cs','Services.Display.cs','DimOverlay.cs','Services.Windows.cs','Services.Monitors.cs',
- 'Services.Store.cs','Services.Shortcuts.cs','Services.ShortcutIcons.cs','Services.ShortcutLink.cs','Services.IconThemes.cs','Services.IconThemeArt.cs','Services.IconThemeService.cs','MainWindow.IconThemes.cs','MainWindow.Shortcuts.cs','Profiles.cs','BindingProfiles.cs','PreviewHelper.cs','ShotCache.cs','Profiles.Compatibility.cs','Scheme.cs','SchemeStore.cs','SchemeLayout.cs','Services.Backup.cs','Events.cs','EventTriggers.cs','EventTriggers.Schedule.cs',
+ 'Services.Store.cs','Services.Shortcuts.cs','Services.ShortcutIcons.cs','Services.ShortcutLink.cs','MainWindow.Shortcuts.cs','Profiles.cs','BindingProfiles.cs','PreviewHelper.cs','ShotCache.cs','Profiles.Compatibility.cs','Scheme.cs','SchemeStore.cs','SchemeLayout.cs','Services.Backup.cs','Events.cs','EventTriggers.cs','EventTriggers.Schedule.cs',
  'EventTriggers.Idle.cs','EventTriggers.Power.cs','EventTriggers.Monitor.cs',
  'EventTriggers.Foreground.cs','EventTriggers.Process.cs','Settings.cs','SchemeDataAvailability.cs','SchemeDisplayToggles.cs','SchemeGateSync.cs','MarkIconConverter.cs','SchemeIconBrushConverter.cs','AssemblyInfo.cs','Hotkeys.cs',
- 'HotkeyManager.cs','RenameDialog.cs','ShotViewer.cs','ShotViewer.Compare.cs','ShotViewer.Bounds.cs','ImportDialog.cs','TrayColors.cs','ThemedMessageBox.cs','ColorUtils.cs','TintOptions.cs','IconTinter.cs'
+ 'HotkeyManager.cs','RenameDialog.cs','ShotViewer.cs','ShotViewer.Compare.cs','ShotViewer.Bounds.cs','ImportDialog.cs','TrayColors.cs','ThemedMessageBox.cs'
   
 )
 Check (($all -join '|') -eq ($expected -join '|')) 'csproj.compileOrder'
