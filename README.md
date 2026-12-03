@@ -1,56 +1,75 @@
 # Desktop Schematics
 
+**Windows-утилита (WPF / .NET Framework 4.8)** для сохранения и быстрого восстановления рабочего пространства: схемы мониторов, раскладки значков, позиции окон и объединяющие их профили.
+
+Интерфейс по умолчанию русский; английский можно включить в настройках. Приложение сворачивается в трей, работает с горячими клавишами и сценариями (события). Работает поверх внешних **MultiMonitorTool.exe** и **DesktopOK.exe**.
+
 ## Поддержать автора
+
+Донат **добровольный** и **не влияет на лицензию**: не открывает платные функции, не меняет **MIT**, не даёт прав на сторонние программы; приложение работает без оплаты. Условия Boosty/DonationAlerts смотрите на их сайтах.
 
 - [Boosty](https://boosty.to/vrmx)
 - [DonationAlerts](https://www.donationalerts.com/r/vrmx)
 
-## Кратко
-
-**Desktop Schematics** — Windows-утилита для сохранения и быстрого восстановления рабочего пространства:
-схемы мониторов, раскладки значков, позиции окон и объединяющие их профили.
-Нужен **.NET Framework 4.8** и внешние **MultiMonitorTool.exe** + **DesktopOK.exe**.
-Интерфейс по умолчанию русский; английский можно включить отдельно в настройках. Приложение сворачивается в трей и работает с горячими клавишами и событиями.
-
-**English:** Windows app for saving/restoring monitor layouts, desktop icons, window positions and profiles. Needs **.NET Framework 4.8** and **MultiMonitorTool.exe** / **DesktopOK.exe**. Install `DS_*_setup.exe` from **Releases**, no admin; Russian UI is default, English can be enabled in **Настройки / Settings**. `*` is a placeholder, not input; choose the real filename. See **Быстрый старт**, **Releases**, `LICENSE`, and **Поддержать автора**.
-
 ## Быстрый старт
 
-1. Установите **.NET Framework 4.8 Runtime**; если нужно, скачайте **Runtime** с официальной страницы [Microsoft .NET Framework 4.8](https://dotnet.microsoft.com/en-us/download/dotnet-framework/net48).
-2. Откройте [**Releases** этого репозитория](https://github.com/VRMX6557/Desktop-Schematics/releases).
-3. Скачайте `DS_*_setup.exe` и запустите. **`DS_`** — префикс; **`*`** означает версию/суффикс; **`_setup.exe`** — концовка. `*` не вводить: берите файл с реальным именем, актуальное имя видно на странице релиза. **Без прав администратора**, установка в `%LOCALAPPDATA%`; данные — в `userdata\`. Версия не хардкодится в README.
-4. Создайте тестовый профиль, сохраните раскладку, измените и восстановите. Для резерва — экспорт ZIP.
+1. Установите **.NET Framework 4.8 Runtime**, если его нет ([Microsoft .NET Framework 4.8](https://dotnet.microsoft.com/en-us/download/dotnet-framework/net48)). Установка самого Runtime может требовать прав администратора; установщик приложения ставится без администратора.
+2. Откройте страницу **Releases** репозитория: [GitHub Releases](https://github.com/VRMX6557/Desktop-Schematics/releases). Это приватный репозиторий — нужен доступ к нему.
+3. Скачайте установщик **`DS_*_setup.exe`** и запустите. `*` — это **маска, а не буквальное имя и не то, что нужно вводить**: реальное имя `DS_<версия><суффикс>_setup.exe`, выбирайте файл с настоящим именем со страницы релиза; версия в README не зашита. Приложение ставится в `%LOCALAPPDATA%\Desktop Schematics`. В официальный установщик входят `MultiMonitorTool.exe` и `DesktopOK.exe`.
+4. Сделайте **тестовый профиль**, сохраните раскладку, измените её и восстановите; перед важной работой сделайте **экспорт ZIP** (резерв `userdata`).
 
-**Внешние программы.** `MultiMonitorTool.exe` ([NirSoft](https://www.nirsoft.net/utils/multi_monitor_tool.html)) и `DesktopOK.exe` ([SoftwareOK](https://www.softwareok.com/?seite=Microsoft/DesktopOK)) — отдельные утилиты, не код под MIT. Для `DS_*_setup.exe`, собранного `build_installer.ps1`, они **упаковываются установщиком**; отдельно качать не нужно. Для сборки из исходников/работы без установщика положите их рядом с `Desktop Schematics.exe`. Без них соответствующие мониторы/значки могут не работать. Скачивайте с сайтов разработчиков и соблюдайте их лицензии. Минимальная Windows не утверждается; ориентируйтесь на требования `.NET Framework 4.8`, `MultiMonitorTool`, `DesktopOK` и своей конфигурации.
+Язык: **Настройки → Внешний вид → Язык → English → Применить**; потом **Settings → Appearance → Language → English → Apply**. Кнопку применяет пользователь.
 
-## Что сохраняется, что нет, риски
+Если запускаете **без установщика / из исходников**, положите `MultiMonitorTool.exe` ([NirSoft](https://www.nirsoft.net/utils/multi_monitor_tool.html)) и `DesktopOK.exe` ([SoftwareOK](https://www.softwareok.com/?seite=Microsoft/DesktopOK)) рядом с `Desktop Schematics.exe`. Без них соответствующие мониторы/значки могут не работать. Это **отдельные программы** со своими лицензиями, **не** под MIT; качать с сайтов разработчиков.
 
-**Сценарий ноутбук + внешний монитор.** Сохраните профиль при подключённом мониторе; отключите; подключите обратно; восстановите вручную или проверьте сценарий по **подключение монитора**. Автовосстановление зависит от настроек сценария, не гарантируется; отдельное **отключение монитора** не обещаем. Если монитор отключён, восстанавливайте после подключения; что происходит с окнами на отключённом мониторе — проверьте на тестовом профиле.
+## Требования
 
-**Сохраняется раскладка, не содержимое.** Профили связывают схему мониторов, значки, окна. Схемы мониторов — выбранная раскладка; значки — позиции + снимки для предпросмотра; окна — позиции выбранных окон. **Не сохраняется/не восстанавливается:** содержимое окон, состояние приложений, открытые файлы, фокус, несохранённые данные, обои/панель задач/приложения, если не выбрано отдельно; точное входит — смотрите в редакторе. Окна: **«Открыть и переместить»** vs **«Только переместить»**; во втором режиме окно само приложением не открывается.
-
-**Риски.** Применение может перестроить мониторы, изменить размеры/положение окон, восстановить значки; сценарии могут применить профиль автоматически. Проверьте на тестовом профиле; сделайте экспорт ZIP/резерв `userdata`; не применяйте во время важной работы без проверки. Кнопка **«Применить»** — явное действие; в автоматических проверках её не нажимаем.
+- **Windows**; **.NET Framework 4.8** (`v4.8`, не `.NET Core`/`.NET 8`). Пользователю нужен **Runtime**; для сборки из исходников — **Targeting Pack / Developer Pack**. Минимальная версия Windows **не заявляется**.
+- Установщик `DS_*_setup.exe` = `DS_<версия><суффикс>_setup.exe`, без администратора, в `%LOCALAPPDATA%\Desktop Schematics`; данные — `userdata\`.
+- `MultiMonitorTool.exe` + `DesktopOK.exe`: в официальном установщике есть; без установщика/из исходников — рядом с exe; отдельные программы, свои лицензии, **не** под MIT.
 
 ## Возможности
 
 - **Профили** — схема мониторов + значки + окна; применение одной кнопкой.
-- **Схемы** — захват текущей раскладки, редактирование, масштабирование, применение, сохранение.
-- **Значки** — сохранение/восстановление, снимки рабочего стола, предпросмотр.
-- **Окна** — захват выбранных окон, восстановление; «Открыть и переместить» / «Только переместить».
-- **Сценарии** — горячие клавиши и события: расписание, бездействие, питание, подключение монитора, активное приложение, процесс, голосовая команда.
-- **Настройки** — тема, язык, автозапуск, журнал, ограничения снимков, экспорт/импорт ZIP, трей.
+- **Схемы** — захват текущей раскладки, редактирование, применение, сохранение.
+- **Значки** — сохранение/восстановление, снимки для предпросмотра (снимок рабочего стола **не** сохраняет обои).
+- **Окна** — захват выбранных окон, восстановление; «Открыть и переместить» / «Только переместить» (во втором окно приложением не открывается).
+- **Сценарии** — горячие клавиши и события (расписание, бездействие, питание, подключение монитора, активное приложение, процесс; проверяйте конфликты и требования в настройках).
+- **Настройки** — тема, язык, автозапуск, журнал, экспорт/импорт ZIP, трей.
+
+## Что сохраняется, что не сохраняется, риски
+
+**Сохраняется раскладка, не содержимое.** Схемы — выбранная раскладка мониторов; значки — позиции (+ снимки для предпросмотра); окна — позиции выбранных окон. **Не сохраняется/не восстанавливается:** содержимое окон, состояние приложений, открытые файлы, фокус, несохранённые данные, обои/панель задач/приложения.
+
+**Риски.** «Применить»/`Apply` — явное действие пользователя; применение может перестроить мониторы, изменить размеры/положение окон, восстановить значки; сценарии могут применить профиль автоматически. Не применяйте во время эфира/важной работы без проверки, особенно полноэкранные окна. Несохранённая работа внутри окон не спасается. **Отмены автоматического применения/Undo нет**; предпросмотр (dry-run) не обещаем — сначала тестовый профиль + экспорт ZIP/резерв `userdata`.
+
+**Ноутбук + внешний монитор.** Сохраните профиль; подключите/отключите монитор; восстановите вручную или проверьте сценарий «подключение монитора». Если монитор отключён, поведение окон не гарантируется — восстанавливайте после подключения. **Автовосстановление зависит от настроек сценария и не гарантируется**; автозапуск/трей не гарантируют автовосстановление; отдельного события «отключение монитора» не обещаем.
+
+**Окна.** В «Открыть и переместить» приложение пытается открыть сохранённое окно/приложение (если путь/запуск доступен); если окно/приложение не запущено/не найдено/не сохранено, не гарантируется; точный итог смотрите в приложении.
+
+## Данные и резерв
+
+`userdata\` локальный (обычно `%LOCALAPPDATA%\Desktop Schematics\userdata`); настройки, `app.*.json`, `events`, `hotkeys`, `schemes`, `screenshots`, снимки — **локальные данные**, не редактировать вручную и **не публиковать**. Резерв — экспорт **ZIP**; перед обновлением/удалением сделайте бэкап `userdata`. Пользовательские данные не входят в git и в релиз; `userdata`-папки в релизе пустые. Обновление/удаление через установщик; свои данные перед удалением проверьте.
+
+## English quick start
+
+1. Install **.NET Framework 4.8 Runtime** ([Microsoft](https://dotnet.microsoft.com/en-us/download/dotnet-framework/net48)); the app itself needs **no admin**. Minimum Windows is not claimed.
+2. Open [GitHub Releases](https://github.com/VRMX6557/Desktop-Schematics/releases) (private repository; access required).
+3. Download **`DS_*_setup.exe`**; `*` is a **mask, not a literal name or input**. Real name = `DS_<VERSION><SUFFIX>_setup.exe`; choose the real file. App installs to `%LOCALAPPDATA%\Desktop Schematics`; data `userdata\`. Official installer bundles `MultiMonitorTool.exe` + `DesktopOK.exe`.
+4. Without installer/source builds, put `MultiMonitorTool.exe` + `DesktopOK.exe` next to `Desktop Schematics.exe`; separate programs, own licenses, not MIT.
+5. Make a test profile, save and verify; backup **ZIP**; don’t apply during important work. Layout is saved, content isn’t. Language: **`Настройки → Внешний вид → Язык → English → Применить`**, then **`Settings → Appearance → Language → English → Apply`**. Applying can rearrange monitors/windows; no undo; no dry-run.
 
 ## Для разработчиков
 
-Обычному пользователю не нужно. Сборка из исходников отделена; правила публикации — `docs\superpowers\PUBLISHING.md`.
+Обычному пользователю не нужно. Проект **WPF / C# 5 / .NET Framework 4.8**, не SDK-style, AnyCPU, `Prefer32Bit=false`, `TargetFrameworkVersion=v4.8`. Подробности **не дублирую** здесь.
 
-- Нужны **.NET Framework 4.8 Targeting Pack / Developer Pack** ([Microsoft](https://dotnet.microsoft.com/en-us/download/dotnet-framework/net48)), **MSBuild из .NET Framework 4.8**, для установщика **Inno Setup 6**; `refs\*.dll` не обязательны при targeting pack. Прямая `MSBuild.exe ...` может с `/p:FrameworkPathOverride=<refs> /p:TargetFrameworkVersion=v4.8`.
-- `build\set_version.ps1` берёт `build\version.txt`, **только** патчит 3 поля `AssemblyInfo.cs` + `const string BuildDate` в `MainWindow.xaml.cs`, не `.iss`/README/PUBLISHING/harnesses. `DS_*_setup.exe` получает версию из exe + `SetupSuffix`.
-- `build\set_version.ps1` → `build\build_task12.ps1` → `Desktop Schematics\bin\Desktop Schematics.exe` → **обновить корневой `Desktop Schematics.exe`** → `build\build_installer.ps1`. `build_task12` **не** копирует `bin\` в корень. `MultiMonitorTool.exe` + `DesktopOK.exe` в корне; `.iss` пакует их, не `userdata`. `DS_*_setup.exe` не в git.
-- `powershell.exe -NoProfile -ExecutionPolicy Bypass -File 'tests\run_verify_all.ps1'`; успех `MSBUILD_EXIT=0`, `SETUP_EXIT=0`, `HARNESS_FAIL=0`, `PRESETS_IDENTICAL=True`, `USERDATA_UNCHANGED=True`, `PASS graph.fresh`, `RESULT=PASS`, `FAIL=0`, `FILES=13`, `*_FAIL=0`; `FILES=19` для `userdata` брать из вывода. `.ps1` ASCII, без `Format-Table`, `U()`, `.NET Delete`, `uv run python`. Формат пресетов/событий не менять.
-- `CLOSED` = приватный repo, `OPEN` = отдельный чистый публичный snapshot; **не лицензия**. `PUBLISHING`. `userdata\`, `app.*.json`, `app.settings.json`, `app.events.json`, `app.windows.json`, `app.voice.json`, `app.profiles.json`, `app.icon_*.json`, `events`, `hotkeys`, `userdata`-файлы `.png/.txt/.dok/.cfg/.json`, `userdata`-папки пустые; `*.zip/.mppack/.log`, `backup_*`, `*.exe`, `*.dll`, `refs`, `AGENTS`, `docs\superpowers`, `graphify-out`, `installer\Output`, `screenshots`, `schemes`, сторонние бинарники не коммитим/не публикуем; теги не перезаписываем.
-- `userdata` локальный, не Git; не меняется проверками (`USERDATA_UNCHANGED=True`, `PRESETS_IDENTICAL=True` = не изменилось, не совпадение с эталоном); `tests\presets_before_icon.txt` не подгонять; резерв ZIP. `verify_public_docs`, `verify_no_user_data_in_git`, `verify_public_publish`, `verify_ci_workflow`.
+- **Сборка/публикация/проверки:** `docs\superpowers\PUBLISHING.md`, `AGENTS.md` (приватные документы), `docs\superpowers\CHANGELOG.md`.
+- **Полная проверка:** `powershell.exe -NoProfile -ExecutionPolicy Bypass -File 'tests\run_verify_all.ps1'`.
+- **Публикация:** закрытая (`CLOSED`, приватный remote) или открытая (`OPEN`, отдельный чистый снимок); `CLOSED`/`OPEN` — **тип публикации, не лицензия**; теги не перезаписываются; установщик — артефакт/ассет, **не коммитится**; `userdata`, `app.*.json`, `events`, `hotkeys`, бинарники третьих лиц не коммитятся/не публикуются. См. `PUBLISHING.md`.
+- **Версия:** `build\version.txt`; `build\set_version.ps1`; без повышения версии для правок только документации.
 
 ## Лицензия
 
-Собственный код/документация **Desktop Schematics** — **MIT**, см. [`LICENSE`](LICENSE); `Copyright (c) 2026 Desktop Schematics contributors`. `MIT` не покрывает `MultiMonitorTool.exe`, `DesktopOK.exe`, другие сторонние утилиты/библиотеки: свои лицензии (`License`, `EULA`), ссылки выше; соблюдайте их. `CLOSED`/`OPEN` не меняет лицензию. `userdata` не публикуется.
+Собственный код и документация **Desktop Schematics** — **MIT**, см. [`LICENSE`](LICENSE); `Copyright (c) 2026 Desktop Schematics contributors`.
+
+**MIT касается только своего кода/документации.** Не покрывает `MultiMonitorTool.exe`, `DesktopOK.exe`, `.NET Framework 4.8`, `Inno Setup 6`, `Vosk`, Microsoft Speech, сторонние библиотеки и утилиты, `userdata`; у сторонних компонентов свои лицензии (`License`/`EULA`, условия Microsoft/NirSoft/SoftwareOK/Vosk) — соблюдайте их и условия их сайтов. Донат не меняет лицензию. Это документация, **не юридическая консультация**.
