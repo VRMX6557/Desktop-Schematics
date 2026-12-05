@@ -1,0 +1,192 @@
+<Window x:Class="MonitorPresets.EventDialog"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Событие"
+        Icon="appicon.ico"
+        Width="518" SizeToContent="Height"
+        WindowStartupLocation="CenterOwner"
+        ResizeMode="NoResize"
+        Background="{StaticResource WindowBg}"
+        FontFamily="Segoe UI" FontSize="12"
+        ShowInTaskbar="False">
+    <Grid Margin="14">
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="*"/>
+            <ColumnDefinition Width="*"/>
+            <ColumnDefinition Width="*"/>
+        </Grid.ColumnDefinitions>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <Label Grid.Row="0" Grid.ColumnSpan="3" Content="Тип события:" Margin="0,0,0,2" Padding="0"/>
+        <ComboBox x:Name="TypeCombo" Grid.Row="1" Grid.ColumnSpan="3" Height="28" Margin="0,0,0,10"
+                  SelectionChanged="TypeCombo_SelectionChanged"/>
+        <TextBlock Grid.Row="2" Grid.ColumnSpan="3" Text="Выберите, что применять при срабатывании события."
+                   Foreground="{StaticResource FgDim}" Margin="0,0,0,10" TextWrapping="Wrap"/>
+
+        <!-- Типизированные редакторы параметров: в строке виден только один. -->
+        <StackPanel x:Name="SchedulePanel" Grid.Row="3" Grid.ColumnSpan="3" Visibility="Collapsed" Margin="0,8,0,8">
+            <StackPanel Orientation="Horizontal" Margin="0,0,0,6">
+                <Label Content="Повтор:" Padding="0" VerticalAlignment="Center" Margin="0,0,6,0"/>
+                <ComboBox x:Name="RepeatCombo" Width="110" Height="28" SelectedIndex="0" SelectionChanged="RepeatCombo_SelectionChanged">
+                    <ComboBoxItem Tag="daily" Content="Каждый день"/>
+                    <ComboBoxItem Tag="weekly" Content="Выбрать дни"/>
+                    <ComboBoxItem Tag="once" Content="Один раз"/>
+                </ComboBox>
+                <StackPanel x:Name="WeekdaysPanel" Orientation="Horizontal" Visibility="Collapsed" VerticalAlignment="Center" Margin="12,0,0,0">
+                    <CheckBox x:Name="Day1Check" Style="{StaticResource WeekdayPill}" Content="Пн" Margin="0,0,4,0"/>
+                    <CheckBox x:Name="Day2Check" Style="{StaticResource WeekdayPill}" Content="Вт" Margin="0,0,4,0"/>
+                    <CheckBox x:Name="Day3Check" Style="{StaticResource WeekdayPill}" Content="Ср" Margin="0,0,4,0"/>
+                    <CheckBox x:Name="Day4Check" Style="{StaticResource WeekdayPill}" Content="Чт" Margin="0,0,4,0"/>
+                    <CheckBox x:Name="Day5Check" Style="{StaticResource WeekdayPill}" Content="Пт" Margin="0,0,4,0"/>
+                    <CheckBox x:Name="Day6Check" Style="{StaticResource WeekdayPill}" Content="Сб" Margin="0,0,4,0"/>
+                    <CheckBox x:Name="Day7Check" Style="{StaticResource WeekdayPill}" Content="Вс" Margin="0,0,4,0"/>
+                </StackPanel>
+                <DatePicker x:Name="OnceDatePicker" Width="128" Margin="8,0,0,0" Height="28" Visibility="Collapsed"
+                            SelectedDateFormat="Short"
+                            CalendarStyle="{StaticResource DarkCalendarStyle}"
+                            Background="{DynamicResource PanelBg}" Foreground="{DynamicResource Fg}"
+                            BorderBrush="{DynamicResource BorderCol}" BorderThickness="1"
+                            SelectedDateChanged="OnceDatePicker_SelectedDateChanged"/>
+            </StackPanel>
+            <TextBlock x:Name="OnceHint" Foreground="{StaticResource FgDim}" TextWrapping="Wrap"
+                       Margin="0,0,0,6" Visibility="Collapsed"/>
+            <StackPanel Orientation="Horizontal" Margin="0,0,0,6">
+                <Label Content="Время:" Padding="0" VerticalAlignment="Center" Margin="0,0,6,0"/>
+                <TextBox x:Name="HourCombo" Width="32" Height="26" Margin="0,0,6,0" MaxLength="2" HorizontalContentAlignment="Center" VerticalContentAlignment="Center" PreviewTextInput="DigitOnly_PreviewTextInput" ToolTip="Нажмите «Добавить», чтобы добавить время"/>
+                <Label Content=":" Padding="0" VerticalAlignment="Center" Margin="0,0,6,0"/>
+                <TextBox x:Name="MinuteCombo" Width="32" Height="26" Margin="0,0,6,0" MaxLength="2" HorizontalContentAlignment="Center" VerticalContentAlignment="Center" PreviewTextInput="DigitOnly_PreviewTextInput" ToolTip="Нажмите «Добавить», чтобы добавить время"/>
+                <Button x:Name="AddTimeButton" Content="Добавить" Click="AddTimeButton_Click" Padding="10,4"/>
+                <TextBlock x:Name="TimeErrorText" Foreground="#FFFFA0A0" TextWrapping="Wrap" Margin="8,0,0,0" VerticalAlignment="Center" Visibility="Collapsed"/>
+            </StackPanel>
+            <ListBox x:Name="TimeList" Height="80" MouseDoubleClick="TimeList_MouseDoubleClick"
+                     ToolTip="Двойной щелчок удаляет время"/>
+        </StackPanel>
+
+        <StackPanel x:Name="IdlePanel" Grid.Row="4" Grid.ColumnSpan="3" Orientation="Horizontal"
+                    Visibility="Collapsed" Margin="0,8,0,8">
+            <ComboBox x:Name="UnitCombo" Width="80" Height="26" VerticalAlignment="Center"
+                      Margin="0,0,8,0" SelectedIndex="1">
+                <ComboBoxItem Content="Секунд:"/>
+                <ComboBoxItem Content="Минут:"/>
+            </ComboBox>
+            <TextBox x:Name="IdleTextBox" Width="40" Height="26" VerticalAlignment="Center"
+                     VerticalContentAlignment="Center" MaxLength="3"
+                     PreviewTextInput="DigitOnly_PreviewTextInput"/>
+        </StackPanel>
+
+        <StackPanel x:Name="PowerPanel" Grid.Row="5" Grid.ColumnSpan="3" Visibility="Collapsed" Margin="0,8,0,8">
+            <StackPanel Orientation="Horizontal" Margin="0,0,0,6">
+                <Label Content="Режим питания:" Padding="0" VerticalAlignment="Center" Margin="0,0,8,0"/>
+                <ComboBox x:Name="PowerModeCombo" Width="200" Height="26"
+                          SelectionChanged="PowerModeCombo_SelectionChanged"/>
+            </StackPanel>
+            <StackPanel x:Name="PowerPercentPanel" Orientation="Horizontal" Visibility="Collapsed">
+                <Label Content="Условие заряда:" Padding="0" VerticalAlignment="Center" Margin="0,0,8,0"/>
+                <ComboBox x:Name="PowerConditionCombo" Width="110" Height="26"
+                          SelectionChanged="PowerModeCombo_SelectionChanged"/>
+                <TextBox x:Name="PowerPercentBox" Width="40" Height="26" Margin="8,0,0,0" Visibility="Collapsed"
+                         TextAlignment="Right" VerticalContentAlignment="Center"/>
+                <Label Content="%" Padding="0" VerticalAlignment="Center" Margin="4,0,0,0"/>
+            </StackPanel>
+        </StackPanel>
+
+        <StackPanel x:Name="MonitorPanel" Grid.Row="6" Grid.ColumnSpan="3" Orientation="Horizontal"
+                    Visibility="Collapsed" Margin="0,8,0,8">
+            <Label Content="Монитор:" Padding="0" VerticalAlignment="Center" Margin="0,0,8,0"/>
+            <ComboBox x:Name="MonitorCombo" Width="200" Height="26"/>
+            <!-- Направление события «Подключение монитора»: Подключение / Отключение / Оба (без видимой подписи). -->
+            <ComboBox x:Name="MonitorModeCombo" Width="140" Height="26" Margin="12,0,0,0"/>
+        </StackPanel>
+
+        <StackPanel x:Name="ForegroundPanel" Grid.Row="7" Grid.ColumnSpan="3" Orientation="Horizontal"
+                    Visibility="Collapsed" Margin="0,8,0,8">
+            <Label Content="Процесс:" Padding="0" VerticalAlignment="Center" Margin="0,0,6,0"/>
+            <ComboBox x:Name="ForegroundCombo" Width="150" Height="26" IsEditable="True" Margin="0,0,6,0"/>
+            <Label Content="Состояние:" Padding="0" VerticalAlignment="Center" Margin="0,0,6,0"/>
+            <ComboBox x:Name="ForegroundModeCombo" Width="80" Height="26"/>
+        </StackPanel>
+
+        <!-- Новый тип "Процесс": имя процесса и условие Открыть/Закрыть. -->
+        <StackPanel x:Name="ProcessPanel" Grid.Row="8" Grid.ColumnSpan="3" Orientation="Horizontal"
+                    Visibility="Collapsed" Margin="0,8,0,8">
+            <Label Content="Процесс:" Padding="0" VerticalAlignment="Center" Margin="0,0,6,0"/>
+            <ComboBox x:Name="ProcessCombo" Width="200" Height="26" IsEditable="True" Margin="0,0,6,0"/>
+            <Label Content="Состояние:" Padding="0" VerticalAlignment="Center" Margin="0,0,6,0"/>
+            <ComboBox x:Name="ProcessModeCombo" Width="90" Height="26"/>
+        </StackPanel>
+
+        <StackPanel x:Name="DelayPanel" Grid.Row="9" Grid.ColumnSpan="3" Orientation="Horizontal"
+                    Visibility="Collapsed" Margin="0,0,0,4">
+            <Label x:Name="DelayLabel" Content="Задержка:" Padding="0" VerticalAlignment="Center" Margin="0,0,6,0"/>
+            <TextBox x:Name="DelayBox" Width="60" Height="26" VerticalAlignment="Center"/>
+            <Label Content="сек." Padding="0" VerticalAlignment="Center" Margin="6,0,0,0"/>
+        </StackPanel>
+
+        <Grid Grid.Row="10" Grid.ColumnSpan="3" Margin="0,0,0,0">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="120"/>
+                <ColumnDefinition Width="6"/>
+                <ColumnDefinition Width="112"/>
+                <ColumnDefinition Width="6"/>
+                <ColumnDefinition Width="112"/>
+                <ColumnDefinition Width="6"/>
+                <ColumnDefinition Width="112"/>
+            </Grid.ColumnDefinitions>
+            <ComboBox Grid.Column="0" x:Name="ModeCombo" Width="120" Height="28"
+                      HorizontalAlignment="Left" SelectedIndex="0" SelectionChanged="ModeCombo_SelectionChanged">
+                <ComboBoxItem Content="Отдельно"/>
+                <ComboBoxItem Content="Профиль"/>
+            </ComboBox>
+            <ComboBox Grid.Column="2" x:Name="PresetCombo" Width="112" Height="28"
+                      HorizontalAlignment="Left" SelectionChanged="PresetCombo_SelectionChanged"/>
+            <ComboBox Grid.Column="4" x:Name="IconCombo" Width="112" Height="28"
+                      HorizontalAlignment="Left"/>
+            <ComboBox Grid.Column="6" x:Name="WindowCombo" Width="112" Height="28"
+                      HorizontalAlignment="Left"/>
+            <ComboBox Grid.Column="2" Grid.ColumnSpan="5" x:Name="ProfileCombo" Width="230" Height="28"
+                      Visibility="Collapsed" VerticalAlignment="Center" HorizontalAlignment="Left"/>
+        </Grid>
+
+        <StackPanel x:Name="ProfilePanel" Grid.Row="12" Grid.ColumnSpan="3" Visibility="Collapsed" Margin="0,10,0,0">
+            <StackPanel Orientation="Horizontal" Margin="0,6,0,0">
+                <CheckBox x:Name="ProfileSchemeCheck" Content="Схема" IsChecked="True" Margin="0,0,12,0"/>
+                <CheckBox x:Name="ProfileIconsCheck" Content="Значки" IsChecked="True" Margin="0,0,12,0"/>
+                <CheckBox x:Name="ProfileWindowsCheck" Content="Окна" IsChecked="True"/>
+            </StackPanel>
+        </StackPanel>
+
+        <Grid Grid.Row="13" Grid.ColumnSpan="3" Margin="0,10,0,0">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="Auto"/>
+            </Grid.ColumnDefinitions>
+            <StackPanel Grid.Column="0" VerticalAlignment="Center" Margin="0,0,8,0">
+                <CheckBox x:Name="EnabledCheck" Content="Включено" IsChecked="True" Margin="0,0,0,4"/>
+                <TextBlock x:Name="ErrorText" Foreground="#FFFF8080" TextWrapping="Wrap" Visibility="Collapsed"/>
+            </StackPanel>
+            <StackPanel Grid.Column="1" Orientation="Horizontal" HorizontalAlignment="Right">
+                <Button x:Name="BtnOk" Content="Сохранить" Click="BtnOk_Click"
+                        IsDefault="True" FontWeight="SemiBold" Padding="14,5"/>
+                <Button x:Name="BtnCancel" Content="Отмена" Click="BtnCancel_Click"
+                        IsCancel="True" Margin="8,0,0,0" Padding="14,5"/>
+            </StackPanel>
+        </Grid>
+    </Grid>
+</Window>
