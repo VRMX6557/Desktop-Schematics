@@ -1,0 +1,219 @@
+<Window x:Class="MonitorPresets.WindowPickerDialog"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Выбор окон"
+        Icon="appicon.ico"
+        Width="640" Height="420"
+        SizeToContent="Manual"
+        WindowStartupLocation="CenterOwner"
+        ResizeMode="NoResize"
+        Background="{StaticResource WindowBg}"
+        FontFamily="Segoe UI" FontSize="12"
+        ShowInTaskbar="False">
+    <Window.Resources>
+        <!-- Контейнер строки: тот же паттерн, что и в остальном интерфейсе:
+             ControlTemplate с Border "bd", один тон наведения и один тон выделения. -->
+        <Style x:Key="PickerRowStyle" TargetType="ListBoxItem">
+            <Setter Property="Foreground" Value="{DynamicResource Fg}"/>
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="Padding" Value="4,3"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="ListBoxItem">
+                        <Border x:Name="bd" Background="Transparent"
+                                Padding="{TemplateBinding Padding}" SnapsToDevicePixels="True">
+                            <Grid>
+                                <ContentPresenter HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
+                                                  VerticalAlignment="{TemplateBinding VerticalContentAlignment}"
+                                                  SnapsToDevicePixels="{TemplateBinding SnapsToDevicePixels}"
+                                                  Margin="3,0,0,0"/>
+                                <!-- Цветная полоса слева у отмеченных строк.
+                                     Привязка к PickerRow.Selected (галочка), НЕ к ListBoxItem.IsSelected. -->
+                                <Border x:Name="selBar" Width="3" HorizontalAlignment="Left" VerticalAlignment="Stretch"
+                                        Background="{DynamicResource Accent}" Visibility="Collapsed"/>
+                            </Grid>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="bd" Property="Background" Value="{DynamicResource BtnHover}"/>
+                            </Trigger>
+                            <!-- IsSelected (выделение ListBox) не управляет полосой/подсветкой отметки. -->
+                            <Trigger Property="IsSelected" Value="True">
+                                <Setter TargetName="bd" Property="TextElement.Foreground" Value="{DynamicResource Fg}"/>
+                            </Trigger>
+                            <DataTrigger Binding="{Binding Selected}" Value="True">
+                                <Setter TargetName="bd" Property="Background" Value="{DynamicResource ListSel}"/>
+                                <Setter TargetName="bd" Property="TextElement.Foreground" Value="{DynamicResource ListSelFg}"/>
+                                <Setter TargetName="selBar" Property="Visibility" Value="Visible"/>
+                            </DataTrigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+    </Window.Resources>
+
+    <Grid Margin="14" Grid.IsSharedSizeScope="True">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <TextBlock Grid.Row="0" Text="Отметьте окна, которые нужно сохранить:"
+                   Foreground="{DynamicResource Fg}" Margin="0,0,0,8"/>
+
+        <!-- Ряд: «Выбрать все» + «Запомнить свернутые» + «Открывать приложения» + «Добавить». -->
+        <StackPanel Grid.Row="1" Margin="0,0,0,8">
+            <Grid Margin="0,0,0,8">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+                <!-- «Выбрать все» + «Запомнить свернутые» (этап 116): по умолчанию включён;
+                     влияет только на восстановление свёрнутых окон, не на состав списка и снимок. -->
+                <StackPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center">
+                    <CheckBox x:Name="SelectAllCheck" Content="Выбрать все"
+                              Checked="SelectAllCheck_Checked" Unchecked="SelectAllCheck_Unchecked"
+                              VerticalAlignment="Center"/>
+                    <CheckBox x:Name="RememberMinimizedCheck" Content="Свёрнутые"
+                              IsChecked="True" Margin="16,0,0,0" VerticalAlignment="Center"
+                              ToolTip="Восстанавливать свёрнутые окна свёрнутыми"/>
+                    <!-- «Открывать приложения»: включено — открыть и переместить (OpenAndMove),
+                         выключено — только переместить (MoveOnly). -->
+                    <CheckBox x:Name="OpenAppsCheck" Content="Открывать приложения"
+                              IsChecked="True" Margin="12,0,0,0" VerticalAlignment="Center"/>
+                </StackPanel>
+                <Button x:Name="AddButton" Content="Добавить" Margin="12,0,0,0" Grid.Column="2"
+                        VerticalAlignment="Center" Click="AddButton_Click"
+                        ToolTip="Добавить любой локальный файл"/>
+            </Grid>
+
+            <!-- Встроенная панель «Добавить любой локальный файл». -->
+            <Border x:Name="AddPanel" Visibility="Collapsed"
+                    Background="{DynamicResource PanelBg}" BorderBrush="{DynamicResource BorderCol}"
+                    BorderThickness="1" CornerRadius="3" Padding="10,12,10,12" Margin="0,0,8,0">
+                <StackPanel>
+                    <!-- Строка пути + «Обзор…». -->
+                    <Grid Margin="0,0,0,8">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto"/>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="Auto"/>
+                        </Grid.ColumnDefinitions>
+                        <TextBlock x:Name="AddPathLabel" Grid.Column="0"
+                                   Text="Путь к файлу:"
+                                   Foreground="{DynamicResource Fg}" VerticalAlignment="Center" Margin="0,0,8,0"/>
+                        <TextBox x:Name="AddPathBox" Grid.Column="1" Margin="0,0,8,0"
+                                 Background="{DynamicResource PanelBg}" Foreground="{DynamicResource Fg}"
+                                 BorderBrush="{DynamicResource BorderCol}" BorderThickness="1"
+                                 TextChanged="AddPathBox_TextChanged"/>
+                        <Button x:Name="AddBrowseButton" Grid.Column="2" Content="Обзор…"
+                                Click="AddBrowseButton_Click"
+                                ToolTip="Открыть выбор файла"/>
+                    </Grid>
+                    <!-- Курсивная подсказка. -->
+                    <TextBlock x:Name="AddHint" Foreground="{DynamicResource FgDim}" FontStyle="Italic" Margin="0,0,8,0" Visibility="Collapsed"/>
+                    <!-- Зона перетаскивания любого локального файла; запускаемые .lnk/.exe/.bat/.cmd/.ps1 + data. -->
+                    <Border x:Name="AddDropZone" AllowDrop="True"
+                            Drop="AddDropZone_Drop" DragOver="AddDropZone_DragOver" DragLeave="AddDropZone_DragLeave"
+                            Background="{DynamicResource PanelBg}" BorderBrush="{DynamicResource BorderCol}"
+                            BorderThickness="1" CornerRadius="3" Padding="8" Margin="0" MinHeight="50">
+                        <TextBlock Text="Или перетащите сюда"
+                                   Foreground="{DynamicResource FgDim}" HorizontalAlignment="Center"
+                                   VerticalAlignment="Center" TextWrapping="Wrap"/>
+                    </Border>
+                    <!-- Подтверждение / отмена. -->
+                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,8,0,0">
+                        <Button x:Name="AddConfirmButton" Content="Добавить" IsEnabled="False"
+                                Click="AddConfirmButton_Click" Margin="0,0,8,0"/>
+                        <Button x:Name="AddCancelButton" Content="Отмена" Click="AddCancelButton_Click"/>
+                    </StackPanel>
+                </StackPanel>
+            </Border>
+        </StackPanel>
+
+        <!-- Шапка колонок: те же SharedSizeGroup, что и у строк. -->
+        <Grid Grid.Row="2" Margin="0,0,17,0">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="28" SharedSizeGroup="ProcCheck"/>
+                <ColumnDefinition Width="170" SharedSizeGroup="ProcCol"/>
+                <ColumnDefinition Width="224" SharedSizeGroup="TitleCol"/>
+                <ColumnDefinition x:Name="MonitorColumn" Width="122" SharedSizeGroup="MonCol"/>
+            </Grid.ColumnDefinitions>
+            <TextBlock Grid.Column="1" Text="Процесс" Margin="-24,0,0,0"
+                       Foreground="{DynamicResource FgDim}" VerticalAlignment="Center"/>
+            <TextBlock Grid.Column="2" Text="Заголовок" Margin="6,0,0,0"
+                       Foreground="{DynamicResource FgDim}" VerticalAlignment="Center"/>
+            <TextBlock Grid.Column="3" Text="Монитор" Margin="6,0,0,0"
+                       Foreground="{DynamicResource FgDim}" VerticalAlignment="Center"/>
+            <Border Grid.Column="1" Width="1" HorizontalAlignment="Right" VerticalAlignment="Stretch"
+                    BorderBrush="{DynamicResource BorderCol}" BorderThickness="1,0,0,0"/>
+            <Border Grid.Column="2" Width="1" HorizontalAlignment="Right" VerticalAlignment="Stretch"
+                    BorderBrush="{DynamicResource BorderCol}" BorderThickness="1,0,0,0"/>
+        </Grid>
+
+        <Grid Grid.Row="3">
+            <ListBox x:Name="WindowList"
+                     SelectionChanged="WindowList_SelectionChanged"
+                     SizeChanged="WindowList_SizeChanged"
+                     ItemContainerStyle="{StaticResource PickerRowStyle}"
+                     Background="{DynamicResource PanelBg}"
+                     Foreground="{DynamicResource Fg}"
+                     BorderBrush="{DynamicResource BorderCol}"
+                     BorderThickness="1"
+                     ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+                <ListBox.ItemTemplate>
+                    <DataTemplate>
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="28" SharedSizeGroup="ProcCheck"/>
+                                <ColumnDefinition Width="170" SharedSizeGroup="ProcCol"/>
+                                <ColumnDefinition Width="224" SharedSizeGroup="TitleCol"/>
+                                <ColumnDefinition Width="122" SharedSizeGroup="MonCol"/>
+                            </Grid.ColumnDefinitions>
+                            <CheckBox Grid.Column="0" IsChecked="{Binding Selected, Mode=TwoWay}"
+                                      Click="RowCheck_Click" VerticalAlignment="Center"
+                                      HorizontalAlignment="Left"/>
+                            <TextBlock Grid.Column="1" Text="{Binding Proc}" VerticalAlignment="Center" ToolTip="{Binding Info.Path}"/>
+                            <TextBlock Grid.Column="2" Text="{Binding Title}" VerticalAlignment="Center" ToolTip="{Binding Info.Path}"/>
+                            <TextBlock Grid.Column="3" Text="{Binding Monitor}" VerticalAlignment="Center"/>
+                        </Grid>
+                    </DataTemplate>
+                </ListBox.ItemTemplate>
+            </ListBox>
+            <Grid IsHitTestVisible="False" Margin="0,0,17,0">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="28" SharedSizeGroup="ProcCheck"/>
+                    <ColumnDefinition Width="170" SharedSizeGroup="ProcCol"/>
+                    <ColumnDefinition Width="224" SharedSizeGroup="TitleCol"/>
+                    <ColumnDefinition Width="122" SharedSizeGroup="MonCol"/>
+                </Grid.ColumnDefinitions>
+                <Border Grid.Column="1" Width="1" HorizontalAlignment="Right" VerticalAlignment="Stretch"
+                        BorderBrush="{DynamicResource BorderCol}" BorderThickness="1,0,0,0"/>
+                <Border Grid.Column="2" Width="1" HorizontalAlignment="Right" VerticalAlignment="Stretch"
+                        BorderBrush="{DynamicResource BorderCol}" BorderThickness="1,0,0,0"/>
+            </Grid>
+        </Grid>
+
+        <Grid Grid.Row="4">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition/>
+                <ColumnDefinition Width="Auto"/>
+            </Grid.ColumnDefinitions>
+            <TextBlock Grid.Row="4" Grid.Column="0" x:Name="CounterText" Margin="12,0,8,0"
+                       Foreground="{DynamicResource FgDim}" VerticalAlignment="Center"/>
+            <StackPanel Grid.Column="1" Orientation="Horizontal" HorizontalAlignment="Right"
+                        Margin="0,8,0,0">
+                <Button x:Name="BtnOk" Content="Сохранить выбранные" Width="160" Margin="0,0,8,0"
+                        IsDefault="True" Click="BtnOk_Click"/>
+                <Button x:Name="BtnCancel" Content="Отмена" Width="90"
+                        IsCancel="True" Click="BtnCancel_Click"/>
+            </StackPanel>
+        </Grid>
+    </Grid>
+</Window>

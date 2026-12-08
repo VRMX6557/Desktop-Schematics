@@ -1,0 +1,1037 @@
+using System;
+using System.Collections.Generic;
+using System.IO;
+using System.Threading;
+using System.Threading.Tasks;
+using System.Windows;
+using System.Windows.Forms;
+using Application = System.Windows.Application;
+
+namespace MonitorPresets
+{
+    public partial class App : Application
+    {
+        // Пункты, которые реально применены («Применить»). Общие для пересоздаваемого окна.
+        public static HashSet<string> AppliedSettings = new HashSet<string>();
+
+        const string MutexName = "DesktopSchematics_Mutex";
+        const string WakeName = "DesktopSchematics_Wake";
+        const string ClosingName = "DesktopSchematics_Closing";
+        const int MutexWaitStepMs = 400;
+        const int MutexWaitAttempts = 25;
+
+        private static NotifyIcon tray;
+        // Фоновые менеджеры уже подняты в этой сессии (идемпотентный запуск).
+        private static bool managersStarted;
+        private ContextMenuStrip trayMenu;
+        private Mutex mutex;
+        private EventWaitHandle wake;
+        private EventWaitHandle shortcut;
+        private EventWaitHandle closingEvent;
+        private Task wakeTask;
+        private volatile bool running = true;
+        // Ярлык применён в фоне: главное окно при этом старте не показываем.
+        private bool shortcutPending;
+        private bool trayApplying;
+        // Принудительный фоновый режим действует только в текущей сессии и не пишется в настройки.
+        public static bool ForceBackgroundSession;
+        // Эффективный режим: сохранённая настройка либо флаг текущей сессии.
+        public static bool BackgroundActive
+        {
+            get { return AppUiSettings.RunInBackground || ForceBackgroundSession; }
+        }
+        // Сериализация записи истории событий: колбэки триггеров приходят из разных потоков.
+        static readonly object EventHistorySync = new object();
+        private ToolStripMenuItem exitItem;
+        private ToolStripMenuItem themeItem;
+        private ToolStripMenuItem langItem;
+
+        // Сигнал первому экземпляру: показать своё окно. Ошибка здесь не важна —
+        // пользователь всё равно увидит сообщение о таймауте, если запуск не удался.
+        void SignalWake()
+        {
+            try
+            {
+                using (EventWaitHandle ev = EventWaitHandle.OpenExisting(WakeName))
+                    ev.Set();
+            }
+            catch (Exception) { }
+        }
+
+        void App_Startup(object sender, StartupEventArgs e)
+        {
+            ApplyResources();
+            string shortcutId;
+            bool shortcutLaunch = AutoStart.IsShortcutLaunch(e.Args, out shortcutId);
+            bool createdNew;
+            mutex = new Mutex(false, MutexName, out createdNew);
+            bool acquired = false;
+            if (createdNew)
+            {
+                try { acquired = mutex.WaitOne(0); }
+                catch (AbandonedMutexException) { acquired = true; }
+                if (shortcutLaunch)
+                {
+                    shortcutPending = true;
+                    ShortcutTask.Write(shortcutId);
+                }
+            }
+            else
+            {
+                if (shortcutLaunch)
+                {
+                    // Второй экземпляр передаёт задание и уходит, окно не открывает.
+                    // Если первый уже закрывается, ждём мьютекс и становимся новым
+                    // владельцем: иначе задание осталось бы без получателя.
+                    ShortcutTask.Write(shortcutId);
+                    bool shortcutClosing = false;
+                    try
+                    {
+                        using (EventWaitHandle ev = EventWaitHandle.OpenExisting(ClosingName))
+                            shortcutClosing = ev.WaitOne(0);
+                    }
+                    catch (Exception) { }
+                    if (shortcutClosing)
+                    {
+                        try
+                        {
+                            for (int attempt = 0; attempt < MutexWaitAttempts; attempt++)
+                            {
+                                try
+                                {
+                                    using (EventWaitHandle ev = EventWaitHandle.OpenExisting(ShortcutTask.ShortcutName))
+                                        ev.Set();
+                                }
+                                catch (Exception) { }
+                                if (mutex.WaitOne(MutexWaitStepMs))
+                                {
+                                    acquired = true;
+                                    shortcutPending = true;
+                                    break;
+                                }
+                            }
+                        }
+                        catch (AbandonedMutexException) { acquired = true; shortcutPending = true; }
+                    }
+                    if (!acquired)
+                    {
+                        try
+                        {
+                            using (EventWaitHandle ev = EventWaitHandle.OpenExisting(ShortcutTask.ShortcutName))
+                                ev.Set();
+                        }
+                        catch (Exception ex) { Log.Write("shortcut signal error: " + ex.Message); }
+                        mutex.Dispose();
+                        mutex = null;
+                        Shutdown();
+                        return;
+                    }
+                }
+                // Второй запуск: если первый ещё жив, просим его показать окно.
+                // Если он уже закрывается, ждём освобождения мьютекса — иначе
+                //双击 из Проводника молча завершался и пользователь видел «ничего не происходит».
+                bool instanceClosing = false;
+                try
+                {
+                    using (EventWaitHandle ev = EventWaitHandle.OpenExisting(ClosingName))
+                        instanceClosing = ev.WaitOne(0);
+                }
+                catch (Exception) { }
+                SignalWake();
+                if (!instanceClosing)
+                {
+                    mutex.Dispose();
+                    mutex = null;
+                    Shutdown();
+                    return;
+                }
+                try
+                {
+                    for (int attempt = 0; attempt < MutexWaitAttempts; attempt++)
+                    {
+                        SignalWake();
+                        if (mutex.WaitOne(MutexWaitStepMs)) { acquired = true; break; }
+                    }
+                }
+                catch (AbandonedMutexException) { acquired = true; }
+                SignalWake();
+            }
+            if (!acquired)
+            {
+                SignalWake();
+                ThemedMessageBox.Show(
+                    Loc.T("Другое окно приложения уже закрывается. Повторите запуск."),
+                    "Desktop Schematics", MessageBoxButton.OK, MessageBoxImage.Information);
+                mutex.Dispose();
+                mutex = null;
+                Shutdown();
+                return;
+            }
+
+            closingEvent = new EventWaitHandle(false, EventResetMode.ManualReset, ClosingName);
+            wake = new EventWaitHandle(false, EventResetMode.AutoReset, WakeName);
+            shortcut = new EventWaitHandle(false, EventResetMode.AutoReset, ShortcutTask.ShortcutName);
+            this.DispatcherUnhandledException += OnUnhandled;
+            Log.Write("=== app started ===");
+            // Автозапуск с флагом --tray открывает только трей; старые записи реестра
+            // без флага переписываются явно, чтобы следующий запуск был тоже в трей.
+            bool trayLaunch = AutoStart.IsTrayLaunch(e.Args);
+            AutoStart.UpgradeLegacyCommand();
+            if (trayLaunch && !AppUiSettings.RunInBackground) ForceBackgroundSession = true;
+            // Фоновый режим: трей, горячие клавиши и события работают только при включении.
+            // При выключении окно закрывает программу (ShutdownMode.OnMainWindowClose).
+            List<string> hotkeyFailures = new List<string>();
+            if (BackgroundActive)
+            {
+                hotkeyFailures = StartBackgroundManagers();
+            }
+            else
+            {
+                ShutdownMode = ShutdownMode.OnMainWindowClose;
+            }
+            if (shortcutPending) ProcessShortcutTask();
+            if (!trayLaunch && !shortcutPending) ShowMain();
+            // Окно создано — показываем комбинации, занятые при запуске.
+            if (hotkeyFailures.Count > 0)
+            {
+                string msg = Loc.T("Не удалось зарегистрировать: ") + string.Join(", ", hotkeyFailures.ToArray());
+                HotkeyStatus(msg);
+                try
+                {
+                    MainWindow w = Application.Current.MainWindow as MainWindow;
+                    if (w != null) w.LogUiExternal(msg);
+                }
+                catch (Exception ex) { Log.Write("hotkey startup status error: " + ex.Message); }
+            }
+            wakeTask = Task.Run(delegate
+            {
+                while (running)
+                {
+                    int signaled = WaitHandle.WaitAny(new WaitHandle[] { wake, shortcut }, 1000);
+                    if (signaled == WaitHandle.WaitTimeout) continue;
+                    if (!running) return;
+                    if (signaled == 1)
+                    {
+                        try { ProcessShortcutTask(); }
+                        catch (Exception ex) { Log.Write("shortcut dispatch error: " + ex.Message); }
+                        continue;
+                    }
+                    try { Dispatcher.Invoke(delegate { ShowMain(); }); }
+                    catch (Exception ex) { Log.Write("wake dispatch error: " + ex.Message); }
+                }
+            });
+        }
+
+        // Идемпотентный запуск фоновых менеджеров в текущей сессии.
+        // Возвращает комбинации, которые Windows отказалась зарегистрировать.
+        static List<string> StartBackgroundManagers()
+        {
+            if (managersStarted) return new List<string>();
+            // Помечаем запуск ДО создания скрытых окон: повторный вызов не должен
+            // зарегистрировать WM_HOTKEY второй раз.
+            managersStarted = true;
+            // В профильном режиме подпись источника имеет вид "Профиль: <имя> (<источник>)";
+            // снятые чекбоксы категорий резолвятся в ProfileStore.None.
+            List<string> failures = HotkeyManager.Init(delegate(HotkeyBinding h)
+            {
+                string schemeName;
+                string iconsName;
+                string windowsName;
+                bool brightness = true, dimming = true;
+                if (h.profileMode)
+                {
+                    BindingProfiles.Resolve(h.profile, h.profileScheme, h.profileIcons, h.profileWindows,
+                                            out schemeName, out iconsName, out windowsName);
+                    ProfileDisplayFlags(h.profile, out brightness, out dimming);
+                }
+                else
+                {
+                    schemeName = HotkeyStore.PresetOf(h);
+                    iconsName = HotkeyStore.IconOf(h);
+                    windowsName = HotkeyStore.WindowOf(h);
+                }
+                string source = Loc.T("Горячая клавиша") + ": " + h.combo;
+                if (h.profileMode)
+                {
+                    source = Loc.T("Профиль") + ": " + h.profile + " (" + source + ")";
+                }
+                ApplyBinding(schemeName, iconsName, windowsName, source, brightness, dimming, HotkeyStatus);
+            });
+            App current = Application.Current as App;
+            if (current != null) current.CreateTray();
+            else Log.Write("tray skipped: no current App");
+            // Системные события идут через тот же путь применения, что и клавиши.
+            try
+            {
+                EventManager.Init(delegate(EventBinding e)
+                {
+                    string type = e.type;
+                    string presetName = EventStore.PresetOf(e);
+                    string icons = EventStore.IconOf(e);
+                    string param = e.param ?? "";
+                    string scheduleDetail = EventBinding.JournalDetail(e);
+                    if (scheduleDetail.Length > 0)
+                        param = param.Length > 0 ? param + " · " + scheduleDetail : scheduleDetail;
+                    string schemeName;
+                    string iconsName;
+                    string windowsName;
+                    bool brightness = true, dimming = true;
+                    if (e.profileMode)
+                    {
+                        BindingProfiles.Resolve(e.profile, e.profileScheme, e.profileIcons, e.profileWindows,
+                                                out schemeName, out iconsName, out windowsName);
+                        ProfileDisplayFlags(e.profile, out brightness, out dimming);
+                    }
+                    else
+                    {
+                        schemeName = presetName;
+                        iconsName = icons;
+                        windowsName = EventStore.WindowOf(e);
+                    }
+                    string historyProfileName = e.profileMode ? e.profile : presetName;
+                    string label = Loc.T("Событие") + ": " + EventStore.TypeName(type);
+                    if (e.profileMode)
+                    {
+                        label = Loc.T("Профиль") + ": " + historyProfileName + " (" + label + ")";
+                    }
+                    bool ok = ApplyBinding(schemeName, iconsName, windowsName, label, brightness, dimming, null);
+                    string result = ok ? Loc.T("Применено") : Loc.T("Не удалось");
+                    lock (EventHistorySync)
+                    {
+                        EventStoreData data = EventStore.Load();
+                        // Время входит в ключ: повтор того же события на другой секунде
+                        // (в том числе в ту же минуту) не должен теряться как дубликат.
+                        string nowTime = DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss");
+                        bool duplicate = false;
+                        if (data.history.Count > 0)
+                        {
+                            EventRecord last = data.history[data.history.Count - 1];
+                            duplicate = last.Type == type && last.Preset == historyProfileName && last.Param == param && last.Result == result;
+                            // + время: повтор в ту же минуту (но на другой секунде) не теряется.
+                            if (duplicate) duplicate = last.Time == nowTime;
+                        }
+                        if (!duplicate)
+                        {
+                            data.history.Add(new EventRecord
+                            {
+                                Time = nowTime,
+                                Type = type,
+                                Preset = historyProfileName,
+                                Param = param,
+                                Result = result
+                            });
+                        }
+                        EventStore.Save(data.rules, data.history);
+                    }
+                    Log.Write("event fired: " + type + " -> " + historyProfileName);
+                    try
+                    {
+                        MainWindow w = Application.Current.MainWindow as MainWindow;
+                        if (w != null) w.RefreshEventsPublic();
+                    }
+                    catch (Exception ex) { Log.Write("events refresh error: " + ex.Message); }
+                });
+            }
+            catch (Exception ex) { Log.Write("events init error: " + ex); }
+
+            return failures;
+        }
+
+        // Освобождение трея и его контекстного меню. Идемпотентно: повторный
+        // вызов (в том числе при повторном включении фона) не оставляет утечек.
+        void DisposeTray()
+        {
+            if (tray != null)
+            {
+                try { tray.Visible = false; } catch (Exception ex) { Log.Write("tray hide error: " + ex.Message); }
+                try { tray.ContextMenuStrip = null; } catch (Exception ex) { Log.Write("tray menu detach error: " + ex.Message); }
+                try { tray.Dispose(); } catch (Exception ex) { Log.Write("tray dispose error: " + ex.Message); }
+                tray = null;
+            }
+            if (trayMenu != null)
+            {
+                try { trayMenu.Dispose(); } catch (Exception ex) { Log.Write("tray menu dispose error: " + ex.Message); }
+                trayMenu = null;
+            }
+            themeItem = null;
+            langItem = null;
+            exitItem = null;
+        }
+
+        // Остановка фоновых менеджеров: безопасна при повторном вызове.
+        static void StopBackgroundManagers()
+        {
+            if (!managersStarted) return;
+            managersStarted = false;
+            App current = Application.Current as App;
+            if (current != null) current.DisposeTray();
+            EventManager.Dispose();
+            HotkeyManager.Dispose();
+        }
+
+        // Старые профили и привязки без новых полей применяют оба значения.
+        public static void ProfileDisplayFlags(string profileName, out bool brightness, out bool dimming)
+        {
+            brightness = true;
+            dimming = true;
+            if (string.IsNullOrEmpty(profileName)) return;
+            foreach (ProfileBinding p in ProfileStore.Load())
+            {
+                if (!string.Equals(p.name, profileName, StringComparison.Ordinal)) continue;
+                brightness = p.ApplyBrightness;
+                dimming = p.ApplyDimming;
+                return;
+            }
+        }
+
+        static int ClampDisplayValue(int value)
+        {
+            if (value < 0) return 0;
+            if (value > 100) return 100;
+            return value;
+        }
+
+        public static bool ApplyBinding(string preset, string icons, string sourceLabel, Action<string> status)
+        {
+            return ApplyBinding(preset, icons, "-", sourceLabel, true, true, status);
+        }
+
+        public static bool ApplyBinding(string preset, string icons, string sourceLabel,
+                                        bool applyBrightness, bool applyDimming, Action<string> status)
+        {
+            return ApplyBinding(preset, icons, "-", sourceLabel, applyBrightness, applyDimming, status);
+        }
+
+        // Общий путь применения привязки: горячие клавиши и системные события
+        // вызывают один и тот же метод. preset/icons/windows — уже извлечённые из
+        // привязки имена ("-" = не выбрано, "fromPreset" = устаревшее значение:
+        // значки из схемы, оставлено для совместимости со старыми привязками).
+        public static bool ApplyBinding(string preset, string icons, string windows, string sourceLabel, Action<string> status)
+        {
+            return ApplyBinding(preset, icons, windows, sourceLabel, true, true, status);
+        }
+
+        public static bool ApplyBinding(string preset, string icons, string windows, string sourceLabel,
+                                        bool applyBrightness, bool applyDimming, Action<string> status)
+        {
+            string presetName = string.IsNullOrEmpty(preset) ? "-" : preset;
+            string iconName = string.IsNullOrEmpty(icons) ? "-" : icons;
+            string windowName = string.IsNullOrEmpty(windows) ? "-" : windows;
+            Scheme found = null;
+            if (presetName != "-")
+            {
+                foreach (Scheme pr in SchemeStore.LoadAll())
+                    if (string.Equals(pr.name, presetName, StringComparison.Ordinal)) { found = pr; break; }
+                if (found == null)
+                {
+                    Log.Write("Scheme not found: " + presetName);
+                    if (status != null) status(Loc.T("Схема не найдена") + ": " + presetName);
+                    return false;
+                }
+            }
+            // Legacy-значение "fromPreset" означает "значки из схемы". У схемы нет
+            // отдельного поля значков, поэтому при отсутствии схемы применяем без иконок.
+            bool legacyFromSchemeIcons = iconName == "fromPreset";
+            if (windowName != "-")
+            {
+                if (!WindowLayoutStore.List().Contains(windowName))
+                {
+                    if (status != null) status(Loc.T("Окна не найдена") + ": " + windowName);
+                    return false;
+                }
+            }
+            if (found == null && (iconName == "-" || legacyFromSchemeIcons) && windowName == "-")
+            {
+                if (status != null) status(Loc.T("Выберите схему, значки или окна"));
+                return false;
+            }
+            string layout = null;
+            if (iconName != "-" && !legacyFromSchemeIcons)
+            {
+                if (!IconLayoutStore.List().Contains(iconName))
+                {
+                    if (status != null) status(Loc.T("Раскладка значков не найдена") + ": " + iconName);
+                    return false;
+                }
+                layout = iconName;
+            }
+            if (!ApplySchemeInBackground(found, sourceLabel, legacyFromSchemeIcons, layout, windowName,
+                                         applyBrightness, applyDimming, null))
+            {
+                Log.Write("apply binding skipped (busy): " + sourceLabel);
+                if (status != null) status(Loc.T("Применение уже выполняется, подождите."));
+                return false;
+            }
+            string msg = sourceLabel;
+            if (presetName != "-") msg += " -> " + presetName;
+            if (iconName != "-") msg += " + " + (legacyFromSchemeIcons ? Loc.T("Из схемы") : iconName);
+            if (windowName != "-") msg += " + " + NameMarks.WindowName(windowName);
+            if (status != null) status(msg);
+            return true;
+        }
+
+        // Единый шлагбаум применений: схема, пресет, трей, горячие клавиши и события
+        // делят один Interlocked-флаг, поэтому два применения не идут параллельно.
+        static int applyingFlag;
+
+        // Захватывает шлагбаум. false — другое применение уже выполняется.
+        // Заодно гасим события: смена мониторов не должна зациклит применение.
+        public static bool TryBeginApply(string source)
+        {
+            if (Interlocked.CompareExchange(ref applyingFlag, 1, 0) != 0)
+            {
+                Log.Write("apply already running, skipped source=" + source);
+                return false;
+            }
+            EventManager.SetApplying(true);
+            return true;
+        }
+
+        // Освобождает шлагбаум и возвращает обработку событий в нормальный режим.
+        public static void EndApply()
+        {
+            Interlocked.Exchange(ref applyingFlag, 0);
+            EventManager.SetApplying(false);
+        }
+
+        public static bool ApplySchemeInBackground(Scheme p, string source, bool withIcons, Action<string> onFinished)
+        {
+            return ApplySchemeInBackground(p, source, withIcons, null, "-", true, true, onFinished);
+        }
+
+        public static bool ApplySchemeInBackground(Scheme p, string source, bool withIcons,
+                                                   string iconLayout, Action<string> onFinished)
+        {
+            return ApplySchemeInBackground(p, source, withIcons, iconLayout, "-", true, true, onFinished);
+        }
+
+        public static bool ApplySchemeInBackground(Scheme p, string source, bool withIcons,
+                                                   string iconLayout, string windowLayout, Action<string> onFinished)
+        {
+            return ApplySchemeInBackground(p, source, withIcons, iconLayout, windowLayout, true, true, onFinished);
+        }
+
+        // iconLayout — явная раскладка из библиотеки; загружается после пресета.
+        // windowLayout — раскладка окон; "-" означает «окна не трогать».
+        // Если схемы нет (p == null), применяются значки и/или окна.
+        // applyBrightness/applyDimming — независимые переключатели; выключенный
+        // переключатель оставляет текущее состояние монитора без изменений.
+        public static bool ApplySchemeInBackground(Scheme p, string source, bool withIcons,
+                                                   string iconLayout, string windowLayout,
+                                                   bool applyBrightness, bool applyDimming, Action<string> onFinished)
+        {
+            string wl = string.IsNullOrEmpty(windowLayout) ? "-" : windowLayout;
+            if (p == null && string.IsNullOrEmpty(iconLayout) && wl == "-") return false;
+            if (!TryBeginApply(source)) return false;
+            Log.Write("apply from " + source + ": " + (p == null ? iconLayout : p.name));
+            Task.Run(delegate
+            {
+                string result = "";
+                try
+                {
+                    if (p != null)
+                    {
+                        // Снимок на UI-потоке: фон не должен зависеть от изменений интерфейса.
+                        // Геометрия мониторов читается SchemeLayout.Load из .cfg схемы.
+                        var ap = new Scheme
+                        {
+                            name = p.name, created = p.created,
+                            applyBrightness = p.applyBrightness, applyDimming = p.applyDimming,
+                            monitors = new List<MonitorRef>()
+                        };
+                        foreach (MonitorRef m in p.monitors)
+                            ap.monitors.Add(new MonitorRef
+                            {
+                                name = m.name, shortId = m.shortId, monitorId = m.monitorId,
+                                summary = m.summary, enabled = m.enabled, primary = m.primary,
+                                brightness = m.brightness, dimming = m.dimming,
+                                mode = m.mode ?? MirrorSchemePlanner.ExtendMode,
+                                mirrorSource = m.mirrorSource
+                            });
+                        bool mirrorScheme = MonitorService.HasMirror(ap);
+                        result = MonitorService.ApplyScheme(ap);
+                        // Full mirror extras only after confirmed topology success; invalid schemes
+                        // and rolled-back mode=mirror must not receive brightness/dimming side effects.
+                        bool schemeApplied = !mirrorScheme || result == MonitorService.MirrorAppliedMessage;
+                        // Геометрия применена; теперь выборочно переносим значения
+                        // яркости и затемнения на актуальные мониторы.
+                        List<MonitorInfo> current = MonitorService.GetMonitors();
+                        foreach (MonitorRef m in ap.monitors)
+                        {
+                            MonitorInfo mi = null;
+                            if (!string.IsNullOrEmpty(m.monitorId))
+                            {
+                                foreach (MonitorInfo info in current)
+                                    if (string.Equals(info.MonitorId, m.monitorId, StringComparison.Ordinal)) { mi = info; break; }
+                            }
+                            if (mi == null && !string.IsNullOrEmpty(m.name))
+                            {
+                                foreach (MonitorInfo info in current)
+                                    if (string.Equals(info.Name, m.name, StringComparison.Ordinal)) { mi = info; break; }
+                            }
+                            if (mi == null && !string.IsNullOrEmpty(m.shortId))
+                            {
+                                foreach (MonitorInfo info in current)
+                                    if (string.Equals(info.ShortId, m.shortId, StringComparison.Ordinal)) { mi = info; break; }
+                            }
+                            if (mi == null) continue;
+                            if (!m.enabled) continue;
+                            if (applyBrightness && schemeApplied)
+                            {
+                                if (m.brightness.HasValue)
+                                    DisplayService.SetBrightness(mi, ClampDisplayValue(m.brightness.Value));
+                            }
+                            if (applyDimming && schemeApplied)
+                            {
+                                if (m.dimming.HasValue)
+                                {
+                                    int dim = ClampDisplayValue(m.dimming.Value);
+                                    if (Application.Current != null)
+                                        Application.Current.Dispatcher.Invoke(delegate { DimOverlayManager.Show(mi, dim); });
+                                }
+                            }
+                        }
+                        if (applyDimming && schemeApplied) DimOverlayManager.UpdateFocused();
+                    }
+                    if (!string.IsNullOrEmpty(iconLayout))
+                    {
+                        IconLayoutStore.Load(iconLayout);
+                        if (result.Length > 0) result += " → ";
+                        result += Loc.T("DesktopOK icons: ") + iconLayout;
+                    }
+                    if (wl != "-")
+                    {
+                        WindowLayout layout = WindowLayoutStore.Load(wl);
+                        if (layout == null) Log.Write("window layout not found: " + wl);
+                        else
+                        {
+                            int moved = WindowLayoutStore.Restore(layout);
+                            if (result.Length > 0) result += " → ";
+                            result += Loc.T("Windows: ") + wl + " (" + moved + ")";
+                        }
+                    }
+                }
+                catch (Exception ex)
+                {
+                    Log.Write("ApplyPreset error: " + ex);
+                    result = Loc.T("ОШИБКА: ") + ex.Message;
+                }
+                finally
+                {
+                    EndApply();
+                    EventManager.SetApplying(false);
+                    if (onFinished != null)
+                    {
+                        try { Application.Current.Dispatcher.Invoke(delegate { onFinished(result); }); }
+                        catch (Exception ex) { Log.Write("apply callback error: " + ex); }
+                    }
+                }
+            });
+            return true;
+        }
+
+        // Статус от горячей клавиши: окно может быть в трее, тогда просто пишем в лог.
+        public static void HotkeyStatus(string message)
+        {
+            try
+            {
+                Application app = Application.Current;
+                if (app == null) return;
+                MainWindow w = app.MainWindow as MainWindow;
+                if (w != null) w.SetStatusExternal(message);
+            }
+            catch (Exception ex) { Log.Write("hotkey status error: " + ex.Message); }
+        }
+
+        // Тема и язык задаются настройками. При смене пересоздаём окно: все кисти
+        // в XAML — StaticResource, поэтому старое окно не перекрасилось бы.
+        public static void ApplyResources()
+        {
+            Application app = Application.Current;
+            if (app == null) return;
+            app.Resources.MergedDictionaries.Clear();
+            string src = AppSettings.EffectiveTheme == "light" ? "Themes/Light.xaml" : "Themes/Dark.xaml";
+            app.Resources.MergedDictionaries.Add(new ResourceDictionary { Source = new Uri(src, UriKind.Relative) });
+        }
+
+        public void SwitchTheme()
+        {
+            AppSettings.Theme = AppSettings.Theme == "light" ? "dark" : "light";
+            ShortcutIcons.InvalidateAll();
+            ApplyResources();
+            RebuildUi();
+        }
+
+        public void SwitchLang()
+        {
+            AppSettings.Lang = AppSettings.English ? "ru" : "en";
+            RebuildUi();
+        }
+
+        // Публичная обёртка для отложенного применения настроек из MainWindow.
+        // Логика RebuildUi() (включая восстановление MainTabs.SelectedIndex) не меняется.
+        public void RebuildUiPublic() { RebuildUi(); }
+
+        void RebuildUi()
+        {
+            App w = this;
+            MainWindow old = w.MainWindow as MainWindow;
+            // Сохраняем открытую вкладку: окно пересоздаётся полностью.
+            int idx = (old != null) ? old.MainTabs.SelectedIndex : -1;
+            // При выключенном фоновом режиме закрытие окна завершает процесс.
+            // На время пересоздания окна запрещаем выход, затем восстанавливаем режим.
+            ShutdownMode = ShutdownMode.OnExplicitShutdown;
+            try
+            {
+                if (old != null) old.Close();
+                w.ShowMain();
+            }
+            finally
+            {
+                ShutdownMode = BackgroundActive
+                    ? ShutdownMode.OnExplicitShutdown
+                    : ShutdownMode.OnMainWindowClose;
+            }
+            MainWindow current = w.MainWindow as MainWindow;
+            if (current != null && idx >= 0 && current.MainTabs.Items.Count > 0)
+                current.MainTabs.SelectedIndex = Math.Min(idx, current.MainTabs.Items.Count - 1);
+            if (trayMenu != null) UpdateTrayText();
+        }
+
+        void UpdateTrayText()
+        {
+            if (themeItem != null)
+                themeItem.Text = AppSettings.Theme == "light" ? Loc.T("Тема: светлая") : Loc.T("Тема: тёмная");
+            if (langItem != null)
+                langItem.Text = AppSettings.English ? Loc.T("Язык: English") : Loc.T("Язык: русский");
+            if (exitItem != null) exitItem.Text = Loc.T("Выход");
+            // Пункт «Открыть» — первый в меню.
+            if (trayMenu != null && trayMenu.Items.Count > 0) trayMenu.Items[0].Text = Loc.T("Открыть");
+        }
+
+        void OnUnhandled(object sender, System.Windows.Threading.DispatcherUnhandledExceptionEventArgs e)
+        {
+            Log.Write("FATAL: " + e.Exception);
+            string logPath = Path.Combine(Path.GetTempPath(), "DesktopSchematics.log");
+            ThemedMessageBox.Show(
+                Loc.T("Произошла непредвиденная ошибка. Подробности записаны в лог:\n") + logPath,
+                Loc.T("Ошибка Desktop Schematics"), MessageBoxButton.OK, MessageBoxImage.Error);
+            e.Handled = true;
+        }
+
+        public void ShowMain()
+        {
+            MainWindow w = MainWindow as MainWindow;
+            if (w == null || !w.IsLoaded)
+            {
+                w = new MainWindow();
+                MainWindow = w;
+                w.Show();
+            }
+            else
+            {
+                w.Show();
+                if (w.WindowState == WindowState.Minimized) w.WindowState = WindowState.Normal;
+                w.Activate();
+            }
+        }
+
+        void CreateTray()
+        {
+            // Повторное включение фона не должно оставлять предыдущий NotifyIcon.
+            DisposeTray();
+            tray = new NotifyIcon();
+            try
+            {
+                var stream = Application.GetResourceStream(new Uri("pack://application:,,,/appicon.ico"));
+                if (stream != null) tray.Icon = new System.Drawing.Icon(stream.Stream);
+                else tray.Icon = System.Drawing.SystemIcons.Application;
+            }
+            catch (Exception ex)
+            {
+                Log.Write("tray icon error: " + ex.Message);
+                tray.Icon = System.Drawing.SystemIcons.Application;
+            }
+            tray.Text = "Desktop Schematics";
+            tray.Visible = true;
+            tray.DoubleClick += delegate { ShowMain(); };
+
+            trayMenu = new ContextMenuStrip();
+            ApplyTrayColors();
+            trayMenu.Items.Add(MakeItem(Loc.T("Открыть"), delegate { ShowMain(); }));
+            trayMenu.Items.Add(new ToolStripSeparator());
+            themeItem = MakeItem(Loc.T("Тема"), delegate { SwitchTheme(); });
+            langItem = MakeItem(Loc.T("Язык"), delegate { SwitchLang(); });
+            trayMenu.Items.Add(themeItem);
+            trayMenu.Items.Add(langItem);
+            trayMenu.Items.Add(new ToolStripSeparator());
+            exitItem = MakeItem(Loc.T("Выход"), delegate
+            {
+                tray.Visible = false;
+                Log.Write("=== exit (tray) ===");
+                Shutdown();
+            });
+            trayMenu.Items.Add(exitItem);
+            UpdateTrayText();
+
+            trayMenu.Opening += delegate
+            {
+                ApplyTrayColors();
+                UpdateTrayText();
+                // Удаляем только динамические пункты с пресетами: всё между
+                // разделителем после «Открыть» и пунктом «Тема».
+                int themeIdx = trayMenu.Items.IndexOf(themeItem);
+                for (int i = themeIdx - 1; i >= 2; i--)
+                {
+                    ToolStripItem old = trayMenu.Items[i];
+                    trayMenu.Items.RemoveAt(i);
+                    ToolStripMenuItem mi = old as ToolStripMenuItem;
+                    if (mi != null && mi.HasDropDownItems)
+                    {
+                        while (mi.DropDownItems.Count > 0)
+                        {
+                            ToolStripItem child = mi.DropDownItems[0];
+                            mi.DropDownItems.RemoveAt(0);
+                            child.Dispose();
+                        }
+                    }
+                    old.Dispose();
+                }
+
+                List<string> profileNames = new List<string>();
+                foreach (ProfileBinding profileItem in ProfileStore.Load()) profileNames.Add(profileItem.name);
+                int idx = 2;
+                trayMenu.Items.Insert(idx++, MakeLayoutSubmenu(Loc.T("Профили"), profileNames, ApplyProfileFromTray, Loc.T("(нет профилей)")));
+                var presets = SchemeStore.LoadAll();
+                List<string> presetNames = new List<string>();
+                foreach (Scheme presetItem in presets) presetNames.Add(presetItem.name);
+                trayMenu.Items.Insert(idx++, MakeLayoutSubmenu(Loc.T("Схемы"), presetNames, ApplySchemeFromTray, Loc.T("(нет схем)")));
+                trayMenu.Items.Insert(idx++, MakeLayoutSubmenu(Loc.T("Значки"),
+                    IconLayoutStore.List(), ApplyIconLayoutFromTray));
+                trayMenu.Items.Insert(idx++, MakeLayoutSubmenu(Loc.T("Окна"),
+                    WindowLayoutStore.List(), ApplyWindowLayoutFromTray));
+            };
+            tray.ContextMenuStrip = trayMenu;
+        }
+
+        void ApplyTrayColors()
+        {
+            bool light = AppSettings.Theme == "light";
+            trayMenu.BackColor = light ? System.Drawing.Color.FromArgb(0xF3, 0xF3, 0xF5)
+                                        : System.Drawing.Color.FromArgb(0x1E, 0x1E, 0x20);
+            trayMenu.ForeColor = light ? System.Drawing.Color.FromArgb(0x1E, 0x1E, 0x22)
+                                        : System.Drawing.Color.FromArgb(0xE1, 0xE1, 0xE1);
+            // Текст начинается у левого края: места под иконку/галочку не нужно.
+            trayMenu.ShowImageMargin = false;
+            trayMenu.ShowCheckMargin = false;
+            // Один рендерер для обеих тем: он рисует разделители на всю ширину.
+            trayMenu.Renderer = new TrayMenuRenderer(light);
+        }
+
+        static ToolStripMenuItem MakeItem(string text, EventHandler click, bool enabled = true)
+        {
+            var item = new ToolStripMenuItem(text);
+            item.Enabled = enabled;
+            if (click != null) item.Click += click;
+            return item;
+        }
+
+        // Подменю со списком сохранённых раскладок (значки или окна).
+        ToolStripMenuItem MakeLayoutSubmenu(string title, List<string> names, Action<string> onPick,
+                                            string emptyText = null)
+        {
+            ToolStripMenuItem sub = new ToolStripMenuItem(title);
+            sub.DropDown.BackColor = trayMenu.BackColor;
+            sub.DropDown.ForeColor = trayMenu.ForeColor;
+            ToolStripDropDownMenu subMenu = sub.DropDown as ToolStripDropDownMenu;
+            if (subMenu != null)
+            {
+                subMenu.ShowImageMargin = false;
+                subMenu.ShowCheckMargin = false;
+            }
+            if (string.IsNullOrEmpty(emptyText)) emptyText = Loc.T("(нет раскладок)");
+            if (names == null || names.Count == 0)
+            {
+                sub.DropDownItems.Add(MakeItem(emptyText, null, false));
+                return sub;
+            }
+            foreach (string n in names)
+            {
+                // Копия имени обязательна: замыкания C# 5 ловят переменную цикла.
+                string picked = n;
+                sub.DropDownItems.Add(MakeItem(picked, delegate { onPick(picked); }));
+            }
+            return sub;
+        }
+
+        // Только значки: p == null заставляет ApplySchemeInBackground пропустить мониторы.
+        void ApplyIconLayoutFromTray(string name)
+        {
+            ApplySchemeInBackground(null, "tray icons", true, name,
+                delegate(string result) { Log.Write("tray icons applied: " + name + " " + result); });
+        }
+
+        void ApplySchemeFromTray(string name)
+        {
+            if (trayApplying) { Log.Write("tray apply уже выполняется"); return; }
+            Scheme p = SchemeStore.LoadAll().Find(x => x.name == name);
+            if (p == null) return;
+            trayApplying = true;
+            // Как у горячих клавиш и событий: стягиваем значки из пресета
+            // и явную раскладку iconLayout, если она к нему привязана.
+            if (!ApplySchemeInBackground(p, "tray", true, null,
+                                         delegate(string result) { trayApplying = false; }))
+            {
+                trayApplying = false;
+                Log.Write("tray apply skipped: " + p.name);
+            }
+        }
+
+        // Профиль из трея: Apply-флаги уже учтены в ProfileStore.*Of.
+        // Окно не создаётся — фоновый режим работает без MainWindow.
+        static void ApplyProfileFromTray(string name)
+        {
+            ProfileBinding found = null;
+            foreach (ProfileBinding profileItem in ProfileStore.Load())
+                if (string.Equals(profileItem.name, name, StringComparison.Ordinal)) { found = profileItem; break; }
+            if (found == null) { Log.Write("tray profile not found: " + name); return; }
+            string scheme = ProfileStore.SchemeOf(found);
+            string icons = ProfileStore.IconsOf(found);
+            string windows = ProfileStore.WindowsOf(found);
+            if (scheme == ProfileStore.None && icons == ProfileStore.None && windows == ProfileStore.None)
+            {
+                Log.Write("tray profile has no applied categories: " + name);
+                return;
+            }
+            // У трея нет возможности задать модальный Yes/No: при расхождении
+            // раскладки пропускаем применение и пишем причину в лог.
+            CompatibilityResult compat = ProfileCompatibility.Check(found);
+            if (!compat.Ok)
+            {
+                Log.Write("tray profile skipped (incompatible): " + name + " " + compat.Message);
+                return;
+            }
+            if (compat.Warning) Log.Write("tray profile warning: " + name + " " + compat.Message);
+            bool ok = ApplyBinding(scheme, icons, windows, Loc.T("Профиль (трей): ") + name,
+                                   found.ApplyBrightness, found.ApplyDimming,
+                                   delegate(string s) { Log.Write(s); });
+            Log.Write("tray profile applied: " + name + " " + ok);
+        }
+
+        // Только окна: не трогаем мониторы и текущий пресет.
+        void ApplyWindowLayoutFromTray(string name)
+        {
+            try
+            {
+                WindowLayout layout = WindowLayoutStore.Load(name);
+                if (layout == null)
+                {
+                    Log.Write("tray window layout not found: " + name);
+                    return;
+                }
+                int moved = WindowLayoutStore.Restore(layout);
+                HotkeyStatus(Loc.T("Перемещено") + " " + moved);
+                Log.Write("tray windows restored: " + name + " (" + moved + ")");
+            }
+            catch (Exception ex)
+            {
+                Log.Write("tray window restore error: " + ex);
+            }
+        }
+
+        // Включение/выключение фонового режима («Работать в фоне»).
+        // Включение поднимает трей и менеджеры в той же сессии, выключение — останавливает.
+        public static void SetRunInBackground(bool on)
+        {
+            // Явное действие пользователя сбрасывает принуждение текущей сессии.
+            ForceBackgroundSession = false;
+            AppUiSettings.RunInBackground = on;
+            if (Application.Current != null)
+                Application.Current.ShutdownMode = on
+                    ? ShutdownMode.OnExplicitShutdown
+                    : ShutdownMode.OnMainWindowClose;
+            if (!on)
+            {
+                StopBackgroundManagers();
+                return;
+            }
+            if (managersStarted) return;
+            try
+            {
+                StartBackgroundManagers();
+            }
+            catch (Exception ex)
+            {
+                // Безопасный откат: флаг сброшен, настройка сохранена. Менеджеры
+                // поднимутся при следующем запуске — предупреждаем об этом.
+                StopBackgroundManagers();
+                string msg = Loc.T("Не удалось включить фоновый режим в этой сессии. Перезапустите программу.") +
+                             " " + ex.Message;
+                Log.Write("SetRunInBackground(true) failed: " + ex);
+                HotkeyStatus(msg);
+                try
+                {
+                    if (Application.Current != null && Application.Current.MainWindow != null)
+                        ThemedMessageBox.Show(Application.Current.MainWindow, msg,
+                            "Desktop Schematics", MessageBoxButton.OK, MessageBoxImage.Warning);
+                }
+                catch (Exception ex2) { Log.Write("fatal message box error: " + ex2.Message); }
+            }
+        }
+
+        // Закрытие главного окна при выключенном фоновом режиме завершает программу.
+        public static void OnMainWindowClose()
+        {
+            if (Application.Current != null) Application.Current.Shutdown();
+        }
+
+        protected override void OnExit(ExitEventArgs e)
+        {
+            running = false;
+            // Сохраняем выбранное значение «Работать в фоне» при настоящем выходе
+            // (в том числе через трей), не дожидаясь нажатия «Применить».
+            MainWindow w = Application.Current.MainWindow as MainWindow;
+            if (w != null) AppUiSettings.RunInBackground = w.SelectedRunInBackground;
+            if (closingEvent != null) closingEvent.Set();
+            try { if (wake != null) wake.Set(); } catch (Exception ex) { Log.Write("wake set error: " + ex.Message); }
+            try { if (wakeTask != null) wakeTask.Wait(1000); } catch (Exception ex) { Log.Write("wake task wait error: " + ex.Message); }
+            // Останавливаем только реально запущенные менеджеры (идемпотентно).
+            StopBackgroundManagers();
+            DimOverlayManager.CloseAll();
+            // Страховка: освободить трей, даже если флаг уже сброшен.
+            DisposeTray();
+            if (wake != null) wake.Dispose();
+            if (closingEvent != null) closingEvent.Dispose();
+            if (mutex != null)
+            {
+                try { mutex.ReleaseMutex(); } catch (Exception ex) { Log.Write("mutex release error: " + ex.Message); }
+                mutex.Dispose();
+            }
+            Log.Write("=== exit ===");
+            base.OnExit(e);
+        }
+
+        // Применение действия ярлыка: никакого показа окна и второго экземпляра.
+        void ProcessShortcutTask()
+        {
+            string id;
+            if (!ShortcutTask.TryRead(out id)) return;
+            ShortcutEntry entry = ShortcutStore.Find(id);
+            if (entry == null)
+            {
+                Log.Write("Shortcut task: unknown id " + id);
+                ShortcutTask.Clear();
+                return;
+            }
+            try
+            {
+                if (entry.Category == ShortcutStore.Profile) ApplyProfileFromTray(entry.Name);
+                else if (entry.Category == ShortcutStore.Scheme) ApplySchemeFromTray(entry.Name);
+                else if (entry.Category == ShortcutStore.Icons) ApplyIconLayoutFromTray(entry.Name);
+                else if (entry.Category == ShortcutStore.Windows) ApplyWindowLayoutFromTray(entry.Name);
+            }
+            catch (Exception ex) { Log.Write("Shortcut task apply error: " + ex.Message); }
+            ShortcutTask.Clear();
+        }
+    }
+}
