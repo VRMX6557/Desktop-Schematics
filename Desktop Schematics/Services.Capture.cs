@@ -636,13 +636,21 @@ namespace MonitorPresets
         // filled natively in NativeDisplayCapture.CaptureMonitors; 100 default / fallback.
         // In-memory only; not serialized; does not change MonitorInfo data format.
         public int DpiScale = 100;
+        // In-memory only. HasMode = real current/registry/saved positive mode; no invented
+        // resolution. HasPosition = real DM_POSITION or app-written saved position; zero
+        // coordinates are not treated as "unknown" by themselves. Not serialized.
+        public bool HasMode = false;
+        public bool HasPosition = false;
 
         public string Summary
         {
             get
             {
+                string res = HasMode && Width > 0 && Height > 0 ? Width + " X " + Height : "\u2014";
+                string pos = HasPosition ? PositionText : "\u2014";
+                string freq = Freq > 0 ? Freq.ToString() : "\u2014";
                 return string.Format("{0}  {1}  @{2} Hz  {3}  {4}{5}",
-                    ShortId, ResolutionText, Freq, PositionText, OrientationText,
+                    ShortId, res, freq, pos, OrientationText,
                     Primary ? "  [основной]" : "");
             }
         }
@@ -672,6 +680,8 @@ namespace MonitorPresets
         public bool primary = false;
         public int? brightness = null; // optional: real brightness (0..100)
         public int? dimming = null;    // optional: artificial dimming (0..100)
+        public string mode;            // null / "" / "extend" => extend; "mirror"; absent legacy=extend
+        public string mirrorSource;    // stable source key on output B; required iff enabled mode=mirror; no remap
     }
 
 }

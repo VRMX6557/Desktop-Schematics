@@ -48,25 +48,46 @@ namespace MonitorPresets
             }
         }
 
-        public static StackPanel Label(FrameworkElement owner, NameKind kind, string text)
+        public static FrameworkElement Label(FrameworkElement owner, NameKind kind, string text)
         {
-            StackPanel panel = new StackPanel { Orientation = Orientation.Horizontal };
+            return Label(owner, new MarkedName(kind, text));
+        }
+
+        public static FrameworkElement Label(FrameworkElement owner, MarkedName name)
+        {
+            if (name == null) name = new MarkedName(NameKind.None, "");
+            DockPanel panel = new DockPanel { LastChildFill = true, VerticalAlignment = VerticalAlignment.Center };
             if (AppUiSettings.Marks)
             {
-                Geometry geometry = GeometryFor(owner, kind);
+                Geometry geometry = GeometryFor(owner, name.Kind);
                 if (geometry != null)
                 {
                     Path icon = new Path
                     {
                         Data = geometry,
-                        Style = owner.TryFindResource("ListMarkIcon") as Style,
+                        Style = owner == null ? null : owner.TryFindResource("ListMarkIcon") as Style,
                         Margin = new Thickness(0, 0, 5, 0),
                         IsHitTestVisible = false
                     };
+                    // Цвет иконки схемы кодирует яркость/затемнение, как на вкладке «Профили».
+                    if (name.Kind == NameKind.Scheme)
+                    {
+                        Brush brush = new SchemeIconBrushConverter().Convert(
+                            name, typeof(Brush), null, CultureInfo.CurrentCulture) as Brush;
+                        if (brush != null) icon.Stroke = brush;
+                    }
+                    DockPanel.SetDock(icon, Dock.Left);
                     panel.Children.Add(icon);
                 }
             }
-            panel.Children.Add(new TextBlock { Text = text ?? "" });
+            TextBlock textBlock = new TextBlock
+            {
+                Text = name.Text ?? "",
+                TextTrimming = TextTrimming.CharacterEllipsis,
+                VerticalAlignment = VerticalAlignment.Center
+            };
+            if (!string.IsNullOrEmpty(name.Text)) textBlock.ToolTip = name.Text;
+            panel.Children.Add(textBlock);
             return panel;
         }
     }

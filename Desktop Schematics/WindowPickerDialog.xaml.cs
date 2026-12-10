@@ -5,18 +5,19 @@ using System.ComponentModel;
 using System.IO;
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Input;
 using Microsoft.Win32;
 
 namespace MonitorPresets
 {
-    // Диалог ручного выбора внешних окон: пользователь отмечает галочками нужные
-    // окна из списка открытых (Процесс / Заголовок / Монитор). Чекбокс «Выбрать все»
-    // ставит/снимает все галочки разом и пересчитывает своё состояние после ручных
-    // изменений (в том числе смешанное состояние: null = часть окон отмечена).
-    // Счётчик «Выбрано N из M» показывает число отмеченных из общего числа.
+    // Диалог ручного выбора внешних окон: пользователь выбирает нужные окна
+    // кликом по имени процесса в списке открытых (Процесс / Заголовок / Монитор).
+    // Чекбокс «Выбрать все» выбирает/снимает все строки разом и пересчитывает своё
+    // состояние после ручных изменений (в том числе смешанное: null = часть выбрана).
+    // Счётчик «Выбрано N из M» показывает число выбранных из общего числа.
     // Имена мониторов берутся только через WindowLayoutStore.MonitorOf()
-    // (custom + " (" + shortId + ")"). Отмеченные строки получают цветную полосу
-    // слева, привязанную к PickerRow.Selected (а не к ListBoxItem.IsSelected).
+    // (custom + " (" + shortId + ")"). Выбранные строки подсвечиваются фоном,
+    // привязанным к PickerRow.Selected (а не к ListBoxItem.IsSelected).
     // В Result возвращаются только отмеченные окна.
     public partial class WindowPickerDialog : Window
     {
@@ -33,9 +34,38 @@ namespace MonitorPresets
                 {
                     if (selected == value) return;
                     selected = value;
-                    if (PropertyChanged != null)
-                        PropertyChanged(this, new PropertyChangedEventArgs("Selected"));
+                    Notify("Selected");
                 }
+            }
+
+            int desktop;
+            public int Desktop
+            {
+                get { return desktop; }
+                set { if (desktop == value) return; desktop = value; Notify("Desktop"); }
+            }
+
+            // Общие варианты «Не менять / Стол 1..N» для всех строк.
+            public List<VirtualDesktopService.DesktopChoice> DesktopChoices { get; set; }
+
+            bool showDesktop;
+
+            // Последняя колонка показывает либо имя монитора, либо выбор стола.
+            public Visibility MonitorVisibility { get { return showDesktop ? Visibility.Collapsed : Visibility.Visible; } }
+            public Visibility DesktopVisibility { get { return showDesktop ? Visibility.Visible : Visibility.Collapsed; } }
+
+            public void ShowDesktop(bool value)
+            {
+                if (showDesktop == value) return;
+                showDesktop = value;
+                Notify("MonitorVisibility");
+                Notify("DesktopVisibility");
+            }
+
+            void Notify(string name)
+            {
+                if (PropertyChanged != null)
+                    PropertyChanged(this, new PropertyChangedEventArgs(name));
             }
 
             public string Proc { get { return Info.Proc; } }
@@ -44,14 +74,14 @@ namespace MonitorPresets
             // Имя монитора окна: только через WindowLayoutStore.MonitorOf().
             public string Monitor { get { return monitor; } set { monitor = value ?? ""; } }
 
-            // Строка добавлена вручную по пути к программе/сценарию (не открытое окно).
+            // Строка добавлена вручную по пути к локальному файлу (не открытое окно).
             // У таких строк монитор «—», открытого окна нет, полный путь в Info.Path.
             public bool Added;
 
             public event PropertyChangedEventHandler PropertyChanged;
         }
 
-        // ---- «Добавить» свой процесс по пути к программе/сценарию ----
+        // ---- «Добавить» любой локальный файл ----
 
         // Допустимые типы файлов: программы и сценарии + ярлыки.
         static readonly string[] AddAllowedExtensions = new string[] { ".exe", ".bat", ".cmd", ".ps1", ".lnk" };
@@ -63,14 +93,17 @@ namespace MonitorPresets
         // Монитор добавленной строки (нет открытого окна).
         const string AddedMonitor = "—";
 
+        // Этап 123: «Добавить» принимает ЛЮБОЙ существующий файл, не только программы/сценарии.
+        // AddAllowedExtensions сохраняется для безопасного запуска/фильтра; запуск проверяется отдельно.
         static bool IsAllowedAddExtension(string ext)
         {
-            if (string.IsNullOrEmpty(ext)) return false;
+            if (string.IsNullOrEmpty(ext)) return true;     // файл без расширения тоже можно добавить
             for (int i = 0; i < AddAllowedExtensions.Length; i++)
             {
-                if (string.Equals(AddAllowedExtensions[i], ext, StringComparison.OrdinalIgnoreCase)) return true;
+                if (string.Equals(AddAllowedExtensions[i], ext, StringComparison.OrdinalIgnoreCase))
+                { /* безопасный запускаемый тип, см. WindowLayoutStore.IsSafeLaunchPath */ }
             }
-            return false;
+            return true;                                    // any file
         }
 
         readonly ObservableCollection<PickerRow> rows;
@@ -90,10 +123,12 @@ namespace MonitorPresets
         public WindowPickerDialog(List<WindowInfo> windows, List<WindowEntry> selected)
         {
             InitializeComponent();
+            DialogFocus.Remember(this);
 
             RememberMinimized = true;
 
             rows = new ObservableCollection<PickerRow>();
+            List<VirtualDesktopService.DesktopChoice> desktopChoices = VirtualDesktopService.Choices();
 
             if (windows != null)
             {
@@ -104,7 +139,7 @@ namespace MonitorPresets
                     // которое само заполнено через MonitorOf() в Enumerate().
                     string monName = WindowLayoutStore.MonitorOf(w.Hwnd);
                     if (string.IsNullOrEmpty(monName)) monName = w.Monitor ?? "";
-                    rows.Add(new PickerRow { Info = w, Monitor = monName });
+                    rows.Add(new PickerRow { Info = w, Monitor = monName, DesktopChoices = desktopChoices });
                 }
             }
 
@@ -120,13 +155,12 @@ namespace MonitorPresets
                             string.Equals(r.Info.Title, s.Title, StringComparison.OrdinalIgnoreCase))
                         {
                             r.Selected = true;
+                            r.Desktop = s.Desktop;
                             break;
                         }
                     }
                 }
             }
-
-            if (AddHint != null) AddHint.Text = Loc.T("Пример: C:\\Tools\\MyTool.exe");
 
             WindowList.ItemsSource = rows;
             RecalcSelectAll();
@@ -186,30 +220,53 @@ namespace MonitorPresets
             RecalcSelectAll();
         }
 
-        void RowCheck_Click(object sender, RoutedEventArgs e)
+        void RowProc_MouseLeftButtonDown(object sender, MouseButtonEventArgs e)
         {
+            FrameworkElement el = sender as FrameworkElement;
+            if (el == null) return;
+            PickerRow row = el.DataContext as PickerRow;
+            if (row == null) return;
+            row.Selected = !row.Selected;
             RecalcSelectAll();
+            e.Handled = true;
+        }
+
+        // Этап 127: переключатель «Монитор / Рабочий стол» в шапке колонки.
+        void PickerMode_Checked(object sender, RoutedEventArgs e)
+        {
+            if (rows == null) return;
+            bool desktop = DesktopModeButton != null && DesktopModeButton.IsChecked == true;
+            foreach (PickerRow r in rows) r.ShowDesktop(desktop);
         }
 
         void WindowList_SizeChanged(object sender, SizeChangedEventArgs e)
         {
             if (MonitorColumn == null) return;
             // Шапка и строки используют общие SharedSizeGroup; последняя колонка
-            // растягивается на оставшееся место (учитываем чекбокс 28 и полосу прокрутки).
-            double available = WindowList.ActualWidth - 4 - 28 - 170 - 224 - 17;
-            if (available < 60) available = 60;
+            // растягивается на оставшееся место (учитываем полосу прокрутки).
+            double available = WindowList.ActualWidth - 4 - 142 - 208 - 17;
+            // Гарантия отсутствия обрезки: колонка не уже самого переключателя.
+            if (ModeTogglePanel != null)
+            {
+                // Сегмент растянут на всю колонку; замеряем его естественную ширину,
+                // чтобы гарантия не читала уже растянутое значение DesiredSize.
+                ModeTogglePanel.Measure(new Size(double.PositiveInfinity, double.PositiveInfinity));
+                double need = ModeTogglePanel.DesiredSize.Width + 12;
+                if (available < need) available = need;
+            }
+            if (available < 130) available = 130;
             MonitorColumn.Width = new GridLength(available);
         }
 
         void WindowList_SelectionChanged(object sender, SelectionChangedEventArgs e)
         {
-            // Изменение выделения ListBox не меняет галочки; состояние «Выбрать все»
-            // и счётчик пересчитываем на случай программных изменений списка.
-            // Полоса у отмеченных строк привязана к PickerRow.Selected, не к IsSelected.
+            // Изменение выделения ListBox не меняет выбор строк;
+            // состояние «Выбрать все» и счётчик пересчитываем на случай
+            // программных изменений списка. Выбор ведёт PickerRow.Selected.
             RecalcSelectAll();
         }
 
-        // --- «Добавить» свой процесс по пути к программе/сценарию ---
+        // --- «Добавить» любой локальный файл ---
 
         void AddButton_Click(object sender, RoutedEventArgs e)
         {
@@ -241,10 +298,10 @@ namespace MonitorPresets
             try
             {
                 OpenFileDialog dlg = new OpenFileDialog();
-                dlg.Filter = Loc.T(AddFileFilter);          // Исполняемые и сценарии (*.exe;*.bat;*.cmd;*.ps1;*.lnk)|...
+                dlg.Filter = Loc.T(AddFileFilter) + "|All files (*.*)|*.*";   // + any file (*.*)
                 dlg.CheckFileExists = true;
                 dlg.Multiselect = false;
-                dlg.Title = Loc.T("Путь к программе/сценарию (.exe/.bat/.cmd/.ps1)");
+                dlg.Title = Loc.T("Путь к файлу:");
                 bool? ok = dlg.ShowDialog(this);
                 if (ok == true && !string.IsNullOrEmpty(dlg.FileName))
                 {
@@ -330,14 +387,14 @@ namespace MonitorPresets
             }
         }
 
-        // Создаёт новую отмеченную строку из пути к программе/сценарию.
+        // Создаёт новую отмеченную строку из пути к локальному файлу.
         // Процесс = имя файла без расширения; Заголовок = имя файла с расширением;
         // Монитор = «—»; полный путь сохраняется для запуска (Path + SourcePath).
         bool AddProcessFromPath(string rawPath)
         {
             string path = rawPath == null ? "" : rawPath.Trim();
             if (path.Length == 0) return false;
-            // Снять обрамляющие кавычки, если вставлен путь вида "C:\Tools\MyTool.exe".
+            // Снять обрамляющие кавычки, если вставлен путь вида "C:\Tools\myfile.exe".
             if (path.Length >= 2 && path[0] == '"' && path[path.Length - 1] == '"')
                 path = path.Substring(1, path.Length - 2).Trim();
             if (path.Length == 0) return false;
@@ -348,6 +405,8 @@ namespace MonitorPresets
 
             string ext = System.IO.Path.GetExtension(full);
             if (!IsAllowedAddExtension(ext)) { Log.Write("add process rejected type: " + full); return false; }
+            // Этап 123: любой файл, но он должен существовать (не каталог).
+            if (!System.IO.File.Exists(full)) { Log.Write("add file not found: " + full); return false; }
 
             string fileName = System.IO.Path.GetFileName(full);
             if (string.IsNullOrEmpty(fileName)) return false;
@@ -366,8 +425,8 @@ namespace MonitorPresets
                 Maximized = false
             };
 
-            var row = new PickerRow { Info = info, Monitor = AddedMonitor, Added = true };
-            row.Selected = true;             // строка отмечена галочкой
+            var row = new PickerRow { Info = info, Monitor = AddedMonitor, Added = true, DesktopChoices = VirtualDesktopService.Choices() };
+            row.Selected = true;             // строка выбрана
             rows.Add(row);
 
             // Счётчик «Выбрано N из M», «Выбрать все», выделение пересчитываем.
@@ -404,8 +463,9 @@ namespace MonitorPresets
                     Height = w.Height,
                     Minimized = w.Minimized,
                     Maximized = w.Maximized,
-                    // Добавленный процесс: полный путь к программе/сценарию для запуска.
-                    SourcePath = r.Added ? w.Path : ""
+                    // Добавленный файл: полный путь для открытия/запуска.
+                    SourcePath = r.Added ? w.Path : "",
+                    Desktop = r.Desktop
                 });
             }
             // Вызывающий код создаёт WindowLayout сам и передаёт в WindowLayoutStore.Save;

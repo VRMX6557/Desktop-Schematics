@@ -59,6 +59,39 @@ namespace MonitorPresets
                 return result;
             }
         }
+
+        // Текст карточки без имён: комбинация. Метки типов рисуются отдельно.
+        [ScriptIgnore]
+        public string CardText { get { return combo ?? ""; } }
+
+        // Метки типов для карточки списка: схема (с цветом данных), значки, окна
+        // или профиль. В JSON не пишутся.
+        [ScriptIgnore]
+        public List<MarkedName> Marks
+        {
+            get
+            {
+                var parts = new List<MarkedName>();
+                if (profileMode)
+                {
+                    if (!string.IsNullOrEmpty(profile) && profile != HotkeyStore.None)
+                        parts.Add(NameMarks.ProfileName(profile));
+                    return parts;
+                }
+                string preset = HotkeyStore.PresetOf(this);
+                if (preset != HotkeyStore.None)
+                {
+                    Scheme sc = SchemeStore.FindScheme(preset);
+                    parts.Add(NameMarks.SchemeName(preset, sc != null && sc.HasBrightnessData, sc != null && sc.HasDimmingData));
+                }
+                string icons = HotkeyStore.IconOf(this);
+                if (icons != HotkeyStore.None)
+                    parts.Add(NameMarks.IconName(icons == HotkeyStore.FromPreset ? Loc.T("Значки") : icons));
+                string windows = HotkeyStore.WindowOf(this);
+                if (windows != HotkeyStore.None) parts.Add(NameMarks.WindowName(windows));
+                return parts;
+            }
+        }
     }
 
     // Хранение, разбор и проверка привязок. Формат совпадает с файлом импорта

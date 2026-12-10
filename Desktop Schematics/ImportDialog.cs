@@ -19,6 +19,7 @@ namespace MonitorPresets
 
         public ImportDialog(Dictionary<string, Dictionary<string, byte[]>> groups, string sourcePath)
         {
+            DialogFocus.Remember(this);
             Title = Loc.T("Импорт пакета");
             Width = 540;
             Height = 440;

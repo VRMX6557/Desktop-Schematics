@@ -32,7 +32,7 @@ foreach ($pair in @(@($hx,$hc,'hotkey'), @($ex,$ec,'event'))) {
   $ok = [regex]::IsMatch($x, $modeRow) -and -not $x.Contains('Content="' + $mode + ':" Margin="0,0,6,4"')
   Check $ok ('profileUi.modeComboNearLabel.' + $tag)
 
-  $ok = [regex]::IsMatch($x, '(?s)x:Name="ProfilePanel"[^>]*Margin="0,1[0-9],0,0"')
+  $ok = [regex]::IsMatch($x, '(?s)x:Name="ProfilePanel"[^>]*Margin="6,0,0,0"')
   Check $ok ('profileUi.profilePanelGap.' + $tag)
 
   $ok = $x.Contains('x:Name="ProfileCombo"') -and
@@ -50,7 +50,7 @@ foreach ($pair in @(@($hx,$hc,'hotkey'), @($ex,$ec,'event'))) {
   Check $ok ('profileUi.narrowCombos.' + $tag)
 
   $schemeWord = U @(0x0421,0x0445,0x0435,0x043C,0x0430)
-  $ok = $x.Contains('Content="' + $schemeWord + '"') -and
+  $ok = $x.Contains('ToolTip="' + $schemeWord + '"') -and
         (-not $x.Contains('Content="' + $presetLabel + '"')) -and
         (-not $x.Contains('Content="' + $schemeLabel + '"'))
   Check $ok ('profileUi.schemeLabel.' + $tag)

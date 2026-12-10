@@ -84,8 +84,14 @@ with open(p, encoding="utf-8") as f:
 labels = set(str(n.get("label", "")) for n in d.get("nodes", []))
 print("GRAPH_NODES=" + str(len(d.get("nodes", []))))
 print("GRAPH_LINKS=" + str(len(d.get("links", []))))
-for name in ("DesktopOK.template.ini", "MultiMonitorTool.template.cfg", "monitors.template.cfg", "DesktopSchematics.iss", "[Setup]", "[General]", "[Monitor0]"):
+for name in ("monitors.template.cfg", "DesktopSchematics.iss", "[Setup]", "[General]", "[Monitor0]"):
     print("LABEL_" + name + "=" + str(1 if name in labels else 0))
+# no-3rd: DesktopOK.template.ini and MultiMonitorTool.template.cfg were removed
+# from installer\templates. Emit their keys only if a removed label leaked into
+# the graph; a missing key is the no-3rd PASS condition below.
+for name in ("DesktopOK.template.ini", "MultiMonitorTool.template.cfg"):
+    if name in labels:
+        print("LABEL_" + name + "=1")
 r = r"$repo\Tools\graphify-out\GRAPH_REPORT.md"
 with open(r, encoding="utf-8") as f:
     report = f.read()
@@ -110,9 +116,16 @@ foreach ($line in $probe) {
         $facts[$s.Substring(0, $i)] = $s.Substring($i + 1)
     }
 }
-foreach ($k in @('DesktopOK.template.ini', 'MultiMonitorTool.template.cfg', 'monitors.template.cfg', 'DesktopSchematics.iss', '[Setup]', '[General]', '[Monitor0]')) {
+foreach ($k in @('monitors.template.cfg', 'DesktopSchematics.iss', '[Setup]', '[General]', '[Monitor0]')) {
     $key = 'LABEL_' + $k
     Check ($facts.ContainsKey($key) -and $facts[$key] -eq '1') ('graph.has_label_' + $k)
+}
+# no-3rd: the probe prints these keys only when a removed template label is
+# actually present in the graph. The check fails if such a label reappears;
+# other label/growth/freshness/cleanup checks are unchanged.
+foreach ($k in @('DesktopOK.template.ini', 'MultiMonitorTool.template.cfg')) {
+    $key = 'LABEL_' + $k
+    Check (-not $facts.ContainsKey($key)) ('no3rd.graph_no_label_' + $k)
 }
 $nodes = 0
 $links = 0

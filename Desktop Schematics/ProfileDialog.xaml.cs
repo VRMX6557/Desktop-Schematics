@@ -44,6 +44,7 @@ namespace MonitorPresets
             savedBrightness = editing == null || editing.ApplyBrightness;
             savedDimming = editing == null || editing.ApplyDimming;
             InitializeComponent();
+            DialogFocus.Remember(this);
             Fill(SchemeList, NameKind.Scheme, schemes,
                 editing == null ? ProfileStore.None :
                 (editing.applyScheme ? editing.scheme : ProfileStore.None), schemeWord);

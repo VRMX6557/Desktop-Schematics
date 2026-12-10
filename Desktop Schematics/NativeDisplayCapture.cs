@@ -15,6 +15,9 @@ namespace MonitorPresets
         public static List<MonitorInfo> CaptureMonitors()
         {
             var list = new List<MonitorInfo>();
+            // One physical monitor must yield one card. EnumDisplayDevices can expose the
+            // same MonitorId on several \\.\DISPLAYx adapters, so dedup while enumerating.
+            var index = new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase);
             int ddSize = Marshal.SizeOf(typeof(NativeDisplay.DISPLAY_DEVICE));
             int dmSize = (short)Marshal.SizeOf(typeof(NativeDisplay.DEVMODE));
 
@@ -60,14 +63,17 @@ namespace MonitorPresets
                 child.cb = ddSize;
                 if (DisplayNative.EnumDisplayDevices(deviceName, 0, ref child, 0))
                 {
+                    // DeviceID is the hardware identity; DeviceString is only a friendly
+                    // display name, never EDID/identity data.
                     monitorId = child.DeviceID ?? "";
                     monitorName = child.DeviceString ?? "";
-                    monitorPresent = !string.IsNullOrEmpty(monitorId);
-                    if (string.IsNullOrEmpty(monitorName)) monitorName = child.DeviceString ?? "";
+                    monitorPresent = !string.IsNullOrEmpty(monitorId) &&
+                        ((child.StateFlags & DisplayNative.DISPLAY_DEVICE_DISCONNECT) == 0);
                 }
 
-                // Only adapters attached to the desktop produce displays.
-                if (!attached) continue;
+                // Keep disabled-but-connected adapters; drop only non-connected ones.
+                if (!attached && !monitorPresent) continue;
+                if ((dd.StateFlags & DisplayNative.DISPLAY_DEVICE_DISCONNECT) != 0) continue;
 
                 NativeDisplay.DEVMODE dm = new NativeDisplay.DEVMODE();
                 dm.dmSize = (short)dmSize;
@@ -89,7 +95,7 @@ namespace MonitorPresets
                 mi.Serial = SerialOf(deviceName, monitorId);
                 mi.Active = active && haveCurrent;
                 mi.Disconnected = !monitorPresent && !active;
-                mi.Primary = primary;
+                mi.Primary = primary && active;
 
                 // Factual per-monitor Windows scale (GetDpiForMonitor, MDT_EFFECTIVE_DPI);
                 // hMonitor from EnumDisplayMonitors above; fallback 100 on any error. Read-only.
@@ -100,6 +106,11 @@ namespace MonitorPresets
                 int width = dm.dmPelsWidth;
                 int height = dm.dmPelsHeight;
                 int orient = dm.dmDisplayOrientation;
+                // CH-02/CH-04: no fake 0x0 / no fake 0,0. Real current or registry
+                // positive mode => HasMode; real DM_POSITION => HasPosition (zero
+                // coordinates alone are not treated as unknown nor invented).
+                bool haveMode = (haveCurrent || width > 0) && width > 0 && height > 0;
+                mi.HasMode = haveMode;
                 if (haveCurrent || width > 0)
                 {
                     mi.Width = width;
@@ -108,13 +119,97 @@ namespace MonitorPresets
                     mi.PosY = dm.dmPositionY;
                     mi.Freq = dm.dmDisplayFrequency;
                     mi.OrientationText = OrientationText(orient);
-                    mi.ResolutionText = width + " X " + height;
-                    mi.PositionText = dm.dmPositionX + ", " + dm.dmPositionY;
-                    mi.FrequencyText = dm.dmDisplayFrequency.ToString();
                 }
-                list.Add(mi);
+                // real DM_POSITION bit => position known; no invented 0,0.
+                bool havePos = (dm.dmFields & DisplayNative.DM_POSITION) != 0;
+                mi.HasPosition = havePos;
+                // Facts only: no fake 0x0 text, no invented frequency 60.
+                mi.ResolutionText = haveMode ? (width + " X " + height) : "\u2014";
+                mi.PositionText = havePos ? (dm.dmPositionX + ", " + dm.dmPositionY) : "\u2014";
+                mi.FrequencyText = mi.Freq > 0 ? mi.Freq.ToString() : "\u2014";
+                // CH-01: one MonitorInfo per physical monitor; prefer active + valid
+                // mode + connected; keep disabled-but-connected; drop disconnected.
+                AddMonitor(list, mi);
             }
-            return list;
+            return DedupMonitor(list);
+        }
+
+        // CH-01 native final dedup: one MonitorInfo per physical monitor.
+        // Key OrdinalIgnoreCase MonitorId->ShortId->Name; prefer active+valid+connected;
+        // keep disabled-but-connected; drop disconnected.
+        public static List<MonitorInfo> DedupMonitor(IEnumerable<MonitorInfo> input)
+        {
+            var result = new List<MonitorInfo>();
+            if (input == null) return result;
+            var seen = new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase);
+            foreach (MonitorInfo mi in input)
+            {
+                if (mi == null) continue;
+                if (mi.Disconnected) continue;
+                string key = MonitorKey(mi);
+                int idx;
+                if (seen.TryGetValue(key, out idx)) result[idx] = PreferMonitor(result[idx], mi);
+                else { seen[key] = result.Count; result.Add(mi); }
+            }
+            return result;
+        }
+
+        // CH-01: physical-monitor key. OrdinalIgnoreCase. MonitorId if non-empty;
+        // else ShortId; else Name. No invented identity; empty allowed (never
+        // match a real monitor against another empty key silently... empty keys
+        // still dedup identical blank entries, never against a non-empty key).
+        public static string MonitorKey(string monitorId, string shortId, string name)
+        {
+            if (!string.IsNullOrEmpty(monitorId)) return monitorId;
+            if (!string.IsNullOrEmpty(shortId)) return shortId;
+            return name ?? "";
+        }
+
+        public static string MonitorKey(MonitorInfo mi)
+        {
+            if (mi == null) return "";
+            return MonitorKey(mi.MonitorId, mi.ShortId, mi.Name);
+        }
+
+        // CH-01: add with dedup. Same key (OrdinalIgnoreCase) => keep PreferMonitor.
+        // Disconnected entries are never added.
+        public static void AddMonitor(List<MonitorInfo> list, MonitorInfo mi)
+        {
+            if (list == null || mi == null) return;
+            if (mi.Disconnected) return;
+            string key = MonitorKey(mi);
+            for (int i = 0; i < list.Count; i++)
+            {
+                if (string.Equals(MonitorKey(list[i]), key, StringComparison.OrdinalIgnoreCase))
+                {
+                    list[i] = PreferMonitor(list[i], mi);
+                    return;
+                }
+            }
+            list.Add(mi);
+        }
+
+        // CH-01: choose which duplicate to keep. Prefer connected, active,
+        // valid real mode, real position; disabled-but-connected is kept; never
+        // prefer disconnected. No invented identity/mode/position.
+        public static MonitorInfo PreferMonitor(MonitorInfo a, MonitorInfo b)
+        {
+            if (a == null) return b;
+            if (b == null) return a;
+            // never prefer disconnected
+            if (a.Disconnected && !b.Disconnected) return b;
+            if (b.Disconnected && !a.Disconnected) return a;
+            // prefer active
+            if (a.Active != b.Active) return a.Active ? a : b;
+            // prefer valid real mode
+            bool am = a.HasMode && a.Width > 0 && a.Height > 0;
+            bool bm = b.HasMode && b.Width > 0 && b.Height > 0;
+            if (am != bm) return am ? a : b;
+            // prefer real position
+            if (a.HasPosition != b.HasPosition) return a.HasPosition ? a : b;
+            // prefer a known frequency
+            if ((a.Freq > 0) != (b.Freq > 0)) return a.Freq > 0 ? a : b;
+            return a;
         }
 
         // Factual per-monitor Windows scale percent for a device name (\\.\DISPLAYx).

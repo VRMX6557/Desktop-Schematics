@@ -96,6 +96,55 @@ namespace MonitorPresets
             }
         }
 
+        // Текст карточки без имён схемы/значков/окон: тип, условие, повтор, задержка.
+        [ScriptIgnore]
+        public string CardText
+        {
+            get
+            {
+                string result = EventStore.TypeName(type);
+                var parts = new List<string>();
+                if (!string.IsNullOrEmpty(param)) parts.Add(ConditionText(type, param));
+                if (type == "schedule")
+                {
+                    string repeatDetail = ScheduleDetail(this);
+                    if (!string.IsNullOrEmpty(repeatDetail)) parts.Add(repeatDetail);
+                }
+                if (type != "schedule" && delay > 0) parts.Add(delay + Loc.T(" сек"));
+                if (parts.Count > 0) result += " · " + string.Join(" · ", parts.ToArray());
+                return result;
+            }
+        }
+
+        // Метки типов для карточки списка: схема (с цветом данных), значки, окна
+        // или профиль. В JSON не пишутся.
+        [ScriptIgnore]
+        public List<MarkedName> Marks
+        {
+            get
+            {
+                var parts = new List<MarkedName>();
+                if (profileMode)
+                {
+                    if (!string.IsNullOrEmpty(profile) && profile != ProfileStore.None)
+                        parts.Add(NameMarks.ProfileName(profile));
+                    return parts;
+                }
+                string preset = EventStore.PresetOf(this);
+                if (preset != EventStore.None)
+                {
+                    Scheme sc = SchemeStore.FindScheme(preset);
+                    parts.Add(NameMarks.SchemeName(preset, sc != null && sc.HasBrightnessData, sc != null && sc.HasDimmingData));
+                }
+                string icons = EventStore.IconOf(this);
+                if (icons != EventStore.None)
+                    parts.Add(NameMarks.IconName(icons == EventStore.FromPreset ? Loc.T("Значки") : icons));
+                string windows = EventStore.WindowOf(this);
+                if (windows != EventStore.None) parts.Add(NameMarks.WindowName(windows));
+                return parts;
+            }
+        }
+
         // Читаемая деталь умного расписания для карточки события и истории.
         // Для старых правил и режима "каждый день" показывает "повтор: каждый день".
         public static string ScheduleDetail(EventBinding b)
@@ -242,19 +291,107 @@ namespace MonitorPresets
             }
         }
 
+        // Кэш правил и истории: тик EventManager читает их из памяти, а не с диска.
+        // Наружу отдаются только копии, поэтому правка списков вызывающим не портит кэш.
+        static readonly object StoreSync = new object();
+        static EventStoreData cache;
+        static bool cacheValid;
+        static bool dirReady;
+
+        // Папка events\ создаётся один раз: при первом чтении, сохранении или миграции.
+        static void EnsureEventsDir()
+        {
+            if (dirReady) return;
+            Directory.CreateDirectory(Tools.EventsDir);
+            dirReady = true;
+        }
+
+        // Отметка миграции старого app.events.json пишется только при её отсутствии.
+        static void WriteMarker()
+        {
+            if (File.Exists(Marker)) return;
+            File.WriteAllText(Marker, "1", new UTF8Encoding(false));
+        }
+
+        static EventBinding CopyBinding(EventBinding source)
+        {
+            var copy = new EventBinding();
+            if (source == null) return copy;
+            copy.type = source.type;
+            copy.scheme = source.scheme;
+            copy.icons = source.icons;
+            copy.windows = source.windows;
+            copy.param = source.param;
+            copy.delay = source.delay;
+            copy.enabled = source.enabled;
+            copy.profileMode = source.profileMode;
+            copy.profile = source.profile;
+            copy.profileScheme = source.profileScheme;
+            copy.profileIcons = source.profileIcons;
+            copy.profileWindows = source.profileWindows;
+            copy.scheduleMode = source.scheduleMode;
+            copy.scheduleDays = source.scheduleDays;
+            copy.scheduleDate = source.scheduleDate;
+            copy.monitorMode = source.monitorMode;
+            return copy;
+        }
+
+        static EventStoreData CopyData(EventStoreData source)
+        {
+            var result = new EventStoreData();
+            if (source == null) return result;
+            if (source.rules != null)
+            {
+                foreach (EventBinding b in source.rules)
+                {
+                    if (b == null) continue;
+                    result.rules.Add(CopyBinding(b));
+                }
+            }
+            if (source.history != null)
+            {
+                foreach (EventRecord r in source.history)
+                {
+                    if (r == null) continue;
+                    result.history.Add(new EventRecord
+                    {
+                        Time = r.Time,
+                        Type = r.Type,
+                        Preset = r.Preset,
+                        Param = r.Param,
+                        Result = r.Result
+                    });
+                }
+            }
+            return result;
+        }
+
         // Пустые списки при отсутствии файла, повреждённом JSON или любой ошибке чтения.
-        // Файл создаётся только при первом сохранении.
+        // Диск читается только при первом обращении и после сброса кэша.
         public static EventStoreData Load()
+        {
+            lock (StoreSync)
+            {
+                if (cacheValid && cache != null) return CopyData(cache);
+                EventStoreData data = LoadFromDisk();
+                cache = data;
+                cacheValid = true;
+                return CopyData(cache);
+            }
+        }
+
+        static EventStoreData LoadFromDisk()
         {
             var result = new EventStoreData();
             try
             {
-                Directory.CreateDirectory(Tools.EventsDir);
+                EnsureEventsDir();
                 string[] files = Directory.GetFiles(Tools.EventsDir, FilePrefix + "*.json");
                 Array.Sort(files, StringComparer.OrdinalIgnoreCase);
                 bool hasHistory = File.Exists(HistoryPath);
+                bool hasMarker = File.Exists(Marker);
                 var js = new JavaScriptSerializer();
-                if (files.Length == 0 && !hasHistory && !File.Exists(Marker))
+                if (files.Length == 0 && !hasHistory && !hasMarker)
                 {
                     EventFile old = ReadFile();
                     if (old != null)
@@ -271,7 +408,7 @@ namespace MonitorPresets
                         if (old.history != null) result.history = old.history;
                     }
                     Save(result.rules, result.history);
-                    File.WriteAllText(Marker, "1", new UTF8Encoding(false));
+                    WriteMarker();
                     return result;
                 }
                 foreach (string file in files)
@@ -298,7 +435,7 @@ namespace MonitorPresets
                     }
                     catch (Exception ex) { Log.Write("events history: " + ex.Message); }
                 }
-                if (!File.Exists(Marker)) File.WriteAllText(Marker, "1", new UTF8Encoding(false));
+                if (!hasMarker) WriteMarker();
             }
             catch (Exception ex) { Log.Write("events load: " + ex.Message); }
             return result;
@@ -310,6 +447,26 @@ namespace MonitorPresets
             EventStoreData data = Load();
             rules = data.rules;
             history = data.history;
+        }
+
+        // Сброс после сохранения и перед чтением файлов, изменённых вне приложения.
+        public static void InvalidateCache()
+        {
+            lock (StoreSync)
+            {
+                cache = null;
+                cacheValid = false;
+            }
+        }
+
+        // Принудительное чтение с диска после внешней правки правил или истории.
+        public static void Reload()
+        {
+            lock (StoreSync)
+            {
+                InvalidateCache();
+                Load();
+            }
         }
 
         static EventFile ReadFile()
@@ -328,7 +485,7 @@ namespace MonitorPresets
         {
             try
             {
-                Directory.CreateDirectory(Tools.EventsDir);
+                EnsureEventsDir();
                 var list = rules ?? new List<EventBinding>();
                 var js = new JavaScriptSerializer();
                 var keep = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
@@ -344,9 +501,10 @@ namespace MonitorPresets
                 List<EventRecord> h = history ?? new List<EventRecord>();
                 if (h.Count > MaxHistory) h = h.GetRange(h.Count - MaxHistory, MaxHistory);
                 Tools.WriteTextAtomic(HistoryPath, js.Serialize(h), new UTF8Encoding(false));
-                if (!File.Exists(Marker)) File.WriteAllText(Marker, "1", new UTF8Encoding(false));
+                WriteMarker();
             }
             catch (Exception ex) { Log.Write("events save: " + ex.Message); }
+            finally { InvalidateCache(); }
         }
 
         // Старые записи без preset/icons — «ничего не выбирать»; "" тоже считается пустым.

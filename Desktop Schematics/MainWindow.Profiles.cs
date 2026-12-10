@@ -355,8 +355,7 @@ namespace MonitorPresets
             if (scheme)
             {
                 string s = ProfilePreviewName(p);
-                Scheme pr = SchemeStore.LoadAll().FirstOrDefault(x => x.name == s) == null ? new Scheme { name = s } : SchemeStore.LoadAll().FirstOrDefault(x => x.name == s);
-                if (pr == null) pr = new Scheme { name = s };
+                Scheme pr = SchemeStore.LoadAll().FirstOrDefault(x => x.name == s) ?? new Scheme { name = s };
                 PreviewHelper.RenderMonitors(ProfilePreviewCanvas, pr, path,
                     true, ref profileShotImage, delegate(string key) { return (Brush)FindResource(key); });
                 SetPreviewCaption(NameKind.Scheme, s);
@@ -402,7 +401,7 @@ namespace MonitorPresets
             if (p != null && PreviewSchemeCheck.IsChecked == true)
             {
                 string s = ProfilePreviewName(p);
-                Scheme pr = SchemeStore.LoadAll().FirstOrDefault(x => x.name == s) == null ? new Scheme { name = s } : SchemeStore.LoadAll().FirstOrDefault(x => x.name == s);
+                Scheme pr = SchemeStore.LoadAll().FirstOrDefault(x => x.name == s);
                 if (pr != null) bounds = SchemeLayout.Load(pr);
             }
             PreviewHelper.OpenShot(this, path, p == null ? "" : p.name, bounds, profileViewer,

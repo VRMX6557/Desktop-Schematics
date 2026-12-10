@@ -256,6 +256,18 @@ namespace MonitorPresets
             }
         }
 
+        // Для отрисовки достаточно типа поддержки; текущую яркость не запрашиваем.
+        public static BrightnessKind GetBrightnessKind(MonitorInfo info)
+        {
+            if (info == null) return BrightnessKind.None;
+            try { return Detect(info); }
+            catch (Exception ex)
+            {
+                Log.Write("brightness kind read error: " + ex.Message);
+                return BrightnessKind.None;
+            }
+        }
+
         public static BrightnessInfo GetBrightnessInfo(MonitorInfo info)
         {
             var result = new BrightnessInfo();

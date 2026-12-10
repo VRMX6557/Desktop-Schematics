@@ -242,7 +242,10 @@ namespace MonitorPresets
         {
             try
             {
-                return Directory.Exists(dir) ? Directory.GetFiles(dir, "*", SearchOption.AllDirectories).Length : 0;
+                if (!Directory.Exists(dir)) return 0;
+                int count = 0;
+                foreach (string file in Directory.EnumerateFiles(dir, "*", SearchOption.AllDirectories)) count++;
+                return count;
             }
             catch { return 0; }
         }
@@ -252,7 +255,7 @@ namespace MonitorPresets
             int count = 0;
             string root = Path.Combine(Tools.Root, dataDir);
             if (!Directory.Exists(root)) return 0;
-            foreach (string file in Directory.GetFiles(root, "*", SearchOption.AllDirectories))
+            foreach (string file in Directory.EnumerateFiles(root, "*", SearchOption.AllDirectories))
             {
                 try
                 {

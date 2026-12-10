@@ -129,6 +129,39 @@
                 </Setter.Value>
             </Setter>
         </Style>
+        <!-- Кнопка состояния монитора «Вкл/Выкл»: тоггл с видом обычной кнопки -->
+        <Style x:Key="SchemeStateButton" TargetType="ToggleButton">
+            <Setter Property="OverridesDefaultStyle" Value="True"/>
+            <Setter Property="FocusVisualStyle" Value="{StaticResource FocusVisualBorder}"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="FontSize" Value="11"/>
+            <Setter Property="VerticalAlignment" Value="Center"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="ToggleButton">
+                        <Border x:Name="bd" Background="{DynamicResource BtnBg}"
+                                BorderBrush="{DynamicResource BorderCol}" BorderThickness="1" CornerRadius="3">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"
+                                              Margin="{TemplateBinding Padding}"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="bd" Property="Background" Value="{DynamicResource BtnHover}"/>
+                            </Trigger>
+                            <Trigger Property="IsChecked" Value="True">
+                                <Setter TargetName="bd" Property="Background" Value="{DynamicResource BtnDown}"/>
+                            </Trigger>
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter TargetName="bd" Property="Background" Value="{DynamicResource Accent}"/>
+                            </Trigger>
+                            <Trigger Property="IsEnabled" Value="False">
+                                <Setter TargetName="bd" Property="Opacity" Value="0.4"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
         <!-- Синие иконки применяемых типов профиля: цвет включенного состояния задан темой -->
         <Style x:Key="ProfileApplyIconToggle" TargetType="ToggleButton">
             <Setter Property="OverridesDefaultStyle" Value="True"/>
@@ -241,6 +274,16 @@
                 </DataTrigger>
             </Style.Triggers>
         </Style>
+        <!-- Метка типа (схема/значки/окна/профиль) внутри карточки привязки. -->
+        <DataTemplate x:Key="BindingMarkTemplate">
+            <StackPanel Orientation="Horizontal">
+                <TextBlock Text="  ·  " Foreground="{StaticResource FgDim}" VerticalAlignment="Center"/>
+                <Path Style="{StaticResource ListMarkIcon}"
+                      Data="{Binding Kind, Converter={StaticResource MarkIcon}}"
+                      Stroke="{Binding Converter={StaticResource SchemeIconBrush}}"/>
+                <TextBlock Text="{Binding Text}" FontWeight="SemiBold" VerticalAlignment="Center"/>
+            </StackPanel>
+        </DataTemplate>
         <!-- Каждая привязка горячей клавиши — отдельная «карточка» с обводкой -->
         <DataTemplate x:Key="HotkeyEntryTemplate">
             <Border x:Name="CardBorder" Style="{StaticResource BindingCardStyle}">
@@ -260,9 +303,16 @@
                             </ToolTip>
                         </CheckBox.ToolTip>
                     </CheckBox>
-                    <TextBlock x:Name="HotkeyText" Grid.Column="1"
-                               Text="{Binding Description}" FontWeight="SemiBold"
-                               TextWrapping="Wrap" VerticalAlignment="Center"/>
+                    <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+                        <TextBlock x:Name="HotkeyText" Text="{Binding CardText}" FontWeight="SemiBold"
+                                   VerticalAlignment="Center"/>
+                        <ItemsControl ItemsSource="{Binding Marks}" ItemTemplate="{StaticResource BindingMarkTemplate}"
+                                      VerticalAlignment="Center">
+                            <ItemsControl.ItemsPanel>
+                                <ItemsPanelTemplate><StackPanel Orientation="Horizontal"/></ItemsPanelTemplate>
+                            </ItemsControl.ItemsPanel>
+                        </ItemsControl>
+                    </StackPanel>
                 </Grid>
             </Border>
             <DataTemplate.Triggers>
@@ -292,8 +342,16 @@
                               FlowDirection="LeftToRight"
                               IsChecked="{Binding enabled, Mode=TwoWay}"
                               Click="EventEnabled_Click"/>
-                    <TextBlock x:Name="EventText" Grid.Column="1" Text="{Binding Description}"
-                               FontWeight="SemiBold" TextWrapping="Wrap" VerticalAlignment="Center"/>
+                    <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+                        <TextBlock x:Name="EventText" Text="{Binding CardText}"
+                                   FontWeight="SemiBold" VerticalAlignment="Center"/>
+                        <ItemsControl ItemsSource="{Binding Marks}" ItemTemplate="{StaticResource BindingMarkTemplate}"
+                                      VerticalAlignment="Center">
+                            <ItemsControl.ItemsPanel>
+                                <ItemsPanelTemplate><StackPanel Orientation="Horizontal"/></ItemsPanelTemplate>
+                            </ItemsControl.ItemsPanel>
+                        </ItemsControl>
+                    </StackPanel>
                 </Grid>
             </Border>
             <DataTemplate.Triggers>
@@ -518,7 +576,7 @@
                         </Grid>
                         <Border Grid.Row="1" BorderBrush="{StaticResource BorderCol}" BorderThickness="1"
                                 CornerRadius="3" Background="{StaticResource PanelBg}">
-                            <ScrollViewer x:Name="ProfilePreviewScroll" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Auto" SizeChanged="ProfilePreviewScroll_SizeChanged">
+                            <ScrollViewer x:Name="ProfilePreviewScroll" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" SizeChanged="ProfilePreviewScroll_SizeChanged">
                                 <Grid Width="{Binding ActualWidth, ElementName=ProfilePreviewScroll}">
                                     <Canvas x:Name="ProfilePreviewCanvas" Width="{Binding ActualWidth, ElementName=ProfilePreviewScroll}"
                                             Cursor="Hand" MouseLeftButtonUp="ProfilePreview_Click"/>
@@ -642,7 +700,7 @@
                         <CheckBox x:Name="SnapToggle" Content="Прилипание" IsChecked="True"
                                   VerticalAlignment="Center" Margin="0,0,10,0"
                                   ToolTip="При отпускании монитор точно выравнивает края и центры по соседям; зазоры и наложения недопустимы всегда"/>
-                        <TextBlock x:Name="SchemeHint" Text="Обновите схему, чтобы загрузить мониторы" Foreground="{StaticResource FgDim}" VerticalAlignment="Center"/>
+                        <!-- CH-09 removed duplicate SchemeHint; status is shown once in bottom bar. -->
                     </StackPanel>
 
                     <ScrollViewer Grid.Row="1" Grid.RowSpan="2" Grid.Column="1" VerticalScrollBarVisibility="Auto">

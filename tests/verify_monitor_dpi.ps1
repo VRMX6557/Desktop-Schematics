@@ -1,6 +1,6 @@
-# Monitor card shows FACTUAL per-monitor Windows scale (GetDpiForMonitor, MDT_EFFECTIVE_DPI).
-# read-only native read; re-read after Apply and on re-render; em.DpiScale app-stored untouched;
-# .cfg schemes without live source -> Info.DpiScale=100; fallback 100; no scale in /SetMonitors.
+# Stage126 removes per-monitor DPI/scale display; in-memory DpiScale machinery remains.
+# Native read-only GetDpiForMonitor/MDT_EFFECTIVE_DPI still feeds MonitorInfo.DpiScale; re-read after Apply/render triggers.
+# em.DpiScale app-stored untouched; .cfg schemes without live source -> Info.DpiScale=100; fallback 100; no scale in /SetMonitors.
 # Pure ASCII; no GUI; no Apply.
 $repo = Split-Path -Parent $PSScriptRoot
 . (Join-Path $PSScriptRoot 'Verify-Lib.ps1')
@@ -11,6 +11,7 @@ $ndc = Src 'NativeDisplayCapture.cs'
 $cap = Src 'Services.Capture.cs'
 $mon = Src 'Services.Monitors.cs'
 $ms = Src 'MainWindow.Scheme.cs'
+$svc = Src 'Services.cs'
 $store = Src 'Services.Store.cs'
 $appx = Src 'App.xaml.cs'
 
@@ -65,16 +66,34 @@ if ($ci -ge 0) {
 Check (-not $cfgBody.Contains('DpiScale')) 'dpi.cfgMonitorNoDpiScale'
 Check (-not $ms.Contains('DpiScale = Convert') -and -not $ms.Contains('DpiScale = int.Parse')) 'dpi.cfgNotReadFromCfg'
 
-# ---- 4. Card label shows factual per-monitor scale; app-stored em.DpiScale untouched ----
-Check ($ms.Contains('emSize.Width + "x" + emSize.Height + ", " + em.Info.DpiScale + "%"')) 'dpi.cardLabelInfoScale'
+# ---- 4. Stage 126: per-monitor scale display removed; in-memory DPI machinery retained ----
+Check ($ms.Contains('Text = ModeSizeText(em),')) 'dpi.cardLabelNoInfoScale'
+Check (-not $ms.Contains('emInfo.DpiScale + "%"')) 'dpi.cardLabelNoInfoDpiPercent'
+Check (-not $ms.Contains('em.Info.DpiScale + "%"')) 'dpi.cardLabelNoInfoDpiPercentRendered'
+Check (-not $ms.Contains('DpiScale + "%"')) 'dpi.noDpiScalePercentRendered'
+Check (-not $ms.Contains('DpiScale%')) 'dpi.noDpiScalePercentMarker'
+Check (-not $ms.Contains('var dpiBox')) 'dpi.noDpiBox'
+Check (-not $ms.Contains('var dpiCol')) 'dpi.noDpiCol'
+Check (-not $ms.Contains('int[] dpiValues')) 'dpi.noDpiValues'
 Check (-not $ms.Contains('emSize.Height + ", " + em.DpiScale + "%"')) 'dpi.cardLabelNotEmDpiScale'
 Check ($ms.Contains('em.DpiScale = scales.ContainsKey(key) ? scales[key] : 100;')) 'dpi.emDpiScalePreserved'
-Check ($ms.Contains('Tools.SaveScale')) 'dpi.saveScaleKept'
+Check ($svc.Contains('public static void SaveScale(')) 'dpi.saveScaleKept'
+Check ($svc.Contains('public static Dictionary<string, int> LoadScales(')) 'dpi.loadScalesKept'
+Check ($svc.Contains('public int DpiScale')) 'dpi.editableDpiScaleKept'
+Check ($cap.Contains('public int DpiScale')) 'dpi.monitorInfoDpiScaleKept'
 Check ($ms.Contains('scales')) 'dpi.scalesKept'
-Check ($ms.Contains('dpiBox')) 'dpi.dpiBoxKept'
-Check ($ms.Contains('dpiValues')) 'dpi.dpiValuesKept'
-# editor "Masshtab" still uses em.DpiScale
-Check ($ms.Contains('emLocal.DpiScale')) 'dpi.editorDpiScaleKept'
+Check ($ms.Contains('modeBox')) 'dpi.modeBoxKept'
+Check ($ms.Contains('modeCol')) 'dpi.modeColKept'
+Check ($ms.Contains('modeBox.Tag')) 'dpi.modeExtendTag'
+Check ($ms.Contains('modeBox.SelectedIndex')) 'dpi.modeExtendSelected'
+Check ($ms.Contains('modeBox.IsEnabled = em.Enabled;')) 'dpi.modeFollowsEnabled'
+Check ($ms.Contains('var stateBtn')) 'dpi.stateBtnKept'
+Check ($ms.Contains('emLocal.Enabled = enabled;')) 'dpi.stateBtnSetsEnabled'
+Check ($ms.Contains('if (!enabled && emLocal.Primary)')) 'dpi.primaryCannotDisable'
+Check ($ms.Contains('emLocal.Primary = false;') -or $ms.Contains('emLocal.Primary = false')) 'dpi.modeMirrorClearsPrimary'
+Check (-not $ms.Contains('replacement.Primary = true;')) 'dpi.disabledDoesNotMovePrimary'
+Check (-not $ms.Contains('em.DpiScale +')) 'dpi.noRenderedEmDpiScale'
+Check (-not $ms.Contains('emLocal.DpiScale +')) 'dpi.noRenderedEmLocalDpiScale'
 
 # ---- 5. .cfg scheme without live source -> Info.DpiScale = 100 ----
 Check ($ms.Contains('OpenSchemeInEditor')) 'dpi.openSchemeKept'

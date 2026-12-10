@@ -27,7 +27,7 @@ namespace MonitorPresets
     {
         List<EditableMonitor> editorMonitors = new List<EditableMonitor>();
         Dictionary<EditableMonitor, Border> editorBoxes = new Dictionary<EditableMonitor, Border>();
-        Dictionary<EditableMonitor, TextBlock> editorPrimaryBoxes = new Dictionary<EditableMonitor, TextBlock>();
+        Dictionary<EditableMonitor, System.Windows.Shapes.Path> editorPrimaryBoxes = new Dictionary<EditableMonitor, System.Windows.Shapes.Path>();
         Dictionary<EditableMonitor, TextBox[]> editorPosBoxes = new Dictionary<EditableMonitor, TextBox[]>(); // [0]=X, [1]=Y — точечное обновление координат без пересборки списка
         EditableMonitor selectedEm;
         BitmapImage currentShotImage;  // decoded once, reused by the preview
@@ -191,7 +191,7 @@ namespace MonitorPresets
 
 
         // Дата сборки текущей версии. Меняется вместе с атрибутами сборки.
-        const string BuildDate = "05.12.2026";
+        const string BuildDate = "10.12.2026";
 
         // Версия для пользователя: строковая из AssemblyInformationalVersion,
         // при её отсутствии — числовая версия сборки.
@@ -223,7 +223,7 @@ namespace MonitorPresets
         {
             try
             {
-                Process.Start("explorer.exe", Tools.Root);
+                Process.Start("explorer.exe", "\"" + Tools.Root + "\"");
                 Log.Write("open app root: " + Tools.Root);
             }
             catch (Exception ex) { Warn(Loc.T("Ошибка открытия папки: ") + ex.Message); }

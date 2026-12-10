@@ -131,12 +131,16 @@
     <Compile Include="MainWindow.Shortcuts.cs" />
     <Compile Include="Profiles.cs" />
     <Compile Include="BindingProfiles.cs" />
+    <Compile Include="DialogFocus.cs" />
+    <Compile Include="VirtualDesktopService.cs" />
     <Compile Include="PreviewHelper.cs" />
     <Compile Include="ShotCache.cs" />
     <Compile Include="Profiles.Compatibility.cs" />
     <Compile Include="Scheme.cs" />
     <Compile Include="SchemeStore.cs" />
     <Compile Include="SchemeLayout.cs" />
+    <Compile Include="MirrorSchemePlanner.cs" />
+    <Compile Include="DisplayConfigMirror.cs" />
     <Compile Include="Services.Backup.cs" />
     <Compile Include="Events.cs" />
     <Compile Include="EventTriggers.cs" />

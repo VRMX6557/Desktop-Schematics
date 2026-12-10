@@ -147,6 +147,13 @@ namespace MonitorPresets
         public bool Primary = false, Enabled = true;
         public int? Brightness;
         public int? Dimming;
+        public string Mode = "extend";      // in-memory mode; canonical persistence in .scheme.json
+        public string MirrorSource = "";    // in-memory source key
+        // In-memory only; serialized .cfg fields stay unchanged. Blank PositionX/Y
+        // or a summary without `@x,y` means unknown; real numeric 0,0 means known.
+        public bool HasPosition = false;
+        public bool HasPositionX = false;
+        public bool HasPositionY = false;
     }
 
     // ============================ Autostart ============================

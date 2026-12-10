@@ -33,8 +33,8 @@ Check ($src.Contains('DisableDirPage=no')) 'installer.dirPage'
 Check ($src.Contains('PrivilegesRequired=lowest')) 'installer.privileges'
 Check ($src.Contains('SetupIconFile=Desktop Schematics\appicon.ico')) 'installer.setupIcon'
 Check ($src.Contains('uninsneveruninstall')) 'installer.configFlags'
-Check ($src.Contains('#ifndef AppVersion') -and $src.Contains('#define AppVersion 0.2.0')) 'installer.versionDefault'
-Check ($src.Contains('#ifndef SetupSuffix') -and $src.Contains('#define SetupSuffix 0.2.0b')) 'installer.suffixDefault'
+Check ($src.Contains('#ifndef AppVersion') -and $src.Contains('#define AppVersion 0.2.2.3')) 'installer.versionDefault'
+Check ($src.Contains('#ifndef SetupSuffix') -and $src.Contains('#define SetupSuffix 0.2.2.3b')) 'installer.suffixDefault'
 Check ($src.Contains('Source: "installer\templates\monitors.template.cfg"; DestDir: "{app}"; DestName: "monitors.cfg"')) 'installer.monitorsTemplate'
 Check (-not $src.Contains('MultiMonitorTool.exe') -and -not $src.Contains('DesktopOK.exe') -and -not $src.Contains('DesktopOK.template.ini') -and -not $src.Contains('MultiMonitorTool.template.cfg')) 'installer.noThirdParty'
 $uiTemplate = ReadText (Join-Path $dir 'templates\app.ui.settings.template.json')
@@ -56,7 +56,7 @@ Check ($src.Contains('NextButtonClick') -and $src.Contains('wpSelectDir') -and $
 Check (Test-Path -LiteralPath $setup) 'installer.setupExe'
 Check (-not (Test-Path -LiteralPath $oldSetup)) 'installer.noOldSetupName'
 Write-Output ("SETUP_NAME=DS_" + $suffix + "_setup.exe")
-Check ($suffix -eq '0.2.0b') 'installer.suffixFormat'
+Check ($suffix -eq '0.2.2.3b') 'installer.suffixFormat'
 
 Write-Output ("RESULT=" + $(if ($script:fail -eq 0) { 'PASS' } else { 'FAIL' }))
 Write-Output ("FAIL=" + $script:fail)

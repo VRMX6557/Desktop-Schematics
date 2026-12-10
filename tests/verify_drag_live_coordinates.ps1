@@ -8,7 +8,7 @@ $src = Src 'MainWindow.Scheme.cs'
 
 # The card is a Grid overlay; the live label lives in its first StackPanel child.
 Check ($src.Contains('var overlay = new Grid();') -and $src.Contains('overlay.Children.Add(sp);') -and $src.Contains('border.Child = overlay;')) 'drag.cardOverlay'
-Check ($src.Contains('Text = em.X + ", " + em.Y,')) 'drag.coordLabel'
+Check ($src.Contains('Text = PositionText(em),')) 'drag.coordLabel'
 
 # The live label is updated on every MouseMove, before the drop.
 Check ($src.Contains('void SchemeBorder_MouseMove(object sender, MouseEventArgs e)')) 'drag.moveHandler'

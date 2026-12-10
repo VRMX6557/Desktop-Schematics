@@ -42,6 +42,11 @@ namespace MonitorPresets
         // -------- native monitor snapshot --------
         public static List<MonitorInfo> GetMonitors()
         {
+            return GetMonitors(false);
+        }
+
+        public static List<MonitorInfo> GetMonitors(bool includeDisabled)
+        {
             var list = new List<MonitorInfo>();
             List<MonitorInfo> captured;
             try { captured = NativeDisplayCapture.CaptureMonitors(); }
@@ -57,12 +62,56 @@ namespace MonitorPresets
                     Log.Write("пропущен отсоединённый монитор: " + mi.Name);
                     continue;
                 }
+                if (!includeDisabled && !mi.Active) continue;
                 list.Add(mi);
             }
+            // CH-01: one MonitorInfo per physical monitor after all filters.
+            List<MonitorInfo> result = DedupMonitorInfos(list);
             if (list.Count == 0)
                 Log.Write("WARNING: native capture reported no monitors. Display state may be unsupported.");
-            Log.Write("captured " + list.Count + " monitors");
-            return list;
+            Log.Write("captured " + result.Count + " monitors");
+            return result;
+        }
+
+        // CH-01: dedup to one MonitorInfo per physical monitor.
+        // Key OrdinalIgnoreCase: MonitorId if non-empty; else ShortId; else Name.
+        // Prefer active + valid mode + connected; keep disabled-but-connected;
+        // filter Disconnected. No invented identity/mode/position.
+        public static List<MonitorInfo> DedupMonitorInfos(IEnumerable<MonitorInfo> input)
+        {
+            var result = new List<MonitorInfo>();
+            if (input == null) return result;
+            var seen = new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase);
+            foreach (MonitorInfo mi in input)
+            {
+                if (mi == null) continue;
+                if (mi.Disconnected) continue;   // filter disconnected
+                string key = NativeDisplayCapture.MonitorKey(mi.MonitorId, mi.ShortId, mi.Name);
+                int idx;
+                if (seen.TryGetValue(key, out idx))
+                    result[idx] = NativeDisplayCapture.PreferMonitor(result[idx], mi);
+                else
+                {
+                    seen[key] = result.Count;
+                    result.Add(mi);
+                }
+            }
+            // CH-01: Primary only when active and not disconnected.
+            for (int i = 0; i < result.Count; i++)
+            {
+                MonitorInfo m = result[i];
+                bool primary = m.Primary;
+                bool active = m.Active;
+                m.Primary = primary && active;            // Primary && active
+                m.Primary = m.Primary && !m.Disconnected; // Primary && !disconnected
+            }
+            return result;
+        }
+
+        // CH-01 key exposed for SchemeLayout / editor; OrdinalIgnoreCase applied by caller.
+        public static string MonitorKey(string monitorId, string shortId, string name)
+        {
+            return NativeDisplayCapture.MonitorKey(monitorId, shortId, name);
         }
 
         // -------- native commands (ChangeDisplaySettingsEx; no third-party tools) --------
@@ -90,7 +139,7 @@ namespace MonitorPresets
             {
                 List<MonitorInfo> raw = NativeDisplayCapture.CaptureMonitors();
                 int tx = 0, ty = 0;
-                MonitorInfo tm = raw.FirstOrDefault(m => m != null && string.Equals(m.Name, target, StringComparison.OrdinalIgnoreCase));
+                MonitorInfo tm = raw.FirstOrDefault(m => m != null && m.Active && !m.Disconnected && string.Equals(m.Name, target, StringComparison.OrdinalIgnoreCase));
                 if (tm != null) { tx = tm.PosX; ty = tm.PosY; }
 
                 // Главный монитор должен стоять в (0,0); остальные сдвигаем,
@@ -104,6 +153,7 @@ namespace MonitorPresets
                 foreach (MonitorInfo m in raw)
                 {
                     if (m == null || string.IsNullOrEmpty(m.Name)) continue;
+                    if (!m.Active || m.Disconnected) continue;
                     if (string.Equals(m.Name, target, StringComparison.OrdinalIgnoreCase)) continue;
                     NativeDisplay.DEVMODE dm = DisplayNative.ReadDevMode(m.Name);
                     dm.dmPositionX -= tx; dm.dmPositionY -= ty;
@@ -149,12 +199,119 @@ namespace MonitorPresets
         // Вместо слепых пауз после каждой команды опрашиваем реальное состояние
         // мониторов и переходим дальше, как только цель достигнута.
         // Шаги, для которых состояние уже нужное, полностью пропускаются.
+
+        public const string MirrorAppliedMessage = "mode=mirror applied; native verification re-query";
+
+        public static bool HasMirror(IEnumerable<EditableMonitor> mons)
+        {
+            if (mons == null) return false;
+            foreach (EditableMonitor em in mons)
+                if (em != null && MirrorSchemePlanner.IsMirror(em.Mode)) return true;
+            return false;
+        }
+
+        public static bool HasMirror(IEnumerable<CfgMonitor> mons)
+        {
+            if (mons == null) return false;
+            foreach (CfgMonitor cm in mons)
+                if (cm != null && MirrorSchemePlanner.IsMirror(cm.Mode)) return true;
+            return false;
+        }
+
+        public static bool HasMirror(Scheme s)
+        {
+            if (s == null || s.monitors == null) return false;
+            foreach (MonitorRef mr in s.monitors)
+                if (mr != null && MirrorSchemePlanner.IsMirror(mr.mode)) return true;
+            return false;
+        }
+
+        public static string BuildMirrorNodeMode(string mode)
+        {
+            string normalized = MirrorSchemePlanner.NormalizeMode(mode);
+            if (normalized == MirrorSchemePlanner.MirrorMode) return MirrorSchemePlanner.MirrorMode;
+            if (normalized == MirrorSchemePlanner.ExtendMode || normalized == MirrorSchemePlanner.OffMode)
+                return MirrorSchemePlanner.ExtendMode;
+            return normalized;   // invalid mode stays invalid; no silent conversion
+        }
+
+        public static List<MirrorNode> BuildMirrorNodes(IEnumerable<EditableMonitor> mons)
+        {
+            var nodes = new List<MirrorNode>();
+            if (mons == null) return nodes;
+            foreach (EditableMonitor em in mons)
+            {
+                if (em == null) continue;   // duplicates are not silently filtered; only null placeholders skipped
+                MonitorInfo info = em.Info;
+                bool connected = info != null && !info.Disconnected;
+                if (connected && !string.IsNullOrEmpty(info.Name) && !DisplayDevices.IsConnected(info.Name))
+                    connected = false;
+                nodes.Add(new MirrorNode
+                {
+                    Key = MirrorSchemePlanner.KeyOf(info),
+                    Mode = BuildMirrorNodeMode(em.Mode),
+                    Enabled = em.Enabled,
+                    Connected = connected,
+                    Removed = info == null || info.Disconnected,
+                    TargetAvailable = connected,   // native preflight rechecks DISPLAYCONFIG_PATH_TARGET_INFO.targetAvailable
+                    MirrorSource = em.MirrorSource,
+                    Primary = em.Primary && em.Enabled
+                });
+            }
+            return nodes;
+        }
+
+        public static List<string> ValidateMirrorSnapshot(IEnumerable<EditableMonitor> mons)
+        {
+            return MirrorSchemePlanner.ValidateScheme(mons, IsConnectedInfo);
+        }
+
+        static bool IsConnectedInfo(MonitorInfo info)
+        {
+            if (info == null || info.Disconnected) return false;
+            if (!string.IsNullOrEmpty(info.Name) && !DisplayDevices.IsConnected(info.Name)) return false;
+            return true;
+        }
+
+        public static bool ApplyMirrorScheme(IEnumerable<EditableMonitor> snapshot, out string error)
+        {
+            var list = new List<EditableMonitor>();
+            if (snapshot != null)
+                foreach (EditableMonitor em in snapshot)
+                    if (em != null) list.Add(em);   // no DedupEditable; duplicates rejected
+
+            List<string> errors = ValidateMirrorSnapshot(list);
+            if (errors.Count > 0)
+            {
+                error = "mode=mirror invalid; user choose; no silent conversion; " +
+                    string.Join("; ", errors.ToArray());
+                return false;
+            }
+            return DisplayConfigMirror.ApplyMirrorScheme(list, out error);
+        }
+
         public static string ApplyScheme(Scheme s)
         {
             var steps = new List<string>();
             try
             {
                 List<CfgMonitor> target = SchemeLayout.Load(s);
+
+                // Full mirror: any mode=mirror uses DisplayConfigMirror native topology only.
+                // Pre-validate complete scheme BEFORE MonitorService.Disable, MonitorService.Enable,
+                // MonitorService.SetMonitors, MonitorService.SetPrimary, MonitorService.Extend,
+                // DisplaySwitch, ChangeDisplaySettingsEx. No fallback, no silent conversion.
+                if (HasMirror(target))
+                {
+                    var mirrorSnapshot = new List<EditableMonitor>();
+                    foreach (CfgMonitor cm in target) mirrorSnapshot.Add(ConvertCfgToEditable(cm));
+                    string mirrorError;
+                    bool mirrorOk = ApplyMirrorScheme(mirrorSnapshot, out mirrorError);
+                    steps.Add(mirrorOk ? MirrorAppliedMessage : mirrorError);
+                    return string.Join(" → ", steps.ToArray());
+                }
+
+                // mode=extend-only schemes retain current ChangeDisplaySettingsEx path.
                 List<MonitorInfo> snap = GetMonitors();
 
                 // Старые схемы могут хранить отсоединённый монитор. Пропускаем его
@@ -185,7 +342,7 @@ namespace MonitorPresets
                 // DisplaySwitch /extend нужен, чтобы вывести мониторы из
                 // выключенного состояния: без него Windows 11 24H2 игнорирует
                 // смену дисплеев. Если все нужные мониторы уже активны — сброс не нужен.
-                // При расхождении результата всё равно повторяем с /extend.
+                // Если нужные мониторы ещё не активны — сброс через DisplaySwitch.
                 if (!EnabledOk(snap, target, false))
                 {
                     Extend();
@@ -193,19 +350,7 @@ namespace MonitorPresets
                     steps.Add("DisplaySwitch /extend");
                 }
 
-                bool ok = false;
-                int attempts = 1;
-                for (int attempt = 0; attempt < attempts && !ok; attempt++)
-                {
-                    if (attempt == 1)
-                    {
-                        Log.Write("apply: повтор после DisplaySwitch /extend");
-                        Extend();
-                        WaitStable(out snap);
-                        steps.Add("повтор: DisplaySwitch /extend");
-                    }
-                    ok = ApplyConfig(target, s, steps, ref snap, skipped.Count == 0);
-                }
+                bool ok = ApplyConfig(target, s, steps, ref snap, skipped.Count == 0);
                 if (!ok) steps.Add("ВНИМАНИЕ: состояние не совпало со схемой");
 
             }
@@ -215,6 +360,32 @@ namespace MonitorPresets
                 steps.Add("ОШИБКА: " + ex.Message);
             }
             return string.Join(" → ", steps.ToArray());
+        }
+
+        static EditableMonitor ConvertCfgToEditable(CfgMonitor cm)
+        {
+            var em = new EditableMonitor();
+            if (cm == null) return em;
+            em.Info = new MonitorInfo
+            {
+                Name = cm.Name ?? "",
+                MonitorId = cm.MonitorId ?? "",
+                ShortId = cm.ShortId ?? "",
+                MonitorName = cm.Label ?? "",
+                Width = cm.Width, Height = cm.Height, Freq = cm.Freq,
+                PosX = cm.PosX, PosY = cm.PosY,
+                OrientationText = cm.OrientIndex == 1 ? "90 Degrees" :
+                    cm.OrientIndex == 2 ? "180 Degrees" :
+                    cm.OrientIndex == 3 ? "270 Degrees" : "Default",
+                Active = cm.Enabled, Disconnected = false, Primary = cm.Primary && cm.Enabled,
+                HasMode = cm.Width > 0 && cm.Height > 0, HasPosition = cm.HasPosition
+            };
+            em.X = cm.PosX; em.Y = cm.PosY; em.Freq = cm.Freq; em.OrientIndex = cm.OrientIndex;
+            em.Primary = cm.Primary && cm.Enabled; em.Enabled = cm.Enabled;
+            em.HasPosition = cm.HasPosition;
+            em.Mode = MirrorSchemePlanner.NormalizeMode(cm.Mode);
+            em.MirrorSource = cm.MirrorSource ?? "";
+            return em;
         }
 
         static string IdOf(CfgMonitor cm)
@@ -277,7 +448,8 @@ namespace MonitorPresets
         static bool PrimaryOk(List<MonitorInfo> actual, CfgMonitor primary)
         {
             if (primary == null) return true;
-            MonitorInfo cur = actual.FirstOrDefault(x => x.Active && x.Primary);
+            // CH-01: Primary only when active and not disconnected.
+            MonitorInfo cur = actual.FirstOrDefault(x => x.Primary && x.Active && !x.Disconnected);
             if (cur == null) return false;
             if (primary.Name.Length > 0 && string.Equals(cur.Name, primary.Name, StringComparison.OrdinalIgnoreCase)) return true;
             if (primary.ShortId.Length > 0 && string.Equals(cur.ShortId, primary.ShortId, StringComparison.OrdinalIgnoreCase)) return true;
@@ -384,7 +556,7 @@ namespace MonitorPresets
             // дисплей, которого физически нет.
             if (safeLoadConfig && !EnabledOk(snap, target, true))
             {
-                string cfg = Path.Combine(SchemeStore.Dir(), s.name + ".cfg");
+                string cfg = SchemeLayout.CfgPath(s);
                 if (File.Exists(cfg))
                 {
                     LoadConfig(cfg);
@@ -438,10 +610,13 @@ namespace MonitorPresets
                 if (mi == null) continue;
                 string id = mi.ShortId.Length > 0 ? mi.ShortId : (mi.Name.Length > 0 ? mi.Name : mi.MonitorId);
                 if (id.Length == 0) continue;
-                int freq = em.Freq > 0 ? em.Freq : (mi.Freq > 0 ? mi.Freq : 60);
+                // CH-08/CH-02/CH-03 no invented 60 / 1920x1080 / 0x0.
+                // Real last-known em.Freq/mi.Freq and WxH are preserved; unknown stays 0,
+                // and ApplySettings falls back to current DEVMODE instead of inventing.
+                int freq = em.Freq > 0 ? em.Freq : (mi.Freq > 0 ? mi.Freq : 0);
                 int orient = Math.Max(0, Math.Min(3, em.OrientIndex));
-                int width = mi.Width > 0 ? mi.Width : 1920;
-                int height = mi.Height > 0 ? mi.Height : 1080;
+                int width = mi.Width > 0 ? mi.Width : 0;
+                int height = mi.Height > 0 ? mi.Height : 0;
                 // Windows describes a rotated mode by its visible surface size:
                 // 90/270 degrees need the axes swapped as well.
                 // The saved monitor data stays untouched.
@@ -582,11 +757,16 @@ namespace MonitorPresets
             {
                 NativeDisplay.DEVMODE dm;
                 if (!DisplayNative.ReadRegistryDevMode(device, out dm)) dm = DisplayNative.ReadDevMode(device);
-                if (dm.dmPelsWidth <= 0 || dm.dmPelsHeight <= 0) { dm.dmPelsWidth = 1920; dm.dmPelsHeight = 1080; }
+                // CH-02/CH-03/CH-08: no invented 1920x1080 / 60. Keep last-known mode;
+                // only assert fields we actually have; unknown width/height/freq is not set.
                 if (dm.dmBitsPerPel <= 0) dm.dmBitsPerPel = 32;
-                if (dm.dmDisplayFrequency <= 0) dm.dmDisplayFrequency = 60;
-                dm.dmFields |= DisplayNative.DM_POSITION | DisplayNative.DM_PELSWIDTH | DisplayNative.DM_PELSHEIGHT |
-                               DisplayNative.DM_BITSPERPEL | DisplayNative.DM_DISPLAYFREQUENCY | DisplayNative.DM_DISPLAYORIENTATION;
+                int modeFields = 0;
+                if (dm.dmPelsWidth > 0 && dm.dmPelsHeight > 0)
+                    modeFields |= DisplayNative.DM_PELSWIDTH | DisplayNative.DM_PELSHEIGHT;
+                if (dm.dmDisplayFrequency > 0)
+                    modeFields |= DisplayNative.DM_DISPLAYFREQUENCY;
+                dm.dmFields |= DisplayNative.DM_POSITION | DisplayNative.DM_BITSPERPEL |
+                               DisplayNative.DM_DISPLAYORIENTATION | modeFields;
                 int r = DisplayNative.ChangeDisplay(device, ref dm, DisplayNative.CDS_UPDATEREGISTRY | DisplayNative.CDS_NORESET);
                 return DisplayNative.IsSuccess(r);
             }
@@ -623,13 +803,21 @@ namespace MonitorPresets
                 NativeDisplay.DEVMODE dm = DisplayNative.ReadDevMode(device);
                 dm.dmPositionX = s.PositionX;
                 dm.dmPositionY = s.PositionY;
-                dm.dmPelsWidth = s.Width > 0 ? s.Width : dm.dmPelsWidth;
-                dm.dmPelsHeight = s.Height > 0 ? s.Height : dm.dmPelsHeight;
+                // CH-02/CH-03/CH-08: don't assert zero/unknown mode; keep last-known;
+                // only set DM_PELSWIDTH/HEIGHT if a real WxH exists, DM_DISPLAYFREQUENCY if freq>0.
+                int effW = s.Width > 0 ? s.Width : dm.dmPelsWidth;
+                int effH = s.Height > 0 ? s.Height : dm.dmPelsHeight;
+                bool haveMode = effW > 0 && effH > 0;
+                if (haveMode) { dm.dmPelsWidth = effW; dm.dmPelsHeight = effH; }
                 dm.dmBitsPerPel = s.BitsPerPixel > 0 ? s.BitsPerPixel : (dm.dmBitsPerPel > 0 ? dm.dmBitsPerPel : 32);
+                bool haveFreq = s.Freq > 0 || dm.dmDisplayFrequency > 0;
                 dm.dmDisplayFrequency = s.Freq > 0 ? s.Freq : dm.dmDisplayFrequency;
                 dm.dmDisplayOrientation = s.OrientIndex;
-                dm.dmFields |= DisplayNative.DM_POSITION | DisplayNative.DM_PELSWIDTH | DisplayNative.DM_PELSHEIGHT |
-                               DisplayNative.DM_BITSPERPEL | DisplayNative.DM_DISPLAYFREQUENCY | DisplayNative.DM_DISPLAYORIENTATION;
+                int extraFields = 0;
+                if (haveMode) extraFields |= DisplayNative.DM_PELSWIDTH | DisplayNative.DM_PELSHEIGHT;
+                if (haveFreq) extraFields |= DisplayNative.DM_DISPLAYFREQUENCY;
+                dm.dmFields |= DisplayNative.DM_POSITION | DisplayNative.DM_BITSPERPEL |
+                               DisplayNative.DM_DISPLAYORIENTATION | extraFields;
                 uint flags = DisplayNative.CDS_UPDATEREGISTRY | DisplayNative.CDS_NORESET;
                 bool primary = setPrimary && s.Primary;
                 if (primary) { flags |= DisplayNative.CDS_SET_PRIMARY; primaryDevice = device; }
@@ -721,10 +909,10 @@ namespace MonitorPresets
                 sb.AppendLine("MonitorID=" + (mi.MonitorId ?? ""));
                 sb.AppendLine("SerialNumber=" + (mi.Serial ?? ""));
                 sb.AppendLine("BitsPerPixel=32");
-                sb.AppendLine("Width=" + (mi.Width > 0 ? mi.Width : 1920));
-                sb.AppendLine("Height=" + (mi.Height > 0 ? mi.Height : 1080));
+                sb.AppendLine("Width=" + (mi.Width > 0 ? mi.Width : 0));
+                sb.AppendLine("Height=" + (mi.Height > 0 ? mi.Height : 0));
                 sb.AppendLine("DisplayFlags=0");
-                sb.AppendLine("DisplayFrequency=" + (mi.Freq > 0 ? mi.Freq : 60));
+                sb.AppendLine("DisplayFrequency=" + (mi.Freq > 0 ? mi.Freq : 0));
                 int orient;
                 if (!int.TryParse(mi.OrientIndex, out orient)) orient = 0;
                 sb.AppendLine("DisplayOrientation=" + orient);
@@ -738,9 +926,12 @@ namespace MonitorPresets
     // ============================ Display modes ============================
     public static partial class DisplayModes
     {
+        static readonly string[] ResolutionSeparators = { "×", "x", "X" };
+
         public static List<string> GetResolutions(string deviceName)
         {
             var res = new List<string>();
+            var seen = new HashSet<string>(StringComparer.Ordinal);
             try
             {
                 for (int i = 0; i < 1000; i++)
@@ -750,7 +941,7 @@ namespace MonitorPresets
                     if (!NativeDisplay.EnumDisplaySettingsEx(deviceName, i, ref dm, 0)) break;
                     if (dm.dmPelsWidth < 100 || dm.dmPelsHeight < 100) continue;
                     string s = dm.dmPelsWidth + "×" + dm.dmPelsHeight;
-                    if (!res.Contains(s)) res.Add(s);
+                    if (seen.Add(s)) res.Add(s);
                 }
             }
             catch (Exception ex) { Log.Write("GetResolutions error: " + ex.Message); }
@@ -766,6 +957,7 @@ namespace MonitorPresets
         public static List<int> GetFrequencies(string deviceName, int width, int height)
         {
             var freqs = new List<int>();
+            var seen = new HashSet<int>();
             try
             {
                 for (int i = 0; i < 2000; i++)
@@ -775,7 +967,7 @@ namespace MonitorPresets
                     if (!NativeDisplay.EnumDisplaySettingsEx(deviceName, i, ref dm, 0)) break;
                     if (dm.dmPelsWidth != width || dm.dmPelsHeight != height) continue;
                     if (dm.dmDisplayFrequency <= 0) continue;
-                    if (!freqs.Contains(dm.dmDisplayFrequency)) freqs.Add(dm.dmDisplayFrequency);
+                    if (seen.Add(dm.dmDisplayFrequency)) freqs.Add(dm.dmDisplayFrequency);
                 }
             }
             catch (Exception ex) { Log.Write("GetFrequencies error: " + ex.Message); }
@@ -785,10 +977,11 @@ namespace MonitorPresets
 
         static int[] Parse(string s)
         {
-            MatchCollection m = Regex.Matches(s, "\\d+");
             int[] r = { 0, 0 };
-            if (m.Count > 0) int.TryParse(m[0].Value, out r[0]);
-            if (m.Count > 1) int.TryParse(m[1].Value, out r[1]);
+            if (string.IsNullOrEmpty(s)) return r;
+            string[] parts = s.Split(ResolutionSeparators, StringSplitOptions.RemoveEmptyEntries);
+            if (parts.Length > 0) int.TryParse(parts[0].Trim(), out r[0]);
+            if (parts.Length > 1) int.TryParse(parts[1].Trim(), out r[1]);
             return r;
         }
     }
@@ -822,11 +1015,13 @@ namespace MonitorPresets
             {
                 if (!NativeDisplay.EnumDisplayDevices(null, i, ref d, 0)) break;
                 if (!string.Equals(d.DeviceName, deviceName, StringComparison.OrdinalIgnoreCase)) continue;
+                if ((d.StateFlags & DisplayNative.DISPLAY_DEVICE_DISCONNECT) != 0) return false;
                 if ((d.StateFlags & NativeDisplay.DISPLAY_DEVICE_ACTIVE) != 0) return true;
                 var monitor = new NativeDisplay.DISPLAY_DEVICE();
                 monitor.cb = Marshal.SizeOf(typeof(NativeDisplay.DISPLAY_DEVICE));
                 return NativeDisplay.EnumDisplayDevices(deviceName, 0, ref monitor, 0) &&
-                       !string.IsNullOrEmpty(monitor.DeviceID);
+                       !string.IsNullOrEmpty(monitor.DeviceID) &&
+                       ((monitor.StateFlags & DisplayNative.DISPLAY_DEVICE_DISCONNECT) == 0);
             }
             return false;
         }

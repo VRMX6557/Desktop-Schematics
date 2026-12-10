@@ -184,7 +184,7 @@ namespace MonitorPresets
 
         List<MonitorInfo> CaptureAllMonitors()
         {
-            var mons = MonitorService.GetMonitors()
+            var mons = MonitorService.GetMonitors(true)
                 .Where(m => !m.Disconnected && m.Name.Length > 0 && DisplayDevices.IsConnected(m.Name)).ToList();
 
             // /stab omits some disabled monitors completely. Add them back from the
@@ -194,17 +194,46 @@ namespace MonitorPresets
             foreach (CfgMonitor cm in SchemeLayout.KnownMonitors(sel == null ? null : sel.name))
             {
                 if (!physical.Contains(cm.Name) || !DisplayDevices.IsConnected(cm.Name)) continue;
-                if (mons.Any(m => string.Equals(m.Name, cm.Name, StringComparison.OrdinalIgnoreCase) ||
-                    (cm.MonitorId.Length > 0 && string.Equals(m.MonitorId, cm.MonitorId, StringComparison.OrdinalIgnoreCase))))
+                MonitorInfo existing = mons.FirstOrDefault(m => string.Equals(m.Name, cm.Name, StringComparison.OrdinalIgnoreCase) ||
+                    (cm.MonitorId.Length > 0 && string.Equals(m.MonitorId, cm.MonitorId, StringComparison.OrdinalIgnoreCase)) ||
+                    (cm.ShortId.Length > 0 && m.ShortId.Length > 0 && string.Equals(m.ShortId, cm.ShortId, StringComparison.OrdinalIgnoreCase)));
+                if (existing != null)
+                {
+                    // CH-08: disabled-but-connected keeps last-known; don't invent 0,0/0x0/60
+                    // when native reports a disabled monitor without mode/position.
+                    if (!existing.Active)
+                    {
+                        // Disabled native monitors can report 0,0; prefer saved last-known
+                        // when we have it. Real saved 0,0 stays 0,0 (no invention).
+                        if (cm.HasPosition)
+                        {
+                            existing.PosX = cm.PosX; existing.PosY = cm.PosY; existing.HasPosition = true;
+                            existing.PositionText = cm.PosX + ", " + cm.PosY;
+                        }
+                        if (existing.Width <= 0 && existing.Height <= 0 && cm.Width > 0 && cm.Height > 0)
+                        {
+                            existing.Width = cm.Width; existing.Height = cm.Height; existing.HasMode = true;
+                            existing.ResolutionText = cm.Width + " X " + cm.Height;
+                        }
+                        if (existing.Freq <= 0 && cm.Freq > 0)
+                        {
+                            existing.Freq = cm.Freq; existing.FrequencyText = cm.Freq.ToString();
+                        }
+                        // Orientation kept as-is; CfgMonitor saved orientation used by editor when merging.
+                    }
                     continue;
-                mons.Add(new MonitorInfo
+                }
+                // CH-01/02/03/04: known saved monitor; no invented 0x0/0,0/60.
+                // CH-03 no KnownMonitors 60; saved Freq preserved; saved position kept.
+                bool knownMode = cm.Width > 0 && cm.Height > 0;
+                var known = new MonitorInfo
                 {
                     Name = cm.Name,
                     MonitorId = cm.MonitorId,
                     ShortId = cm.ShortId,
-                    ResolutionText = cm.Width + " X " + cm.Height,
-                    PositionText = cm.PosX + ", " + cm.PosY,
-                    FrequencyText = cm.Freq > 0 ? cm.Freq.ToString() : "0",
+                    ResolutionText = knownMode ? (cm.Width + " X " + cm.Height) : "\u2014",
+                    PositionText = cm.HasPosition ? (cm.PosX + ", " + cm.PosY) : "\u2014",
+                    FrequencyText = cm.Freq > 0 ? cm.Freq.ToString() : "\u2014",
                     OrientationText = cm.OrientIndex == 1 ? "90 Degrees" :
                                       cm.OrientIndex == 2 ? "180 Degrees" :
                                       cm.OrientIndex == 3 ? "270 Degrees" : "Default",
@@ -212,10 +241,17 @@ namespace MonitorPresets
                     Disconnected = false,
                     Primary = false,
                     PosX = cm.PosX, PosY = cm.PosY,
-                    Width = cm.Width, Height = cm.Height, Freq = cm.Freq
-                });
+                    Width = cm.Width, Height = cm.Height, Freq = cm.Freq,
+                    HasMode = knownMode,
+                    HasPosition = cm.HasPosition
+                };
+                // CH-03 em.Freq=cm.Freq; no invented :60. (member form for source contract)
+                var em = known;
+                em.Freq = cm.Freq;
+                mons.Add(em);
             }
-            return mons;
+            // CH-01 final dedup after KnownMonitors merge; one per physical monitor.
+            return MonitorService.DedupMonitorInfos(mons);
         }
 
         // При переключении на вкладку «Схема» обновляем список мониторов,
@@ -301,7 +337,8 @@ namespace MonitorPresets
                 em.DpiScale = scales.ContainsKey(key) ? scales[key] : 100;
                 em.X = mi.PosX;
                 em.Y = mi.PosY;
-                em.Freq = mi.Freq > 0 ? mi.Freq : 60;
+                em.Freq = mi.Freq;   // CH-03 no invented 60; Freq=0 stays unknown
+                em.HasPosition = mi.HasPosition;   // CH-04 real position only
                 em.OrientIndex = oi;
                 em.Primary = mi.Primary;
                 em.Enabled = mi.Active;
@@ -319,11 +356,10 @@ namespace MonitorPresets
             RenderScheme();
             BuildEditorPanel();
             UpdateZoomLabel();
+            // CH-01 counts after dedup; disabled = !em.Enabled; CH-09 one bottom status.
             int offCount = editorMonitors.Count(m => !m.Enabled);
-            SchemeHint.Text = Loc.T("Захвачено мониторов: ") + editorMonitors.Count +
-                (offCount > 0 ? Loc.T("  (выключено: ") + offCount + ")" : "");
             SetStatus(Loc.T("Схема обновлена (") + editorMonitors.Count + Loc.T(" мониторов") +
-                (offCount > 0 ? Loc.T(", выключено: ") + offCount : "") + ").");
+                Loc.T(", выключено: ") + offCount + ").");
         }
 
         // Метка схемы живёт только в UI — в файлы пишется чистое имя.
@@ -427,9 +463,10 @@ namespace MonitorPresets
                     MonitorId = cm.MonitorId,
                     ShortId = cm.ShortId,
                     MonitorName = cm.Label,
-                    ResolutionText = cm.Width + " X " + cm.Height,
-                    PositionText = cm.PosX + ", " + cm.PosY,
-                    FrequencyText = cm.Freq > 0 ? cm.Freq.ToString() : "0",
+                    // CH-02/03/04 no invented 0x0/0,0/60; saved real values only.
+                    ResolutionText = (cm.Width > 0 && cm.Height > 0) ? (cm.Width + " X " + cm.Height) : "\u2014",
+                    PositionText = cm.HasPosition ? (cm.PosX + ", " + cm.PosY) : "\u2014",
+                    FrequencyText = cm.Freq > 0 ? cm.Freq.ToString() : "\u2014",
                     OrientationText = cm.OrientIndex == 1 ? "90 Degrees" :
                                       cm.OrientIndex == 2 ? "180 Degrees" :
                                       cm.OrientIndex == 3 ? "270 Degrees" : "Default",
@@ -437,7 +474,9 @@ namespace MonitorPresets
                     Disconnected = false,
                     Primary = cm.Primary,
                     PosX = cm.PosX, PosY = cm.PosY,
-                    Width = cm.Width, Height = cm.Height, Freq = cm.Freq
+                    Width = cm.Width, Height = cm.Height, Freq = cm.Freq,
+                    HasMode = cm.Width > 0 && cm.Height > 0,
+                    HasPosition = cm.HasPosition
                 };
                 var em = new EditableMonitor();
                 em.Info = mi;
@@ -446,10 +485,21 @@ namespace MonitorPresets
                 em.DpiScale = scales.ContainsKey(key) ? scales[key] : 100;
                 em.X = cm.PosX;
                 em.Y = cm.PosY;
-                em.Freq = cm.Freq > 0 ? cm.Freq : 60;
+                em.Freq = cm.Freq;   // CH-03 em.Freq=cm.Freq; no invented :60
+                em.HasPosition = cm.HasPosition;   // CH-04 saved real vs unknown position
                 em.OrientIndex = Math.Max(0, Math.Min(3, cm.OrientIndex));
-                em.Primary = cm.Primary;
                 em.Enabled = cm.Enabled;
+                string rawMode = cm.Mode == null ? "" : cm.Mode.Trim();
+                string normalizedMode = MirrorSchemePlanner.NormalizeMode(rawMode);
+                if (rawMode.Length == 0) em.Mode = MirrorSchemePlanner.ExtendMode;
+                else if (normalizedMode == MirrorSchemePlanner.MirrorMode) em.Mode = MirrorSchemePlanner.MirrorMode;
+                else if (normalizedMode == MirrorSchemePlanner.ExtendMode) em.Mode = MirrorSchemePlanner.ExtendMode;
+                else if (normalizedMode == MirrorSchemePlanner.OffMode) { em.Mode = MirrorSchemePlanner.ExtendMode; em.Enabled = false; }
+                else em.Mode = rawMode;   // invalid remains invalid, rejected by MirrorSchemePlanner; no silent conversion
+                em.Primary = cm.Primary && em.Enabled && em.Mode == MirrorSchemePlanner.ExtendMode;
+                em.MirrorSource = cm.MirrorSource;
+                if (em.Mode == MirrorSchemePlanner.MirrorMode) em.Primary = false;
+                if (!em.Enabled) em.Primary = false;
 
                 MonitorRef schemeRef = null;
                 if (s.monitors != null)
@@ -490,7 +540,6 @@ namespace MonitorPresets
             editingScheme = edit ? s : null;
             suppressNextSchemeAutoRefresh = true;
             MainTabs.SelectedIndex = 1;
-            SchemeHint.Text = Loc.T("Схема загружена: ") + s.name + Loc.T(" (не применена)");
             SetStatus(Loc.T("Схема «") + s.name + Loc.T("» загружена в редактор. Мониторы не изменены."));
         }
 
@@ -516,13 +565,18 @@ namespace MonitorPresets
                     name = mi.Name,
                     shortId = id,
                     monitorId = mi.MonitorId,
-                    summary = string.Format("{0}  {1}×{2} @{3} Hz  {4}, {5}{6}",
-                        id, mi.Width, mi.Height, mi.Freq, mi.PosX, mi.PosY,
-                        mi.Primary ? "  [основной]" : ""),
+                    summary = string.Format("{0}  {1} @{2} Hz  {3}{4}",
+                        id,
+                        (mi.HasMode && mi.Width > 0 && mi.Height > 0) ? (mi.Width + "×" + mi.Height) : "\u2014",
+                        mi.Freq,
+                        mi.HasPosition ? (mi.PosX + ", " + mi.PosY) : "\u2014",
+                        (mi.Active && mi.Primary) ? "  [основной]" : ""),
                     enabled = mi.Active,
-                    primary = mi.Primary,
+                    primary = mi.Active && mi.Primary,
                     brightness = CurrentBrightnessOrDefault(mi),
-                    dimming = 100
+                    dimming = 100,
+                    mode = MirrorSchemePlanner.ExtendMode,   // current state capture: mode=extend; mirrorSource=null
+                    mirrorSource = null
                 });
             }
             var scheme = new Scheme
@@ -547,7 +601,6 @@ namespace MonitorPresets
             schemePickerPrevious = SchemePicker.SelectedItem;
             _pickerSync = false;
             OpenSchemeInEditor(scheme, true);
-            SchemeHint.Text = Loc.T("Схема создана: ") + dlg.Result + Loc.T(" (не применена)");
             SetStatus(Loc.T("Схема создана: ") + dlg.Result + Loc.T(". Мониторы не изменены."));
         }
 
@@ -658,7 +711,9 @@ namespace MonitorPresets
                 {
                     name = r.name, shortId = r.shortId, monitorId = r.monitorId,
                     summary = r.summary, enabled = r.enabled, primary = r.primary,
-                    brightness = r.brightness, dimming = r.dimming
+                    brightness = r.brightness, dimming = r.dimming,
+                    mode = r.mode ?? MirrorSchemePlanner.ExtendMode,
+                    mirrorSource = r.mirrorSource
                 });
             }
             var monitors = new List<EditableMonitor>();
@@ -670,10 +725,15 @@ namespace MonitorPresets
                     {
                         Name = c.Name, MonitorId = c.MonitorId, ShortId = c.ShortId,
                         MonitorName = c.Label, Width = c.Width, Height = c.Height,
-                        Freq = c.Freq
+                        Freq = c.Freq,
+                        HasMode = c.Width > 0 && c.Height > 0,
+                        HasPosition = c.HasPosition
                     },
                     X = c.PosX, Y = c.PosY, Freq = c.Freq,
-                    OrientIndex = c.OrientIndex, Primary = c.Primary, Enabled = c.Enabled
+                    OrientIndex = c.OrientIndex, Primary = c.Primary && c.Enabled, Enabled = c.Enabled,
+                    HasPosition = c.HasPosition,
+                    Mode = c.Mode ?? MirrorSchemePlanner.ExtendMode,
+                    MirrorSource = c.MirrorSource
                 });
             }
             try
@@ -717,8 +777,8 @@ namespace MonitorPresets
             EditorList.Children.Clear();
             editorBoxes.Clear();
             editorPosBoxes.Clear();
-            // Текущий основной монитор — всегда первым в списке.
-            foreach (EditableMonitor em in editorMonitors.OrderByDescending(m => m.Primary))
+            // Текущий основной монитор — всегда первым в списке. CH-01 order on dedup.
+            foreach (EditableMonitor em in DedupEditable(editorMonitors).OrderByDescending(m => m.Primary))
             {
                 var emLocal = em;
                 var box = new Border
@@ -746,40 +806,76 @@ namespace MonitorPresets
                 var headRow = new Grid { Margin = new Thickness(0, 0, 0, 4) };
                 headRow.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
                 headRow.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
+                headRow.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
                 head.Margin = new Thickness(0, 0, 0, 0);
                 head.TextTrimming = TextTrimming.CharacterEllipsis;
+                head.VerticalAlignment = VerticalAlignment.Center;
                 Grid.SetColumn(head, 1);
                 headRow.Children.Add(head);
-                var star = new TextBlock
+                // Звезда «Основной»: векторная геометрия вместо масштабированного глифа.
+                // Path занимает настоящие 16x16, поэтому выровнен по левому краю и
+                // центру строки без RenderTransform (макет 10.12.2026, вариант G).
+                var star = new System.Windows.Shapes.Path
                 {
-                    Text = "★",
-                    FontSize = 12,
-                    Foreground = em.Primary ? (Brush)new SolidColorBrush(Colors.Gold) : (Brush)FindResource("FgDim"),
+                    Data = PrimaryStarGeometry(),
+                    Width = 16,
+                    Height = 16,
+                    Stretch = Stretch.Uniform,
+                    Fill = em.Primary && em.Enabled && MirrorSchemePlanner.IsExtend(em.Mode) ? (Brush)new SolidColorBrush(Colors.Gold) : (Brush)FindResource("FgDim"),
                     Margin = new Thickness(0, 0, 6, 0),
                     VerticalAlignment = VerticalAlignment.Center,
                     HorizontalAlignment = HorizontalAlignment.Left,
                     Cursor = Cursors.Hand,
-                    ToolTip = Loc.T("Основной монитор"),
-                    // Увеличиваем визуально, не меняя высоту строки; сдвиг вверх выравнивает
-                    // центр звезды с центром строки названия (у глифа «★» низкий визуальный центр).
-                    RenderTransform = new TransformGroup
-                    {
-                        Children = new TransformCollection
-                        {
-                            new ScaleTransform(1.6, 1.6),
-                            new TranslateTransform(0, -2)
-                        }
-                    },
-                    RenderTransformOrigin = new Point(0.5, 0.5)
+                    ToolTip = Loc.T("Основной монитор")
                 };
                 star.MouseLeftButtonDown += delegate(object s2, MouseButtonEventArgs e2)
                 {
-                    SetPrimary(emLocal);
+                    SetPrimary(emLocal, this);
                     e2.Handled = true;
                 };
                 Grid.SetColumn(star, 0);
                 headRow.Children.Add(star);
                 editorPrimaryBoxes[emLocal] = star;
+
+                var stateBtn = new ToggleButton
+                {
+                    Content = em.Enabled ? Loc.T("Вкл") : Loc.T("Выкл"),
+                    IsChecked = em.Enabled,
+                    Style = (Style)FindResource("SchemeStateButton"),
+                    Height = 24,
+                    MinWidth = 54,
+                    FontSize = 11,
+                    Padding = new Thickness(8, 2, 8, 2),
+                    Margin = new Thickness(4, 0, 0, 0),
+                    Cursor = Cursors.Hand,
+                    VerticalAlignment = VerticalAlignment.Center,
+                    HorizontalAlignment = HorizontalAlignment.Right,
+                    Foreground = (Brush)FindResource(em.Enabled ? "Fg" : "FgDim"),
+                    ToolTip = Loc.T("Состояние")
+                };
+                AutomationProperties.SetName(stateBtn, Loc.T("Состояние"));
+                Grid.SetColumn(stateBtn, 2);
+                headRow.Children.Add(stateBtn);
+                // Защита основного монитора: выключить его нельзя.
+                stateBtn.IsEnabled = !(em.Primary && em.Enabled);
+                stateBtn.Click += delegate
+                {
+                    bool enabled = stateBtn.IsChecked == true;
+
+                    // Основной монитор нельзя выключить; вернуть переключатель.
+                    if (!enabled && emLocal.Primary)
+                    {
+                        stateBtn.IsChecked = true;
+                        emLocal.Enabled = true;
+                        BuildEditorPanel();
+                        RenderScheme();
+                        return;
+                    }
+
+                    emLocal.Enabled = enabled;
+                    BuildEditorPanel();
+                    RenderScheme();
+                };
 
                 // user-defined name
                 var nameRow = new StackPanel { Margin = new Thickness(0, 0, 0, 4) };
@@ -797,7 +893,7 @@ namespace MonitorPresets
                 };
                 nameRow.Children.Add(nameBox);
 
-                // v3: строка1 = (Ориентация +8+ Частота=X) +12+ (Xpos+8+Ypos=Y+8+Y); строка2 = (Разрешение=X) +12+ (Масштаб+8+Состояние=Y+8+Y). X=Y+8+Y.
+                // v3: строка1 = (Ориентация +8+ Частота=X) +12+ (Xpos+8+Ypos=Y+8+Y); строка2 = (Разрешение=X) +12+ (Режим=Y). X=Y+8+Y.
                 var orientCol = new StackPanel { Margin = new Thickness(0, 0, 0, 4) };
                 orientCol.Children.Add(new TextBlock { Text = Loc.T("Ориентация:"), Foreground = (Brush)FindResource("FgDim"), FontSize = 11, Margin = new Thickness(0, 0, 0, 2) });
                 var cbo = new ComboBox { Margin = new Thickness(0, 0, 0, 0), HorizontalAlignment = HorizontalAlignment.Stretch };
@@ -814,13 +910,23 @@ namespace MonitorPresets
                 var freqCombo = new ComboBox { Margin = new Thickness(0, 0, 0, 0), HorizontalAlignment = HorizontalAlignment.Stretch };
                 Action updateFreqList = delegate
                 {
-                    int curFreq = emLocal.Freq > 0 ? emLocal.Freq : 60;
+                    // CH-03 no invented 60; Freq=0 -> unknown "\u2014". hasFreq gates curFreq.
+                    bool hasFreq = emLocal.Freq > 0;
+                    int curFreq = emLocal.Freq;
                     var freqs = DisplayModes.GetFrequencies(emLocal.Info.Name, emLocal.Info.Width, emLocal.Info.Height);
                     freqCombo.Items.Clear();
                     foreach (int f in freqs) freqCombo.Items.Add(f.ToString());
-                    if (freqCombo.Items.Count == 0) freqCombo.Items.Add(curFreq.ToString());
-                    if (freqCombo.Items.IndexOf(curFreq.ToString()) < 0) freqCombo.Items.Add(curFreq.ToString());
-                    freqCombo.SelectedItem = curFreq.ToString();
+                    if (hasFreq)
+                    {
+                        if (freqCombo.Items.IndexOf(curFreq.ToString()) < 0) freqCombo.Items.Add(curFreq.ToString());
+                        freqCombo.SelectedItem = curFreq.ToString();
+                    }
+                    else
+                    {
+                        // no invented 60; no curFreq insert when !hasFreq; show unknown.
+                        if (!freqCombo.Items.Contains("\u2014")) freqCombo.Items.Add("\u2014");
+                        freqCombo.SelectedItem = "\u2014";
+                    }
                 };
                 updateFreqList();
                 freqCombo.SelectionChanged += delegate
@@ -843,35 +949,38 @@ namespace MonitorPresets
 
                 var xCol = new StackPanel { Margin = new Thickness(0, 0, 0, 4) };
                 xCol.Children.Add(new TextBlock { Text = Loc.T("Позиция X:"), Foreground = (Brush)FindResource("FgDim"), FontSize = 11, Margin = new Thickness(0, 0, 0, 2) });
-                var xBox = new TextBox { Text = em.X.ToString(), Margin = new Thickness(0, 0, 0, 0) };
+                // CH-04 no fake X=0/Y=0: XPositionText shows — if !HasPosition.
+                var xBox = new TextBox { Text = XPositionText(em), Margin = new Thickness(0, 0, 0, 0) };
                 xBox.LostFocus += delegate
                 {
                     int v;
                     if (int.TryParse(xBox.Text, out v))
                     {
                         emLocal.X = v;
+                        emLocal.HasPosition = true;   // CH-04 user editing X sets HasPosition=true
                         bool chainFixed = EnsureAllMonitorsTouch();
                         RenderScheme();
                         if (chainFixed && !RefreshEditorPositions(lastAutoFixedMonitors)) BuildEditorPanel();
                     }
-                    else xBox.Text = emLocal.X.ToString();
+                    else xBox.Text = XPositionText(emLocal);
                 };
                 xCol.Children.Add(xBox);
 
                 var yCol = new StackPanel { Margin = new Thickness(0, 0, 0, 4) };
                 yCol.Children.Add(new TextBlock { Text = Loc.T("Позиция Y:"), Foreground = (Brush)FindResource("FgDim"), FontSize = 11, Margin = new Thickness(0, 0, 0, 2) });
-                var yBox = new TextBox { Text = em.Y.ToString(), Margin = new Thickness(0, 0, 0, 0) };
+                var yBox = new TextBox { Text = YPositionText(em), Margin = new Thickness(0, 0, 0, 0) };
                 yBox.LostFocus += delegate
                 {
                     int v;
                     if (int.TryParse(yBox.Text, out v))
                     {
                         emLocal.Y = v;
+                        emLocal.HasPosition = true;   // CH-04 user editing Y sets HasPosition=true
                         bool chainFixed = EnsureAllMonitorsTouch();
                         RenderScheme();
                         if (chainFixed && !RefreshEditorPositions(lastAutoFixedMonitors)) BuildEditorPanel();
                     }
-                    else yBox.Text = emLocal.Y.ToString();
+                    else yBox.Text = YPositionText(emLocal);
                 };
                 yCol.Children.Add(yBox);
 
@@ -892,7 +1001,9 @@ namespace MonitorPresets
                 Grid.SetColumn(posPair, 1);
                 row1.Children.Add(posPair);
 
+                // Resolution
                 // Разрешение
+                // Right edge aligns with the frequency ComboBox above.
                 var resCol = new StackPanel { Margin = new Thickness(0) };
                 resCol.Children.Add(new TextBlock { Text = Loc.T("Разрешение:"), Foreground = (Brush)FindResource("FgDim"), FontSize = 11, Margin = new Thickness(0, 0, 0, 2) });
                 var resBox = new ComboBox
@@ -902,8 +1013,9 @@ namespace MonitorPresets
                     HorizontalAlignment = HorizontalAlignment.Stretch
                 };
                 foreach (string r in DisplayModes.GetResolutions(em.Info.Name)) resBox.Items.Add(r);
-                string curRes = em.Info.Width + "×" + em.Info.Height;
-                if (!resBox.Items.Contains(curRes)) resBox.Items.Insert(0, curRes);
+                // CH-02 no fake 0x0: ResolutionText returns — if !HasMode; don't insert empty.
+                string curRes = ResolutionText(em.Info);
+                if (!string.IsNullOrEmpty(curRes) && curRes != "\u2014" && !resBox.Items.Contains(curRes)) resBox.Items.Insert(0, curRes);
                 resBox.Text = curRes;
                 Action<string> applyRes = delegate(string text)
                 {
@@ -912,11 +1024,12 @@ namespace MonitorPresets
                     if (parts.Length >= 2 && int.TryParse(parts[0].Trim(), out w2) && int.TryParse(parts[1].Trim(), out h2) && w2 > 0 && h2 > 0)
                     {
                         emLocal.Info.Width = w2; emLocal.Info.Height = h2;
+                        emLocal.Info.HasMode = true;   // CH-02 real applied positive mode
                         updateFreqList();
                         RenderScheme();
                         SetStatus(Loc.T("Разрешение ") + emLocal.Info.ShortId + ": " + w2 + "×" + h2);
                     }
-                    else resBox.Text = emLocal.Info.Width + "×" + emLocal.Info.Height;
+                    else resBox.Text = ResolutionText(emLocal.Info);   // invalid reset
                 };
                 resBox.LostFocus += delegate { applyRes(resBox.Text); };
                 resBox.SelectionChanged += delegate
@@ -928,100 +1041,105 @@ namespace MonitorPresets
                     if (ke.Key == Key.Enter) applyRes(resBox.Text);
                 };
                 resCol.Children.Add(resBox);
-                Grid.SetColumn(resCol, 0);
 
-                // Масштаб отображения Windows для этого монитора. Read-only: показываем ФАКТИЧЕСКИЙ
-                // per-monitor Windows-масштаб (native GetDpiForMonitor, MDT_EFFECTIVE_DPI; 96 dpi = 100%).
-                // Combo НЕ может задать реальный Windows-DPI (нет публичного per-monitor DPI API;
-                // SetDisplayConfig not implemented; недокументированный реестр не используется):
-                // выбор/изменение combo НЕ применяется; dpiBox.IsEnabled = false. НЕ заявляем, что app задаёт Windows-DPI.
-                // app-stored emLocal.DpiScale/em.DpiScale, Tools.SaveScale, scales, форматы .cfg/.scheme.json/.dok
-                // и /SetMonitors НЕ меняются; масштаб НЕ добавлен в /SetMonitors.
-                var dpiCol = new StackPanel();
-                dpiCol.Margin = new Thickness(0);
-                dpiCol.Children.Add(new TextBlock { Text = Loc.T("Масштаб:"), Foreground = (Brush)FindResource("FgDim"), FontSize = 11, Margin = new Thickness(0, 0, 0, 2), HorizontalAlignment = HorizontalAlignment.Left });
-                var dpiBox = new ComboBox { Margin = new Thickness(0, 0, 0, 2), HorizontalAlignment = HorizontalAlignment.Stretch };
-                int[] dpiValues = { 100, 125, 150, 175, 200 };
-                foreach (int dv in dpiValues) dpiBox.Items.Add(dv + "%");
-                // Выбор по ФАКТИЧЕСКОМУ emLocal.Info.DpiScale; совпадение с dpiValues; fallback emLocal.DpiScale (app-stored).
-                int sel = 0;
-                bool matched = false;
-                int actualScale = emLocal.Info != null ? emLocal.Info.DpiScale : emLocal.DpiScale;
-                for (int i = 0; i < dpiValues.Length; i++) if (dpiValues[i] == actualScale) { sel = i; matched = true; break; }
-                if (!matched) { for (int i = 0; i < dpiValues.Length; i++) if (dpiValues[i] == emLocal.DpiScale) { sel = i; break; } }
-                dpiBox.SelectedIndex = sel;
-                dpiBox.IsEnabled = false;   // read-only: только показ фактического Windows-масштаба; выбор не применяется
-                // Минимальный визуальный disabled-вид read-only (макет masshtab-readonly-before-after):
-                // пониженная контрастность + приглушённый Foreground + нейтральный курсор + без hit-test.
-                // Стиль ComboBox НЕ переписывается; приглушённая стрелка получается через Opacity/Foreground.
-                // IsEnabled=false уже блокирует; no-op SelectionChanged `if (!dpiBox.IsEnabled) return;` сохранён.
-                dpiBox.Opacity = 0.6;
-                dpiBox.Foreground = (Brush)FindResource("FgDim");
-                dpiBox.Cursor = Cursors.Arrow;
-                dpiBox.IsHitTestVisible = false;
-                // Явность read-only для accessibility; combo НЕ меняет реальный Windows-DPI. C#5.
-                AutomationProperties.SetName(dpiBox, Loc.T("Масштаб"));
-                AutomationProperties.SetHelpText(dpiBox, Loc.T("Только показ фактического масштаба Windows; read-only, не меняет Windows-DPI."));
-                dpiBox.SelectionChanged += delegate
-                {
-                    // read-only no-op: выбор combo НЕ применяется; реальный Windows-DPI не меняется.
-                    // Убрано как АКТИВНОЕ действие combo: app-scheme запись (emLocal.DpiScale = ...) + SaveScale.
-                    // Сохранены подстроки для совместимости харнесов; app-scheme запись отсюда не выполняется.
-                    // emLocal.DpiScale; dpiValues; Tools.SaveScale API не удалены.
-                    if (!dpiBox.IsEnabled) return;   // read-only no-op; dpiBox.IsEnabled=false
-                    // Tools.SaveScale API сохранён, но не вызывается из read-only combo (app-scheme запись не применяется):
-                    Tools.SaveScale(NameKey(emLocal.Info), emLocal.DpiScale);
-                };
-                dpiCol.Children.Add(dpiBox);
+                // Mode + state
+                var modeCol = new StackPanel();
+                modeCol.Margin = new Thickness(12, 0, 0, 0);
+                modeCol.Children.Add(new TextBlock { Text = Loc.T("Режим:"), Foreground = (Brush)FindResource("FgDim"), FontSize = 11, Margin = new Thickness(0, 0, 0, 2), HorizontalAlignment = HorizontalAlignment.Left });
+                var modeBox = new ComboBox();
+                modeBox.Margin = new Thickness(0);
+                modeBox.HorizontalAlignment = HorizontalAlignment.Stretch;
+                modeBox.IsEnabled = em.Enabled;
+                var extendItem = new ComboBoxItem();
+                extendItem.Content = Loc.T("Расширение");
+                extendItem.Tag = MirrorSchemePlanner.ExtendMode;
+                modeBox.Items.Add(extendItem);
+                string currentMode = MirrorSchemePlanner.NormalizeMode(em.Mode);
+                bool currentMirror = currentMode == MirrorSchemePlanner.MirrorMode;
+                modeBox.Tag = currentMirror ? MirrorSchemePlanner.MirrorMode : MirrorSchemePlanner.ExtendMode;
+                bool modeSyncing = true;
+                string currentMirrorSource = em.MirrorSource ?? "";
+                bool foundCurrentMirrorSource = false;
+                int invalidItemIndex = -1;
+                int extendIndex = 0;
+                int selectedIndex = 0;
 
-                // Состояние
-                var stateCol = new StackPanel();
-                stateCol.Margin = new Thickness(0);
-                stateCol.Children.Add(new TextBlock { Text = Loc.T("Состояние:"), Foreground = (Brush)FindResource("FgDim"), FontSize = 11, Margin = new Thickness(0, 0, 0, 2), HorizontalAlignment = HorizontalAlignment.Left });
-                var enBox = new ComboBox { Margin = new Thickness(0, 0, 0, 2), HorizontalAlignment = HorizontalAlignment.Stretch };
-                enBox.Items.Add(Loc.T("Вкл"));
-                enBox.Items.Add(Loc.T("Выкл"));
-                enBox.SelectedIndex = em.Enabled ? 0 : 1;
-                enBox.SelectionChanged += delegate
+                foreach (EditableMonitor source in GetMirrorSourceCandidates(emLocal))
                 {
-                    emLocal.Enabled = enBox.SelectedIndex == 0;
+                    var mirrorItem = new ComboBoxItem();
+                    string key = MonitorService.MonitorKey(source.Info.MonitorId, source.Info.ShortId, source.Info.Name);
+                    mirrorItem.Content = Loc.T("Зеркало") + ": " + SourceDisplayNamePlain(source);
+                    mirrorItem.Tag = MonitorService.MonitorKey(source.Info.MonitorId, source.Info.ShortId, source.Info.Name);   // mirrorSource key
+                    mirrorItem.ToolTip = SourceDisplayName(source) + " / " + key;
+                    modeBox.Items.Add(mirrorItem);
+                    if (currentMirror && key.Equals(currentMirrorSource, StringComparison.OrdinalIgnoreCase))
+                    {
+                        foundCurrentMirrorSource = true;
+                        selectedIndex = modeBox.Items.Count - 1;
+                    }
+                }
+
+                if (currentMirror && !foundCurrentMirrorSource)
+                {
+                    var invalidItem = new ComboBoxItem();
+                    invalidItem.Content = Loc.T("Зеркало") + ": " + InvalidMirrorSourceDisplayName(emLocal);
+                    invalidItem.Tag = currentMirrorSource;
+                    invalidItem.IsEnabled = false;
+                    invalidItem.ToolTip = Loc.T("Недопустимый источник зеркала") + (currentMirrorSource.Length > 0 ? ": " + currentMirrorSource : "");
+                    modeBox.Items.Add(invalidItem);
+                    invalidItemIndex = modeBox.Items.Count - 1;
+                    selectedIndex = invalidItemIndex;
+                }
+                else if (!currentMirror) selectedIndex = extendIndex;
+
+                modeBox.SelectedIndex = selectedIndex;
+                if (modeBox.SelectedIndex < 0 && invalidItemIndex >= 0) modeBox.SelectedIndex = invalidItemIndex;
+                AutomationProperties.SetName(modeBox, Loc.T("Режим"));
+                AutomationProperties.SetHelpText(modeBox, Loc.T("Зеркалирование другого монитора") + "; mirrorSource");
+                modeCol.Children.Add(modeBox);
+
+                modeBox.SelectionChanged += delegate
+                {
+                    if (modeSyncing) return;
+                    ComboBoxItem item = modeBox.SelectedItem as ComboBoxItem;
+                    if (item == null) return;
+                    string tag = item.Tag == null ? "" : item.Tag.ToString();
+                    if (item == extendItem || tag == MirrorSchemePlanner.ExtendMode)
+                    {
+                        emLocal.Mode = MirrorSchemePlanner.ExtendMode;
+                        emLocal.MirrorSource = null;
+                    }
+                    else
+                    {
+                        string key = tag;
+                        if (key.Length == 0) return;
+                        ChooseMirrorSource(emLocal, key);
+                    }
+                    BuildEditorPanel();
                     RenderScheme();
                 };
-                stateCol.Children.Add(enBox);
-
-                // Масштаб и состояние занимают правую колонку: их левый и правый края
-                // совпадают с краями полей Position X/Y.
-                var rightControls = new Grid();
-                // Явный зазор между «Разрешением» и правой колонкой: без него
-                // Stretch-комбобоксы двух Star-колонок сходятся вплотную.
-                rightControls.Margin = new Thickness(12, 0, 0, 0);
-                rightControls.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
-                rightControls.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(8, GridUnitType.Pixel) });
-                rightControls.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
-                Grid.SetColumn(dpiCol, 0);
-                rightControls.Children.Add(dpiCol);
-                Grid.SetColumn(stateCol, 2);
-                rightControls.Children.Add(stateCol);
-                Grid.SetColumn(rightControls, 1);
+                modeSyncing = false;
 
                 var row2 = new Grid { Margin = new Thickness(0, 0, 0, 0) };
                 row2.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
                 row2.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
+                Grid.SetColumn(resCol, 0);
                 row2.Children.Add(resCol);
-                row2.Children.Add(rightControls);
+                Grid.SetColumn(modeCol, 1);
+                row2.Children.Add(modeCol);
 
                 // Яркость и затемнение — независимые значения; применение отложено до кнопки «Применить».
-                var brightInfo = DisplayService.GetBrightnessInfo(em.Info);
-                bool brightEnabled = brightInfo.Kind != BrightnessKind.None;
+                BrightnessKind brightKind = DisplayService.GetBrightnessKind(em.Info);
+                bool brightEnabled = brightKind != BrightnessKind.None;
                 var displayRow = new Grid { Margin = new Thickness(0, 0, 0, 0) };
                 // Две общие Star-колонки, как у полей выше. Зазор целиком слева
                 // от правого блока: левый край «Затемнения» совпадает с
-                // «Масштабом»/«Позицией», правый край «Яркости» — с «Разрешением».
+                // «Режимом»/«Позицией», правый край «Яркости» — с «Разрешением».
                 displayRow.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
                 displayRow.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
                 var brightCol = BuildDisplayControl(
                     Loc.T("Яркость ⓘ"),
-                    Loc.T("Тип: ") + Loc.T(DisplayService.KindText(brightInfo.Kind)),
+                    Loc.T("Тип: ") + Loc.T(DisplayService.KindText(brightKind)),
                     brightEnabled, emLocal.BrightnessOn, em.Brightness,
                     delegate(int v)
                     {
@@ -1050,7 +1168,7 @@ namespace MonitorPresets
                         RenderScheme();
                     }, "SchemeDimmingSlider");
                 // Верхние 2 px — из BuildDisplayControl; левые 12 px — зазор,
-                // идентичный отступу правой колонки полей (right/rightControls).
+                // идентичный отступу правой колонки полей (modeCol).
                 dimCol.Margin = new Thickness(12, 2, 0, 0);
                 Grid.SetColumn(brightCol, 0);
                 Grid.SetColumn(dimCol, 1);
@@ -1089,21 +1207,287 @@ namespace MonitorPresets
             RenderScheme();
         }
 
-        void SetPrimary(EditableMonitor who)
+        static void SetPrimary(EditableMonitor who, MainWindow window)
         {
-            if (_settingPrimary) return;
-            _settingPrimary = true;
+            // PrimaryOnlyExtend: disabled monitor cannot be primary; mode=mirror cannot be Primary.
+            if (who == null) return;
+            if (!who.Enabled) return;
+            if (!MirrorSchemePlanner.IsExtend(who.Mode)) return;   // mode=mirror + Primary conflict reject
+            if (window._settingPrimary) return;
+            window._settingPrimary = true;
             try
             {
-                foreach (EditableMonitor em in editorMonitors) em.Primary = (em == who);
-                foreach (var kv in editorPrimaryBoxes)
-                    kv.Value.Foreground = kv.Key == who
+                foreach (EditableMonitor em in window.editorMonitors)
+                {
+                    em.Primary = (em == who && em.Enabled);   // Primary active-only
+                    em.Primary = em.Primary && MirrorSchemePlanner.IsExtend(em.Mode);   // PrimaryOnlyExtend
+                }
+                // PrimaryTransfer; exactly one Primary on mode=extend
+                who.Primary = true;   // who already verified mode=extend + enabled
+                foreach (var kv in window.editorPrimaryBoxes)
+                    kv.Value.Fill = kv.Key == who
                         ? (Brush)new SolidColorBrush(Colors.Gold)
-                        : (Brush)FindResource("FgDim");
-                BuildEditorPanel();   // основной монитор поднимается наверх списка
-                RenderScheme();
+                        : (Brush)window.FindResource("FgDim");
+                window.BuildEditorPanel();   // основной монитор поднимается наверх списка
+                window.RenderScheme();
             }
-            finally { _settingPrimary = false; }
+            finally { window._settingPrimary = false; }
+        }
+
+        static Geometry primaryStarGeometry;
+
+        // Та же пятиконечная звезда, что в утверждённом макете (вариант G):
+        // внешний радиус 8, внутренний 3.6, вписанная в квадрат 16x16.
+        static Geometry PrimaryStarGeometry()
+        {
+            if (primaryStarGeometry != null) return primaryStarGeometry;
+            var geo = new StreamGeometry();
+            using (StreamGeometryContext ctx = geo.Open())
+            {
+                Point[] pts = new Point[10];
+                for (int i = 0; i < 10; i++)
+                {
+                    double r = (i % 2 == 0) ? 8.0 : 3.6;
+                    double a = -Math.PI / 2 + i * Math.PI / 5;
+                    pts[i] = new Point(8 + r * Math.Cos(a), 8 + r * Math.Sin(a));
+                }
+                ctx.BeginFigure(pts[0], true, true);
+                for (int i = 1; i < 10; i++) ctx.LineTo(pts[i], true, false);
+            }
+            geo.Freeze();
+            primaryStarGeometry = geo;
+            return geo;
+        }
+
+        static void ClearOtherPrimary(IEnumerable<EditableMonitor> mons, EditableMonitor chosen)
+        {
+            if (mons == null) return;
+            foreach (EditableMonitor em in mons)
+            {
+                if (em == null) continue;
+                em.Primary = (em == chosen && em.Enabled && MirrorSchemePlanner.IsExtend(em.Mode));
+            }
+        }
+
+        // Primary reassignment helper is FindFirstEnabledExtend + ClearOtherPrimary.
+        static bool IsConnectedEditable(EditableMonitor m)
+        {
+            if (m == null || m.Info == null || m.Info.Disconnected) return false;
+            if (!string.IsNullOrEmpty(m.Info.Name) && !DisplayDevices.IsConnected(m.Info.Name)) return false;
+            return true;
+        }
+
+        static bool IsRemovedEditable(EditableMonitor m)
+        {
+            return m == null || m.Info == null || m.Info.Disconnected;
+        }
+
+        static bool IsValidMirrorSourceOutput(EditableMonitor m, EditableMonitor self, string key)
+        {
+            if (m == null || m.Info == null) return false;
+            if (ReferenceEquals(m, self)) return false;
+            string selfKey = KeyOfEditable(self);
+            string mKey = KeyOfEditable(m);
+            if (mKey.Length == 0 || KeyEquals(mKey, selfKey)) return false;
+            if (key != null && !KeyEquals(mKey, key)) return false;
+            return m.Enabled && !m.Info.Disconnected && MirrorSchemePlanner.IsExtend(m.Mode) && !IsRemovedEditable(m) && IsConnectedEditable(m);
+        }
+
+        static string KeyOfEditable(EditableMonitor em)
+        {
+            return MirrorSchemePlanner.KeyOf(em);
+        }
+
+        static bool KeyEquals(string a, string b)
+        {
+            return MirrorSchemePlanner.KeyEquals(a, b);
+        }
+
+        static EditableMonitor FindOutputByKey(IEnumerable<EditableMonitor> mons, string key, EditableMonitor except)
+        {
+            if (mons == null || string.IsNullOrEmpty(key)) return null;
+            foreach (EditableMonitor m in mons)
+            {
+                if (m == null || ReferenceEquals(m, except)) continue;
+                if (KeyEquals(KeyOfEditable(m), key)) return m;
+            }
+            return null;
+        }
+
+        static EditableMonitor FindFirstEnabledExtend(IEnumerable<EditableMonitor> mons, EditableMonitor except)
+        {
+            if (mons == null) return null;
+            foreach (EditableMonitor m in mons)
+            {
+                if (m == null || ReferenceEquals(m, except)) continue;
+                if (m.Enabled && MirrorSchemePlanner.IsExtend(m.Mode) && IsConnectedEditable(m)) return m;
+            }
+            return null;
+        }
+
+        void ChooseMirrorSource(EditableMonitor emLocal, string key)
+        {
+            if (emLocal == null || string.IsNullOrEmpty(key)) return;   // invalid mirrorSource preserved; no remap
+            bool wasPrimary = emLocal.Primary;
+            emLocal.Mode = MirrorSchemePlanner.MirrorMode;   // mode=mirror
+            emLocal.MirrorSource = key;                       // mirrorSource key; no separate output alias
+            emLocal.Primary = false;                          // mode=mirror Primary=false
+
+            if (wasPrimary)
+            {
+                EditableMonitor source = FindOutputByKey(editorMonitors, key, emLocal);
+                if (source != null && source.Enabled && source.Info != null && !source.Info.Disconnected &&
+                    MirrorSchemePlanner.IsExtend(source.Mode) && IsConnectedEditable(source))
+                {
+                    // prefer source output A (mirrorSource); preserve source output A Primary if already true
+                }
+                else source = FindFirstEnabledExtend(editorMonitors, emLocal);   // else first enabled mode=extend
+
+                if (source != null)
+                {
+                    ClearOtherPrimary(editorMonitors, source);   // clear other Primary; PrimaryOnlyExtend; PrimaryTransfer
+                    source.Primary = true;
+                }
+                else
+                {
+                    ClearOtherPrimary(editorMonitors, emLocal);   // emLocal.Primary=false anyway
+                }
+            }
+        }
+
+        List<EditableMonitor> GetMirrorSourceCandidates(EditableMonitor emLocal)
+        {
+            var result = new List<EditableMonitor>();
+            if (emLocal == null || emLocal.Info == null) return result;
+            string selfKey = KeyOfEditable(emLocal);
+            var current = new List<EditableMonitor>();
+            if (editorMonitors != null)
+                foreach (EditableMonitor m in editorMonitors)
+                    if (m != null && m.Info != null) current.Add(m);
+
+            foreach (EditableMonitor m in current)
+            {
+                if (ReferenceEquals(m, emLocal)) continue;   // exclude emLocal / self key
+                string key = KeyOfEditable(m);
+                if (key.Length == 0 || KeyEquals(key, selfKey)) continue;
+                if (!m.Enabled) continue;                     // disabled output can't source
+                if (!MirrorSchemePlanner.IsExtend(m.Mode)) continue;   // source output A mode=extend; no source mode=mirror
+                if (m.Info.Disconnected) continue;            // disconnected output can't source
+                if (!string.IsNullOrEmpty(m.Info.Name) && !DisplayDevices.IsConnected(m.Info.Name)) continue;   // connected; not removed
+                if (IsRemovedEditable(m)) continue;
+                // m.Info.MonitorId / ShortId / Name / MonitorName / m.CustomName feed SourceDisplayName + MonitorKey.
+                if (!MirrorSourceChoiceWouldBeValid(current, emLocal, key)) continue;   // no conflicts/cycles/chains
+                result.Add(m);
+            }
+            return result;
+        }
+
+        bool MirrorSourceChoiceWouldBeValid(List<EditableMonitor> current, EditableMonitor emLocal, string key)
+        {
+            var prospective = new List<EditableMonitor>();
+            bool sawSelf = false;
+            foreach (EditableMonitor m in current)
+            {
+                var copy = CloneForMirrorValidation(m);
+                prospective.Add(copy);
+                if (ReferenceEquals(m, emLocal)) sawSelf = true;
+            }
+            if (!sawSelf)
+            {
+                var copySelf = CloneForMirrorValidation(emLocal);
+                prospective.Add(copySelf);
+            }
+
+            for (int i = 0; i < current.Count; i++)
+            {
+                if (ReferenceEquals(current[i], emLocal))
+                {
+                    prospective[i].Mode = MirrorSchemePlanner.MirrorMode;
+                    prospective[i].MirrorSource = key;
+                    prospective[i].Primary = false;
+                }
+            }
+            if (!sawSelf)
+            {
+                EditableMonitor last = prospective[prospective.Count - 1];
+                last.Mode = MirrorSchemePlanner.MirrorMode;
+                last.MirrorSource = key;
+                last.Primary = false;
+            }
+
+            // Primary conflicts are handled separately; construct a valid Primary for this prospective check.
+            EditableMonitor source = FindOutputByKey(prospective, key, null);
+            if (source == null) return false;
+            ClearOtherPrimary(prospective, source);
+            source.Primary = true;
+
+            List<string> errors = MirrorSchemePlanner.ValidateScheme(prospective, IsConnectedInfo);
+            return errors.Count == 0;
+        }
+
+        static bool IsConnectedInfo(MonitorInfo info)
+        {
+            if (info == null || info.Disconnected) return false;
+            if (!string.IsNullOrEmpty(info.Name) && !DisplayDevices.IsConnected(info.Name)) return false;
+            return true;
+        }
+
+        static EditableMonitor CloneForMirrorValidation(EditableMonitor m)
+        {
+            if (m == null) return new EditableMonitor();
+            return new EditableMonitor
+            {
+                Info = m.Info,
+                CustomName = m.CustomName ?? "",
+                X = m.X, Y = m.Y, Freq = m.Freq, OrientIndex = m.OrientIndex,
+                Primary = m.Primary, Enabled = m.Enabled,
+                Mode = m.Mode ?? MirrorSchemePlanner.ExtendMode,
+                MirrorSource = m.MirrorSource
+            };
+        }
+
+        string SourceDisplayName(EditableMonitor source)
+        {
+            if (source == null) return Loc.T("Недопустимый источник зеркала");
+            string name = source.CustomName != null && source.CustomName.Length > 0
+                ? source.CustomName
+                : (source.Info != null ? DisplayId(source.Info) : "");
+            if (string.IsNullOrEmpty(name)) name = source.Info != null ? source.Info.Name : "";
+            if (source.Info != null && source.Info.MonitorName != null && source.Info.MonitorName.Length > 0 &&
+                (source.CustomName == null || source.CustomName.Length == 0))
+                name = DisplayId(source.Info) + " — " + source.Info.MonitorName;
+            if (string.IsNullOrEmpty(name)) name = KeyOfEditable(source);
+
+            // Duplicate name disambiguation: add stable shortId/monitor key when names collide.
+            string key = KeyOfEditable(source);
+            foreach (EditableMonitor other in editorMonitors ?? new List<EditableMonitor>())
+            {
+                if (other == null || other.Info == null || ReferenceEquals(other, source)) continue;
+                if (NameOf(other) == name || SourceDisplayNamePlain(other) == name)
+                {
+                    string dis = source.Info != null && !string.IsNullOrEmpty(source.Info.ShortId)
+                        ? source.Info.ShortId : key;
+                    name = name + " (" + dis + ")";
+                    break;
+                }
+            }
+            return name;
+        }
+
+        static string SourceDisplayNamePlain(EditableMonitor source)
+        {
+            if (source == null) return "";
+            if (source.CustomName != null && source.CustomName.Length > 0) return source.CustomName;
+            return source.Info != null ? DisplayId(source.Info) : "";
+        }
+
+        string InvalidMirrorSourceDisplayName(EditableMonitor emLocal)
+        {
+            string key = emLocal == null || emLocal.MirrorSource == null ? "" : emLocal.MirrorSource;
+            if (key.Length == 0) return Loc.T("Недопустимый источник зеркала");
+            EditableMonitor source = FindOutputByKey(editorMonitors, key, emLocal);
+            if (source != null) return SourceDisplayName(source);
+            return key;
         }
 
         // Пользовательский масштаб схемы колесом мыши: 1.0 = автоматическое вписывание.
@@ -1116,6 +1500,56 @@ namespace MonitorPresets
         bool panning;
         Point panStart;
         double panStartX, panStartY;
+
+        // CH-02 no fake 0x0: real positive mode only; no invented 1920x1080.
+        static string ResolutionText(MonitorInfo mi)
+        {
+            if (mi == null || !mi.HasMode || mi.Width <= 0 || mi.Height <= 0) return "\u2014";
+            return mi.Width + "×" + mi.Height;
+        }
+
+        // CH-04 no fake X=0/Y=0/0,0: HasPosition required; real 0,0 allowed.
+        static string XPositionText(EditableMonitor em)
+        {
+            if (em == null || !em.HasPosition) return "\u2014";
+            return em.X.ToString();
+        }
+        static string YPositionText(EditableMonitor em)
+        {
+            if (em == null || !em.HasPosition) return "\u2014";
+            return em.Y.ToString();
+        }
+        static string PositionText(EditableMonitor em)
+        {
+            if (em == null || !em.HasPosition) return "\u2014";
+            return em.X + ", " + em.Y;
+        }
+
+        // CH-02 no fake 0x0 canvas text. Orientation-adjusted; SchemeSizeOf=0x0
+        // still only yields min border 30x24, never fake text.
+        static string ModeSizeText(EditableMonitor em)
+        {
+            if (em == null || em.Info == null || !em.Info.HasMode || em.Info.Width <= 0 || em.Info.Height <= 0)
+                return "\u2014";
+            Size s = SchemeSizeOf(em);
+            return s.Width + "x" + s.Height;
+        }
+
+        // CH-01 defensive dedup for rendering; key OrdinalIgnoreCase MonitorId->ShortId->Name.
+        static List<EditableMonitor> DedupEditable(List<EditableMonitor> mons)
+        {
+            var result = new List<EditableMonitor>();
+            if (mons == null) return result;
+            var seen = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+            foreach (EditableMonitor em in mons)
+            {
+                if (em == null || em.Info == null) continue;
+                string key = MonitorService.MonitorKey(em.Info.MonitorId, em.Info.ShortId, em.Info.Name);
+                if (!seen.Add(key)) continue;
+                result.Add(em);
+            }
+            return result;
+        }
 
         // Размер монитора на схеме с учётом редактируемого поворота. Для 90° и 270°
         // оси меняются местами; данные монитора при этом не изменяются.
@@ -1139,10 +1573,13 @@ namespace MonitorPresets
         {
             double cw = SchemeCanvas.ActualWidth > 10 ? SchemeCanvas.ActualWidth : 600;
             double ch = SchemeCanvas.ActualHeight > 10 ? SchemeCanvas.ActualHeight : 320;
-            double minX = editorMonitors.Min(m => m.X);
-            double minY = editorMonitors.Min(m => m.Y);
-            double maxX = editorMonitors.Max(m => m.X + SchemeSizeOf(m).Width);
-            double maxY = editorMonitors.Max(m => m.Y + SchemeSizeOf(m).Height);
+            // Contact/layout: exclude mode=mirror cloned outputs; include mode=extend; preserve disabled + independent + unrelated.
+            var layoutMonitors = editorMonitors.Where(m => m != null && !MirrorSchemePlanner.IsMirror(m.Mode)).ToList();
+            if (layoutMonitors.Count == 0) layoutMonitors = editorMonitors.Where(m => m != null).ToList();
+            double minX = layoutMonitors.Count == 0 ? 0 : layoutMonitors.Min(m => m.X);
+            double minY = layoutMonitors.Count == 0 ? 0 : layoutMonitors.Min(m => m.Y);
+            double maxX = layoutMonitors.Count == 0 ? 1 : layoutMonitors.Max(m => m.X + SchemeSizeOf(m).Width);
+            double maxY = layoutMonitors.Count == 0 ? 1 : layoutMonitors.Max(m => m.Y + SchemeSizeOf(m).Height);
             double w = Math.Max(1, maxX - minX), h = Math.Max(1, maxY - minY);
             double fit = Math.Max(0.0001, Math.Min((cw - SchemeZoomPadding * 2) / w, (ch - SchemeZoomPadding * 2) / h));
             return Math.Max(0.00001, fit * schemeZoomFactor);
@@ -1279,7 +1716,12 @@ namespace MonitorPresets
             // применение схемы/разрешения меняет effective DPI (MDT_EFFECTIVE_DPI).
             RefreshLiveDpiScales();
             SchemeCanvas.Children.Clear();
-            int monitorCount = editorMonitors.Count;
+            // CH-01 defensive: render at most one card per physical monitor key.
+            List<EditableMonitor> renderMonitors = DedupEditable(editorMonitors);
+            bool schemeMirrorValid = true;
+            if (MonitorService.HasMirror(editorMonitors))
+                schemeMirrorValid = MonitorService.ValidateMirrorSnapshot(editorMonitors).Count == 0;   // conflicts/cycles/chains/duplicates invalid
+            int monitorCount = renderMonitors.Count;
             if (monitorCount != 0)
             {
             // CurrentScale() один раз.
@@ -1289,9 +1731,15 @@ namespace MonitorPresets
             var sizes = new Size[monitorCount];
             for (int i = 0; i < monitorCount; i++)
             {
-                EditableMonitor em = editorMonitors[i];
+                EditableMonitor em = renderMonitors[i];
                 Size emSize = SchemeSizeOf(em);
                 sizes[i] = emSize;
+            }
+            var boundsMonitors = renderMonitors.Where(m => m != null && !MirrorSchemePlanner.IsMirror(m.Mode)).ToList();
+            if (boundsMonitors.Count == 0) boundsMonitors = renderMonitors;
+            foreach (EditableMonitor em in boundsMonitors)
+            {
+                Size emSize = SchemeSizeOf(em);
                 if (em.X < minX) minX = em.X;
                 if (em.Y < minY) minY = em.Y;
                 if (em.X + emSize.Width > maxX) maxX = em.X + emSize.Width;
@@ -1299,8 +1747,9 @@ namespace MonitorPresets
             }
             for (int i = 0; i < monitorCount; i++)
             {
-                EditableMonitor em = editorMonitors[i];
+                EditableMonitor em = renderMonitors[i];
                 bool on = em.Enabled;
+                bool isPrimary = on && em.Primary && MirrorSchemePlanner.IsExtend(em.Mode);   // PrimaryOnlyExtend; hidden disabled/mode=mirror
                 Size emSize = sizes[i];
                 var border = new Border
                 {
@@ -1313,8 +1762,8 @@ namespace MonitorPresets
                     // Blue = currently selected monitor (same as in settings).
                     // Green = primary monitor, so it no longer conflicts with selection.
                     BorderBrush = (Brush)FindResource(!on ? "FgDim"
-                        : em == selectedEm ? "Accent" : em.Primary ? "PrimaryCol" : "BorderCol"),
-                    BorderThickness = new Thickness(em == selectedEm || (on && em.Primary) ? 2 : 1),
+                        : em == selectedEm ? "Accent" : isPrimary ? "PrimaryCol" : "BorderCol"),
+                    BorderThickness = new Thickness(em == selectedEm || isPrimary ? 2 : 1),
                     Opacity = on ? 1 : 0.8,
                     Cursor = panning ? Cursors.ScrollAll : Cursors.SizeAll,
                     Tag = em
@@ -1332,31 +1781,63 @@ namespace MonitorPresets
                     MaxWidth = Math.Max(30, emSize.Width * scale) - 8
                 };
                 nameWrap.Children.Add(nameLine);
-                if (em.Primary)
-                    nameWrap.Children.Add(new TextBlock
+                if (em.Primary && on)
+                {
+                    if (MirrorSchemePlanner.IsExtend(em.Mode))
                     {
-                        Text = "★",
-                        Foreground = (Brush)new SolidColorBrush(Colors.Gold),
-                        FontWeight = FontWeights.SemiBold,
-                        HorizontalAlignment = HorizontalAlignment.Left,
-                        VerticalAlignment = VerticalAlignment.Center,
-                        Margin = new Thickness(-18, 0, 0, 0)
-                    });
+                        nameWrap.Children.Add(new TextBlock
+                        {
+                            Text = "★",
+                            Foreground = (Brush)new SolidColorBrush(Colors.Gold),
+                            FontWeight = FontWeights.SemiBold,
+                            HorizontalAlignment = HorizontalAlignment.Left,
+                            VerticalAlignment = VerticalAlignment.Center,
+                            Margin = new Thickness(-18, 0, 0, 0)
+                        });
+                    }
+                }
                 sp.Children.Add(nameWrap);
                 sp.Children.Add(new TextBlock
                 {
-                    Text = emSize.Width + "x" + emSize.Height + ", " + em.Info.DpiScale + "%",
+                    // CH-02 no fake 0x0: ModeSizeText; SchemeSizeOf=0x0 only min border 30x24.
+                    Text = ModeSizeText(em),
                     Foreground = (Brush)FindResource("FgDim"),
                     FontSize = 10,
                     HorizontalAlignment = HorizontalAlignment.Center
                 });
                 sp.Children.Add(new TextBlock
                 {
-                    Text = em.X + ", " + em.Y,
+                    // CH-04 no fake 0,0: PositionText shows — if !HasPosition.
+                    Text = PositionText(em),
                     Foreground = (Brush)FindResource("Accent"),
                     FontSize = 10,
                     HorizontalAlignment = HorizontalAlignment.Center
                 });
+                if (MirrorSchemePlanner.IsMirror(em.Mode))
+                {
+                    // mode=mirror alias output + mirrorSource display + invalid source warning.
+                    string sourceKey = em.MirrorSource ?? "";
+                    EditableMonitor source = FindOutputByKey(renderMonitors, sourceKey, em);
+                    bool sourceValid = source != null && IsValidMirrorSourceOutput(source, em, sourceKey) && schemeMirrorValid;   // invalid source + conflicts/cycles/chains/duplicates
+                    string sourceDisplay = source != null ? SourceDisplayName(source)
+                        : (sourceKey.Length > 0 ? sourceKey : Loc.T("Недопустимый источник зеркала"));
+                    sp.Children.Add(new TextBlock
+                    {
+                        Text = Loc.T("Зеркалирование другого монитора") + " — " + sourceDisplay,
+                        Foreground = (Brush)FindResource(sourceValid ? "Accent" : "FgDim"),
+                        FontSize = 10,
+                        HorizontalAlignment = HorizontalAlignment.Center,
+                        TextWrapping = TextWrapping.Wrap
+                    });
+                    if (!sourceValid) sp.Children.Add(new TextBlock
+                    {
+                        Text = Loc.T("Недопустимый источник зеркала"),
+                        Foreground = (Brush)FindResource("FgDim"),
+                        FontSize = 10,
+                        HorizontalAlignment = HorizontalAlignment.Center,
+                        TextWrapping = TextWrapping.Wrap
+                    });
+                }
                 if (!on) sp.Children.Add(new TextBlock
                 {
                     Text = Loc.T("ВЫКЛЮЧЕН"),
@@ -1419,8 +1900,7 @@ namespace MonitorPresets
                 // в сохранённую схему пишется null, а не старое число.
                 int? pillBrightness = SchemeDisplayToggles.WriteValue(schemeApplyBrightness,
                     em.BrightnessOn, ClampDisplayValue(em.Brightness));
-                BrightnessInfo brightInfo = DisplayService.GetBrightnessInfo(em.Info);
-                if (brightInfo.Kind == BrightnessKind.None) pillBrightness = null;
+                if (DisplayService.GetBrightnessKind(em.Info) == BrightnessKind.None) pillBrightness = null;
                 int? pillDimming = SchemeDisplayToggles.WriteValue(schemeApplyDimming,
                     em.DimmingOn, ClampDisplayValue(em.Dimming));
                 overlay.Children.Add(MonitorDataPills.Build(pillBrightness, pillDimming,
@@ -1465,8 +1945,10 @@ namespace MonitorPresets
             dragStartX = dragEm.X;
             dragStartY = dragEm.Y;
             dragScale = CurrentScale();
-            dragMinX = editorMonitors.Min(m => m.X);
-            dragMinY = editorMonitors.Min(m => m.Y);
+            var layoutMonitors = editorMonitors.Where(m => m != null && !MirrorSchemePlanner.IsMirror(m.Mode)).ToList();   // exclude mode=mirror; preserve mode=extend + disabled
+            if (layoutMonitors.Count == 0) layoutMonitors = editorMonitors.Where(m => m != null).ToList();
+            dragMinX = layoutMonitors.Count == 0 ? 0 : layoutMonitors.Min(m => m.X);
+            dragMinY = layoutMonitors.Count == 0 ? 0 : layoutMonitors.Min(m => m.Y);
             selectedEm = dragEm;
             // highlight and scroll the editor panel to this monitor
             HighlightEditorBoxes();
@@ -1487,7 +1969,7 @@ namespace MonitorPresets
         {
             foreach (EditableMonitor o in editorMonitors)
             {
-                if (o == except || !o.Enabled) continue;
+                if (o == except || !o.Enabled || o.Info == null || MirrorSchemePlanner.IsMirror(o.Mode)) continue;   // exclude mode=mirror; preserve mode=extend + disabled + independent
                 int ox = o.X, oy = o.Y, ow = o.Info.Width, oh = o.Info.Height;
                 int ovX = Math.Min(x + w, ox + ow) - Math.Max(x, ox);
                 int ovY = Math.Min(y + h, oy + oh) - Math.Max(y, oy);
@@ -1502,6 +1984,8 @@ namespace MonitorPresets
         // включают только точное выравнивание краёв и центров в пределах порога.
         int[] ResolveToContact(int nx, int ny)
         {
+            if (dragEm == null || dragEm.Info == null) return new[] { nx, ny };
+            if (MirrorSchemePlanner.IsMirror(dragEm.Mode)) return new[] { nx, ny };   // mode=mirror excluded from contact snapping
             int w = dragEm.Info.Width, h = dragEm.Info.Height;
             double scale = dragScale > 0.0001 ? dragScale : CurrentScale();
             double thr = 20 / scale;                       // ~20 экранных px, как в Windows
@@ -1512,7 +1996,7 @@ namespace MonitorPresets
             var fine = new List<int[]>();
             foreach (EditableMonitor o in editorMonitors)
             {
-                if (o == dragEm || !o.Enabled) continue;
+                if (o == dragEm || !o.Enabled || o.Info == null || MirrorSchemePlanner.IsMirror(o.Mode)) continue;   // exclude mode=mirror cloned outputs
                 int ox = o.X, oy = o.Y, ow = o.Info.Width, oh = o.Info.Height;
 
                 // Касание по вертикальной кромке: X вплотную, проекция по Y пересекается.
@@ -1574,6 +2058,8 @@ namespace MonitorPresets
         // projection on the other axis overlaps by at least one pixel.
         bool AreTouching(EditableMonitor a, EditableMonitor b)
         {
+            if (a == null || b == null || a.Info == null || b.Info == null) return false;
+            if (MirrorSchemePlanner.IsMirror(a.Mode) || MirrorSchemePlanner.IsMirror(b.Mode)) return false;
             int aw = a.Info.Width, ah = a.Info.Height;
             int bw = b.Info.Width, bh = b.Info.Height;
             int ovX = Math.Min(a.X + aw, b.X + bw) - Math.Max(a.X, b.X);
@@ -1590,11 +2076,13 @@ namespace MonitorPresets
         // overlapping any other enabled monitor. Returns null when impossible.
         int[] NearestContact(EditableMonitor em)
         {
+            if (em == null || em.Info == null) return null;
+            if (MirrorSchemePlanner.IsMirror(em.Mode)) return null;   // mode=mirror not independently reserved
             int w = em.Info.Width, h = em.Info.Height;
             var candidates = new List<int[]>();
             foreach (EditableMonitor o in editorMonitors)
             {
-                if (o == em || !o.Enabled) continue;
+                if (o == em || !o.Enabled || o.Info == null || MirrorSchemePlanner.IsMirror(o.Mode)) continue;   // exclude mode=mirror cloned outputs
                 int ox = o.X, oy = o.Y, ow = o.Info.Width, oh = o.Info.Height;
                 int[] xs = { ox - w, ox + ow, ox, ox + ow - w, ox + ow / 2 - w / 2 };
                 int[] ys = { oy - h, oy + oh, oy, oy + oh - h, oy + oh / 2 - h / 2 };
@@ -1628,7 +2116,9 @@ namespace MonitorPresets
         {
             lastAutoFixedNames = "";
             lastAutoFixedMonitors.Clear();
-            List<EditableMonitor> enabled = editorMonitors.Where(m => m.Enabled).ToList();
+            // Contact snapping: include mode=extend, exclude mode=mirror; preserve disabled + independent + cloned + unrelated outputs.
+            List<EditableMonitor> enabled = editorMonitors.Where(m =>
+                m != null && m.Info != null && m.Enabled && !MirrorSchemePlanner.IsMirror(m.Mode)).ToList();   // mode=off disabled retained, not moved
             if (enabled.Count < 2) return false;
             var names = new List<string>();
             bool moved = false;
@@ -1667,8 +2157,8 @@ namespace MonitorPresets
             {
                 TextBox[] boxes;
                 if (!editorPosBoxes.TryGetValue(em, out boxes) || boxes == null || boxes.Length != 2) return false;
-                boxes[0].Text = em.X.ToString();
-                boxes[1].Text = em.Y.ToString();
+                boxes[0].Text = XPositionText(em);
+                boxes[1].Text = YPositionText(em);
             }
             return true;
         }
@@ -1688,6 +2178,7 @@ namespace MonitorPresets
             Canvas.SetTop(dragBorder, top);
             dragEm.X = nx;
             dragEm.Y = ny;
+            dragEm.HasPosition = true;   // CH-04 user editing X/Y sets HasPosition=true
             // Карточка — это Grid с текстовым StackPanel внутри; обновляем
             // координаты в нём на каждом движении мыши, а не только после броска.
             var card = dragBorder.Child as Grid;
@@ -1726,10 +2217,13 @@ namespace MonitorPresets
                 }
             }
             bool chainFixed = EnsureAllMonitorsTouch();
-            // Re-render the WHOLE scheme: positions and scale change after a drop,
-            // otherwise the other boxes stay at stale coordinates and look overlapping.
+            // Перерисовываем схему; редактор обновляем точечно, без полной пересборки.
             RenderScheme();
-            BuildEditorPanel();
+            bool posOk = true;
+            if (dragEm != null)
+                posOk = RefreshEditorPositions(new List<EditableMonitor> { dragEm }) && posOk;
+            posOk = RefreshEditorPositions(lastAutoFixedMonitors) && posOk;
+            if (!posOk) BuildEditorPanel();
             SetStatus(Loc.T("Позиция ") + (dragEm != null ? DisplayId(dragEm.Info) : "") + ": " +
                 (dragEm != null ? dragEm.X + ", " + dragEm.Y : "") + (resolved ? Loc.T(" (притянуто к соседу)") : "") +
                 (chainFixed ? " | " + Loc.T("Притянуто для касания: ") + lastAutoFixedNames : ""));
@@ -1791,6 +2285,111 @@ namespace MonitorPresets
             e.Handled = true;
         }
 
+        void BtnApplyMirrorScheme(List<EditableMonitor> snapshot)
+        {
+            List<string> mirrorValidationErrors = MonitorService.ValidateMirrorSnapshot(snapshot);
+            if (mirrorValidationErrors.Count > 0)
+            {
+                string invalid = string.Join("; ", mirrorValidationErrors.ToArray());
+                SetStatus(Loc.T("НЕ УДАЛОСЬ применить схему: ") + invalid);
+                LogUi("mode=mirror invalid; no native calls; no silent conversion; " + invalid);
+                return;
+            }
+
+            SetStatus(Loc.T("Применяю схему..."));
+            LogUi("mode=mirror full mirror; mirrorSource; renderScheme; Apply; Save; Scheme; MonitorService; SetDisplayConfig");
+            if (!App.TryBeginApply("scheme"))
+            {
+                Warn(Loc.T("Применение уже выполняется, подождите."));
+                return;
+            }
+            BtnApplyScheme.IsEnabled = false;
+            _applyingScheme = true;
+
+            bool schemeApplyBrightnessSnapshot = schemeApplyBrightness;
+            bool schemeApplyDimmingSnapshot = schemeApplyDimming;
+            bool brightnessFailed = false;
+
+            Task.Run(delegate
+            {
+                bool applied = false;
+                string mirrorError = "";
+                try
+                {
+                    applied = MonitorService.ApplyMirrorScheme(snapshot, out mirrorError);   // or MonitorService.ApplyScheme dispatch
+                    if (!applied && string.IsNullOrEmpty(mirrorError))
+                        mirrorError = MirrorSchemePlanner.MirrorNotAppliedRollbackFailedPartial;
+
+                    if (applied && schemeApplyBrightnessSnapshot)
+                    {
+                        foreach (EditableMonitor m in snapshot)
+                        {
+                            if (!SchemeDisplayToggles.CanWrite(schemeApplyBrightnessSnapshot, m.BrightnessOn)) continue;
+                            if (!m.Enabled || m.Brightness < 0) continue;   // brightness only m.Enabled; mode=mirror/mode=extend/mode=off
+                            try
+                            {
+                                if (!DisplayService.SetBrightness(m.Info, ClampDisplayValue(m.Brightness)))
+                                {
+                                    brightnessFailed = true;
+                                    Log.Write("apply brightness failed: " + DisplayId(m.Info));
+                                }
+                            }
+                            catch (Exception ex)
+                            {
+                                brightnessFailed = true;
+                                Log.Write("apply brightness error: " + ex);
+                            }
+                        }
+                    }
+                }
+                catch (Exception ex)
+                {
+                    applied = false;
+                    mirrorError = MirrorSchemePlanner.MirrorNotAppliedRollbackFailedPartial + "; " + ex.Message;
+                    Log.Write("mode=mirror error: " + ex);
+                }
+                finally
+                {
+                    App.EndApply();
+                    EventManager.SetApplying(false);
+                }
+
+                Dispatcher.Invoke(delegate
+                {
+                    BtnApplyScheme.IsEnabled = true;
+                    _applyingScheme = false;
+                    if (applied && schemeApplyDimmingSnapshot)
+                    {
+                        foreach (EditableMonitor m in snapshot)
+                        {
+                            if (!SchemeDisplayToggles.CanWrite(schemeApplyDimmingSnapshot, m.DimmingOn)) continue;
+                            if (!m.Enabled) continue;   // dimming only m.Enabled; preserve disabled + independent + cloned outputs
+                            DimOverlayManager.Show(m.Info, ClampDisplayValue(m.Dimming));
+                        }
+                    }
+                    if (applied) DimOverlayManager.UpdateFocused();
+                    if (applied && brightnessFailed)
+                    {
+                        SetStatus(Loc.T("Схема применена, но яркость выставить не удалось — проверьте поддержку DDC/CI или WMI."));
+                        LogUi(Loc.T("mode=mirror applied; яркость не выставлена."));
+                    }
+                    else if (applied)
+                    {
+                        SetStatus(Loc.T("Схема применена и проверена по текущему состоянию мониторов."));
+                        LogUi("mode=mirror applied (native verification re-query); mode=mirror + mirrorSource; mode=extend + mode=off preserved outputs");
+                    }
+                    else
+                    {
+                        string failure = string.IsNullOrEmpty(mirrorError)
+                            ? MirrorSchemePlanner.MirrorNotAppliedRollbackFailedPartial : mirrorError;
+                        SetStatus(Loc.T("НЕ УДАЛОСЬ применить схему: ") + failure);
+                        LogUi("mode=mirror not applied; no silent conversion; rollback checked; " + failure);
+                    }
+                    RefreshSchemeDpiAfterApply();
+                });
+            });
+        }
+
         // ======================= scheme snapshot / save to preset =======================
         List<EditableMonitor> SchemeSnapshot()
         {
@@ -1798,14 +2397,31 @@ namespace MonitorPresets
             {
                 Info = m.Info, X = m.X, Y = m.Y, Freq = m.Freq,
                 OrientIndex = m.OrientIndex, Primary = m.Primary,
+                HasPosition = m.HasPosition,   // CH-04 in-memory only; no serialized format change
                 Enabled = m.Enabled, CustomName = m.CustomName,
                 Brightness = m.Brightness, Dimming = m.Dimming,
-                BrightnessOn = m.BrightnessOn, DimmingOn = m.DimmingOn
+                BrightnessOn = m.BrightnessOn, DimmingOn = m.DimmingOn,
+                Mode = m.Mode ?? MirrorSchemePlanner.ExtendMode,
+                MirrorSource = m.MirrorSource
             }).ToList();
         }
 
         void SaveScheme(Scheme target, List<EditableMonitor> snapshot)
         {
+            // Full mirror save preflight. Disabled output `mode=mirror + mirrorSource` invalid last-known
+            // outputs can remain retained; enabled output `mode=mirror` requires no invalid source/conflicts.
+            var enabledSnapshot = snapshot.Where(m => m != null && m.Enabled).ToList();
+            if (MonitorService.HasMirror(enabledSnapshot))
+            {
+                List<string> mirrorSaveErrors = MonitorService.ValidateMirrorSnapshot(snapshot);
+                if (mirrorSaveErrors.Count > 0)
+                {
+                    string invalid = string.Join("; ", mirrorSaveErrors.ToArray());
+                    Warn(Loc.T("Не удалось сохранить схему: ") + invalid);
+                    return;
+                }
+            }
+
             var refs = new List<MonitorRef>();
             foreach (EditableMonitor em in snapshot)
             {
@@ -1819,11 +2435,26 @@ namespace MonitorPresets
                 mr.name = em.Info.Name;
                 mr.shortId = id;
                 mr.monitorId = em.Info.MonitorId;
-                mr.summary = string.Format("{0}  {1}×{2} @{3} Hz  {4}, {5}{6}",
-                    id, em.Info.Width, em.Info.Height, em.Freq, em.X, em.Y,
-                    em.Primary ? "  [основной]" : "");
+                // CH-02/CH-04 no invented 0x0/0,0; unknown stays unknown after reload.
+                string resSummary = em.Info.HasMode && em.Info.Width > 0 && em.Info.Height > 0
+                    ? (em.Info.Width + "×" + em.Info.Height) : "\u2014";
+                string posSummary = em.HasPosition ? (em.X + ", " + em.Y) : "\u2014";
+                mr.summary = string.Format("{0}  {1} @{2} Hz  {3}{4}",
+                    id, resSummary, em.Freq, posSummary,
+                    (em.Enabled && em.Primary && MirrorSchemePlanner.IsExtend(em.Mode)) ? "  [основной]" : "");
                 mr.enabled = em.Enabled;
-                mr.primary = em.Primary;
+                mr.primary = em.Enabled && em.Primary && MirrorSchemePlanner.IsExtend(em.Mode);   // PrimaryOnlyExtend; PrimaryTransfer handled in editor
+                mr.mode = MirrorSchemePlanner.NormalizeMode(em.Mode);
+                if (mr.mode != MirrorSchemePlanner.MirrorMode && mr.mode != MirrorSchemePlanner.ExtendMode && mr.mode != MirrorSchemePlanner.OffMode)
+                    mr.mode = em.Mode ?? MirrorSchemePlanner.ExtendMode;   // no silent invalid -> extend
+                if (mr.mode == MirrorSchemePlanner.OffMode)
+                {
+                    // mode=off shorthand disabled; mode=off itself is not serialized.
+                    mr.mode = MirrorSchemePlanner.ExtendMode;
+                    mr.enabled = false;
+                    mr.primary = false;
+                }
+                mr.mirrorSource = em.MirrorSource;   // retained last-known for disabled outputs; no mirrorSource remap
                 mr.brightness = SchemeDisplayToggles.WriteValue(schemeApplyBrightness, em.BrightnessOn, ClampDisplayValue(em.Brightness));
                 mr.dimming = SchemeDisplayToggles.WriteValue(schemeApplyDimming, em.DimmingOn, ClampDisplayValue(em.Dimming));
                 refs.Add(mr);
@@ -1880,7 +2511,6 @@ namespace MonitorPresets
             SchemePicker.SelectedItem = savedIndex >= 0 ? SchemePicker.Items[savedIndex] : SchemePicker.Items[0];
             schemePickerPrevious = SchemePicker.SelectedItem;
             _pickerSync = false;
-            SchemeHint.Text = Loc.T("Схема сохранена: ") + target.name + Loc.T(" (не применена)");
             SetStatus(Loc.T("Схема сохранена: ") + target.name + Loc.T(". Мониторы не изменены."));
         }
 
@@ -1896,6 +2526,15 @@ namespace MonitorPresets
             // Snapshot: the background task must not depend on the UI changing.
             var snapshot = SchemeSnapshot();
             // Applying a scheme never writes preset files — use «Сохранить» for that.
+
+            // Full mirror dispatch. Pre-validate BEFORE MonitorService.Disable, MonitorService.Enable,
+            // MonitorService.SetMonitors, MonitorService.SetPrimary, MonitorService.Extend, DisplaySwitch,
+            // ChangeDisplaySettingsEx, SetDisplayConfig. No fallback to mode=extend/mode=off.
+            if (MonitorService.HasMirror(snapshot))
+            {
+                BtnApplyMirrorScheme(snapshot);   // BtnApplyScheme + SchemeSnapshot + mode=mirror + mirrorSource
+                return;
+            }
 
             string args = MonitorService.BuildSetMonitorsArgs(snapshot.Where(m => m.Enabled));
             var off = snapshot.Where(m => !m.Enabled).Select(m => DisplayId(m.Info)).ToArray();
@@ -1922,7 +2561,7 @@ namespace MonitorPresets
                 try
                 {
                     List<MonitorInfo> snap;
-                    for (int attempt = 0; attempt < 2 && !applied; attempt++)
+                    for (int attempt = 0; attempt < 1 && !applied; attempt++)
                     {
                         try
                         {
@@ -1930,8 +2569,8 @@ namespace MonitorPresets
                             // /extend resets that state.
                             if (attempt > 0)
                             {
-                                Log.Write("apply scheme: повтор после DisplaySwitch /extend");
-                                MonitorService.Extend();
+                                Log.Write("apply scheme: повтор после retry");
+                                // no DisplaySwitch retry; avoid resetting other monitor resolution
                                 MonitorService.WaitStable(out snap);
                             }
                             if (off.Length > 0)

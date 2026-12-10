@@ -47,12 +47,8 @@ Check ($xaml.Contains('Content="' + $selAll + '"')) 'chips.selectAllLabelKept'
 Check ($xaml.Contains('x:Name="OpenAppsCheck"')) 'chips.openAppsCheckKept'
 Check ($xaml.Contains('x:Name="MonitorColumn"')) 'chips.monitorColumnKept'
 
-# --- XAML: left color bar bound to PickerRow.Selected, NOT ListBoxItem.IsSelected ---
-Check ($xaml.Contains('x:Name="selBar"')) 'bar.name'
-Check ([regex]::IsMatch($xaml, 'x:Name="selBar"[^>]*Width="3"')) 'bar.width3'
-Check ([regex]::IsMatch($xaml, 'x:Name="selBar"[^>]*HorizontalAlignment="Left"')) 'bar.left'
-Check ([regex]::IsMatch($xaml, 'x:Name="selBar"[^>]*Background="\{DynamicResource Accent\}"')) 'bar.accentToken'
-Check ([regex]::IsMatch($xaml, 'x:Name="selBar"[^>]*Visibility="Collapsed"')) 'bar.collapsed'
+# --- XAML: no left color bar; selection highlight is driven by PickerRow.Selected ---
+Check (-not $xaml.Contains('x:Name="selBar"')) 'bar.removed'
 Check ($xaml.Contains('<DataTrigger Binding="{Binding Selected}" Value="True">')) 'bar.dataTriggerSelected'
 Check (-not $xaml.Contains('<DataTrigger Binding="{Binding IsSelected}"')) 'bar.notBoundToListBoxIsSelected'
 Check (-not $xaml.Contains('Property="IsChecked"')) 'chips.isChecked.removedWithChip'
@@ -92,7 +88,7 @@ Check ($code.Contains('AllChecked')) 'code.allChecked'
 Check ($code.Contains('SelectAllCheck_Checked')) 'code.checkedHandler'
 Check ($code.Contains('SelectAllCheck_Unchecked')) 'code.uncheckedHandler'
 Check ($code.Contains('WindowList_SelectionChanged')) 'code.selectionChanged'
-Check ($code.Contains('RowCheck_Click')) 'code.rowCheckClick'
+Check ($code.Contains('RowProc_MouseLeftButtonDown')) 'code.rowProcClick'
 
 # --- Services.Windows.cs: MonitorOf exposed, naming scheme intact ---
 Check ($svc.Contains('internal static string MonitorOf(IntPtr h)')) 'svc.monitorOfInternal'

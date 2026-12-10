@@ -9,6 +9,9 @@ namespace MonitorPresets
     // Хранилище схем: schemes\*.scheme.json. Не читает старые preset-файлы.
     public static class SchemeStore
     {
+        private static List<Scheme> cache;
+        private static bool cacheValid;
+
         public static string Dir()
         {
             return Path.Combine(Tools.Root, "schemes");
@@ -25,6 +28,28 @@ namespace MonitorPresets
         }
 
         public static List<Scheme> LoadAll()
+        {
+            if (!cacheValid)
+            {
+                cache = ReadAllFromDisk();
+                cacheValid = true;
+            }
+            // Кэш не отдаётся наружу: вызывающий получает независимые копии.
+            return CopySchemes(cache);
+        }
+
+        public static void Reload()
+        {
+            InvalidateCache();
+            LoadAll();
+        }
+
+        private static void InvalidateCache()
+        {
+            cacheValid = false;
+        }
+
+        private static List<Scheme> ReadAllFromDisk()
         {
             List<Scheme> res = new List<Scheme>();
             if (!Directory.Exists(Dir())) return res;
@@ -43,7 +68,65 @@ namespace MonitorPresets
             return res;
         }
 
+        public static Scheme FindScheme(string name)
+        {
+            foreach (Scheme s in LoadAll())
+            {
+                if (string.Equals(s.name, name, StringComparison.OrdinalIgnoreCase))
+                    return CopyScheme(s);
+            }
+            return null;
+        }
+
+        private static List<Scheme> CopySchemes(List<Scheme> src)
+        {
+            List<Scheme> res = new List<Scheme>();
+            if (src == null) return res;
+            foreach (Scheme s in src) res.Add(CopyScheme(s));
+            return res;
+        }
+
+        private static Scheme CopyScheme(Scheme s)
+        {
+            if (s == null) return null;
+            Scheme c = new Scheme();
+            c.name = s.name;
+            c.created = s.created;
+            c.order = s.order;
+            c.applyBrightness = s.applyBrightness;
+            c.applyDimming = s.applyDimming;
+            c.monitors = CopyMonitors(s.monitors);
+            return c;
+        }
+
+        private static List<MonitorRef> CopyMonitors(List<MonitorRef> src)
+        {
+            List<MonitorRef> res = new List<MonitorRef>();
+            if (src == null) return res;
+            foreach (MonitorRef m in src)
+            {
+                if (m == null) continue;
+                MonitorRef cm = new MonitorRef();
+                cm.name = m.name;
+                cm.shortId = m.shortId;
+                cm.monitorId = m.monitorId;
+                cm.summary = m.summary;
+                cm.enabled = m.enabled;
+                cm.primary = m.primary;
+                cm.brightness = m.brightness;
+                cm.dimming = m.dimming;
+                res.Add(cm);
+            }
+            return res;
+        }
+
         public static void Save(Scheme s)
+        {
+            SaveCore(s, true);
+            InvalidateCache();
+        }
+
+        private static void SaveCore(Scheme s, bool log)
         {
             if (!Directory.Exists(Dir())) Directory.CreateDirectory(Dir());
             Dictionary<string, object> d = new Dictionary<string, object>();
@@ -64,22 +147,35 @@ namespace MonitorPresets
                 md["primary"] = m.primary;
                 if (m.brightness.HasValue) md["brightness"] = m.brightness.Value;
                 if (m.dimming.HasValue) md["dimming"] = m.dimming.Value;
+                string mode = MirrorSchemePlanner.NormalizeMode(m.mode);
+                if (mode == MirrorSchemePlanner.OffMode) mode = MirrorSchemePlanner.ExtendMode;   // mode=off shorthand disabled; not serialized
+                if (mode != MirrorSchemePlanner.MirrorMode && mode != MirrorSchemePlanner.ExtendMode)
+                {
+                    // Unknown invalid values are preserved verbatim, never silently mapped to extend.
+                    mode = (m.mode ?? "").Trim().ToLowerInvariant();
+                    if (mode.Length == 0) mode = MirrorSchemePlanner.ExtendMode;
+                }
+                md["mode"] = mode;
+                md["mirrorSource"] = m.mirrorSource ?? "";
                 monitors.Add(md);
             }
             d["monitors"] = monitors;
             Tools.WriteTextAtomic(PathOf(s.name), Js().Serialize(d), new UTF8Encoding(true));
-            Log.Write("scheme saved: " + s.name);
+            InvalidateCache();
+            if (log) Log.Write("scheme saved: " + s.name);
         }
 
         public static void SaveOrder(IEnumerable<Scheme> list)
         {
             int i = 0;
-            foreach (Scheme s in list) { s.order = i++; Save(s); }
+            foreach (Scheme s in list) { s.order = i++; SaveCore(s, false); }
+            InvalidateCache();
             Log.Write("scheme order saved");
         }
 
         public static void Rename(Scheme s, string newName)
         {
+            InvalidateCache();
             string oldSafe = Tools.SafeName(s.name);
             string safeNew = Tools.SafeName(newName);
             bool caseOnly = string.Equals(oldSafe, safeNew, StringComparison.OrdinalIgnoreCase);
@@ -120,6 +216,7 @@ namespace MonitorPresets
 
         public static void Delete(string name)
         {
+            InvalidateCache();
             string safe = Tools.SafeName(name);
             string[] exts = new string[] { ".scheme.json", ".cfg", ".png", ".shot.txt" };
             foreach (string ext in exts)
@@ -130,7 +227,7 @@ namespace MonitorPresets
             Log.Write("scheme deleted: " + name);
         }
 
-        private static Scheme FromJson(string json)
+        public static Scheme FromJson(string json)
         {
             Dictionary<string, object> d = Js().Deserialize<Dictionary<string, object> >(json);
             Scheme s = new Scheme();
@@ -163,6 +260,29 @@ namespace MonitorPresets
                         if (md.TryGetValue("primary", out mv) && mv != null) m.primary = Convert.ToBoolean(mv);
                         if (md.TryGetValue("brightness", out mv) && mv != null) m.brightness = Convert.ToInt32(mv);
                         if (md.TryGetValue("dimming", out mv) && mv != null) m.dimming = Convert.ToInt32(mv);
+                        // Full mirror: optional backward-compatible fields only.
+                        // Legacy absent mode=extend; legacy mirrorSource=null.
+                        if (md.TryGetValue("mirrorSource", out mv) && mv != null) m.mirrorSource = mv.ToString();
+                        string rawMode = null;
+                        if (md.TryGetValue("mode", out mv) && mv != null) rawMode = mv.ToString();
+                        if (rawMode == null || rawMode.Trim().Length == 0)
+                            m.mode = MirrorSchemePlanner.ExtendMode;
+                        else
+                        {
+                            string normalized = MirrorSchemePlanner.NormalizeMode(rawMode);
+                            if (normalized == MirrorSchemePlanner.OffMode)
+                            {
+                                m.enabled = false;                 // mode=off shorthand disabled; not serialized back
+                                m.mode = MirrorSchemePlanner.ExtendMode;
+                            }
+                            else if (normalized == MirrorSchemePlanner.MirrorMode)
+                                m.mode = MirrorSchemePlanner.MirrorMode;
+                            else if (normalized == MirrorSchemePlanner.ExtendMode)
+                                m.mode = MirrorSchemePlanner.ExtendMode;
+                            else
+                                m.mode = rawMode.Trim();            // invalid mode stays invalid; no silent extend
+                        }
+                        // Any supplied mirrorSource on disabled output is preserved; absent stays null; no remap.
                         s.monitors.Add(m);
                     }
                 }

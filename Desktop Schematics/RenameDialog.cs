@@ -31,6 +31,7 @@ namespace MonitorPresets
             bool allowExisting = false,
             string prefix = null)
         {
+            DialogFocus.Remember(this);
             // Значения по умолчанию не могут быть вызовами Loc.T (C# 5 требует констант),
             // поэтому подставляем и переводим их уже в конструкторе.
             title = Loc.T(title ?? "Переименовать");

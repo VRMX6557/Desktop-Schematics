@@ -34,6 +34,7 @@ namespace MonitorPresets
 
         public ShotViewer(string path, string presetName, List<CfgMonitor> monitors)
         {
+            DialogFocus.Remember(this);
             filePath = path;
             originalName = presetName;
             string dir = Path.GetDirectoryName(path) ?? "";

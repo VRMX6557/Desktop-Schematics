@@ -45,18 +45,29 @@ namespace MonitorPresets
         {
             if (string.IsNullOrEmpty(expected)) return false;
             string want = NormalizeName(expected);
-            foreach (Process process in Process.GetProcesses())
+            Process[] processes = Process.GetProcesses();
+            try
             {
-                try
+                foreach (Process process in processes)
                 {
-                    string name = process.ProcessName;
-                    if (string.IsNullOrEmpty(name)) continue;
-                    if (string.Equals(NormalizeName(name), want, StringComparison.OrdinalIgnoreCase))
-                        return true;
+                    try
+                    {
+                        string name = process.ProcessName;
+                        if (string.IsNullOrEmpty(name)) continue;
+                        if (string.Equals(NormalizeName(name), want, StringComparison.OrdinalIgnoreCase))
+                            return true;
+                    }
+                    catch (Exception ex) { Log.Write("process probe error: " + ex.Message); }
                 }
-                catch (Exception ex) { Log.Write("process probe error: " + ex.Message); }
+                return false;
             }
-            return false;
+            finally
+            {
+                foreach (Process process in processes)
+                {
+                    if (process != null) process.Dispose();
+                }
+            }
         }
 
         private static string NormalizeName(string name)

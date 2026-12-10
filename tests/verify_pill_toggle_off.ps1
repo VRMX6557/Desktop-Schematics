@@ -31,7 +31,7 @@ Check ($region -match 'SchemeDisplayToggles\.CanWrite\(schemeApplyDimming, em\.D
 Check ($src -match 'mr\.brightness = SchemeDisplayToggles\.WriteValue\(') 'pill.savedBrightnessStillGated'
 Check ($src -match 'mr\.dimming = SchemeDisplayToggles\.WriteValue\(') 'pill.savedDimmingStillGated'
 Check ($region -match 'BrightnessKind\.None') 'pill.unavailableChecked'
-Check ($region -match 'brightInfo\.Kind\s*==\s*BrightnessKind\.None[\s\S]{0,200}?pillBrightness\s*=\s*null') 'pill.unavailableNull'
+Check (($region -match 'brightInfo\.Kind\s*==\s*BrightnessKind\.None[\s\S]{0,200}?pillBrightness\s*=\s*null') -or ($region -match 'GetBrightnessKind\s*\([\s\S]{0,200}?BrightnessKind\.None[\s\S]{0,200}?pillBrightness\s*=\s*null')) 'pill.unavailableNull'
 Check ([regex]::Matches($src, 'emLocal\.(BrightnessOn|DimmingOn)\s*=\s*on;[\s\S]{0,400}?RenderScheme\(\);').Count -ge 2) 'pill.toggleRepaints'
 Check ($pills -match 'value\.HasValue\s*\?[^:]*:\s*"\\u2014"') 'pill.dashWhenNull'
 

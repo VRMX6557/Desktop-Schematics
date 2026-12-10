@@ -62,4 +62,10 @@ $iconOk = $iconSel.Contains('RenderIconPreview()') -and
   ($iconSave.Contains('currentShotImage = null') -or $iconSave.Contains('PreviewHelper.ReleaseShot(ref currentShotImage)'))
 Check $iconOk 'icons.previewRefreshed'
 
+# 5. ProfilePreview_Click loads schemes once and keeps the shot preview path.
+$clickLoads = [regex]::Matches($click, [regex]::Escape('SchemeStore.LoadAll()')).Count
+$clickSingleLoad = $clickLoads -eq 1 -and $click.Contains('FirstOrDefault') -and
+  $click.Contains('SchemeLayout.Load') -and $click.Contains('PreviewHelper.OpenShot')
+Check $clickSingleLoad 'preview.clickSingleSchemeLoad'
+
 Finalize

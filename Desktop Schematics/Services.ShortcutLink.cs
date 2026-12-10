@@ -14,7 +14,7 @@ namespace MonitorPresets
     interface IShellLinkW
     {
         void GetPath([Out, MarshalAs(UnmanagedType.LPWStr)] StringBuilder pszFile,
-                     int cchMaxPath, out IntPtr pfd, int fFlags);
+                     int cchMaxPath, IntPtr pfd, int fFlags);
         void GetIDList(out IntPtr ppidl);
         void SetIDList(IntPtr pidl);
         void GetDescription([Out, MarshalAs(UnmanagedType.LPWStr)] StringBuilder pszName,

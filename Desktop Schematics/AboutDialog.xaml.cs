@@ -11,6 +11,7 @@ namespace MonitorPresets
         public AboutDialog(string version, string buildDate, string appPath, string logPath)
         {
             InitializeComponent();
+            DialogFocus.Remember(this);
 
             ProgramRow.Text = Loc.T("Программа") + ": Desktop Schematics";
             DeveloperLabel.Text = Loc.T("Разработчик") + ": ";

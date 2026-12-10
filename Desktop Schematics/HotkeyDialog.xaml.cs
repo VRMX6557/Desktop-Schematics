@@ -88,6 +88,8 @@ namespace MonitorPresets
                             IList<string> iconNamesList, bool duplicate = false)
         {
             InitializeComponent();
+            DialogFocus.Remember(this);
+            DialogFocus.Init(this, ComboText);
 
             duplicateMode = duplicate;
             existingCombo = existing == null ? null : existing.combo;
@@ -100,7 +102,12 @@ namespace MonitorPresets
             loading = true;
             AddChoice(PresetCombo, HotkeyStore.None, HotkeyStore.None, true, false);
             foreach (string name in presetNames)
-                AddChoice(PresetCombo, NameMarks.SchemeName(name), name, false, false);
+            {
+                Scheme sc = SchemeStore.FindScheme(name);
+                bool hasBrightness = sc != null && sc.HasBrightnessData;
+                bool hasDimming = sc != null && sc.HasDimmingData;
+                AddChoice(PresetCombo, NameMarks.SchemeName(name, hasBrightness, hasDimming), name, false, false);
+            }
 
             AddChoice(IconCombo, HotkeyStore.None, HotkeyStore.None, true, false);
             AddChoice(IconCombo, Loc.T("Значки"), HotkeyStore.FromPreset, false, true);
@@ -132,6 +139,8 @@ namespace MonitorPresets
                 SelectByTag(PresetCombo, HotkeyStore.None);
                 SelectByTag(IconCombo, HotkeyStore.None);
                 SelectByTag(WindowCombo, HotkeyStore.None);
+                // Пустой профиль должен выглядеть как «-», а не как пустое поле.
+                SelectByTag(ProfileCombo, ProfileStore.None);
             }
             loading = false;
 
@@ -228,7 +237,7 @@ namespace MonitorPresets
 
         static void AddChoice(ComboBox combo, MarkedName name, string tag, bool dim, bool bold)
         {
-            var item = new ComboBoxItem { Content = MarkVisual.Label(combo, name.Kind, name.Text), Tag = tag };
+            var item = new ComboBoxItem { Content = MarkVisual.Label(combo, name), Tag = tag };
             if (dim) item.Foreground = (Brush)combo.FindResource("FgDim");
             if (bold) item.FontWeight = FontWeights.Bold;
             combo.Items.Add(item);
@@ -272,6 +281,15 @@ namespace MonitorPresets
             WindowCombo.Visibility = separateVisibility;
             ProfileCombo.Visibility = profileMode ? Visibility.Visible : Visibility.Collapsed;
             ProfilePanel.Visibility = profileMode ? Visibility.Visible : Visibility.Collapsed;
+            if (ModeSeparateButton != null) ModeSeparateButton.IsChecked = ModeCombo.SelectedIndex == 0;
+            if (ModeProfileButton != null) ModeProfileButton.IsChecked = ModeCombo.SelectedIndex == 1;
+        }
+
+        // Сегментированный переключатель только задаёт состояние скрытому ModeCombo.
+        void ModeSegment_Checked(object sender, RoutedEventArgs e)
+        {
+            if (ModeCombo == null) return;
+            ModeCombo.SelectedIndex = sender == ModeProfileButton ? 1 : 0;
         }
 
         void PresetCombo_SelectionChanged(object sender, SelectionChangedEventArgs e)
@@ -388,7 +406,7 @@ namespace MonitorPresets
         void SetError(string text)
         {
             ErrorText.Text = text ?? "";
-            ErrorText.Visibility = string.IsNullOrEmpty(ErrorText.Text)
+            ErrorBadge.Visibility = string.IsNullOrEmpty(ErrorText.Text)
                 ? Visibility.Collapsed : Visibility.Visible;
         }
     }

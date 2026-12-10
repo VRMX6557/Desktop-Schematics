@@ -37,11 +37,11 @@ Check (-not $size.Contains('em.Info.Width = ') -and -not $size.Contains('em.Info
 Check ($render.Contains('SchemeSizeOf(em)')) 'rot.renderUsesHelper'
 Check ($render.Contains('emSize.Width * scale')) 'rot.cardWidth'
 Check ($render.Contains('emSize.Height * scale')) 'rot.cardHeight'
-Check ($render.Contains('emSize.Width + "x" + emSize.Height')) 'rot.labelEffective'
+Check ($render.Contains('ModeSizeText(em)')) 'rot.labelEffective'
 Check (-not $render.Contains('em.Info.Width * scale') -and -not $render.Contains('em.Info.Height * scale')) 'rot.noRawSize'
 
 # Editor resolution stays unswapped; apply path untouched.
-Check ($src.Contains('string curRes = em.Info.Width + "' + [char]0x00D7 + '" + em.Info.Height')) 'rot.editorResolutionRaw'
+Check ($src.Contains('string curRes = ResolutionText(em.Info);')) 'rot.editorResolutionRaw'
 Check ($src.Contains('emLocal.OrientIndex = cbo.SelectedIndex; RenderScheme();')) 'rot.comboRedraw'
 
 Write-Output ('HARNESS_FAIL=' + $fail)

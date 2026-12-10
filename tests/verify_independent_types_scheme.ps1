@@ -24,6 +24,11 @@ Check ($prof.Contains('SchemeStore.LoadAll()') -and $prof.Contains('SchemeLayout
 Check ($schemeTab.Contains('SchemeStore') -and $schemeTab.Contains('SchemeLayout') -and -not $schemeTab.Contains('SaveSchemeToPreset')) 'scheme.schemeTab'
 Check (($shot.Contains('SchemeStore') -or $shotCmp.Contains('SchemeStore')) -and -not $shot.Contains('PresetStore')) 'scheme.shot'
 Check ($dlg.Contains('SchemeStore.LoadAll()') -and -not $dlg.Contains('PresetStore') -and -not $dlg.Contains('Preset pr')) 'scheme.dialog'
-Check ($prev.Contains('SchemeLayout.Load(scheme)') -and [regex]::IsMatch($prof, 'FirstOrDefault\([^)]*\)\s*==\s*null')) 'scheme.missingSchemeSafe'
+# Accept any safe missing-scheme guard: old null comparison, explicit
+# "if (pr != null) ... SchemeLayout.Load(pr)", or "?? new Scheme" fallback.
+$safeMissing = [regex]::IsMatch($prof, 'FirstOrDefault\([^)]*\)\s*==\s*null') -or
+  [regex]::IsMatch($prof, 'if\s*\(\s*pr\s*!=\s*null\s*\)\s*[^\r\n]*SchemeLayout\.Load\(\s*pr\s*\)') -or
+  $prof.Contains('?? new Scheme')
+Check ($prev.Contains('SchemeLayout.Load(scheme)') -and $safeMissing) 'scheme.missingSchemeSafe'
 
 Finalize

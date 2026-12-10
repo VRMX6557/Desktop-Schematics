@@ -23,29 +23,22 @@
                     <ControlTemplate TargetType="ListBoxItem">
                         <Border x:Name="bd" Background="Transparent"
                                 Padding="{TemplateBinding Padding}" SnapsToDevicePixels="True">
-                            <Grid>
-                                <ContentPresenter HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
-                                                  VerticalAlignment="{TemplateBinding VerticalContentAlignment}"
-                                                  SnapsToDevicePixels="{TemplateBinding SnapsToDevicePixels}"
-                                                  Margin="3,0,0,0"/>
-                                <!-- Цветная полоса слева у отмеченных строк.
-                                     Привязка к PickerRow.Selected (галочка), НЕ к ListBoxItem.IsSelected. -->
-                                <Border x:Name="selBar" Width="3" HorizontalAlignment="Left" VerticalAlignment="Stretch"
-                                        Background="{DynamicResource Accent}" Visibility="Collapsed"/>
-                            </Grid>
+                            <ContentPresenter HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
+                                              VerticalAlignment="{TemplateBinding VerticalContentAlignment}"
+                                              SnapsToDevicePixels="{TemplateBinding SnapsToDevicePixels}"
+                                              Margin="3,0,0,0"/>
                         </Border>
                         <ControlTemplate.Triggers>
                             <Trigger Property="IsMouseOver" Value="True">
                                 <Setter TargetName="bd" Property="Background" Value="{DynamicResource BtnHover}"/>
                             </Trigger>
-                            <!-- IsSelected (выделение ListBox) не управляет полосой/подсветкой отметки. -->
+                            <!-- IsSelected (выделение ListBox) не управляет подсветкой отметки. -->
                             <Trigger Property="IsSelected" Value="True">
                                 <Setter TargetName="bd" Property="TextElement.Foreground" Value="{DynamicResource Fg}"/>
                             </Trigger>
                             <DataTrigger Binding="{Binding Selected}" Value="True">
                                 <Setter TargetName="bd" Property="Background" Value="{DynamicResource ListSel}"/>
                                 <Setter TargetName="bd" Property="TextElement.Foreground" Value="{DynamicResource ListSelFg}"/>
-                                <Setter TargetName="selBar" Property="Visibility" Value="Visible"/>
                             </DataTrigger>
                         </ControlTemplate.Triggers>
                     </ControlTemplate>
@@ -90,10 +83,10 @@
                 </StackPanel>
                 <Button x:Name="AddButton" Content="Добавить" Margin="12,0,0,0" Grid.Column="2"
                         VerticalAlignment="Center" Click="AddButton_Click"
-                        ToolTip="Добавить свой процесс по пути к программе/сценарию (.exe/.bat/.cmd/.ps1; ярлык .lnk)"/>
+                        ToolTip="Добавить любой локальный файл"/>
             </Grid>
 
-            <!-- Встроенная панель «Добавить процесс по пути к программе/сценарию». -->
+            <!-- Встроенная панель «Добавить любой локальный файл». -->
             <Border x:Name="AddPanel" Visibility="Collapsed"
                     Background="{DynamicResource PanelBg}" BorderBrush="{DynamicResource BorderCol}"
                     BorderThickness="1" CornerRadius="3" Padding="10,12,10,12" Margin="0,0,8,0">
@@ -101,12 +94,12 @@
                     <!-- Строка пути + «Обзор…». -->
                     <Grid Margin="0,0,0,8">
                         <Grid.ColumnDefinitions>
-                            <ColumnDefinition/>
+                            <ColumnDefinition Width="Auto"/>
                             <ColumnDefinition Width="*"/>
-                            <ColumnDefinition/>
+                            <ColumnDefinition Width="Auto"/>
                         </Grid.ColumnDefinitions>
                         <TextBlock x:Name="AddPathLabel" Grid.Column="0"
-                                   Text="Путь к программе/сценарию (.exe/.bat/.cmd/.ps1)"
+                                   Text="Путь к файлу:"
                                    Foreground="{DynamicResource Fg}" VerticalAlignment="Center" Margin="0,0,8,0"/>
                         <TextBox x:Name="AddPathBox" Grid.Column="1" Margin="0,0,8,0"
                                  Background="{DynamicResource PanelBg}" Foreground="{DynamicResource Fg}"
@@ -114,16 +107,16 @@
                                  TextChanged="AddPathBox_TextChanged"/>
                         <Button x:Name="AddBrowseButton" Grid.Column="2" Content="Обзор…"
                                 Click="AddBrowseButton_Click"
-                                ToolTip="Открыть выбор файла. Фильтр: Исполняемые и сценарии (*.exe;*.bat;*.cmd;*.ps1;*.lnk)"/>
+                                ToolTip="Открыть выбор файла"/>
                     </Grid>
                     <!-- Курсивная подсказка. -->
-                    <TextBlock x:Name="AddHint" Foreground="{DynamicResource FgDim}" FontStyle="Italic" Margin="0,0,8,0"/>
-                    <!-- Зона перетаскивания ярлыка/файла (.lnk/.exe/.bat/.cmd/.ps1). -->
+                    <TextBlock x:Name="AddHint" Foreground="{DynamicResource FgDim}" FontStyle="Italic" Margin="0,0,8,0" Visibility="Collapsed"/>
+                    <!-- Зона перетаскивания любого локального файла; запускаемые .lnk/.exe/.bat/.cmd/.ps1 + data. -->
                     <Border x:Name="AddDropZone" AllowDrop="True"
                             Drop="AddDropZone_Drop" DragOver="AddDropZone_DragOver" DragLeave="AddDropZone_DragLeave"
                             Background="{DynamicResource PanelBg}" BorderBrush="{DynamicResource BorderCol}"
-                            BorderThickness="1" CornerRadius="3" Padding="8" Margin="0,0,8,0">
-                        <TextBlock Text="Или перетащите сюда ярлык (.lnk), .exe, .bat, .cmd или .ps1"
+                            BorderThickness="1" CornerRadius="3" Padding="8" Margin="0" MinHeight="50">
+                        <TextBlock Text="Или перетащите сюда"
                                    Foreground="{DynamicResource FgDim}" HorizontalAlignment="Center"
                                    VerticalAlignment="Center" TextWrapping="Wrap"/>
                     </Border>
@@ -138,22 +131,32 @@
         </StackPanel>
 
         <!-- Шапка колонок: те же SharedSizeGroup, что и у строк. -->
-        <Grid Grid.Row="2" Margin="0,0,17,0">
+        <Grid Grid.Row="2" Margin="7,0,17,0">
             <Grid.ColumnDefinitions>
-                <ColumnDefinition Width="28" SharedSizeGroup="ProcCheck"/>
-                <ColumnDefinition Width="170" SharedSizeGroup="ProcCol"/>
-                <ColumnDefinition Width="224" SharedSizeGroup="TitleCol"/>
+                <ColumnDefinition Width="142" SharedSizeGroup="ProcCol"/>
+                <ColumnDefinition Width="208" SharedSizeGroup="TitleCol"/>
                 <ColumnDefinition x:Name="MonitorColumn" Width="122" SharedSizeGroup="MonCol"/>
             </Grid.ColumnDefinitions>
-            <TextBlock Grid.Column="1" Text="Процесс" Margin="-24,0,0,0"
+            <TextBlock Grid.Column="0" Text="Процесс" HorizontalAlignment="Center"
                        Foreground="{DynamicResource FgDim}" VerticalAlignment="Center"/>
-            <TextBlock Grid.Column="2" Text="Заголовок" Margin="6,0,0,0"
+            <TextBlock Grid.Column="1" Text="Заголовок" HorizontalAlignment="Center"
                        Foreground="{DynamicResource FgDim}" VerticalAlignment="Center"/>
-            <TextBlock Grid.Column="3" Text="Монитор" Margin="6,0,0,0"
-                       Foreground="{DynamicResource FgDim}" VerticalAlignment="Center"/>
-            <Border Grid.Column="1" Width="1" HorizontalAlignment="Right" VerticalAlignment="Stretch"
+            <Grid x:Name="ModeTogglePanel" Grid.Column="2" VerticalAlignment="Center"
+                  HorizontalAlignment="Stretch" Margin="8,0,0,2">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="*"/>
+                </Grid.ColumnDefinitions>
+                <RadioButton Grid.Column="0" x:Name="MonitorModeButton" Style="{StaticResource SegmentLeft}" Content="Монитор"
+                             HorizontalAlignment="Stretch" HorizontalContentAlignment="Center"
+                             GroupName="PickerMode" IsChecked="True" Checked="PickerMode_Checked"/>
+                <RadioButton Grid.Column="1" x:Name="DesktopModeButton" Style="{StaticResource SegmentRight}" Content="Рабочий стол"
+                             HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" Margin="0"
+                             GroupName="PickerMode" Checked="PickerMode_Checked"/>
+            </Grid>
+            <Border Grid.Column="0" Width="1" HorizontalAlignment="Right" VerticalAlignment="Stretch"
                     BorderBrush="{DynamicResource BorderCol}" BorderThickness="1,0,0,0"/>
-            <Border Grid.Column="2" Width="1" HorizontalAlignment="Right" VerticalAlignment="Stretch"
+            <Border Grid.Column="1" Width="1" HorizontalAlignment="Right" VerticalAlignment="Stretch"
                     BorderBrush="{DynamicResource BorderCol}" BorderThickness="1,0,0,0"/>
         </Grid>
 
@@ -171,31 +174,34 @@
                     <DataTemplate>
                         <Grid>
                             <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="28" SharedSizeGroup="ProcCheck"/>
-                                <ColumnDefinition Width="170" SharedSizeGroup="ProcCol"/>
-                                <ColumnDefinition Width="224" SharedSizeGroup="TitleCol"/>
+                                <ColumnDefinition Width="142" SharedSizeGroup="ProcCol"/>
+                                <ColumnDefinition Width="208" SharedSizeGroup="TitleCol"/>
                                 <ColumnDefinition Width="122" SharedSizeGroup="MonCol"/>
                             </Grid.ColumnDefinitions>
-                            <CheckBox Grid.Column="0" IsChecked="{Binding Selected, Mode=TwoWay}"
-                                      Click="RowCheck_Click" VerticalAlignment="Center"
-                                      HorizontalAlignment="Left"/>
-                            <TextBlock Grid.Column="1" Text="{Binding Proc}" VerticalAlignment="Center" ToolTip="{Binding Info.Path}"/>
-                            <TextBlock Grid.Column="2" Text="{Binding Title}" VerticalAlignment="Center" ToolTip="{Binding Info.Path}"/>
-                            <TextBlock Grid.Column="3" Text="{Binding Monitor}" VerticalAlignment="Center"/>
+                            <TextBlock Grid.Column="0" Text="{Binding Proc}" VerticalAlignment="Center" ToolTip="{Binding Info.Path}"
+                                       Cursor="Hand" MouseLeftButtonDown="RowProc_MouseLeftButtonDown"/>
+                            <TextBlock Grid.Column="1" Text="{Binding Title}" VerticalAlignment="Center" ToolTip="{Binding Info.Path}"/>
+                            <TextBlock Grid.Column="2" Text="{Binding Monitor}" Margin="6,0,0,0" VerticalAlignment="Center"
+                                       Visibility="{Binding MonitorVisibility}"/>
+                            <ComboBox Grid.Column="2" Margin="6,0,0,0" Height="22" FontSize="11"
+                                      ItemsSource="{Binding DesktopChoices}" DisplayMemberPath="Label"
+                                      SelectedValuePath="Number" SelectedValue="{Binding Desktop, Mode=TwoWay}"
+                                      Visibility="{Binding DesktopVisibility}"/>
                         </Grid>
                     </DataTemplate>
                 </ListBox.ItemTemplate>
             </ListBox>
-            <Grid IsHitTestVisible="False" Margin="0,0,17,0">
+            <!-- Слой линий использует тот же левый отступ, что и шапка: иначе
+                 линии списка и шапки расходятся на 7 px (проверено по скриншоту). -->
+            <Grid IsHitTestVisible="False" Margin="7,0,17,0">
                 <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="28" SharedSizeGroup="ProcCheck"/>
-                    <ColumnDefinition Width="170" SharedSizeGroup="ProcCol"/>
-                    <ColumnDefinition Width="224" SharedSizeGroup="TitleCol"/>
+                    <ColumnDefinition Width="142" SharedSizeGroup="ProcCol"/>
+                    <ColumnDefinition Width="208" SharedSizeGroup="TitleCol"/>
                     <ColumnDefinition Width="122" SharedSizeGroup="MonCol"/>
                 </Grid.ColumnDefinitions>
-                <Border Grid.Column="1" Width="1" HorizontalAlignment="Right" VerticalAlignment="Stretch"
+                <Border Grid.Column="0" Width="1" HorizontalAlignment="Right" VerticalAlignment="Stretch"
                         BorderBrush="{DynamicResource BorderCol}" BorderThickness="1,0,0,0"/>
-                <Border Grid.Column="2" Width="1" HorizontalAlignment="Right" VerticalAlignment="Stretch"
+                <Border Grid.Column="1" Width="1" HorizontalAlignment="Right" VerticalAlignment="Stretch"
                         BorderBrush="{DynamicResource BorderCol}" BorderThickness="1,0,0,0"/>
             </Grid>
         </Grid>

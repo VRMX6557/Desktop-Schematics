@@ -544,9 +544,15 @@ namespace MonitorPresets
                             {
                                 name = m.name, shortId = m.shortId, monitorId = m.monitorId,
                                 summary = m.summary, enabled = m.enabled, primary = m.primary,
-                                brightness = m.brightness, dimming = m.dimming
+                                brightness = m.brightness, dimming = m.dimming,
+                                mode = m.mode ?? MirrorSchemePlanner.ExtendMode,
+                                mirrorSource = m.mirrorSource
                             });
+                        bool mirrorScheme = MonitorService.HasMirror(ap);
                         result = MonitorService.ApplyScheme(ap);
+                        // Full mirror extras only after confirmed topology success; invalid schemes
+                        // and rolled-back mode=mirror must not receive brightness/dimming side effects.
+                        bool schemeApplied = !mirrorScheme || result == MonitorService.MirrorAppliedMessage;
                         // Геометрия применена; теперь выборочно переносим значения
                         // яркости и затемнения на актуальные мониторы.
                         List<MonitorInfo> current = MonitorService.GetMonitors();
@@ -569,12 +575,13 @@ namespace MonitorPresets
                                     if (string.Equals(info.ShortId, m.shortId, StringComparison.Ordinal)) { mi = info; break; }
                             }
                             if (mi == null) continue;
-                            if (applyBrightness)
+                            if (!m.enabled) continue;
+                            if (applyBrightness && schemeApplied)
                             {
                                 if (m.brightness.HasValue)
                                     DisplayService.SetBrightness(mi, ClampDisplayValue(m.brightness.Value));
                             }
-                            if (applyDimming)
+                            if (applyDimming && schemeApplied)
                             {
                                 if (m.dimming.HasValue)
                                 {
@@ -584,7 +591,7 @@ namespace MonitorPresets
                                 }
                             }
                         }
-                        if (applyDimming) DimOverlayManager.UpdateFocused();
+                        if (applyDimming && schemeApplied) DimOverlayManager.UpdateFocused();
                     }
                     if (!string.IsNullOrEmpty(iconLayout))
                     {

@@ -20,6 +20,10 @@ namespace MonitorPresets
         {
             List<CfgMonitor> res = new List<CfgMonitor>();
             if (s == null) return res;
+            bool rawHasMirror = false;
+            if (s.monitors != null)
+                foreach (MonitorRef raw in s.monitors)
+                    if (raw != null && MirrorSchemePlanner.IsMirror(raw.mode)) { rawHasMirror = true; break; }
             string cfg = CfgPath(s);
             if (!File.Exists(cfg)) return res;
 
@@ -41,13 +45,17 @@ namespace MonitorPresets
                 if (mr != null)
                 {
                     cm.Enabled = mr.enabled;
-                    cm.Primary = mr.primary;
+                    cm.Mode = MirrorSchemePlanner.NormalizeMode(mr.mode);
+                    if (cm.Mode == MirrorSchemePlanner.OffMode) { cm.Enabled = false; cm.Mode = MirrorSchemePlanner.ExtendMode; }
+                    if (cm.Mode.Length == 0) cm.Mode = MirrorSchemePlanner.ExtendMode;
+                    cm.MirrorSource = mr.mirrorSource ?? "";
+                    cm.Primary = mr.primary && cm.Enabled && (rawHasMirror || cm.Mode == MirrorSchemePlanner.ExtendMode);
                     cm.Brightness = mr.brightness;
                     cm.Dimming = mr.dimming;
                     if (cm.ShortId.Length == 0) cm.ShortId = mr.shortId;
                     if (cm.Width <= 0 || cm.Height <= 0 || cm.Freq <= 0)
                         ParseSummary(mr.summary, cm);
-                    if (cm.Freq <= 0) cm.Freq = 60;
+                    // CH-03: no invented 60 Hz; Freq=0 stays unknown.
                 }
                 else if (s.monitors.Count == 0)
                 {
@@ -66,18 +74,35 @@ namespace MonitorPresets
                 CfgMonitor cm2 = new CfgMonitor
                 {
                     Name = mr.name, MonitorId = mr.monitorId, ShortId = mr.shortId,
-                    Enabled = mr.enabled, Primary = mr.primary, Label = mr.shortId,
-                    Brightness = mr.brightness, Dimming = mr.dimming
+                    Enabled = mr.enabled, Primary = mr.primary && mr.enabled, Label = mr.shortId,
+                    Brightness = mr.brightness, Dimming = mr.dimming,
+                    Mode = MirrorSchemePlanner.NormalizeMode(mr.mode),
+                    MirrorSource = mr.mirrorSource ?? ""
                 };
+                if (cm2.Mode == MirrorSchemePlanner.OffMode) { cm2.Enabled = false; cm2.Mode = MirrorSchemePlanner.ExtendMode; }
+                if (cm2.Mode.Length == 0) cm2.Mode = MirrorSchemePlanner.ExtendMode;
+                cm2.Primary = cm2.Primary && cm2.Enabled && (rawHasMirror || cm2.Mode == MirrorSchemePlanner.ExtendMode);
                 ParseSummary(mr.summary, cm2);
                 res.Add(cm2);
             }
 
-            if (!res.Any(c => c.Primary && c.Enabled))
+            if (rawHasMirror)
             {
-                CfgMonitor firstEnabled = res.FirstOrDefault(c => c.Enabled);
-                if (firstEnabled != null) firstEnabled.Primary = true;
+                // Full mirror validation must see conflicts/cycles/chains/source/Primary invalids;
+                // repair only Primary when no invalid Primary conflict exists; never remap mirrorSource.
+                int primaryCount = 0;
+                bool anyPrimaryOnWrongOutput = false;
+                foreach (CfgMonitor c in res)
+                {
+                    if (c == null) continue;
+                    if (c.Primary) primaryCount++;
+                    if (c.Primary && !CanBePrimary(c)) anyPrimaryOnWrongOutput = true;
+                    // Keep invalid Primary on disabled/mirror outputs for MirrorSchemePlanner rejection;
+                    // valid schemes already have disabled output Primary=false.
+                }
+                if (primaryCount <= 1 && !anyPrimaryOnWrongOutput) EnsurePrimaryPolicy(res);
             }
+            else EnsurePrimaryPolicy(res);
 
             foreach (CfgMonitor cm in res)
             {
@@ -89,31 +114,71 @@ namespace MonitorPresets
             return res;
         }
 
+        private static bool CanBePrimary(CfgMonitor c)
+        {
+            if (c == null || !c.Enabled || c.Mode != MirrorSchemePlanner.ExtendMode) return false;
+            if (string.IsNullOrEmpty(c.Name)) return true;
+            return DisplayDevices.IsConnected(c.Name);   // Primary only enabled connected mode=extend
+        }
+
+        public static void EnsurePrimaryPolicy(List<CfgMonitor> res)
+        {
+            if (res == null) return;
+            bool hasExtendSource = res.Any(c => CanBePrimary(c));
+            foreach (CfgMonitor c in res)
+            {
+                if (c == null) continue;
+                bool canBePrimary = CanBePrimary(c);
+                c.Primary = canBePrimary && c.Primary;
+                if (!hasExtendSource) c.Primary = false;
+            }
+            if (!hasExtendSource) return;
+            bool anyPrimary = res.Any(c => c.Primary);
+            if (!anyPrimary)
+            {
+                CfgMonitor firstEnabledExtend = res.FirstOrDefault(c => CanBePrimary(c));
+                if (firstEnabledExtend != null) firstEnabledExtend.Primary = true;
+            }
+            // exactly one Primary; disabled and mode=mirror outputs Primary=false
+            bool seenPrimary = false;
+            foreach (CfgMonitor c in res)
+            {
+                if (c == null) continue;
+                if (c.Primary && !seenPrimary) seenPrimary = true;
+                else c.Primary = false;
+            }
+        }
+
         // Геометрия мониторов из сохранённых config-файлов схем — чтобы показывать
         // отключённые мониторы, которые /stab не сообщает вовсе.
         public static List<CfgMonitor> KnownMonitors(string preferredSchemeName = null)
         {
             var all = new List<CfgMonitor>();
             var files = new List<string>();
+            HashSet<string> seenFiles = new HashSet<string>(StringComparer.Ordinal);
             string preferred = string.IsNullOrEmpty(preferredSchemeName) ? null :
                 Path.Combine(SchemeStore.Dir(), Tools.SafeName(preferredSchemeName) + ".cfg");
-            if (preferred != null && File.Exists(preferred)) files.Add(preferred);
+            if (preferred != null && File.Exists(preferred) && seenFiles.Add(preferred)) files.Add(preferred);
             if (Directory.Exists(SchemeStore.Dir()))
                 foreach (string f in Directory.GetFiles(SchemeStore.Dir(), "*.cfg")
                         .OrderByDescending(f => File.GetLastWriteTimeUtc(f)))
-                    if (!files.Contains(f)) files.Add(f);
+                    if (seenFiles.Add(f)) files.Add(f);
             string rootCfg = Path.Combine(Tools.Root, "monitors.cfg");
-            if (File.Exists(rootCfg)) files.Add(rootCfg);
+            if (File.Exists(rootCfg) && seenFiles.Add(rootCfg)) files.Add(rootCfg);
             foreach (string f in files) ParseCfgFile(f, all);
 
             var res = new List<CfgMonitor>();
+            HashSet<string> seenMonitors = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
             foreach (CfgMonitor cm in all)
             {
                 if (cm.Name.Length == 0) continue;
                 // Поднимаем только физически подключённые записи: отсоединённый
                 // монитор после «Обновить» в редактор не возвращается.
                 if (!DisplayDevices.IsConnected(cm.Name)) continue;
-                if (res.Any(c => string.Equals(c.Name, cm.Name, StringComparison.OrdinalIgnoreCase))) continue;
+                // CH-01: dedup key OrdinalIgnoreCase MonitorId -> ShortId -> Name,
+                // not Name-only.
+                string monKey = MonitorService.MonitorKey(cm.MonitorId, cm.ShortId, cm.Name);
+                if (!seenMonitors.Add(monKey)) continue;
                 if (cm.ShortId.Length == 0 && cm.MonitorId.Length > 0)
                 {
                     string[] parts = cm.MonitorId.Split('\\');
@@ -138,13 +203,15 @@ namespace MonitorPresets
                 sb.AppendLine("MonitorID=" + em.Info.MonitorId);
                 sb.AppendLine("SerialNumber=" + (em.Info.Serial ?? ""));
                 sb.AppendLine("BitsPerPixel=32");
-                sb.AppendLine("Width=" + (em.Info.Width > 0 ? em.Info.Width : 1920));
-                sb.AppendLine("Height=" + (em.Info.Height > 0 ? em.Info.Height : 1080));
+                sb.AppendLine("Width=" + (em.Info.Width > 0 ? em.Info.Width : 0));
+                sb.AppendLine("Height=" + (em.Info.Height > 0 ? em.Info.Height : 0));
                 sb.AppendLine("DisplayFlags=0");
-                sb.AppendLine("DisplayFrequency=" + (em.Freq > 0 ? em.Freq : 60));
+                // CH-02/CH-03: no invented 1920/1080, no invented 60; DisplayFrequency=0 if unknown.
+                sb.AppendLine("DisplayFrequency=" + (em.Freq > 0 ? em.Freq : 0));
                 sb.AppendLine("DisplayOrientation=" + Math.Max(0, Math.Min(3, em.OrientIndex)));
-                sb.AppendLine("PositionX=" + em.X);
-                sb.AppendLine("PositionY=" + em.Y);
+                // CH-04 no invented 0,0: blank means unknown; numeric 0,0 is real DM_POSITION.
+                sb.AppendLine("PositionX=" + (em.HasPosition ? em.X.ToString() : ""));
+                sb.AppendLine("PositionY=" + (em.HasPosition ? em.Y.ToString() : ""));
             }
             Tools.WriteTextAtomic(CfgPath(s), sb.ToString(), new UTF8Encoding(false));
             Log.Write("scheme cfg rewritten: " + CfgPath(s));
@@ -180,8 +247,8 @@ namespace MonitorPresets
                     case "height": if (int.TryParse(v, out n)) cur.Height = n; break;
                     case "displayfrequency": if (int.TryParse(v, out n)) cur.Freq = n; break;
                     case "displayorientation": if (int.TryParse(v, out n)) cur.OrientIndex = Math.Max(0, Math.Min(3, n)); break;
-                    case "positionx": if (int.TryParse(v, out n)) cur.PosX = n; break;
-                    case "positiony": if (int.TryParse(v, out n)) cur.PosY = n; break;
+                    case "positionx": if (int.TryParse(v, out n)) { cur.PosX = n; cur.HasPositionX = true; cur.HasPosition = cur.HasPositionX && cur.HasPositionY; } break;
+                    case "positiony": if (int.TryParse(v, out n)) { cur.PosY = n; cur.HasPositionY = true; cur.HasPosition = cur.HasPositionX && cur.HasPositionY; } break;
                 }
             }
             if (res.Count == before)
@@ -202,8 +269,16 @@ namespace MonitorPresets
             if (pos.Success)
             {
                 int x, y;
-                if (int.TryParse(pos.Groups[1].Value, out x)) cm.PosX = x;
-                if (int.TryParse(pos.Groups[2].Value, out y)) cm.PosY = y;
+                bool hasX = int.TryParse(pos.Groups[1].Value, out x);
+                bool hasY = int.TryParse(pos.Groups[2].Value, out y);
+                if (hasX && hasY)
+                {
+                    cm.PosX = x;
+                    cm.PosY = y;
+                    cm.HasPositionX = true;
+                    cm.HasPositionY = true;
+                    cm.HasPosition = true;
+                }
             }
             Match freq = Regex.Match(summary, @"@\s*(\d+)");
             if (freq.Success)
@@ -219,7 +294,7 @@ namespace MonitorPresets
                     cm.OrientIndex = o == 90 ? 1 : o == 180 ? 2 : o == 270 ? 3 : 0;
             }
             if (summary.IndexOf("[основной]", StringComparison.OrdinalIgnoreCase) >= 0)
-                cm.Primary = true;
+                cm.Primary = cm.Enabled;   // CH-01 Primary active-only
         }
     }
 }

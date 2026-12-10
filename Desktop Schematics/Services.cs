@@ -297,6 +297,9 @@ namespace MonitorPresets
         public MonitorInfo Info;
         public string CustomName = "";   // user-defined name ("" = show ShortId)
         public int X, Y;             // virtual position
+        // In-memory only: whether X/Y came from a real DM_POSITION or an app-written
+        // saved position. Zero coordinates alone are not proof and are never invented.
+        public bool HasPosition = false;
         public int Freq;             // Hz
         public int OrientIndex;      // 0..3
         public bool Primary;
@@ -306,6 +309,8 @@ namespace MonitorPresets
         public int Dimming = 100;    // artificial dimming (0..100), 100 = overlay hidden
         public bool BrightnessOn = true; // local gate: write brightness for this monitor
         public bool DimmingOn = true;    // local gate: write dimming for this monitor
+        public string Mode = "extend";  // mode=extend / mode=mirror; mode=off shorthand disabled at read
+        public string MirrorSource;     // key MonitorService.MonitorKey(MonitorId,ShortId,Name) for mode=mirror
     }
 
 }

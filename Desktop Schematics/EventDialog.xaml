@@ -149,11 +149,22 @@
                 <ColumnDefinition Width="6"/>
                 <ColumnDefinition Width="112"/>
             </Grid.ColumnDefinitions>
-            <ComboBox Grid.Column="0" x:Name="ModeCombo" Width="120" Height="28"
+            <!-- Скрытый держатель состояния режима; видимый переключатель ниже. -->
+            <ComboBox Grid.Column="0" x:Name="ModeCombo" Width="120" Height="28" Visibility="Collapsed"
                       HorizontalAlignment="Left" SelectedIndex="0" SelectionChanged="ModeCombo_SelectionChanged">
                 <ComboBoxItem Content="Отдельно"/>
                 <ComboBoxItem Content="Профиль"/>
             </ComboBox>
+            <Border Grid.Column="0" CornerRadius="3" ClipToBounds="True" HorizontalAlignment="Left">
+                <StackPanel Orientation="Horizontal">
+                    <RadioButton x:Name="ModeSeparateButton" Style="{StaticResource SegmentLeft}"
+                                 Content="Отдельно" GroupName="ModeSegment" IsChecked="True"
+                                 Checked="ModeSegment_Checked"/>
+                    <RadioButton x:Name="ModeProfileButton" Style="{StaticResource SegmentRight}"
+                                 Content="Профиль" GroupName="ModeSegment"
+                                 Checked="ModeSegment_Checked"/>
+                </StackPanel>
+            </Border>
             <ComboBox Grid.Column="2" x:Name="PresetCombo" Width="112" Height="28"
                       HorizontalAlignment="Left" SelectionChanged="PresetCombo_SelectionChanged"/>
             <ComboBox Grid.Column="4" x:Name="IconCombo" Width="112" Height="28"
@@ -162,15 +173,16 @@
                       HorizontalAlignment="Left"/>
             <ComboBox Grid.Column="2" Grid.ColumnSpan="5" x:Name="ProfileCombo" Width="230" Height="28"
                       Visibility="Collapsed" VerticalAlignment="Center" HorizontalAlignment="Left"/>
-        </Grid>
-
-        <StackPanel x:Name="ProfilePanel" Grid.Row="12" Grid.ColumnSpan="3" Visibility="Collapsed" Margin="0,10,0,0">
-            <StackPanel Orientation="Horizontal" Margin="0,6,0,0">
-                <CheckBox x:Name="ProfileSchemeCheck" Content="Схема" IsChecked="True" Margin="0,0,12,0"/>
-                <CheckBox x:Name="ProfileIconsCheck" Content="Значки" IsChecked="True" Margin="0,0,12,0"/>
-                <CheckBox x:Name="ProfileWindowsCheck" Content="Окна" IsChecked="True"/>
+            <StackPanel x:Name="ProfilePanel" Grid.Column="6" Orientation="Horizontal"
+                        Visibility="Collapsed" Margin="6,0,0,0" VerticalAlignment="Center">
+                <ToggleButton x:Name="ProfileSchemeCheck" Style="{StaticResource DialogApplyIconToggle}"
+                              Tag="{StaticResource SchemeMarkGeometry}" IsChecked="True" ToolTip="Схема"/>
+                <ToggleButton x:Name="ProfileIconsCheck" Style="{StaticResource DialogApplyIconToggle}"
+                              Tag="{StaticResource IconMarkGeometry}" IsChecked="True" ToolTip="Значки"/>
+                <ToggleButton x:Name="ProfileWindowsCheck" Style="{StaticResource DialogApplyIconToggle}"
+                              Tag="{StaticResource WindowMarkGeometry}" IsChecked="True" ToolTip="Окна"/>
             </StackPanel>
-        </StackPanel>
+        </Grid>
 
         <Grid Grid.Row="13" Grid.ColumnSpan="3" Margin="0,10,0,0">
             <Grid.ColumnDefinitions>
@@ -179,7 +191,11 @@
             </Grid.ColumnDefinitions>
             <StackPanel Grid.Column="0" VerticalAlignment="Center" Margin="0,0,8,0">
                 <CheckBox x:Name="EnabledCheck" Content="Включено" IsChecked="True" Margin="0,0,0,4"/>
-                <TextBlock x:Name="ErrorText" Foreground="#FFFF8080" TextWrapping="Wrap" Visibility="Collapsed"/>
+                <Border x:Name="ErrorBadge" Background="#FF3A1414" BorderBrush="#FF8A2A2A"
+                        BorderThickness="1" CornerRadius="3" Padding="6,2"
+                        VerticalAlignment="Center" Visibility="Collapsed">
+                    <TextBlock x:Name="ErrorText" Foreground="#FFFFB0B0" TextWrapping="Wrap"/>
+                </Border>
             </StackPanel>
             <StackPanel Grid.Column="1" Orientation="Horizontal" HorizontalAlignment="Right">
                 <Button x:Name="BtnOk" Content="Сохранить" Click="BtnOk_Click"

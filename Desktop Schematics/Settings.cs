@@ -299,6 +299,9 @@ namespace MonitorPresets
         {
             { "Desktop Schematics", "Desktop Schematics" },
             { "Схемы", "Schemes" },
+            { "Рабочий стол", "Desktop" },
+            { "Стол", "Desktop" },
+            { "Не менять", "Do not change" },
             { "(нет схем)", "(no schemes)" },
             { "Профили", "Profiles" },
             { "Повтор", "Repeat" },
@@ -782,6 +785,13 @@ namespace MonitorPresets
             En["Ориентация:"] = "Orientation:";
             En["Частота (Гц):"] = "Frequency (Hz):";
             En["Разрешение:"] = "Resolution:";
+            En["Режим"] = "Mode";
+            En["Режим:"] = "Mode:";
+            En["Расширение"] = "Extend";
+            En["Зеркалирование другого монитора"] = "Mirror another monitor";
+            En["Зеркало"] = "Mirror";
+            En["Недопустимый источник зеркала"] = "Invalid mirror source";
+            En["Состояние"] = "State";
             En["Позиция X:"] = "Position X:";
             En["Позиция Y:"] = "Position Y:";
             En["Тип: "] = "Type: ";
@@ -898,17 +908,16 @@ namespace MonitorPresets
             En["не поддерживается"] = "not supported";
             En["Нет данных о мониторах: "] = "No monitor data: ";
 
-            // «Добавить» свой процесс по пути к программе/сценарию (окно «Выбор окон»).
+            // «Добавить» любой локальный файл (окно «Выбор окон»).
             // Точечно добавлены; существующие блоки (в т.ч. этапы 116/119) не трогаем;
             // дефолты lang/theme = system сохранены. «Добавить»/«Отмена» уже есть выше.
-            En["Путь к программе/сценарию (.exe/.bat/.cmd/.ps1)"] = "Program/script path (.exe/.bat/.cmd/.ps1)";
+            En["Путь к файлу:"] = "File path:";
             En["Обзор…"] = "Browse…";
-            En["Пример: C:\\Tools\\MyTool.exe"] = "Example: C:\\Tools\\MyTool.exe";
-            En["Или перетащите сюда ярлык (.lnk), .exe, .bat, .cmd или .ps1"] = "Or drag a shortcut (.lnk), .exe, .bat, .cmd or .ps1 here";
-            En["Добавить свой процесс по пути к программе/сценарию (.exe/.bat/.cmd/.ps1; ярлык .lnk)"] = "Add your own process by program/script path (.exe/.bat/.cmd/.ps1; shortcut .lnk)";
-            En["Добавить процесс по пути к программе/сценарию"] = "Add process by program/script path";
+            En["Или перетащите сюда"] = "Or drag it here";
+            En["Добавить любой локальный файл"] = "Add any local file";
+            En["Добавить файл по пути"] = "Add file by path";
             En["Исполняемые и сценарии (*.exe;*.bat;*.cmd;*.ps1;*.lnk)|*.exe;*.bat;*.cmd;*.ps1;*.lnk"] = "Executables and scripts (*.exe;*.bat;*.cmd;*.ps1;*.lnk)|*.exe;*.bat;*.cmd;*.ps1;*.lnk";
-            En["Открыть выбор файла. Фильтр: Исполняемые и сценарии (*.exe;*.bat;*.cmd;*.ps1;*.lnk)"] = "Open file picker. Filter: Executables and scripts (*.exe;*.bat;*.cmd;*.ps1;*.lnk)";
+            En["Открыть выбор файла"] = "Choose a file";
             En["—"] = "—";
         }
 
