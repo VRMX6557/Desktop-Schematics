@@ -1,0 +1,141 @@
+<Window x:Class="MonitorPresets.ProfileDialog"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:local="clr-namespace:MonitorPresets"
+        Title="Профиль" Height="178" Width="500"
+        WindowStartupLocation="CenterOwner" Background="{StaticResource WindowBg}">
+    <Window.Resources>
+        <local:MarkIconConverter x:Key="MarkIcon"/>
+        <Style x:Key="ProfileItemMark" TargetType="Path" BasedOn="{StaticResource ListMarkIcon}">
+            <Setter Property="Margin" Value="0,0,5,0"/>
+            <Style.Triggers>
+                <DataTrigger Binding="{Binding Kind}" Value="None">
+                    <Setter Property="Visibility" Value="Collapsed"/>
+                </DataTrigger>
+            </Style.Triggers>
+        </Style>
+        <DataTemplate x:Key="ProfileItemTemplate">
+            <StackPanel Orientation="Horizontal">
+                <Path Style="{StaticResource ProfileItemMark}"
+                      Data="{Binding Kind, Converter={StaticResource MarkIcon}}"/>
+                <TextBlock Text="{Binding Text}" VerticalAlignment="Center"/>
+            </StackPanel>
+        </DataTemplate>
+        <PathGeometry x:Key="SunIconGeometry"
+                      Figures="M12,2 L12,5 M12,19 L12,22 M2,12 L5,12 M19,12 L22,12 M4.9,4.9 L7,7 M17,17 L19.1,19.1 M19.1,4.9 L17,7 M7,17 L4.9,19.1 M12,6 A6,6 0 1 1 11.99,6"/>
+        <PathGeometry x:Key="MoonIconGeometry"
+                      Figures="M16,3 A9,9 0 1 0 21,18 A7,7 0 1 1 16,3"/>
+        <Style x:Key="DisplaySmallSunIconToggle" TargetType="ToggleButton">
+            <Setter Property="OverridesDefaultStyle" Value="True"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Width" Value="28"/>
+            <Setter Property="Height" Value="28"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="ToggleButton">
+                        <Border x:Name="iconBd" Width="28" Height="28" CornerRadius="3"
+                                Background="{DynamicResource DisplayOffBg}"
+                                BorderBrush="{DynamicResource DisplayOffBorder}" BorderThickness="1">
+                            <Path x:Name="iconGlyph" Data="{StaticResource SunIconGeometry}"
+                                  Stroke="{DynamicResource DisplayOffGlyph}" StrokeThickness="2"
+                                  StrokeLineJoin="Round" Stretch="Uniform" Width="16" Height="16"
+                                  Fill="Transparent"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsChecked" Value="True">
+                                <Setter TargetName="iconBd" Property="Background" Value="{DynamicResource DisplaySunBg}"/>
+                                <Setter TargetName="iconBd" Property="BorderBrush" Value="{DynamicResource DisplaySunBorder}"/>
+                                <Setter TargetName="iconGlyph" Property="Stroke" Value="{DynamicResource DisplaySunGlyph}"/>
+                            </Trigger>
+                            <Trigger Property="IsEnabled" Value="False">
+                                <Setter TargetName="iconBd" Property="Opacity" Value="0.45"/>
+                            </Trigger>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="iconBd" Property="BorderBrush" Value="{DynamicResource Accent}"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+        <Style x:Key="DisplaySmallMoonIconToggle" TargetType="ToggleButton" BasedOn="{StaticResource DisplaySmallSunIconToggle}">
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="ToggleButton">
+                        <Border x:Name="iconBd" Width="28" Height="28" CornerRadius="3"
+                                Background="{DynamicResource DisplayOffBg}"
+                                BorderBrush="{DynamicResource DisplayOffBorder}" BorderThickness="1">
+                            <Path x:Name="iconGlyph" Data="{StaticResource MoonIconGeometry}"
+                                  Stroke="{DynamicResource DisplayOffGlyph}" StrokeThickness="2"
+                                  StrokeLineJoin="Round" Stretch="Uniform" Width="16" Height="16"
+                                  Fill="Transparent"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsChecked" Value="True">
+                                <Setter TargetName="iconBd" Property="Background" Value="{DynamicResource DisplayMoonBg}"/>
+                                <Setter TargetName="iconBd" Property="BorderBrush" Value="{DynamicResource DisplayMoonBorder}"/>
+                                <Setter TargetName="iconGlyph" Property="Stroke" Value="{DynamicResource DisplayMoonGlyph}"/>
+                            </Trigger>
+                            <Trigger Property="IsEnabled" Value="False">
+                                <Setter TargetName="iconBd" Property="Opacity" Value="0.45"/>
+                            </Trigger>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="iconBd" Property="BorderBrush" Value="{DynamicResource Accent}"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+    </Window.Resources>
+    <Grid Margin="8">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+        <StackPanel Grid.Row="0" Orientation="Horizontal" Margin="0,0,0,8">
+            <TextBlock Text="Имя профиля:" VerticalAlignment="Center" Margin="0,0,8,0"/>
+            <Path x:Name="NameMarkIcon" Style="{StaticResource ListMarkIcon}" Margin="0,0,6,0"
+                  VerticalAlignment="Center"/>
+            <TextBox x:Name="NameBox" Width="350"/>
+        </StackPanel>
+        <TextBlock Grid.Row="1" Text="Выберите раскладку"
+                   Foreground="{StaticResource FgDim}" Margin="0,0,0,8" TextWrapping="Wrap"/>
+        <Grid Grid.Row="2">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="196"/>
+                <ColumnDefinition Width="12"/>
+                <ColumnDefinition Width="124"/>
+                <ColumnDefinition Width="12"/>
+                <ColumnDefinition Width="124"/>
+            </Grid.ColumnDefinitions>
+            <StackPanel Grid.Column="0">
+                <StackPanel Orientation="Horizontal" Height="28" Margin="0,0,0,0">
+                    <ToggleButton x:Name="ApplyBrightnessIcon" Style="{StaticResource DisplaySmallSunIconToggle}"
+                                  IsChecked="True" ToolTip="Яркость" Margin="0,0,8,0" VerticalAlignment="Center"/>
+                    <ToggleButton x:Name="ApplyDimmingIcon" Style="{StaticResource DisplaySmallMoonIconToggle}"
+                                  ToolTip="Затемнение" Margin="0,0,8,0" VerticalAlignment="Center"/>
+                    <Grid Width="124" Height="28">
+                        <ComboBox x:Name="SchemeList" Width="124" Height="28" VerticalAlignment="Top"
+                                  Padding="8,4,24,4"/>
+                        <Path x:Name="SchemeChevron" HorizontalAlignment="Right" VerticalAlignment="Center"
+                              Margin="0,0,8,0" IsHitTestVisible="False"
+                              Data="M0,0 L4,4 L8,0" Stroke="{DynamicResource FgDim}" StrokeThickness="1.5"/>
+                    </Grid>
+                </StackPanel>
+            </StackPanel>
+            <StackPanel Grid.Column="2">
+                <ComboBox x:Name="IconsList" Width="124" Height="28" Margin="0,0,0,0" VerticalAlignment="Top"/>
+            </StackPanel>
+            <StackPanel Grid.Column="4">
+                <ComboBox x:Name="WindowsList" Width="124" Height="28" Margin="0,0,0,0" VerticalAlignment="Top"/>
+            </StackPanel>
+        </Grid>
+        <StackPanel Grid.Row="3" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,8,0,0">
+            <Button x:Name="OkButton" Content="ОК" Width="90" Click="OkButton_Click" Margin="0,0,8,0"/>
+            <Button x:Name="CancelButton" Content="Отмена" Width="90" Click="CancelButton_Click"/>
+        </StackPanel>
+    </Grid>
+</Window>
