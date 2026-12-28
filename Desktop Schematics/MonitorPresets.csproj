@@ -129,8 +129,8 @@
     <Compile Include="DimOverlay.cs" />
     <Compile Include="Services.Windows.cs" />
     <Compile Include="Services.Connect.cs" />
-    <Compile Include="PhoneApi.cs" />
-    <Compile Include="MainWindow.PhoneSync.cs" />
+    
+    
     <Compile Include="Services.Qr.cs" />
     <Compile Include="Services.Monitors.cs" />
     <!-- Etap 21 no-3rd: native Win32 display layer, no MultiMonitorTool/DesktopOK -->

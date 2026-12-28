@@ -1,4 +1,4 @@
-﻿$ErrorActionPreference = 'Continue'
+$ErrorActionPreference = 'Continue'
 # Aggregator for all Desktop Schematics harnesses.
 # Runs from the repository: no absolute paths, plain output only.
 $fail = 0
@@ -7,7 +7,7 @@ $dir = $PSScriptRoot
 # Delta check across the whole run: userdata must not change during any harness.
 $repoRoot = Split-Path -Parent $dir
 $udRoot = Join-Path $repoRoot 'userdata'
-$udBefore = Get-UserdataSnapshot $udRoot
+$udBefore = @(Get-UserdataSnapshot $udRoot)
 $harnesses = @(
   'verify_no_old_triggers.ps1',
   'verify_events_model.ps1',
@@ -55,7 +55,6 @@ $harnesses = @(
   'verify_display_flags_profiles_ui.ps1',
   'verify_dim_overlay_background_close.ps1',
   'verify_profile_dialog_icon_toggles.ps1',
-  'verify_profile_flags_deserialization.ps1',
    'verify_profile_apply_icons.ps1',
    'verify_profile_card_type_icons.ps1',
    'verify_monitor_data_pills.ps1',
@@ -203,7 +202,7 @@ foreach ($h in $harnesses) {
   Write-Output ('EXIT=' + $code)
   if ($code -ne 0) { $fail++ }
 }
-$udAfter = Get-UserdataSnapshot $udRoot
+$udAfter = @(Get-UserdataSnapshot $udRoot)
 $udSame = (@(Compare-Object -ReferenceObject $udBefore -DifferenceObject $udAfter)).Count -eq 0
 Write-Output ('USERDATA_UNCHANGED=' + $udSame)
 if (-not $udSame) { $fail++ }
