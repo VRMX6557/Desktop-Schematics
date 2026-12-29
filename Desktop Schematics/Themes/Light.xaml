@@ -1,0 +1,51 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+    <ResourceDictionary.MergedDictionaries>
+        <ResourceDictionary Source="Common.xaml"/>
+    </ResourceDictionary.MergedDictionaries>
+
+    <SolidColorBrush x:Key="WindowBg"  Color="#FFF3F3F5"/>
+    <SolidColorBrush x:Key="PanelBg"  Color="#FFFFFFFF"/>
+    <SolidColorBrush x:Key="BtnBg"    Color="#FFE2E2E7"/>
+    <SolidColorBrush x:Key="BtnHover" Color="#FFD2D2D8"/>
+    <SolidColorBrush x:Key="BtnDown"  Color="#FFC4C4CC"/>
+    <SolidColorBrush x:Key="BorderCol" Color="#FFB0B0B8"/>
+    <SolidColorBrush x:Key="Fg"       Color="#FF1E1E22"/>
+    <SolidColorBrush x:Key="FgDim"    Color="#FF606068"/>
+    <SolidColorBrush x:Key="Accent"   Color="#FF0E75BC"/>
+    <SolidColorBrush x:Key="PrimaryCol" Color="#FF1E8B45"/>
+    <SolidColorBrush x:Key="ListSel"  Color="#FFCDE6F7"/>
+    <!-- Плитки предпросмотра: темизируются, чтобы светлая тема не была нечитаемой. -->
+    <SolidColorBrush x:Key="TileBg"    Color="#B3E2E2E7"/>
+    <SolidColorBrush x:Key="TileBgOff" Color="#FFD2D2D8"/>
+    <SolidColorBrush x:Key="TileFg"    Color="#FF1E1E22"/>
+    <SolidColorBrush x:Key="ListSelFg" Color="#FF1E1E22"/>
+    <SolidColorBrush x:Key="FgDimStrong" Color="#FF404048"/>
+    <!-- Выключенные переключатели яркости и затемнения. -->
+    <SolidColorBrush x:Key="DisplayOffBg" Color="#FFE9E9EC"/>
+    <SolidColorBrush x:Key="DisplayOffBorder" Color="#FF9A9AA0"/>
+    <SolidColorBrush x:Key="DisplayOffGlyph" Color="#FF6F6F76"/>
+
+    <!-- Включённые переключатели яркости и затемнения (светлая тема). -->
+    <SolidColorBrush x:Key="DisplaySunBg" Color="#FFFFF6D9"/>
+    <SolidColorBrush x:Key="DisplaySunBorder" Color="#FFE9B824"/>
+    <SolidColorBrush x:Key="DisplaySunGlyph" Color="#FFE9B824"/>
+    <SolidColorBrush x:Key="DisplayMoonBg" Color="#FFF1EAFB"/>
+    <SolidColorBrush x:Key="DisplayMoonBorder" Color="#FF8B62D6"/>
+    <SolidColorBrush x:Key="DisplayMoonGlyph" Color="#FF8B62D6"/>
+
+    <!-- Включённые иконки применения схемы, значков и окон (светлая тема). -->
+    <SolidColorBrush x:Key="ApplyIconBg" Color="#FFE6F2FB"/>
+    <SolidColorBrush x:Key="ApplyIconBorder" Color="#FF0E75BC"/>
+    <SolidColorBrush x:Key="ApplyIconGlyph" Color="#FF0E6FAE"/>
+
+    <!-- Цвет иконки схемы по сохранённым данным (светлая тема, контрастные оттенки). -->
+    <SolidColorBrush x:Key="SchemeDataSunBrush" Color="#FF995F00"/>
+    <SolidColorBrush x:Key="SchemeDataMoonBrush" Color="#FF6A3FB0"/>
+
+    <!-- Служебные пункты пикера схем (светлая тема). -->
+    <SolidColorBrush x:Key="EmptySchemeIconBrush" Color="#FF404048"/>
+    <SolidColorBrush x:Key="CreateSchemeIconBrush" Color="#FF0E75BC"/>
+
+</ResourceDictionary>
